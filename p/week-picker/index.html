@@ -61,6 +61,7 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;background:var
 .pk-t p{margin:2px 0 0;font-size:14px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .x{flex:none;width:44px;height:44px;border:0;background:none;border-radius:10px;display:grid;place-items:center;color:var(--ink)}
 .x:hover{background:var(--fill)}
+.pk-h .x{margin-left:auto}
 .x svg{width:20px;height:20px}
 .pk-b{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:12px 20px 12px}
 .pk-b>*{flex:none}
@@ -78,7 +79,7 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;background:var
 .m{height:44px;min-width:0;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 4px;line-height:1.1;color:var(--ink)}
 .m:hover{background:var(--fill)}
 .m[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#FFF}
-.m .w{font-size:11px;font-weight:500;color:var(--quiet);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m .w{font-size:10px;letter-spacing:-.01em;font-weight:500;color:var(--quiet);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .m.taken{border-style:dashed;border-color:#B5B5B0;background:repeating-linear-gradient(135deg,transparent 0 6px,#F7F7F5 6px 12px);color:var(--text3);cursor:default}
 .m.taken:hover{background:repeating-linear-gradient(135deg,transparent 0 6px,#F7F7F5 6px 12px)}
 .m.taken .nm{font-size:12px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -150,6 +151,66 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;background:var
 }
 @media (max-height:499px) and (max-width:599px){.pk-f{flex-wrap:wrap}}
 @media (max-width:759px){.form{padding:20px 16px}}
+
+/* the version switch: a prototype control, outside the picker */
+.vbar{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 0;padding:4px 4px 4px 14px;background:#1D1D1C;color:#DDD;border-radius:14px;max-width:100%}
+.vbar b{color:#FFF;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.vbar .vs{display:inline-flex;gap:2px;background:#2A2A2A;padding:2px;border-radius:11px}
+.vbar button{border:0;background:none;color:#CCC;height:44px;padding:0 18px;border-radius:9px;font-size:14px;font-weight:600}
+.vbar button[aria-pressed=true]{background:#FFF;color:#111}
+
+/* ---- the Grid version: hours down, days across, existing classes faint behind ---- */
+.sc.gsc{padding:0 20px}
+.gh{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:56px repeat(var(--n),minmax(0,1fr));background:var(--card);border-bottom:1px solid var(--line)}
+.ghd{height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:600;color:var(--text2);line-height:1;min-width:0}
+.ghd i{font-style:normal;font-size:11px;font-weight:700;min-width:18px;height:16px;line-height:16px;border-radius:8px;background:var(--fill);color:var(--ink);padding:0 5px;text-align:center;font-variant-numeric:tabular-nums}
+.ghd i.z{visibility:hidden}
+.gb{position:relative;display:grid;grid-template-columns:56px repeat(var(--n),minmax(0,1fr))}
+.gut{position:relative;height:calc(var(--rows) * 44px)}
+.gut span{position:absolute;right:8px;font-size:12px;font-weight:600;color:var(--text3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gcol{position:relative;height:calc(var(--rows) * 44px);overflow:hidden;box-shadow:inset 1px 0 var(--rowline);background:repeating-linear-gradient(to bottom,transparent 0 43px,var(--rowline) 43px 44px)}
+.gcell{position:absolute;left:0;right:0;height:44px;border:0;background:none;padding:0;border-radius:0}
+.gcell:hover{background:rgba(17,17,17,.035)}
+.gcell.on{background:rgba(17,17,17,.09)}
+.gcell:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
+.gx{position:absolute;left:2px;right:2px;z-index:1;pointer-events:none;border-radius:6px;border:1px dashed #BDBDB8;background:repeating-linear-gradient(135deg,#F4F4F1 0 6px,#ECECE8 6px 12px);color:var(--text3);font-size:11px;font-weight:600;padding:2px 4px;overflow:hidden}
+.gx span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the existing class's outline also draws over a pick that meets it, so an orange block shows why */
+.gxo{position:absolute;left:2px;right:2px;z-index:3;pointer-events:none;border:1.5px dashed rgba(17,17,17,.5);border-radius:6px}
+.blk{position:absolute;z-index:2;border:0;border-radius:6px;background:var(--ink);color:#FFF;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;padding:3px 2px 0;display:flex;justify-content:center;align-items:flex-start;line-height:1.15;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 1px 3px rgba(17,17,17,.25);min-width:0;cursor:pointer}
+.blk span{max-width:100%;overflow:hidden;white-space:nowrap}
+.blk::before{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:max(100%,44px);transform:translateY(-50%)}
+.blk.warn{background:#C2410C}
+.blk.sel{box-shadow:0 0 0 2px #FFF,0 0 0 4px var(--ink)}
+.blk.lifted{z-index:7;transform:scale(1.06);box-shadow:0 10px 24px rgba(17,17,17,.35);cursor:grabbing}
+.blk.ghost{opacity:.55;pointer-events:none}
+.gpop{position:absolute;z-index:9;left:0;top:0;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(17,17,17,.24);padding:4px 10px 10px;display:grid;gap:8px;width:max-content;max-width:calc(100% - 8px)}
+.gp-h{display:flex;align-items:center;gap:6px;min-width:0}
+.gp-h b{flex:1;font-size:15px;white-space:nowrap}
+.gp-h .x{margin-right:-6px}
+.gp-m{display:grid;grid-template-columns:repeat(4,48px);gap:6px}
+.gp-m button,.gp-r button,.gp-days button,.stp button{height:44px;min-width:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:15px;font-weight:600;padding:0 10px;font-variant-numeric:tabular-nums}
+.gp-m button:hover,.gp-r button:hover,.stp button:hover{background:var(--fill)}
+.gp-m button[aria-pressed=true],.gp-days button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#FFF}
+.gp-days button:disabled,.stp button:disabled,.gp-r button:disabled,.gp-done:disabled{opacity:.4;cursor:default}
+.gp-r{display:flex;gap:6px}
+.gp-w{height:44px;border:0;border-radius:10px;background:var(--fill);font-size:14px;font-weight:600;padding:0 12px;text-align:left}
+.gp-w:hover{background:var(--fill-hover)}
+.gp-days{display:grid;grid-template-columns:repeat(7,44px);gap:4px}
+.gp-l{font-size:13px;font-weight:600;color:var(--text3);margin-bottom:-4px}
+.stp{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.stp span{flex:1}
+.stp b{min-width:24px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
+.gp-p{margin:0;font-size:13px;color:var(--text2);max-width:250px}
+.gp-done{height:44px;border-radius:12px}
+.ghint{display:flex;align-items:center;gap:10px;background:var(--note);border-radius:10px;padding:2px 2px 2px 12px;font-size:13px;line-height:1.35;color:var(--text2)}
+.ghint span{flex:1}
+.ghint button{flex:none;height:44px;border:0;background:none;font-weight:600;font-size:14px;padding:0 10px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:599px){
+  .sc.gsc{margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:0 4px}
+}
+@media (max-width:369px){.gp-days{grid-template-columns:repeat(4,44px)}}
+@media (max-width:599px){.gx{font-size:10px;padding:2px 1px;left:1px;right:1px;letter-spacing:-.01em}.gx span{text-overflow:clip}}
 </style>
 </head>
 <body>
@@ -163,6 +224,7 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;background:var
 </nav>
 <header class="ph"><div class="tile">BF</div><b>Barrio Fitness</b></header>
 <div class="page"><div class="wrap">
+  <div class="vbar" id="vbar"></div>
   <div class="phd"><div class="t"><div class="cap" id="cap"></div><h1 id="h1"></h1></div></div>
   <main>
     <section class="form" id="form" aria-labelledby="h1"></section>
@@ -179,6 +241,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LANG=new URLSearchParams(location.search).get('lang')==='es'?'es':'en';
 document.documentElement.lang=LANG;
+let VERSION=new URLSearchParams(location.search).get('v')==='chips'?'chips':'grid';
 
 /* ---------- words: American English, then Spanish. "business", never "gym"; no em dashes on screen ---------- */
 const WORDS={
@@ -205,11 +268,16 @@ en:{
   perWeek:n=>n===1?'1 class a week':`${n} classes a week`,daysAt:(d,t)=>`${d} at ${t}`,and:'and',
   none:'No times picked yet.',noDays:'Pick at least one day below.',
   overlap:(r,l)=>`${r} overlap (${l} min each)`,
-  clash:s=>`At the same time as a class already there: ${s}`,more:n=>`and ${n} more`,
+  clash:s=>`Overlaps a class already there: ${s}`,more:n=>`and ${n} more`,
   withEx:n=>`with ${n}`,
   exTap:(n,m,ds)=>`${n} is already at ${tt(m)} on ${daysWords(ds)}.`,exAdd:m=>`Add ${tt(m)} too`,
   already:(n,d)=>`${n} already here, ${d}`,meets:n=>`, at the same time as ${n}`,
   mock:'Prototype controls, not part of the design',lang:'Language',reset:'Start over',
+  version:'Prototype version',week:'Week',oneDay:'One day',viewL:'View',
+  every:n=>`Then every ${n} min…`,everyT:n=>`Every ${n} min`,startAt:'Start at',howMany:'How many classes?',fewer:'One fewer',moreOne:'One more',
+  addN:n=>n===1?'Add 1 class':`Add ${n} classes`,added:n=>n===1?'Added 1 class':`Added ${n} classes`,
+  earlier15:'15 min earlier',later15:'15 min later',remove:'Remove',removed:t=>`Removed ${t}`,repeatOn:'Repeat on…',repeatTitle:t=>`Repeat ${t} on`,another:'+ Another time this hour',
+  hint:'Tip: press and hold a class, then drag sideways to repeat it on other days.',gotIt:'Got it',copiedT:(t,d)=>`${t} copied to ${d}`,overlapsW:'overlaps',hereEx:n=>`, ${n} already here`,
 },
 es:{
   nav:['Hoy','Horario','Personas','Dinero','Ajustes'],
@@ -234,12 +302,17 @@ es:{
   perWeek:n=>n===1?'1 clase a la semana':`${n} clases a la semana`,daysAt:(d,t)=>`${d}: ${t}`,and:'y',
   none:'Todavía no hay horas elegidas.',noDays:'Elige al menos un día abajo.',
   overlap:(r,l)=>`${r} se superponen (${l} min cada una)`,
-  clash:s=>`A la misma hora que una clase ya programada: ${s}`,more:n=>`y ${n} más`,
+  clash:s=>`Se cruza con una clase ya programada: ${s}`,more:n=>`y ${n} más`,
   withEx:n=>`con ${n}`,
-  exTap:(n,m,ds)=>`Los ${joinAnd(ds.map(d=>WORDS.es.plural[d]))} ${(Math.floor(m/60)%12||12)===1?'a la':'a las'} ${tt(m)} ya hay ${n}.`,exAdd:m=>`Agregar ${tt(m)} igual`,
+  exTap:(n,m,ds)=>`Los ${joinAnd(ds.map(d=>WORDS.es.plural[d]))} ya hay ${n} ${(Math.floor(m/60)%12||12)===1?'a la':'a las'} ${tt(m)}.`,exAdd:m=>`Agregar ${tt(m)} igual`,
   plural:['lunes','martes','miércoles','jueves','viernes','sábados','domingos'],
   already:(n,d)=>`ya hay ${n}, ${d}`,meets:n=>`, a la misma hora que ${n}`,
   mock:'Controles del prototipo, no son parte del diseño',lang:'Idioma',reset:'Empezar de nuevo',
+  version:'Versión del prototipo',week:'Semana',oneDay:'Un día',viewL:'Vista',
+  every:n=>`Luego cada ${n} min…`,everyT:n=>`Cada ${n} min`,startAt:'Desde',howMany:'¿Cuántas clases?',fewer:'Una menos',moreOne:'Una más',
+  addN:n=>n===1?'Agregar 1 clase':`Agregar ${n} clases`,added:n=>n===1?'Se agregó 1 clase':`Se agregaron ${n} clases`,
+  earlier15:'15 min antes',later15:'15 min después',remove:'Quitar',removed:t=>`Se quitó ${t}`,repeatOn:'Repetir otros días…',repeatTitle:t=>`Repetir ${t} en`,another:'+ Otra hora en esta franja',
+  hint:'Consejo: mantén presionada una clase y arrástrala hacia los lados para repetirla otros días.',gotIt:'Entendido',copiedT:(t,d)=>`${t} copiada a ${d}`,overlapsW:'se superpone',hereEx:n=>`, ya hay ${n}`,
 }};
 const W=WORDS[LANG];
 
@@ -315,9 +388,9 @@ function overlapLine(cells,len,mode){
 const meets=(d,m,len)=>EX.filter(e=>e.days.includes(d)&&m<e.start+e.len&&e.start<m+len);
 function clashLine(cells,len){
   const hit=new Map();
-  cells.forEach(([d,m])=>meets(d,m,len).forEach(e=>{const k=m+'|'+exName(e);hit.set(k,[...(hit.get(k)||[]),d]);}));
+  cells.forEach(([d,m])=>meets(d,m,len).forEach(e=>{const k=m+'|'+exName(e)+'|'+e.start;hit.set(k,[...(hit.get(k)||[]),d]);}));
   if(!hit.size)return '';
-  const items=[...hit].sort((a,b)=>parseInt(a[0])-parseInt(b[0])).map(([k,ds])=>{const [m,n]=k.split('|');return `${tt(+m)} (${n}, ${daysWords(ds)})`;});
+  const items=[...hit].sort((a,b)=>parseInt(a[0])-parseInt(b[0])).map(([k,ds])=>{const [m,n,st]=k.split('|');return `${tt(+m)} (${n} ${tt(+st)}, ${daysWords(ds)})`;});
   return W.clash(items.length>3?items.slice(0,3).join(', ')+' '+W.more(items.length-3):items.join(', '));
 }
 const notesOf=(cells,len,mode)=>[...overlapLine(cells,len,mode),clashLine(cells,len)].filter(Boolean);
@@ -339,12 +412,14 @@ function drawFrame(){
   const href=l=>{const u=new URL(location.href);if(l==='es')u.searchParams.set('lang','es');else u.searchParams.delete('lang');return u.pathname+u.search;};
   $('#mock').innerHTML=`<b>${W.mock}</b><div class="r">${W.lang} <a href="${href('en')}" aria-current="${LANG==='en'}">English</a><a href="${href('es')}" aria-current="${LANG==='es'}">Español</a></div><div class="r"><button type="button" id="m-reset">${W.reset}</button></div>`;
   $('#m-reset').onclick=()=>{F=freshForm();drawFrame();};
+  $('#vbar').innerHTML=`<b>${W.version}</b><span class="vs" role="group" aria-label="${W.version}">${['grid','chips'].map(v=>`<button type="button" data-v="${v}" aria-pressed="${VERSION===v}">${v==='grid'?'Grid':'Chips'}</button>`).join('')}</span>`;
+  $('#vbar').querySelectorAll('button').forEach(b=>b.onclick=()=>{VERSION=b.dataset.v;const u=new URL(location.href);u.searchParams.set('v',VERSION);history.replaceState(null,'',u);drawFrame();});
   drawTimes();
 }
 function drawTimes(){
   const n=F.cells.length;
   $('#f-times').innerHTML=n
-    ?`<p class="tsum">${esc(summary(F.cells))}</p>${notesOf(F.cells,F.len,F.saved.mode).map(t=>`<p class="note">${esc(t)}</p>`).join('')}<button type="button" class="lnk" id="f-pick" aria-haspopup="dialog">${W.change}</button>`
+    ?`<p class="tsum">${esc(summary(F.cells))}</p>${notesOf(F.cells,F.len,F.saved?F.saved.mode:'diff').map(t=>`<p class="note">${esc(t)}</p>`).join('')}<button type="button" class="lnk" id="f-pick" aria-haspopup="dialog">${W.change}</button>`
     :`<p class="none">${W.noTimes}</p><button type="button" class="lnk" id="f-pick" aria-haspopup="dialog">${W.pickWeek}</button>`;
   $('#f-pick').onclick=e=>openPicker(e.currentTarget);
   const c=$('#f-create');c.textContent=n?W.create(n):W.createNone;c.disabled=!n;
@@ -353,8 +428,9 @@ function drawTimes(){
 
 /* ---------- the picker ---------- */
 function openPicker(from){
-  opener=from;hideToast();
-  P=F.saved?clone(F.saved):freshPicker();P.pop=null;
+  if(VERSION==='grid')return openGrid(from);
+  opener=from;hideToast();G=null;
+  P=F.saved?clone(F.saved):F.cells.length?chipsFrom(F.cells):freshPicker();P.pop=null;
   const all=[...P.same.times,...P.diff.flat()];
   P.from=Math.min(FIRST_HOUR,...all.map(m=>Math.floor(m/60)));
   P.to=Math.max(LAST_HOUR,...all.map(m=>Math.floor(m/60)));
@@ -367,12 +443,20 @@ function openPicker(from){
   scrollToHour(Math.floor(first/60),10);
   $('#pk [data-k="t:'+P.mode+'"]').focus({preventScroll:true});
 }
+/* picks made in the Grid open in Chips as one set when every day matches, else day by day */
+function chipsFrom(cells){
+  const p=freshPicker();cells.forEach(([d,m])=>{if(!p.diff[d].includes(m))p.diff[d].push(m);});p.diff=p.diff.map(sorted);
+  const withT=[0,1,2,3,4,5,6].filter(d=>p.diff[d].length);
+  if(withT.every(d=>sameSet(p.diff[d],p.diff[withT[0]]))){p.mode='same';p.same={times:[...p.diff[withT[0]]],days:withT};}
+  else{p.mode='diff';p.day=withT[0];}
+  return p;
+}
 function scrollToHour(h,peek){
   const sc=$('#pk .sc'),row=sc&&sc.querySelector(`[data-h="${h}"]`);
   if(row)sc.scrollTop=Math.max(0,row.offsetTop-peek);
 }
 function closePicker(){
-  P=null;$('#pk').hidden=true;$('#scrim').hidden=true;$('#pk').innerHTML='';document.body.classList.remove('lock');hideToast();
+  P=null;G=null;gDrag=null;$('#pk').hidden=true;$('#scrim').hidden=true;$('#pk').innerHTML='';document.body.classList.remove('lock');hideToast();
   const f=$('#f-pick');(f||opener)&&(f||opener).focus();
 }
 function tryClose(){
@@ -459,6 +543,7 @@ function toSame(){
 }
 
 $('#pk').addEventListener('click',e=>{
+  if(G)return gridClick(e);
   const b=e.target.closest('[data-do]');if(!b||!P)return;
   const act=b.dataset.do,d=+b.dataset.d,m=+b.dataset.m;
   if(act==='pop-scrim'){if(e.target===b){closePop();drawPicker();}return;}
@@ -501,14 +586,16 @@ $('#pk').addEventListener('click',e=>{
   }
   drawPicker();
 });
-$('#scrim').onclick=()=>P&&!P.pop&&tryClose();
+$('#scrim').onclick=()=>{if(G){if(!G.pop)gTryClose();}else if(P&&!P.pop)tryClose();};
 
 /* keyboard: Escape steps back one layer; Tab stays inside the picker, or inside its question */
 document.addEventListener('keydown',e=>{
-  if(!P)return;
-  if(e.key==='Escape'){e.preventDefault();if(P.pop){closePop();drawPicker();}else tryClose();return;}
+  if(G&&gridKey(e))return;
+  if(!P&&!G)return;
+  if(P){
+  if(e.key==='Escape'){e.preventDefault();if(P.pop){closePop();drawPicker();}else tryClose();return;}}
   if(e.key!=='Tab')return;
-  const box=P.pop?$('#pk .pop'):$('#pk');
+  const box=(P||G).pop?$('#pk .pop'):$('#pk');
   const f=[...box.querySelectorAll('button,[href],input,select')].filter(x=>!x.disabled&&x.tabIndex>=0&&x.offsetParent!==null&&x.getAttribute('aria-hidden')!=='true');
   if(!f.length)return;
   const i=f.indexOf(document.activeElement);
@@ -516,16 +603,293 @@ document.addEventListener('keydown',e=>{
   else if(!e.shiftKey&&(i===-1||i===f.length-1)){e.preventDefault();f[0].focus();}
 });
 
-/* ---------- the toast: above the picker's foot while it is open ---------- */
+
+/* ================= the Grid version ================= */
+const HOUR=44;
+let G=null,gsnap='',gDrag=null,gSuppress=false;
+const pad=n=>String(n).padStart(2,'0');
+const narrowNow=()=>matchMedia('(max-width:599px)').matches;
+/* a phone opens on Week when seven columns fit at 44px or more beside the 56px gutter */
+const weekFits=()=>(innerWidth-8-56)/7>=44;
+const gView=()=>narrowNow()?G.view:'week';
+const gCells=()=>G.days.flatMap((ts,d)=>ts.map(m=>[d,m]));
+const gKey=()=>JSON.stringify(G.days);
+let hintSeen=false;try{hintSeen=localStorage.getItem('zl-wp-drag-hint')==='1';}catch(e){}
+function seeHint(){hintSeen=true;try{localStorage.setItem('zl-wp-drag-hint','1');}catch(e){}}
+
+function openGrid(from){
+  opener=from;hideToast();P=null;
+  const days=[[],[],[],[],[],[],[]];F.cells.forEach(([d,m])=>{if(!days[d].includes(m))days[d].push(m);});
+  const all=F.cells.map(c=>c[1]),firstDay=days.findIndex(t=>t.length);
+  G={days:days.map(sorted),view:weekFits()?'week':'day',day:firstDay>=0?firstDay:0,
+     from:Math.min(FIRST_HOUR,...all.map(m=>Math.floor(m/60))),to:Math.max(LAST_HOUR,...all.map(endHour)),menu:null,pop:null};
+  gsnap=gKey();
+  $('#pk').hidden=false;$('#scrim').hidden=false;document.body.classList.add('lock');fit();
+  drawGrid();
+  gScrollTo(Math.min(...EX.map(e=>e.start),...all));
+  const x=$('#pk [data-k="x"]');x&&x.focus({preventScroll:true});
+}
+function gScrollTo(m){
+  const sc=$('#pk .sc'),gb=$('#pk .gb'),head=$('#pk .gh');if(!sc||!gb)return;
+  sc.scrollTop=Math.max(0,gb.offsetTop+(Math.floor(m/60)-G.from)*HOUR-(head?head.offsetHeight:0)-14);
+}
+function gTryClose(){if(gKey()!==gsnap){G.menu=null;G.pop={kind:'leave',from:'x'};drawGrid();}else closePicker();}
+const endHour=m=>Math.min(23,Math.ceil((m+F.len)/60)-1);
+function gExtend(ms){ms.forEach(m=>{const h=Math.floor(m/60);if(h<G.from)G.from=h;if(endHour(m)>G.to)G.to=endHour(m);});}
+/* a pick tints orange when it overlaps another pick or a class already there; never a block */
+const gWarn=(d,m)=>G.days[d].some(x=>x!==m&&Math.abs(x-m)<F.len)||meets(d,m,F.len).length>0;
+/* picks that overlap sit side by side, so none hides another */
+function lanesOfDay(ts){
+  const out=[];let cl=[],ends=[];
+  const close=()=>{cl.forEach(o=>o.lanes=ends.length);out.push(...cl);cl=[];ends=[];};
+  for(const m of sorted(ts)){
+    if(cl.length&&m>=Math.max(...ends))close();
+    let lane=ends.findIndex(e=>e<=m);if(lane<0){lane=ends.length;ends.push(m+F.len);}else ends[lane]=m+F.len;
+    cl.push({m,lane});
+  }
+  close();return out;
+}
+function gCol(d,wide,colW){
+  const rows=G.to-G.from+1,y=m=>(m/60-G.from)*HOUR;let h='';
+  for(let i=0;i<rows;i++){
+    const hr=G.from+i,here=EX.filter(e=>e.days.includes(d)&&e.start<(hr+1)*60&&hr*60<e.start+e.len).map(exName);
+    const on=G.menu&&G.menu.d===d&&G.menu.h===hr&&G.menu.kind!=='blk';
+    const stop=G.kc&&G.kc.d===d&&G.kc.h===hr;
+    h+=`<button type="button" class="gcell${on?' on':''}" data-do="cell" data-d="${d}" data-h="${hr}" data-k="g:${d}:${hr}" tabindex="${stop?0:-1}" style="top:${i*HOUR}px" aria-label="${esc(W.long[d]+' '+hourLabel(hr)+(here.length?W.hereEx(here.join(', ')):''))}"></button>`;
+  }
+  EX.filter(e=>e.days.includes(d)).forEach(e=>{const st=`top:${y(e.start)+1}px;height:${e.len/60*HOUR-2}px`;h+=`<div class="gx" aria-hidden="true" style="${st}"><span>${esc(exName(e))}</span></div>`;if(G.days[d].some(m=>meets(d,m,F.len).includes(e)))h+=`<div class="gxo" aria-hidden="true" style="${st}"></div>`;});
+  lanesOfDay(G.days[d]).forEach(o=>{
+    const warn=gWarn(d,o.m),sel=G.menu&&G.menu.d===d&&G.menu.m===o.m;
+    h+=`<button type="button" class="blk${warn?' warn':''}${sel?' sel':''}" data-do="blk" data-d="${d}" data-m="${o.m}" data-k="b:${d}:${o.m}" style="top:${y(o.m)+1}px;height:${F.len/60*HOUR-2}px;left:calc(2px + (100% - 4px) * ${o.lane} / ${o.lanes});width:calc((100% - 4px) / ${o.lanes} - ${o.lanes>1?2:0}px)" aria-label="${esc(W.long[d]+' '+tt(o.m)+(warn?', '+W.overlapsW:''))}"><span>${(colW-4)/o.lanes-2>=38?(wide&&o.lanes===1?tt(o.m):bare(o.m)):':'+pad(o.m%60)}</span></button>`;
+  });
+  return `<div class="gcol" data-col="${d}">${h}</div>`;
+}
+function repTimes(g){const start=g.h!=null?g.h*60+g.q:g.m;return Array.from({length:g.n},(_,i)=>start+i*F.len).filter(m=>m<1440);}
+function gMenu(){
+  const g=G.menu;if(!g)return '';
+  const X=`<button type="button" class="x" data-do="gm-x" data-k="gm-x" aria-label="${W.close}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+  const anchor=g.h!=null?`g:${g.d}:${g.h}`:`b:${g.d}:${g.m}`;
+  let h='';
+  if(g.kind==='cell'){
+    h=`<div class="gp-h"><b id="gp-t">${W.days[g.d]} ${hourLabel(g.h)}</b>${X}</div>`+
+      `<div class="gp-m" role="group" aria-labelledby="gp-t">${QUARTERS.map(q=>{const m=g.h*60+q;return `<button type="button" data-do="gmin" data-m="${m}" data-k="gmin:${m}" aria-pressed="${G.days[g.d].includes(m)}" aria-label="${tt(m)}">:${pad(q)}</button>`;}).join('')}</div>`+
+      `<button type="button" class="gp-w" data-do="grep" data-k="grep">${W.every(F.len)}</button>`;
+  }else if(g.kind==='blk'){
+    h=`<div class="gp-h"><b id="gp-t">${W.days[g.d]} ${tt(g.m)}</b>${X}</div>`+
+      `<div class="gp-r"><button type="button" data-do="gnudge" data-v="-15" data-k="gn-" aria-label="${W.earlier15}" ${g.m-15<0||G.days[g.d].includes(g.m-15)?'disabled':''}>−15</button><button type="button" data-do="gnudge" data-v="15" data-k="gn+" aria-label="${W.later15}" ${g.m+15>1425||G.days[g.d].includes(g.m+15)?'disabled':''}>+15</button><button type="button" data-do="gremove" data-k="grm">${W.remove}</button></div>`+
+      `<button type="button" class="gp-w" data-do="gon" data-k="gon">${W.repeatOn}</button><button type="button" class="gp-w" data-do="grep" data-k="grep">${W.every(F.len)}</button><button type="button" class="gp-w" data-do="gmore" data-k="gmore">${W.another}</button>`;
+  }else if(g.kind==='on'){
+    h=`<div class="gp-h"><b id="gp-t">${W.repeatTitle(tt(g.m))}</b>${X}</div>`+
+      `<div class="gp-days" role="group" aria-labelledby="gp-t">${W.letters.map((l,d)=>`<button type="button" data-do="gontog" data-d="${d}" data-k="gon:${d}" aria-pressed="${G.days[d].includes(g.m)}" aria-label="${W.long[d]}" ${d===g.d?'disabled':''}>${l}</button>`).join('')}</div>`+
+      `<button type="button" class="btn pri gp-done" data-do="gm-x">${W.done}</button>`;
+  }else if(g.kind==='rep'){
+    const ts=repTimes(g),fresh=ts.filter(m=>!G.days[g.d].includes(m));
+    h=`<div class="gp-h"><b id="gp-t">${W.everyT(F.len)}</b>${X}</div>`+
+      (g.h!=null?`<div class="gp-l">${W.startAt}</div><div class="gp-m" role="group">${QUARTERS.map(q=>`<button type="button" data-do="grq" data-v="${q}" data-k="grq:${q}" aria-pressed="${g.q===q}" aria-label="${tt(g.h*60+q)}">:${pad(q)}</button>`).join('')}</div>`:'')+
+      `<div class="stp"><span>${W.howMany}</span><button type="button" data-do="grn" data-v="-1" data-k="grn-" aria-label="${W.fewer}" ${g.n<=2?'disabled':''}>−</button><b aria-live="polite">${g.n}</b><button type="button" data-do="grn" data-v="1" data-k="grn+" aria-label="${W.moreOne}" ${ts.length<g.n||g.n>=12?'disabled':''}>+</button></div>`+
+      `<p class="gp-p">${esc(W.days[g.d]+': '+timesWords(ts))}</p><button type="button" class="btn pri gp-done" data-do="grgo" data-k="grgo" ${fresh.length?'':'disabled'}>${W.addN(fresh.length)}</button>`;
+  }
+  return `<div class="gpop" role="dialog" aria-labelledby="gp-t" data-anchor="${anchor}">${h}</div>`;
+}
+function gPop(){
+  const p=G.pop;if(!p)return '';let h='';
+  if(p.kind==='copy'){
+    const n=p.to.length;
+    h=`<h3 id="pop-t">${esc(W.copyTitle(p.src))}</h3><p>${esc(W.copyLine(p.src,timesWords(G.days[p.src])))}</p>`+
+      `<div class="cdays" role="group" aria-labelledby="pop-t">${W.days.map((nm,d)=>d===p.src
+        ?`<button type="button" class="src" disabled>${nm}<small>${W.copyFrom}</small></button>`
+        :`<button type="button" data-do="ctog" data-d="${d}" aria-pressed="${p.to.includes(d)}" aria-label="${W.long[d]}" ${d===(p.src===0?1:0)?'data-first':''}>${nm}</button>`).join('')}</div>`+
+      `<div class="acts2"><button type="button" class="btn" data-do="pop-x">${W.cancel}</button><button type="button" class="btn pri" data-do="cgo" ${n?'':'disabled'}>${W.copyGo(n)}</button></div>`;
+  }else{
+    h=`<h3 id="pop-t">${W.leaveTitle}</h3><p>${W.leaveLine(F.cells.length>0)}</p>`+
+      `<div class="acts2"><button type="button" class="btn" data-do="leave">${W.leave}</button><button type="button" class="btn pri" data-do="pop-x" data-first>${W.keep}</button></div>`;
+  }
+  return `<div class="pop-s" data-do="pop-scrim"><div class="pop" role="alertdialog" aria-modal="true" aria-labelledby="pop-t">${h}</div></div>`;
+}
+function drawGrid(){
+  const pk=$('#pk'),old=pk.querySelector('.sc'),top=old?old.scrollTop:0;
+  const fk=document.activeElement&&pk.contains(document.activeElement)?document.activeElement.dataset.k:null;
+  const narrow=narrowNow(),view=gView(),week=view==='week',cols=week?[0,1,2,3,4,5,6]:[G.day],cells=gCells();
+  const rows=G.to-G.from+1,colW=((narrow?innerWidth-8:600-40)-56)/cols.length;
+  if(!G.kc||!cols.includes(G.kc.d)||G.kc.h<G.from||G.kc.h>G.to)G.kc={d:cols[0],h:Math.max(G.from,Math.min(G.to,8))};
+  let gut='';for(let i=0;i<rows;i++)gut+=`<span style="top:${i*HOUR+5}px">${hourLabel(G.from+i)}</span>`;
+  const head=week?`<div class="gh" style="--n:7" aria-hidden="true"><span></span>${cols.map(d=>{const c=G.days[d].length;return `<div class="ghd">${W.days[d]}<i class="${c?'':'z'}">${c}</i></div>`;}).join('')}</div>`:'';
+  const strip=week?'':`<div class="strip" role="group" aria-label="${W.dayStrip}">${W.days.map((n,d)=>{const c=G.days[d].length;return `<button type="button" class="dc" data-do="gday" data-d="${d}" data-k="c:${d}" aria-pressed="${d===G.day}" aria-label="${esc(W.long[d]+', '+c)}">${n}<i class="${c?'':'z'}">${c}</i></button>`;}).join('')}</div>`;
+  const viewSeg=narrow?`<div class="seg" role="group" aria-label="${W.viewL}"><button type="button" data-do="view" data-v="week" data-k="v:week" aria-pressed="${week}">${W.week}</button><button type="button" data-do="view" data-v="day" data-k="v:day" aria-pressed="${!week}">${W.oneDay}</button></div>`:'';
+  const notes=notesOf(cells,F.len,'diff');
+  const hint=week&&cells.length&&!hintSeen?`<div class="ghint"><span>${W.hint}</span><button type="button" data-do="hint-x" data-k="hint-x">${W.gotIt}</button></div>`:'';
+  const copy=week?'':`<button type="button" class="lnk copy" data-do="gcopy" data-k="gcopy" aria-hidden="${!G.days[G.day].length}" ${G.days[G.day].length?'':'tabindex="-1"'}>${W.copyLink(G.day)}</button>`;
+  const any=week?cells.length:G.days[G.day].length;
+  pk.innerHTML=
+    `<div class="pk-h"><div class="pk-t"><h2 id="pk-title">${W.title}</h2><p>${esc(W.types[F.type])} · ${W.min(F.len)}</p></div><button type="button" class="x" data-do="close" data-k="x" aria-label="${W.close}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>${viewSeg}</div>`+
+    `<div class="pk-b">${strip}<div class="sc gsc">${head}`+
+      (G.from>0?`<button type="button" class="more" data-do="earlier" data-k="earlier"><span aria-hidden="true">↑</span> ${W.earlier}</button>`:'')+
+      `<div class="gb" style="--n:${cols.length};--rows:${rows}"><div class="gut" aria-hidden="true">${gut}</div>${cols.map(d=>gCol(d,!week,colW)).join('')}${gMenu()}</div>`+
+      (G.to<23?`<button type="button" class="more" data-do="later" data-k="later">${W.later} <span aria-hidden="true">↓</span></button>`:'')+
+    `</div>${copy}${hint}${notes.length?`<div class="notes">${notes.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:''}</div>`+
+    `<div class="pk-f">${cells.length?`<p class="pk-sum" aria-live="polite">${esc(summary(cells))}</p>`:`<p class="pk-sum blank" aria-live="polite">${W.none}</p>`}`+
+    `<button type="button" class="btn" data-do="clear" data-k="clear" ${any?'':'disabled'}>${week?W.clear:W.clearDay(G.day)}</button><button type="button" class="btn pri done" data-do="done" data-k="done" ${cells.length||F.cells.length?'':'disabled'}>${W.done}</button></div>`+
+    gPop();
+  pk.querySelector('.sc').scrollTop=top;
+  placeMenu();
+  if(G.pop){const f=pk.querySelector('.pop [data-first]')||pk.querySelector('.pop button:not([disabled])');f&&f.focus({preventScroll:true});}
+  else if(G.menuNew&&G.menu){G.menuNew=false;const f=pk.querySelector('.gpop button:not(.x):not([disabled])');f&&f.focus({preventScroll:true});}
+  else if(wantFocus){const el=pk.querySelector(`[data-k="${CSS.escape(wantFocus)}"]`);wantFocus=null;el&&el.focus({preventScroll:true});}
+  else if(fk){const el=pk.querySelector(`[data-k="${CSS.escape(fk)}"]`);el&&el.focus({preventScroll:true});}
+}
+/* the popover sits over its cell: below it, else above, and the rows scroll to show it whole */
+function placeMenu(){
+  const pop=$('#pk .gpop');if(!pop)return;
+  const gb=$('#pk .gb'),sc=$('#pk .sc'),head=$('#pk .gh'),a=$(`#pk [data-k="${CSS.escape(pop.dataset.anchor)}"]`);
+  if(!a){G.menu=null;pop.remove();return;}
+  const ar=a.getBoundingClientRect(),gr=gb.getBoundingClientRect(),sr=sc.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+  const visTop=sr.top+(head?head.offsetHeight:0),visBot=sr.bottom;
+  const left=Math.max(4,Math.min(ar.left-gr.left+ar.width/2-pw/2,gr.width-pw-4));
+  const aTop=Math.max(ar.top,visTop),aBot=Math.min(ar.bottom,visBot);
+  let top=aBot+4;
+  if(top+ph>visBot&&aTop-4-ph>=visTop)top=aTop-4-ph;
+  pop.style.left=left+'px';pop.style.top=(top-gr.top)+'px';
+  const r=pop.getBoundingClientRect();
+  if(r.bottom>visBot)sc.scrollTop+=r.bottom-visBot+8;
+  else if(r.top<visTop)sc.scrollTop-=visTop-r.top+8;
+}
+function gridClick(e){
+  if(gSuppress){gSuppress=false;return;}
+  const b=e.target.closest('[data-do]');
+  if(!b){if(G.menu&&!e.target.closest('.gpop')){G.menu=null;drawGrid();}return;}
+  const act=b.dataset.do,d=+b.dataset.d,m=+b.dataset.m,v=+b.dataset.v;
+  if(act==='pop-scrim'){if(e.target===b){wantFocus=G.pop.from;G.pop=null;drawGrid();}return;}
+  if(b.disabled)return;
+  hideToast();
+  const undo=before=>({label:W.undo,fn:()=>{if(!G)return;G.days=before;drawGrid();}});
+  const g=G.menu;
+  switch(act){
+    case 'close':return gTryClose();
+    case 'view':G.view=b.dataset.v;G.menu=null;break;
+    case 'gday':G.day=d;G.menu=null;break;
+    case 'cell':{const h=+b.dataset.h;G.kc={d,h};G.menu=g&&g.kind==='cell'&&g.d===d&&g.h===h?null:{kind:'cell',d,h};G.menuNew=!!G.menu;break;}
+    case 'gmin':{
+      // one tap, one class: the popover closes so the next cell is free to tap
+      const on=!G.days[g.d].includes(m);G.days[g.d]=toggled(G.days[g.d],m);G.lastQ=m%60;if(on)gExtend([m]);
+      G.menu=null;wantFocus=on?`b:${g.d}:${m}`:`g:${g.d}:${g.h}`;break;
+    }
+    case 'grep':{
+      if(g.kind==='cell'){const mine=G.days[g.d].filter(x=>Math.floor(x/60)===g.h);G.menu={kind:'rep',d:g.d,h:g.h,q:mine.length?mine[mine.length-1]%60:(G.lastQ??0),n:3};}
+      else G.menu={kind:'rep',d:g.d,m:g.m,n:3};
+      G.menuNew=true;break;
+    }
+    case 'grq':g.q=v;break;
+    case 'grn':g.n=Math.max(2,Math.min(12,g.n+v));break;
+    case 'grgo':{
+      const before=clone(G.days),ts=repTimes(g),fresh=ts.filter(x=>!G.days[g.d].includes(x));G.days[g.d]=sorted([...new Set([...G.days[g.d],...ts])]);gExtend(ts);G.menu=null;wantFocus=`b:${g.d}:${ts[0]}`;drawGrid();
+      // the last new class shows above the toast
+      const last=$(`#pk [data-k="b:${g.d}:${ts[ts.length-1]}"]`),sc=$('#pk .sc');
+      if(last){const lb=last.getBoundingClientRect().bottom,sb=sc.getBoundingClientRect().bottom-64;if(lb>sb)sc.scrollTop+=lb-sb;}
+      return toast(W.added(fresh.length),undo(before));
+    }
+    case 'blk':{
+      // a block reaches into the next hour; a tap there below its label is a tap on that hour's cell
+      const col=b.closest('.gcol'),hr=G.from+Math.floor((e.clientY-col.getBoundingClientRect().top)/HOUR),own=Math.floor(m/60);
+      if(e.detail>0&&hr!==own&&e.clientY-b.getBoundingClientRect().top>22&&hr>=G.from&&hr<=G.to){G.kc={d,h:hr};G.menu={kind:'cell',d,h:hr};G.menuNew=true;break;}
+      G.menu=g&&g.kind!=='cell'&&g.d===d&&g.m===m?null:{kind:'blk',d,m};G.menuNew=!!G.menu;break;
+    }
+    case 'gnudge':{const n=g.m+v;if(n<0||n>1425||G.days[g.d].includes(n))return;G.days[g.d]=sorted(G.days[g.d].filter(x=>x!==g.m).concat(n));g.m=n;gExtend([n]);wantFocus=act==='gnudge'?(v<0?'gn-':'gn+'):null;break;}
+    case 'gremove':{const before=clone(G.days);G.days[g.d]=G.days[g.d].filter(x=>x!==g.m);G.menu=null;wantFocus=`g:${g.d}:${Math.floor(g.m/60)}`;drawGrid();return toast(W.removed(W.days[g.d]+' '+tt(g.m)),undo(before));}
+    case 'gon':G.menu={kind:'on',d:g.d,m:g.m};G.menuNew=true;break;
+    case 'gontog':{const before=clone(G.days),off=G.days[d].includes(g.m);G.days[d]=toggled(G.days[d],g.m);if(!off)gExtend([g.m]);wantFocus='gon:'+d;drawGrid();if(off)toast(W.removed(W.days[d]+' '+tt(g.m)),undo(before));return;}
+    case 'gmore':G.menu={kind:'cell',d:g.d,h:Math.floor(g.m/60)};G.menuNew=true;break;
+    case 'gm-x':wantFocus=g.h!=null?`g:${g.d}:${g.h}`:`b:${g.d}:${g.m}`;G.menu=null;break;
+    case 'earlier':{const was=G.from;G.from=0;G.menu=null;drawGrid();const sc=$('#pk .sc');sc.scrollTop+= (was-G.from)*HOUR-26;return;}
+    case 'later':G.to=23;G.menu=null;break;
+    case 'gcopy':if(!G.days[G.day].length)return;G.menu=null;G.pop={kind:'copy',src:G.day,to:[],from:'gcopy'};break;
+    case 'ctog':G.pop.to=toggled(G.pop.to,d);break;
+    case 'cgo':{const p=G.pop,before=clone(G.days);p.to.forEach(t=>G.days[t]=[...G.days[p.src]]);wantFocus=p.from;G.pop=null;drawGrid();return toast(W.copied(daysWords(p.to)),undo(before));}
+    case 'pop-x':wantFocus=G.pop.from;G.pop=null;break;
+    case 'leave':return closePicker();
+    case 'hint-x':seeHint();break;
+    case 'clear':{
+      const before=clone(G.days),week=gView()==='week';
+      if(week)G.days=[[],[],[],[],[],[],[]];else G.days[G.day]=[];G.menu=null;drawGrid();
+      return toast(week?W.cleared:W.clearedDay(G.day),undo(before));
+    }
+    case 'done':{F.cells=gCells();F.saved=null;closePicker();drawTimes();$('#f-pick').focus();return;}
+  }
+  drawGrid();
+}
+function gridKey(e){
+  const c=e.target.closest&&e.target.closest('.gcell');
+  if(c&&/^Arrow/.test(e.key)){
+    e.preventDefault();
+    const cols=[...$('#pk').querySelectorAll('.gcol')].map(x=>+x.dataset.col);
+    let i=cols.indexOf(+c.dataset.d),h=+c.dataset.h;
+    if(e.key==='ArrowLeft')i=Math.max(0,i-1);if(e.key==='ArrowRight')i=Math.min(cols.length-1,i+1);
+    if(e.key==='ArrowUp')h=Math.max(G.from,h-1);if(e.key==='ArrowDown')h=Math.min(G.to,h+1);
+    const n=$(`#pk [data-k="g:${cols[i]}:${h}"]`);if(n){c.tabIndex=-1;n.tabIndex=0;n.focus();G.kc={d:cols[i],h};}
+    return true;
+  }
+  if(e.key!=='Escape')return false;
+  e.preventDefault();
+  if(G.pop){wantFocus=G.pop.from;G.pop=null;drawGrid();}
+  else if(G.menu){const g=G.menu;wantFocus=g.h!=null?`g:${g.d}:${g.h}`:`b:${g.d}:${g.m}`;G.menu=null;drawGrid();}
+  else gTryClose();
+  return true;
+}
+/* drag: press and hold a block, then move sideways; it copies onto every day passed. Mouse and touch, by pointer events */
+const pkEl=$('#pk');
+pkEl.addEventListener('pointerdown',e=>{
+  if(!G||G.pop||(e.pointerType==='mouse'&&e.button!==0))return;
+  const blk=e.target.closest('.blk');if(!blk||gView()!=='week')return;
+  const d=+blk.dataset.d,m=+blk.dataset.m;
+  gDrag={id:e.pointerId,d,m,x:e.clientX,y:e.clientY,armed:false,blk,passed:new Set([d]),ghosts:[]};
+  gDrag.timer=setTimeout(()=>{
+    if(!gDrag)return;gDrag.armed=true;blk.classList.add('lifted');hideToast();
+    const pop=$('#pk .gpop');if(pop){pop.remove();G.menu=null;}
+    try{$('#pk .gb').setPointerCapture(gDrag.id);}catch(err){}
+    if(navigator.vibrate)try{navigator.vibrate(12);}catch(err){}
+  },380);
+});
+pkEl.addEventListener('pointermove',e=>{
+  if(!gDrag||e.pointerId!==gDrag.id)return;
+  if(!gDrag.armed){if(Math.hypot(e.clientX-gDrag.x,e.clientY-gDrag.y)>8){clearTimeout(gDrag.timer);gDrag=null;}return;}
+  e.preventDefault();
+  const cols=[...pkEl.querySelectorAll('.gcol')];
+  const col=cols.find(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.right;});if(!col)return;
+  const d2=+col.dataset.col,lo=Math.min(gDrag.d,d2),hi=Math.max(gDrag.d,d2);
+  for(let d=lo;d<=hi;d++){
+    if(gDrag.passed.has(d))continue;gDrag.passed.add(d);
+    if(G.days[d].includes(gDrag.m))continue;
+    const ghost=gDrag.blk.cloneNode(true);ghost.classList.remove('lifted','sel');ghost.classList.add('ghost');ghost.removeAttribute('data-do');ghost.removeAttribute('data-k');
+    ghost.style.left='2px';ghost.style.width='calc(100% - 4px)';cols[d].appendChild(ghost);gDrag.ghosts.push(ghost);
+  }
+});
+function gDragEnd(e,cancel){
+  if(!gDrag||e.pointerId!==gDrag.id)return;
+  clearTimeout(gDrag.timer);const g=gDrag;gDrag=null;
+  if(!g.armed)return;
+  gSuppress=true;setTimeout(()=>{gSuppress=false;},60);
+  g.ghosts.forEach(x=>x.remove());g.blk.classList.remove('lifted');
+  if(cancel)return;
+  const added=[...g.passed].filter(d=>d!==g.d&&!G.days[d].includes(g.m));
+  if(!added.length)return;
+  const before=clone(G.days);added.forEach(d=>G.days[d]=sorted([...G.days[d],g.m]));seeHint();drawGrid();
+  toast(W.copiedT(tt(g.m),daysWords(added)),{label:W.undo,fn:()=>{if(!G)return;G.days=before;drawGrid();}});
+}
+pkEl.addEventListener('pointerup',e=>gDragEnd(e,false));
+pkEl.addEventListener('pointercancel',e=>gDragEnd(e,true));
+pkEl.addEventListener('contextmenu',e=>{if(e.target.closest('.blk'))e.preventDefault();});
+addEventListener('resize',()=>{if(G&&!gDrag)drawGrid();});
+
+/* ---------- the toast: at the top of the rows while the picker is open ---------- */
 let tmr;
 function toast(text,action){
   const el=$('#toast');
   el.innerHTML=`<span>${esc(text)}</span>`+(action?`<button type="button">${esc(action.label)}</button>`:'');
   if(action)el.querySelector('button').onclick=()=>{action.fn();hideToast();};
-  const sc=P&&$('#pk .sc');
-  el.style.bottom=sc?(innerHeight-sc.getBoundingClientRect().top-8)+'px':'';
-  el.style.transform=sc?'translate(-50%,100%)':'';
-  el.style.maxWidth=P?Math.min(innerWidth-32,$('#pk').getBoundingClientRect().width-24)+'px':'';
+  const sc=(P||G)&&$('#pk .sc');
+  // Chips: at the top of the rows, clear of the warnings. Grid: at the foot of the rows, clear of the day names.
+  el.style.bottom=sc?(G?innerHeight-sc.getBoundingClientRect().bottom+10:innerHeight-sc.getBoundingClientRect().top-8)+'px':'';
+  el.style.transform=sc&&!G?'translate(-50%,100%)':'';
+  el.style.maxWidth=(P||G)?Math.min(innerWidth-32,$('#pk').getBoundingClientRect().width-24)+'px':'';
   el.hidden=false;clearTimeout(tmr);tmr=setTimeout(hideToast,action?5000:3200);
 }
 function hideToast(){$('#toast').hidden=true;}
