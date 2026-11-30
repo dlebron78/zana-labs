@@ -374,18 +374,22 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;background:var
 .hd-h{position:absolute;left:10px;font-size:11px;font-weight:600;color:var(--text3)}
 .hd-blk{position:absolute;left:52px;right:14px;top:34px;height:56px;border-radius:8px;background:var(--ink);color:#FFF;font-size:12px;font-weight:600;padding:6px 8px;box-sizing:border-box}
 .hd-dot{position:absolute;width:30px;height:30px;border-radius:15px;background:rgba(17,17,17,.25);border:2px solid #FFF}
-.hd-tap .hd-blk{animation:hdTapB 2.4s infinite;transform-origin:top}
-.hd-tap .hd-dot{left:140px;top:44px;animation:hdTapD 2.4s infinite}
+.hd-tap .hd-blk{animation:hdTapB 3.6s infinite;transform-origin:top}
+.hd-tap .hd-dot{left:140px;top:44px;animation:hdTapD 3.6s infinite}
 .hd-move .hd-blk{animation:hdSlide 2.8s infinite}
 .hd-move .hd-dot{left:96px;top:12px;background:rgba(255,255,255,.35)}
-.hd-move .t1{position:absolute;animation:hdT1 2.8s infinite}.hd-move .t2{position:absolute;animation:hdT2 2.8s infinite}
+.hd-pill{position:absolute;right:10px;top:12px;z-index:2;background:var(--ink);color:#FFF;font-size:18px;font-weight:800;line-height:1;padding:8px 10px;border-radius:12px;box-shadow:0 6px 16px rgba(17,17,17,.3);font-variant-numeric:tabular-nums;animation:hdSlide 2.8s infinite}
+.hd-pill .t1,.hd-pill .t2{display:inline-block}
+.hd-pill .t2{position:absolute;left:10px;top:8px}
+.hd-move .t1{animation:hdT1 2.8s infinite}.hd-move .t2{animation:hdT2 2.8s infinite}
+.hd-blk .nm{display:block;font-size:12px;font-weight:600}
 .hd-days{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:0 20px;background:#FFF}
 .hd-chip{height:44px;border:1px solid #DADAD6;border-radius:12px;display:flex;align-items:center;padding:0 14px;font-size:15px;font-weight:600;animation:hdChip 2s infinite}
 .hd-wk{display:flex;gap:6px}
 .hd-wk span{flex:1;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;background:#F0F0ED;color:var(--text3)}
 .hd-wk span.on{background:var(--ink);color:#FFF}
-@keyframes hdTapD{0%,15%{opacity:0;transform:scale(1)}25%{opacity:.9}35%{transform:scale(.7)}45%{transform:scale(1);opacity:.9}70%,100%{opacity:0}}
-@keyframes hdTapB{0%,35%{opacity:0;transform:scaleY(.6)}45%,85%{opacity:1;transform:scaleY(1)}100%{opacity:0}}
+@keyframes hdTapD{0%,8%{opacity:0;transform:scale(1)}12%{opacity:.9}17%{transform:scale(.7)}22%{transform:scale(1);opacity:.9}30%,52%{opacity:0}56%{opacity:.9;transform:scale(1)}61%{transform:scale(.7)}66%{transform:scale(1);opacity:.9}74%,100%{opacity:0}}
+@keyframes hdTapB{0%,17%{opacity:0;transform:scaleY(.6)}24%,61%{opacity:1;transform:scaleY(1)}68%,100%{opacity:0;transform:scaleY(.9)}}
 @keyframes hdSlide{0%,20%{transform:translateY(0)}60%,80%{transform:translateY(56px)}100%{transform:translateY(0)}}
 @keyframes hdT1{0%,30%{opacity:1}40%,85%{opacity:0}100%{opacity:1}}
 @keyframes hdT2{0%,30%{opacity:0}40%,85%{opacity:1}100%{opacity:0}}
@@ -477,8 +481,8 @@ en:{
   lNoDays:'No days',lWhich:'Which days',lBack:'Back',lHint:'Tap a time to add a class, or hold and slide.',
   lHintMouse:'Click a time to add a class, or drag to move it.',
   howLbl:'How it works',howOpen:'How it works',howSkip:'Skip',howNext:'Next',howDone:'Got it',howClose:'Close how-to',howOf:(i,n)=>`${i} of ${n}`,
-  howTouch:[['Add a class','Tap a time to add a class. Tap it again to take it off.'],['Move it','Press and hold, then slide. The time follows your finger.'],['Pick the days','The days button sets which days. Different by day gives each day its own times.']],
-  howMouse:[['Add a class','Click a time to add a class. Click it again to take it off.'],['Move it','Drag a class up or down. The time follows your pointer.'],['Pick the days','The days button sets which days. Different by day gives each day its own times.']],
+  howTouch:[['Add a class','Tap a time to add a class. Tap it again to take it off.'],['Move it','Press and hold, then slide. The time follows your finger.']],
+  howMouse:[['Add a class','Click a time to add a class. Click it again to take it off.'],['Move it','Drag a class up or down. The time follows your pointer.']],
   lOn:(n,d)=>d?`${n} · already on ${d}`:`${n} · already on`,
 },
 es:{
@@ -523,8 +527,8 @@ es:{
   lNoDays:'Ningún día',lWhich:'Qué días',lBack:'Volver',lHint:'Toca una hora para agregar una clase, o mantén y desliza.',
   lHintMouse:'Haz clic en una hora para agregar una clase, o arrástrala para moverla.',
   howLbl:'Cómo funciona',howOpen:'Cómo funciona',howSkip:'Omitir',howNext:'Siguiente',howDone:'Entendido',howClose:'Cerrar la guía',howOf:(i,n)=>`${i} de ${n}`,
-  howTouch:[['Agrega una clase','Toca una hora para agregar una clase. Tócala otra vez para quitarla.'],['Muévela','Mantén presionado y desliza. La hora sigue tu dedo.'],['Elige los días','El botón de días fija qué días. Distinto por día le da a cada día sus propias horas.']],
-  howMouse:[['Agrega una clase','Haz clic en una hora para agregar una clase. Haz clic otra vez para quitarla.'],['Muévela','Arrastra una clase arriba o abajo. La hora sigue tu puntero.'],['Elige los días','El botón de días fija qué días. Distinto por día le da a cada día sus propias horas.']],
+  howTouch:[['Agrega una clase','Toca una hora para agregar una clase. Tócala otra vez para quitarla.'],['Muévela','Mantén presionado y desliza. La hora sigue tu dedo.']],
+  howMouse:[['Agrega una clase','Haz clic en una hora para agregar una clase. Haz clic otra vez para quitarla.'],['Muévela','Arrastra una clase arriba o abajo. La hora sigue tu puntero.']],
   lOn:(n,d)=>d?`${n} · ya está ${d}`:`${n} · ya está`,
 }};
 const W=WORDS[LANG];
@@ -1388,8 +1392,8 @@ const fine=()=>matchMedia('(pointer:fine)').matches;
 const Q_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></svg>';
 function howDemo(i){
   const rows='<div class="hd-row"></div>'.repeat(6)+'<span class="hd-h" style="top:4px">9 am</span><span class="hd-h" style="top:116px">10 am</span>';
-  if(i===0)return `<div class="hd hd-tap" aria-hidden="true">${rows}<div class="hd-blk"></div><div class="hd-dot"></div></div>`;
-  if(i===1)return `<div class="hd hd-move" aria-hidden="true">${rows}<div class="hd-blk"><span class="t1">${tt(555)}</span><span class="t2">${tt(585)}</span><div class="hd-dot"></div></div></div>`;
+  if(i===0)return `<div class="hd hd-tap" aria-hidden="true">${rows}<div class="hd-blk"><span class="nm">${esc(tt(555))}</span></div><div class="hd-dot"></div></div>`;
+  if(i===1)return `<div class="hd hd-move" aria-hidden="true">${rows}<div class="hd-blk"><div class="hd-dot"></div></div><div class="hd-pill"><span class="t1">${esc(tt(555))}</span><span class="t2">${esc(tt(585))}</span></div></div>`;
   return `<div class="hd" aria-hidden="true"><div class="hd-days"><div class="hd-chip">${esc(W.lWeekdays)} ›</div><div class="hd-wk">${ALL7.map(d=>`<span class="${d<5?'on':''}">${esc(W.days[d])}</span>`).join('')}</div></div></div>`;
 }
 function howHtml(){
