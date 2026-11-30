@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:,">
 <title>Pick times</title>
-<meta name="description" content="Prototype of the New class week picker, round 3 (2026-11-29): Day by default, one tall day at a time on a phone and the whole week on larger screens, tap or press, hold and slide on quarter hours. Grid and Chips stay at ?v=grid and ?v=chips. Nothing is saved.">
+<meta name="description" content="Prototype of the New class week picker, round 4 (2026-11-30): Light by default, a tiny top line, the tall day, and one bar under the thumb with a days sheet; Different by day swipes between days on a phone and shows the week on a big screen. Day, Grid and Chips stay at ?v=day, ?v=grid and ?v=chips. Nothing is saved.">
 <!-- Geist is Zana's face. Loaded from Google Fonts here because this is a labs page. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -246,7 +246,7 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;background:var
 .dcol:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
 .dx{position:absolute;left:3px;right:3px;z-index:1;pointer-events:none;border-radius:8px;border:1px dashed #C9C9C5;background:repeating-linear-gradient(135deg,#F7F7F4 0 6px,#F0F0EC 6px 12px);color:#85857F;font-size:12px;font-weight:600;padding:4px 7px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .dblk{position:absolute;z-index:3;border:0;border-radius:8px;background:var(--ink);color:#FFF;text-align:left;padding:7px 28px 0 10px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;line-height:1.2;box-shadow:0 1px 3px rgba(17,17,17,.25);cursor:pointer;overflow:hidden;min-width:0;font-variant-numeric:tabular-nums}
-.dblk:hover{background:#2E2E2C}
+@media (hover:hover){.dblk:hover{background:#2E2E2C}}
 .dblk .t{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden}
 .dblk .s{display:block;margin-top:2px;font-size:12px;font-weight:500;color:#BDBDB8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dblk .xx{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center}
@@ -291,6 +291,63 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;background:var
   .dtop{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
   .dch{height:44px;flex-direction:row;gap:5px;flex-basis:64px}
 }
+/* ---- the Light version (default, round 4): a tiny grey line on top, the tall day, one bar under the thumb.
+   Which days sit behind the days button, in a bottom sheet. Only Different by day on a big screen shows the week. ---- */
+@media (min-width:600px) and (min-height:500px){
+  .pk.lt{width:min(760px,calc(100vw - 32px));height:min(860px,calc(var(--vh) - 32px))}
+  .pk.lt.ltw{width:min(1040px,calc(100vw - 32px))}
+}
+.lt-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:env(safe-area-inset-top,0px) max(4px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));font-size:12px;font-weight:600;color:var(--text3)}
+.lt-top span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-x{flex:none;width:44px;height:36px;border:0;background:none;border-radius:10px;display:grid;place-items:center;color:var(--text2);padding:0}
+.lt-x svg{width:15px;height:15px}
+.lt-x:hover{background:var(--fill)}
+.lt-main{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.sc.lsc{flex:1 1 auto!important;margin:0;padding:0 14px 0 4px;border-top:1px solid var(--rowline);border-bottom:0}
+.lt-day{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:10;font-size:13px;font-weight:800;background:var(--card);padding:3px 10px;border-radius:8px;box-shadow:0 1px 4px rgba(17,17,17,.14);pointer-events:none;white-space:nowrap}
+.lt-bar{flex:none;border-top:1px solid var(--line);padding:8px max(14px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:6px;background:var(--card)}
+.lt-count{margin:0;font-size:12px;font-weight:600;color:var(--text2)}
+.lt-row{display:flex;gap:10px;align-items:center}
+.lt-days{flex:1;min-width:0;height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:15px;font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
+.lt-days span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-days i{font-style:normal;color:var(--text3);font-size:20px;line-height:1;margin-top:-2px}
+.lt-days:hover{border-color:#CFCFCB}
+.lt-row .btn{flex:none;height:44px;border-radius:12px;padding:0 22px;font-size:16px;font-weight:800}
+.lt-dots{display:flex;justify-content:center;margin:-4px 0 -4px}
+.lt-dots button{width:22px;height:20px;border:0;background:none;padding:0;display:grid;place-items:center}
+.lt-dots button::before{content:"";display:block;width:6px;height:6px;border-radius:3px;background:var(--line)}
+.lt-dots button[aria-current=true]::before{width:16px;background:var(--ink)}
+.pk.lt .dx{background:#F4F4F1;border:1px dashed #DADAD6;color:#95958F;border-radius:10px;font-size:12px;padding:5px 9px}
+.pk.lt .dblk{border-radius:10px;padding:6px 10px 0}
+.pk.lt .dblk .t{font-size:14px}
+.lprev{position:absolute;z-index:6;pointer-events:none;border-radius:10px;border:2px solid var(--ink);background:rgba(17,17,17,.04)}
+.pk.lt .dcol.lit{background-color:rgba(17,17,17,.045)}
+.pk.lt .ghd.lit{color:var(--ink)}
+.pk.lt .dpill{transform:none}
+.pk.lt .dtl.dragging .dcol{transition:none}
+.lsheet-s{position:absolute;inset:0;z-index:20;background:rgba(17,17,17,.35);display:flex;align-items:flex-end;justify-content:center}
+.lsheet{width:100%;max-width:520px;max-height:100%;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(17,17,17,.2)}
+.lgrab{flex:none;width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 6px}
+.lopt{flex:none;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:6px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:16px;font-weight:700;color:var(--ink)}
+.lopt:last-child{border-bottom:0}
+.lopt:hover{background:#FAFAF8}
+.lopt small{display:block;font-size:13px;font-weight:500;color:var(--text2);margin-top:1px}
+.lopt.dd{min-height:46px}
+.lchk{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #D2D2CD;box-sizing:border-box}
+.lopt[aria-checked=true] .lchk{border:7px solid var(--ink)}
+.lhead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;border-bottom:1px solid var(--line)}
+.lback{border:0;background:none;height:44px;padding:0 8px 0 0;display:flex;align-items:center;gap:2px;font-size:16px;font-weight:700;color:var(--ink)}
+.lback svg{width:20px;height:20px;margin-left:-4px}
+.lhead .lsum{min-width:0;font-size:13px;font-weight:600;color:var(--text2);text-align:right}
+.csum.lsum{gap:2px}
+.csum.lsum .cl{font-weight:700}
+.csum.lsum .note{margin-top:2px}
+@media (min-width:600px) and (min-height:500px){
+  .lt-bar{flex-direction:row;align-items:center;gap:12px;padding:10px 16px 12px}
+  .lt-count{flex:1;font-size:13px}
+  .lt-bar .lt-days{flex:none;min-width:200px;max-width:340px}
+  .lt-top{padding:4px 6px 0 18px}
+}
 </style>
 </head>
 <body>
@@ -322,7 +379,7 @@ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const LANG=new URLSearchParams(location.search).get('lang')==='es'?'es':'en';
 document.documentElement.lang=LANG;
 const VQ=new URLSearchParams(location.search).get('v');
-let VERSION=VQ==='chips'||VQ==='grid'?VQ:'day';
+let VERSION=['day','grid','chips'].includes(VQ)?VQ:'light';
 
 /* ---------- words: American English, then Spanish. "business", never "gym"; no em dashes on screen ---------- */
 const WORDS={
@@ -363,6 +420,9 @@ en:{
   nTimes:n=>n===1?'1 time':`${n} times`,tapRemove:'tap to remove',
   dayHint:'Tap a time to add a class. Press, hold and slide to place it exactly.',
   colHelp:'Up and down arrows move the line. Enter adds or removes a class.',
+  lEvery:'Every day',lWeekdays:'Weekdays',lWeekends:'Weekends',lPick:'Pick days…',lPickT:'Pick days',lDiffSub:'Set each day its own times',
+  lNoDays:'No days',lWhich:'Which days',lBack:'Back',lHint:'Tap a time to add a class, or hold and slide.',
+  lOn:(n,d)=>d?`${n} · already on ${d}`:`${n} · already on`,
 },
 es:{
   nav:['Hoy','Horario','Personas','Dinero','Ajustes'],
@@ -402,6 +462,9 @@ es:{
   nTimes:n=>n===1?'1 hora':`${n} horas`,tapRemove:'toca para quitar',
   dayHint:'Toca una hora para agregar una clase. Mantén presionado y desliza para ubicarla exacta.',
   colHelp:'Las flechas arriba y abajo mueven la línea. Intro agrega o quita una clase.',
+  lEvery:'Todos los días',lWeekdays:'Entre semana',lWeekends:'Fines de semana',lPick:'Elegir días…',lPickT:'Elegir días',lDiffSub:'Cada día con sus propias horas',
+  lNoDays:'Ningún día',lWhich:'Qué días',lBack:'Volver',lHint:'Toca una hora para agregar una clase, o mantén y desliza.',
+  lOn:(n,d)=>d?`${n} · ya está ${d}`:`${n} · ya está`,
 }};
 const W=WORDS[LANG];
 
@@ -501,13 +564,15 @@ function drawFrame(){
   const href=l=>{const u=new URL(location.href);if(l==='es')u.searchParams.set('lang','es');else u.searchParams.delete('lang');return u.pathname+u.search;};
   $('#mock').innerHTML=`<b>${W.mock}</b><div class="r">${W.lang} <a href="${href('en')}" aria-current="${LANG==='en'}">English</a><a href="${href('es')}" aria-current="${LANG==='es'}">Español</a></div><div class="r"><button type="button" id="m-reset">${W.reset}</button></div>`;
   $('#m-reset').onclick=()=>{F=freshForm();drawFrame();};
-  $('#vbar').innerHTML=`<b>${W.version}</b><span class="vs" role="group" aria-label="${W.version}">${['day','grid','chips'].map(v=>`<button type="button" data-v="${v}" aria-pressed="${VERSION===v}">${{day:'Day',grid:'Grid',chips:'Chips'}[v]}</button>`).join('')}</span>`;
+  $('#vbar').innerHTML=`<b>${W.version}</b><span class="vs" role="group" aria-label="${W.version}">${['light','day','grid','chips'].map(v=>`<button type="button" data-v="${v}" aria-pressed="${VERSION===v}">${{light:'Light',day:'Day',grid:'Grid',chips:'Chips'}[v]}</button>`).join('')}</span>`;
   $('#vbar').querySelectorAll('button').forEach(b=>b.onclick=()=>{VERSION=b.dataset.v;const u=new URL(location.href);u.searchParams.set('v',VERSION);history.replaceState(null,'',u);drawFrame();});
   drawTimes();
 }
 function drawTimes(){
   const n=F.cells.length;
-  $('#f-times').innerHTML=n&&VERSION==='day'
+  $('#f-times').innerHTML=n&&VERSION==='light'
+    ?`<div class="csum lsum">${cleanLines(F.cells).map(([d,t])=>`<p class="cl">${esc(d)} · ${esc(t)}</p>`).join('')}<p class="note">${W.perWeek(n)}</p><button type="button" class="lnk" id="f-pick" aria-haspopup="dialog">${W.edit}</button></div>`
+    :n&&VERSION==='day'
     ?`<div class="csum">${cleanLines(F.cells).map(([d,t])=>`<p class="cl"><b>${esc(d)}</b> · ${esc(t)}</p>`).join('')}<div class="crow"><span class="cc">${W.perWeek(n)}</span><button type="button" class="lnk" id="f-pick" aria-haspopup="dialog">${W.edit}</button></div></div>`
     :n
     ?`<p class="tsum">${esc(summary(F.cells))}</p>${notesOf(F.cells,F.len,F.saved?F.saved.mode:'diff').map(t=>`<p class="note">${esc(t)}</p>`).join('')}<button type="button" class="lnk" id="f-pick" aria-haspopup="dialog">${W.change}</button>`
@@ -519,6 +584,7 @@ function drawTimes(){
 
 /* ---------- the picker ---------- */
 function openPicker(from){
+  if(VERSION==='light')return openLight(from);
   if(VERSION==='day')return openDay(from);
   if(VERSION==='grid')return openGrid(from);
   opener=from;hideToast();G=null;
@@ -548,7 +614,7 @@ function scrollToHour(h,peek){
   if(row)sc.scrollTop=Math.max(0,row.offsetTop-peek);
 }
 function closePicker(){
-  P=null;G=null;gDrag=null;DY=null;dDrag=null;$('#pk').classList.remove('dv');$('#pk').hidden=true;$('#scrim').hidden=true;$('#pk').innerHTML='';document.body.classList.remove('lock');hideToast();
+  P=null;G=null;gDrag=null;DY=null;dDrag=null;LT=null;lDrag=null;$('#pk').classList.remove('dv','lt','ltw');$('#pk').hidden=true;$('#scrim').hidden=true;$('#pk').innerHTML='';document.body.classList.remove('lock');hideToast();
   const f=$('#f-pick');(f||opener)&&(f||opener).focus();
 }
 function tryClose(){
@@ -635,6 +701,7 @@ function toSame(){
 }
 
 $('#pk').addEventListener('click',e=>{
+  if(LT)return lightClick(e);
   if(DY)return dayClick(e);
   if(G)return gridClick(e);
   const b=e.target.closest('[data-do]');if(!b||!P)return;
@@ -679,17 +746,18 @@ $('#pk').addEventListener('click',e=>{
   }
   drawPicker();
 });
-$('#scrim').onclick=()=>{if(DY){if(!DY.pop)dTryClose();}else if(G){if(!G.pop)gTryClose();}else if(P&&!P.pop)tryClose();};
+$('#scrim').onclick=()=>{if(LT){if(!LT.pop)closePicker();}else if(DY){if(!DY.pop)dTryClose();}else if(G){if(!G.pop)gTryClose();}else if(P&&!P.pop)tryClose();};
 
 /* keyboard: Escape steps back one layer; Tab stays inside the picker, or inside its question */
 document.addEventListener('keydown',e=>{
+  if(LT&&lightKey(e))return;
   if(DY&&dayKey(e))return;
   if(G&&gridKey(e))return;
-  if(!P&&!G&&!DY)return;
+  if(!P&&!G&&!DY&&!LT)return;
   if(P){
   if(e.key==='Escape'){e.preventDefault();if(P.pop){closePop();drawPicker();}else tryClose();return;}}
   if(e.key!=='Tab')return;
-  const box=(P||G||DY).pop?$('#pk .pop'):$('#pk');
+  const box=(P||G||DY||LT).pop?$('#pk .pop, #pk .lsheet'):$('#pk');
   const f=[...box.querySelectorAll('button,[href],input,select')].filter(x=>!x.disabled&&x.tabIndex>=0&&x.offsetParent!==null&&x.getAttribute('aria-hidden')!=='true');
   if(!f.length)return;
   const i=f.indexOf(document.activeElement);
@@ -1243,17 +1311,342 @@ function dEnd(cancel){
 }
 addEventListener('resize',()=>{if(DY&&!dDrag&&(dPhone()!==DY.phone||dRow()!==DY.R||!DY.phone))drawDay();});
 
+/* ================= the Light version (default, round 4) =================
+   One pattern of times on the days in the days button (Every day, Weekdays, Weekends, Pick days), or Different by day.
+   A phone and the single wide day: one column. Different by day on a phone: swipe (or drag, or arrow keys) between days.
+   Different by day on a big screen: the week, where a hold slid sideways carries a time across days. */
+const BUSINESS_OPEN=null; // the sample business sets no opening days, so the default days fall back to Mon–Fri
+const PRESETS={every:[0,1,2,3,4,5,6],weekdays:[0,1,2,3,4],weekends:[5,6]};
+const ALL7=[0,1,2,3,4,5,6];
+let LT=null,lDrag=null,lLastUp=0;
+const lGrid=()=>LT.mode==='diff'&&!dPhone();
+const lRow=()=>lGrid()&&!matchMedia('(pointer:coarse)').matches?24:44;
+const lCols=()=>LT.mode==='pattern'?['P']:lGrid()?ALL7:[LT.day];
+const colKey=c=>c.dataset.col==='P'?'P':+c.dataset.col;
+const lTimes=k=>k==='P'?LT.times:LT.per[k];
+const lSet=(k,ts)=>{if(k==='P')LT.times=sorted(ts);else LT.per[k]=sorted(ts);};
+const lCells=()=>LT.mode==='pattern'?LT.days.flatMap(d=>LT.times.map(m=>[d,m])):LT.per.flatMap((ts,d)=>ts.map(m=>[d,m]));
+const lState=()=>({mode:LT.mode,days:[...LT.days],times:[...LT.times],preset:LT.preset,per:clone(LT.per),day:LT.day});
+function lPresetOf(days){for(const k of ['every','weekdays','weekends'])if(sameSet(sorted(days),PRESETS[k]))return k;return 'pick';}
+/* days on the bar and the sheet: a run of three or more as a range, the rest with commas (Mon, Wed, Fri) */
+function barDays(list){
+  const s=sorted([...new Set(list)]),runs=[];
+  for(const d of s){const r=runs[runs.length-1];if(r&&r[r.length-1]===d-1)r.push(d);else runs.push([d]);}
+  return runs.flatMap(r=>r.length>=3?[W.days[r[0]]+'–'+W.days[r[r.length-1]]]:r.map(d=>W.days[d])).join(', ');
+}
+function lLabel(){
+  if(LT.mode==='diff')return W.diff;
+  if(!LT.days.length)return W.lNoDays;
+  if(LT.preset==='every')return W.lEvery;
+  return LT.preset==='pick'?barDays(LT.days):daysWords(LT.days);
+}
+
+function openLight(from){
+  opener=from;hideToast();P=null;G=null;DY=null;
+  let st=F.light&&JSON.stringify(F.light.cells)===JSON.stringify(F.cells)?clone(F.light.st):null;
+  if(!st){
+    // picks made in another version: one pattern when every day with times matches, else day by day
+    const per=[[],[],[],[],[],[],[]];F.cells.forEach(([d,m])=>{if(!per[d].includes(m))per[d].push(m);});
+    const withT=ALL7.filter(d=>per[d].length);
+    if(!withT.length){const days=BUSINESS_OPEN||PRESETS.weekdays;st={mode:'pattern',days:[...days],times:[],preset:lPresetOf(days),per:[[],[],[],[],[],[],[]],day:days[0]??0};}
+    else if(withT.every(d=>sameSet(sorted(per[d]),sorted(per[withT[0]]))))st={mode:'pattern',days:withT,times:sorted(per[withT[0]]),preset:lPresetOf(withT),per:per.map(sorted),day:withT[0]};
+    else st={mode:'diff',days:withT,times:sorted(per[withT[0]]),preset:'diff',per:per.map(sorted),day:withT[0]};
+  }
+  LT={...st,pop:null,kc:{k:null,m:0},R:0};
+  const seen=LT.mode==='pattern'?LT.days:ALL7,ex=EX.filter(e=>e.days.some(d=>seen.includes(d)));
+  const first=Math.min(...(ex.length?ex:EX).map(e=>e.start),...lCells().map(c=>c[1]));
+  LT.kc.m=first;
+  $('#pk').hidden=false;$('#scrim').hidden=false;document.body.classList.add('lock');fit();
+  drawLight();
+  lScrollTo(first-15); // opens at the business's first class on these days, a quarter hour above it showing
+  const x=$('#pk [data-k="x"]');x&&x.focus({preventScroll:true});
+}
+function lTopMinute(){
+  const sc=$('#pk .sc'),col=$('#pk .dcol');if(!sc||!col||!LT.R)return null;
+  const head=$('#pk .dgh'),y=sc.getBoundingClientRect().top+(head?head.offsetHeight:0)-col.getBoundingClientRect().top;
+  return DSTART+y/LT.R*15;
+}
+function lScrollTo(m){
+  const sc=$('#pk .sc'),col=$('#pk .dcol');if(!sc||!col)return;
+  const head=$('#pk .dgh'),colTop=col.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop;
+  sc.scrollTop=Math.max(0,colTop+(m-DSTART)/15*LT.R-(head?head.offsetHeight:0));
+}
+function lColumn(k,R,colW){
+  let h='';
+  const ex=k==='P'?EX.filter(e=>e.days.some(d=>LT.days.includes(d))):EX.filter(e=>e.days.includes(k));
+  ex.forEach(e=>{
+    const on=k==='P'?e.days.filter(d=>LT.days.includes(d)):[k],part=k==='P'&&!sameSet(sorted(on),sorted(LT.days))?daysWords(on):'';
+    h+=`<div class="dx" aria-hidden="true" style="top:${(e.start-DSTART)/15*R+1}px;height:${e.len/15*R-2}px">${esc(colW>=150?W.lOn(exName(e),part):exName(e))}</div>`;
+  });
+  const dayName=k==='P'?lLabel():capFirst(W.long[k]);
+  lanesOfDay(lTimes(k)).forEach(o=>{
+    const w=(colW-6)/o.lanes,label=w>=88?tt(o.m):bare(o.m);
+    h+=`<button type="button" class="dblk" data-do="lblk" data-c="${k}" data-m="${o.m}" data-k="lb:${k}:${o.m}" style="top:${(o.m-DSTART)/15*R+1}px;height:${F.len/15*R-2}px;left:calc(3px + (100% - 6px) * ${o.lanes>1?o.lane+' / '+o.lanes:0});width:calc((100% - 6px) / ${o.lanes} - ${o.lanes>1?2:0}px)${w<70?';padding-right:6px;padding-left:6px':''}" aria-label="${esc(dayName+' '+tt(o.m)+', '+W.tapRemove)}"><span class="t">${label}</span></button>`;
+  });
+  return `<div class="dcol" data-col="${k}" data-k="col:${k}" tabindex="${LT.kc.k===k?0:-1}" role="group" aria-label="${esc(dayName+'. '+W.colHelp)}">${h}</div>`;
+}
+function drawLight(){
+  const pk=$('#pk'),old=pk.querySelector('.sc'),keep=old?lTopMinute():null;
+  const fk=document.activeElement&&pk.contains(document.activeElement)?document.activeElement.dataset.k:null;
+  const phone=dPhone(),grid=lGrid(),R=lRow();LT.R=R;LT.phone=phone;LT.grid=grid;
+  pk.classList.add('lt');pk.classList.toggle('ltw',grid);
+  const cols=lCols();
+  if(LT.kc.k==null||!cols.includes(LT.kc.k))LT.kc.k=cols[0];
+  const pkW=phone?innerWidth:Math.min(grid?1040:760,innerWidth-32),colW=(pkW-18-(phone?52:56))/cols.length;
+  const cells=lCells();
+  let gut='';
+  for(let m=DSTART;m<DEND;m+=15){const i=(m-DSTART)/15;
+    if(m%60===0)gut+=`<span class="hh" style="top:${i*R}px">${hourLabel(m/60)}</span>`;
+    else if(R>=40)gut+=`<span class="qq" style="top:${i*R}px">:${pad(m%60)}</span>`;}
+  const head=grid?`<div class="dgh" aria-hidden="true"><span></span>${ALL7.map(d=>{const c=LT.per[d].length;return `<div class="ghd" data-hd="${d}">${W.days[d]}<i class="${c?'':'z'}">${c}</i></div>`;}).join('')}</div>`:'';
+  const swipe=LT.mode==='diff'&&!grid;
+  const dots=swipe?`<div class="lt-dots" role="group" aria-label="${W.dayStrip}">${ALL7.map(d=>`<button type="button" data-do="ldot" data-d="${d}" data-k="ld:${d}" aria-current="${d===LT.day}" aria-label="${esc(capFirst(W.long[d])+', '+W.nTimes(LT.per[d].length))}"></button>`).join('')}</div>`:'';
+  pk.innerHTML=
+    `<div class="lt-top"><span id="pk-title">${esc(W.types[F.type])} · ${W.min(F.len)}</span><button type="button" class="lt-x" data-do="close" data-k="x" aria-label="${W.close}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`+
+    `<div class="lt-main">${swipe?`<span class="lt-day" aria-live="polite">${esc(capFirst(W.long[LT.day]))}</span>`:''}<div class="sc dsc lsc">${head}`+
+      `<div class="dtl" style="--n:${cols.length};--R:${R}px;--rows:${DROWS}"><div class="dgut" aria-hidden="true">${gut}</div>${cols.map(k=>lColumn(k,R,colW)).join('')}`+
+      `<div class="dhov" hidden><span></span></div><div class="dline" hidden></div><div class="dpill" hidden></div></div>`+
+    `</div></div>`+
+    `<div class="lt-bar">${dots}<p class="lt-count" aria-live="polite">${cells.length?W.perWeek(cells.length):W.lHint}</p>`+
+      `<div class="lt-row"><button type="button" class="lt-days" data-do="lsheet" data-k="lsheet" aria-haspopup="dialog"><span>${esc(lLabel())}</span><i aria-hidden="true">›</i></button><button type="button" class="btn pri" data-do="done" data-k="done">${W.done}</button></div></div>`+
+    lSheet();
+  if(keep!=null)lScrollTo(keep);
+  if(LT.pop){const f=wantFocus&&pk.querySelector(`.lsheet [data-k="${CSS.escape(wantFocus)}"]`)||pk.querySelector('.lsheet [aria-checked=true]')||pk.querySelector('.lsheet button');wantFocus=null;f&&f.focus({preventScroll:true});}
+  else if(wantFocus){const el=pk.querySelector(`[data-k="${CSS.escape(wantFocus)}"]`);wantFocus=null;el&&el.focus({preventScroll:true});}
+  else if(fk){const el=pk.querySelector(`[data-k="${CSS.escape(fk)}"]`);el&&el.focus({preventScroll:true});}
+}
+function lSheet(){
+  if(!LT.pop)return '';
+  let h;
+  if(LT.pop==='pick'){
+    h=`<div class="lhead"><button type="button" class="lback" data-do="lback" data-k="lback" aria-label="${W.lBack}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${W.lPickT}</button><span class="lsum" aria-live="polite">${esc(LT.days.length?barDays(LT.days):W.lNoDays)}</span></div>`+
+      `<div role="group" aria-label="${W.lPickT}">${ALL7.map(d=>`<button type="button" class="lopt dd" role="checkbox" aria-checked="${LT.days.includes(d)}" data-do="ltog" data-d="${d}" data-k="lt:${d}">${esc(capFirst(W.long[d]))}<span class="lchk"></span></button>`).join('')}</div>`;
+  }else{
+    const cur=LT.mode==='diff'?'diff':LT.preset;
+    const opt=(k,name,sub)=>`<button type="button" class="lopt" role="radio" aria-checked="${cur===k}" data-do="lopt" data-v="${k}" data-k="lo:${k}"><span>${name}${sub?`<small>${esc(sub)}</small>`:''}</span><span class="lchk"></span></button>`;
+    h=`<div role="radiogroup" aria-label="${W.lWhich}">`+opt('every',W.lEvery)+opt('weekdays',W.lWeekdays,daysWords(PRESETS.weekdays))+opt('weekends',W.lWeekends,daysWords(PRESETS.weekends))+
+      opt('pick',W.lPick,cur==='pick'&&LT.days.length?barDays(LT.days):'')+opt('diff',W.diff,W.lDiffSub)+`</div>`;
+  }
+  return `<div class="lsheet-s" data-do="lscrim"><div class="lsheet" role="dialog" aria-modal="true" aria-label="${W.lWhich}"><div class="lgrab" aria-hidden="true"></div>${h}</div></div>`;
+}
+function lAdd(k,m){if(m<DSTART||m>=DEND||lTimes(k).includes(m))return false;lSet(k,[...lTimes(k),m]);if(k!=='P')LT.day=k;return true;}
+function lRemove(k,m){
+  const before={times:[...LT.times],per:clone(LT.per)};lSet(k,lTimes(k).filter(x=>x!==m));drawLight();
+  toast(W.removed((k==='P'?'':W.days[k]+' ')+tt(m)),{label:W.undo,fn:()=>{if(!LT)return;LT.times=before.times;LT.per=before.per;drawLight();}});
+}
+function lPickOption(v){
+  if(v==='diff'){
+    // each chosen day starts with the pattern filled in
+    if(LT.mode!=='diff'){LT.per=ALL7.map(d=>LT.days.includes(d)?[...LT.times]:[]);LT.day=LT.days.length?LT.days[0]:0;LT.mode='diff';}
+    LT.pop=null;wantFocus='lsheet';return;
+  }
+  if(LT.mode==='diff'){
+    // back to one pattern: asks nothing, keeps the day on screen (the last day touched on the week) as the pattern
+    const had=ALL7.filter(d=>LT.per[d].length);
+    LT.times=[...LT.per[LT.day]];LT.mode='pattern';
+    if(v==='pick')LT.days=had.length?had:[LT.day];
+  }
+  if(v==='pick'){LT.preset='pick';LT.pop='pick';return;}
+  LT.days=[...PRESETS[v]];LT.preset=v;LT.pop=null;wantFocus='lsheet';
+}
+function lightClick(e){
+  // a finger or a mouse on the rows is handled on pointerup; a click there only comes from the keyboard
+  if(e.target.closest('.dtl')&&(e.detail!==0||Date.now()-lLastUp<500))return;
+  const b=e.target.closest('[data-do]');if(!b)return;
+  const act=b.dataset.do,d=+b.dataset.d;
+  if(act==='lscrim'){if(e.target===b){LT.pop=null;wantFocus='lsheet';drawLight();}return;}
+  if(b.disabled)return;
+  hideToast();
+  switch(act){
+    case 'close':return closePicker(); // nothing is lost: the class keeps the times it had
+    case 'lsheet':LT.pop='main';break;
+    case 'lopt':lPickOption(b.dataset.v);break;
+    case 'lback':LT.pop='main';wantFocus='lo:pick';break;
+    case 'ltog':LT.days=toggled(LT.days,d);LT.preset='pick';wantFocus='lt:'+d;break;
+    case 'ldot':LT.day=d;break;
+    case 'lblk':{const k=b.dataset.c==='P'?'P':+b.dataset.c;wantFocus='col:'+k;return lRemove(k,+b.dataset.m);}
+    case 'done':{F.cells=lCells();F.light={cells:F.cells,st:lState()};F.saved=null;closePicker();drawTimes();$('#f-pick').focus();return;}
+  }
+  drawLight();
+}
+function lDay(step){const n=Math.max(0,Math.min(6,LT.day+step));if(n===LT.day)return false;LT.day=n;buzz(8);drawLight();return true;}
+function lightKey(e){
+  if(e.key==='Escape'){e.preventDefault();if(LT.pop){LT.pop=null;wantFocus='lsheet';drawLight();}else closePicker();return true;}
+  if(LT.pop)return false;
+  const col=e.target.classList&&e.target.classList.contains('dcol')?e.target:null;
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&LT.mode==='diff'&&!LT.grid&&!/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)){
+    e.preventDefault();if(col)wantFocus='col:'+(LT.day+(e.key==='ArrowLeft'?-1:1));lDay(e.key==='ArrowLeft'?-1:1);return true;
+  }
+  if(!col)return false;
+  const k=colKey(col);
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+    e.preventDefault();LT.kc={k,m:Math.max(DSTART,Math.min(DEND-15,LT.kc.m+(e.key==='ArrowUp'?-15:15)))};lShowCursor();
+    const sc=$('#pk .sc'),r=$('#pk .dhov').getBoundingClientRect(),s=sc.getBoundingClientRect(),hd=$('#pk .dgh');
+    if(r.top<s.top+(hd?hd.offsetHeight:0)+20)sc.scrollTop-=LT.R;else if(r.top>s.bottom-20)sc.scrollTop+=LT.R;
+    return true;
+  }
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&LT.grid){
+    e.preventDefault();const n=Math.max(0,Math.min(6,k+(e.key==='ArrowLeft'?-1:1)));
+    LT.kc.k=n;col.tabIndex=-1;const c2=$(`#pk .dcol[data-col="${n}"]`);c2.tabIndex=0;c2.focus({preventScroll:true});lShowCursor();return true;
+  }
+  if(e.key==='Enter'||e.key===' '){
+    e.preventDefault();const m=LT.kc.m;wantFocus='col:'+k;
+    if(lTimes(k).includes(m))lRemove(k,m);else{lAdd(k,m);drawLight();}
+    lShowCursor();return true;
+  }
+  return false;
+}
+function lHoverAt(col,q){
+  const hv=$('#pk .dhov');if(!hv)return;
+  if(q<0||q>=DROWS){hv.hidden=true;return;}
+  hv.hidden=false;hv.style.top=(col.offsetTop+q*LT.R)+'px';hv.style.left=col.offsetLeft+'px';hv.style.width=col.offsetWidth+'px';
+  const sp=hv.firstChild;sp.textContent=tt(DSTART+q*15);sp.style.left=(-col.offsetLeft)+'px';sp.style.width=(LT.phone?52:56)+'px';
+}
+function lShowCursor(){const col=$(`#pk .dcol[data-col="${LT.kc.k}"]`);col&&lHoverAt(col,Math.round((LT.kc.m-DSTART)/15));}
+pkEl.addEventListener('focusin',e=>{if(LT&&e.target.classList&&e.target.classList.contains('dcol')){LT.kc.k=colKey(e.target);if(e.target.matches(':focus-visible'))lShowCursor();}});
+pkEl.addEventListener('focusout',e=>{if(LT&&e.target.classList&&e.target.classList.contains('dcol')){const hv=$('#pk .dhov');hv&&(hv.hidden=true);}});
+
+/* press, hold, slide; and on Different by day on a phone, swipe sideways to change day */
+pkEl.addEventListener('pointerdown',e=>{
+  if(!LT||LT.pop||(e.pointerType==='mouse'&&e.button!==0))return;
+  const col=e.target.closest('.dcol');if(!col)return;
+  const blk=e.target.closest('.dblk');
+  lDrag={id:e.pointerId,type:e.pointerType,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,k:colKey(col),blk,m:blk?+blk.dataset.m:null,state:'press',start:null,range:null,axis:null};
+  lDrag.timer=setTimeout(lArm,380);
+});
+pkEl.addEventListener('pointermove',e=>{
+  if(!LT)return;
+  if(!lDrag){
+    if(e.pointerType==='mouse'&&!e.buttons&&!LT.pop){
+      const hv=$('#pk .dhov'),col=e.target.closest&&e.target.closest('.dcol');if(!hv)return;
+      if(!col||e.target.closest('.dblk')){hv.hidden=true;return;}
+      lHoverAt(col,Math.floor((e.clientY-col.getBoundingClientRect().top)/LT.R));
+    }
+    return;
+  }
+  const g=lDrag;if(e.pointerId!==g.id)return;
+  g.x=e.clientX;g.y=e.clientY;
+  const dx=g.x-g.x0,dy=g.y-g.y0;
+  if(g.state==='press'){
+    if(Math.hypot(dx,dy)<=(g.type==='mouse'?5:8))return;
+    if(LT.mode==='diff'&&!LT.grid&&Math.abs(dx)>Math.abs(dy)*1.2){
+      clearTimeout(g.timer);g.state='swipe';$('#pk .dhov').hidden=true;
+      try{$('#pk .dtl').setPointerCapture(g.id);}catch(err){}
+    }else if(g.type==='mouse')lArm(); // a mouse needs no hold: dragging is never scrolling
+    else{clearTimeout(g.timer);lDrag=null;return;} // a finger that moves first is scrolling
+  }
+  if(g.state==='swipe'){
+    e.preventDefault();const c=$('#pk .dcol'),edge=(dx>0&&LT.day===0)||(dx<0&&LT.day===6);
+    c.style.transform=`translateX(${edge?dx/4:dx}px)`;c.style.opacity=String(Math.max(.3,1-Math.abs(dx)/360));return;
+  }
+  if(g.state==='armed'){e.preventDefault();lTrack();}
+});
+pkEl.addEventListener('touchmove',e=>{if(lDrag&&lDrag.state!=='press')e.preventDefault();},{passive:false});
+pkEl.addEventListener('pointerup',e=>{if(LT&&lDrag&&e.pointerId===lDrag.id)lEnd(false);});
+pkEl.addEventListener('pointercancel',e=>{if(LT&&lDrag&&e.pointerId===lDrag.id)lEnd(true);});
+pkEl.addEventListener('pointerleave',()=>{if(LT&&!lDrag){const hv=$('#pk .dhov');hv&&(hv.hidden=true);}});
+pkEl.addEventListener('contextmenu',e=>{if(LT&&e.target.closest('.dtl'))e.preventDefault();});
+function lArm(){
+  const g=lDrag;if(!g||g.state!=='press'||!LT)return;
+  g.state='armed';clearTimeout(g.timer);hideToast();g.ax=g.x;g.ay=g.y;
+  const t=$('#pk .dtl');try{t.setPointerCapture(g.id);}catch(err){}
+  t.classList.add('dragging');$('#pk .dhov').hidden=true;
+  const col=$(`#pk .dcol[data-col="${g.k}"]`),top=col.getBoundingClientRect().top;
+  if(g.blk){g.grab=g.y0-g.blk.getBoundingClientRect().top;g.blk.classList.add('lifted');}
+  g.m0=g.blk?g.m:DSTART+Math.max(0,Math.min(DROWS-1,Math.floor((g.y0-top)/LT.R)))*15;
+  if(!LT.grid)g.axis='y';
+  buzz(12);lTrack();
+}
+function lTrack(){
+  const g=lDrag,t=$('#pk .dtl');if(!g||!t)return;
+  const cols=[...t.querySelectorAll('.dcol')],R=LT.R,src=cols.find(c=>colKey(c)===g.k);
+  if(!g.axis&&Math.hypot(g.x-g.ax,g.y-g.ay)>=12)g.axis=Math.abs(g.x-g.ax)>Math.abs(g.y-g.ay)?'x':'y';
+  let m,shown;
+  if(g.axis==='x'){
+    // carry: the time stays; every day passed lights and gets it on release
+    let col=cols.find(c=>{const r=c.getBoundingClientRect();return g.x>=r.left&&g.x<r.right;});
+    if(!col)col=g.x<cols[0].getBoundingClientRect().left?cols[0]:cols[cols.length-1];
+    const a=g.k,b=colKey(col),range=ALL7.filter(d=>d>=Math.min(a,b)&&d<=Math.max(a,b));
+    m=g.m0;shown=range;if(g.blk)g.blk.classList.remove('lifted');
+    if(g.range&&sameSet(g.range,range)&&g.start===m)return lPill(m,range);
+    if(g.range)buzz(6);
+    g.range=range;g.start=m;
+  }else{
+    const y=g.y-src.getBoundingClientRect().top;
+    let q=g.blk?Math.round((y-g.grab)/R):Math.floor(y/R);q=Math.max(0,Math.min(DROWS-1,q));
+    m=DSTART+q*15;shown=[g.k];
+    if(m===g.start&&!g.range){lPill(m,null);return lAuto();}
+    if(g.start!=null)buzz(6); // a light tick on every quarter hour
+    g.start=m;g.range=null;
+  }
+  const q=(m-DSTART)/15,line=t.querySelector('.dline');
+  line.hidden=false;line.style.top=(src.offsetTop+q*R-1)+'px';
+  t.querySelectorAll('.lprev').forEach(x=>x.remove());
+  cols.forEach(c=>c.classList.toggle('lit',g.axis==='x'&&shown.includes(colKey(c))));
+  $('#pk .dgh')&&$('#pk').querySelectorAll('.ghd').forEach(h=>h.classList.toggle('lit',g.axis==='x'&&shown.includes(+h.dataset.hd)));
+  cols.filter(c=>shown.includes(colKey(c))).forEach(c=>{const pv=document.createElement('div');pv.className='lprev';pv.style.cssText=`top:${q*R+1}px;height:${F.len/15*R-2}px;left:3px;right:3px`;c.appendChild(pv);});
+  lPill(m,g.axis==='x'?shown:null);
+  lAuto();
+}
+/* the big time sits above the finger and the line, never over the class being placed */
+function lPill(m,range){
+  const g=lDrag,t=$('#pk .dtl'),pill=t.querySelector('.dpill'),line=t.querySelector('.dline');
+  pill.hidden=false;
+  const html=(range&&range.length>1?`<small>${esc(daysWords(range))}</small>`:LT.grid&&g.axis!=='x'?`<small>${esc(capFirst(W.long[g.k]))}</small>`:'')+tt(m);
+  if(pill.innerHTML!==html)pill.innerHTML=html;
+  const tr=t.getBoundingClientRect(),sc=$('#pk .sc').getBoundingClientRect(),hd=$('#pk .dgh');
+  const pw=pill.offsetWidth,ph=pill.offsetHeight,lineY=parseFloat(line.style.top)+1,fx=g.x-tr.left;
+  const visTop=sc.top+(hd?hd.offsetHeight:0)-tr.top+4;
+  pill.style.top=Math.max(visTop,lineY-14-ph)+'px';
+  pill.style.left=Math.max(4,Math.min(tr.width-pw-4,fx-pw/2))+'px';
+}
+function lAuto(){
+  const g=lDrag,sc=$('#pk .sc');if(!g||!sc||g.axis==='x')return;
+  const r=sc.getBoundingClientRect(),hd=$('#pk .dgh'),top=r.top+(hd?hd.offsetHeight:0),edge=56;
+  let v=0;if(g.y<top+edge)v=-(top+edge-g.y)/5;else if(g.y>r.bottom-edge)v=(g.y-(r.bottom-edge))/5;
+  g.v=v?Math.sign(v)*Math.max(2,Math.min(16,Math.round(Math.abs(v)))):0;
+  if(g.v&&!g.raf){const step=()=>{const h=lDrag;if(!h||h.state!=='armed'||!h.v){if(h)h.raf=0;return;}const was=sc.scrollTop;sc.scrollTop+=h.v;h.raf=0;if(sc.scrollTop===was)return;lTrack();if(!h.raf)h.raf=requestAnimationFrame(step);};g.raf=requestAnimationFrame(step);}
+}
+function lEnd(cancel){
+  const g=lDrag;lDrag=null;clearTimeout(g.timer);if(g.raf)cancelAnimationFrame(g.raf);lLastUp=Date.now();
+  if(g.state==='press'){
+    if(cancel)return;
+    if(g.blk)return lRemove(g.k,g.m);
+    const col=$(`#pk .dcol[data-col="${g.k}"]`);if(!col)return;
+    const q=Math.floor((g.y0-col.getBoundingClientRect().top)/LT.R),m=DSTART+q*15;
+    if(q>=0&&q<DROWS&&lAdd(g.k,m)){buzz(8);LT.kc={k:g.k,m};drawLight();}
+    return;
+  }
+  if(g.state==='swipe'){const dx=g.x-g.x0;if(cancel||Math.abs(dx)<50||!lDay(dx<0?1:-1))drawLight();return;}
+  if(!cancel&&g.start!=null){
+    if(g.axis==='x'&&g.range){
+      const before=clone(LT.per),added=g.range.filter(d=>lAdd(d,g.start));
+      if(added.length&&!(added.length===1&&added[0]===g.k)){
+        LT.day=g.k;drawLight();
+        return toast(W.copiedT(tt(g.start),daysWords(added)),{label:W.undo,fn:()=>{if(!LT)return;LT.per=before;drawLight();}});
+      }
+    }else{
+      const m=g.start,k=g.k;
+      if(g.blk){if(m!==g.m&&!lTimes(k).includes(m)){lSet(k,lTimes(k).filter(x=>x!==g.m));lAdd(k,m);}}
+      else lAdd(k,m);
+      if(k!=='P')LT.day=k;LT.kc={k,m};
+    }
+  }
+  drawLight();
+}
+addEventListener('resize',()=>{if(LT&&!lDrag&&(dPhone()!==LT.phone||lRow()!==LT.R||lGrid()!==LT.grid||!LT.phone))drawLight();});
+
 /* ---------- the toast: at the top of the rows while the picker is open ---------- */
 let tmr;
 function toast(text,action){
   const el=$('#toast');
   el.innerHTML=`<span>${esc(text)}</span>`+(action?`<button type="button">${esc(action.label)}</button>`:'');
   if(action)el.querySelector('button').onclick=()=>{action.fn();hideToast();};
-  const sc=(P||G||DY)&&$('#pk .sc'),low=G||DY;
+  const sc=(P||G||DY||LT)&&$('#pk .sc'),low=G||DY||LT;
   // Chips: at the top of the rows, clear of the warnings. Grid: at the foot of the rows, clear of the day names.
   el.style.bottom=sc?(low?innerHeight-sc.getBoundingClientRect().bottom+10:innerHeight-sc.getBoundingClientRect().top-8)+'px':'';
   el.style.transform=sc&&!low?'translate(-50%,100%)':'';
-  el.style.maxWidth=(P||G||DY)?Math.min(innerWidth-32,$('#pk').getBoundingClientRect().width-24)+'px':'';
+  el.style.maxWidth=(P||G||DY||LT)?Math.min(innerWidth-32,$('#pk').getBoundingClientRect().width-24)+'px':'';
   el.hidden=false;clearTimeout(tmr);tmr=setTimeout(hideToast,action?5000:3200);
 }
 function hideToast(){$('#toast').hidden=true;}
