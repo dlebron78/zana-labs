@@ -348,6 +348,59 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;background:var
   .lt-bar .lt-days{flex:none;min-width:200px;max-width:340px}
   .lt-top{padding:4px 6px 0 18px}
 }
+/* ---------- the how-to card (PHO-573): a phone's bottom sheet, a slim card above the bar on a bigger screen ---------- */
+.lt-q{flex:none;width:44px;height:36px;border:0;background:none;border-radius:10px;display:grid;place-items:center;color:var(--text2);padding:0}
+.lt-q svg{width:18px;height:18px}
+.lt-q:hover{background:var(--fill)}
+.lt-topr{display:flex;align-items:center}
+.how-s{position:absolute;inset:0;z-index:30;background:rgba(17,17,17,.38);border:0;padding:0;margin:0;width:100%;height:100%;cursor:pointer}
+.how{position:absolute;z-index:31;left:0;right:0;bottom:0;background:#E2E9F2;border-radius:20px 20px 0 0;box-shadow:0 -12px 32px rgba(17,17,17,.22);padding:14px 20px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.how-grab{width:36px;height:4px;border-radius:2px;background:#B9C4D2;align-self:center}
+.how-txt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.how-lbl{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.06em;color:#4F5B6B;text-transform:uppercase}
+.how-lbl svg{width:16px;height:16px}
+.how-t{margin:0;font-size:20px;font-weight:700;color:var(--ink)}
+.how-p{margin:0;font-size:15px;line-height:1.45;color:#3A4350}
+.how-foot{display:flex;align-items:center;gap:8px}
+.how-dots{flex:1;display:flex;gap:6px}
+.how-dots i{width:8px;height:8px;border-radius:4px;background:#B9C4D2}
+.how-dots i.on{background:var(--ink)}
+.how-skip{height:44px;border:0;background:none;padding:0 12px;font-size:15px;font-weight:500;color:#3A4350;border-radius:10px}
+.how-skip:hover{background:rgba(17,17,17,.06)}
+.how-next{height:44px;border:0;background:var(--ink);color:#FFF;padding:0 18px;font-size:15px;font-weight:600;border-radius:12px}
+/* the looping demo */
+.hd{position:relative;height:172px;border-radius:14px;background:#FFF;overflow:hidden;flex:none}
+.hd-row{height:28px;border-top:1px solid #ECECE9;margin-left:44px}
+.hd-h{position:absolute;left:10px;font-size:11px;font-weight:600;color:var(--text3)}
+.hd-blk{position:absolute;left:52px;right:14px;top:34px;height:56px;border-radius:8px;background:var(--ink);color:#FFF;font-size:12px;font-weight:600;padding:6px 8px;box-sizing:border-box}
+.hd-dot{position:absolute;width:30px;height:30px;border-radius:15px;background:rgba(17,17,17,.25);border:2px solid #FFF}
+.hd-tap .hd-blk{animation:hdTapB 2.4s infinite;transform-origin:top}
+.hd-tap .hd-dot{left:140px;top:44px;animation:hdTapD 2.4s infinite}
+.hd-move .hd-blk{animation:hdSlide 2.8s infinite}
+.hd-move .hd-dot{left:96px;top:12px;background:rgba(255,255,255,.35)}
+.hd-move .t1{position:absolute;animation:hdT1 2.8s infinite}.hd-move .t2{position:absolute;animation:hdT2 2.8s infinite}
+.hd-days{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:0 20px;background:#FFF}
+.hd-chip{height:44px;border:1px solid #DADAD6;border-radius:12px;display:flex;align-items:center;padding:0 14px;font-size:15px;font-weight:600;animation:hdChip 2s infinite}
+.hd-wk{display:flex;gap:6px}
+.hd-wk span{flex:1;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;background:#F0F0ED;color:var(--text3)}
+.hd-wk span.on{background:var(--ink);color:#FFF}
+@keyframes hdTapD{0%,15%{opacity:0;transform:scale(1)}25%{opacity:.9}35%{transform:scale(.7)}45%{transform:scale(1);opacity:.9}70%,100%{opacity:0}}
+@keyframes hdTapB{0%,35%{opacity:0;transform:scaleY(.6)}45%,85%{opacity:1;transform:scaleY(1)}100%{opacity:0}}
+@keyframes hdSlide{0%,20%{transform:translateY(0)}60%,80%{transform:translateY(56px)}100%{transform:translateY(0)}}
+@keyframes hdT1{0%,30%{opacity:1}40%,85%{opacity:0}100%{opacity:1}}
+@keyframes hdT2{0%,30%{opacity:0}40%,85%{opacity:1}100%{opacity:0}}
+@keyframes hdChip{0%,30%,100%{box-shadow:0 0 0 0 rgba(17,17,17,0)}50%{box-shadow:0 0 0 6px rgba(17,17,17,.15)}}
+@media (prefers-reduced-motion:reduce){.hd *{animation:none!important}.hd-tap .hd-blk,.hd-tap .hd-dot{opacity:1}}
+@media (min-width:600px) and (min-height:500px){
+  .how-s{background:rgba(17,17,17,.14)}
+  .how{left:12px;right:12px;bottom:86px;border-radius:16px;border:1px solid #C9D4E2;box-shadow:0 10px 28px rgba(17,17,17,.18);padding:12px;flex-direction:row;gap:14px;align-items:stretch}
+  .how-grab{display:none}
+  .how .hd{width:220px;height:150px}
+  .how-txt{flex:1;gap:4px}
+  .how-t{font-size:17px}
+  .how-p{font-size:14px;line-height:1.4}
+  .how-foot{margin-top:auto}
+}
 </style>
 </head>
 <body>
@@ -422,6 +475,10 @@ en:{
   colHelp:'Up and down arrows move the line. Enter adds or removes a class.',
   lEvery:'Every day',lWeekdays:'Weekdays',lWeekends:'Weekends',lPick:'Pick days…',lPickT:'Pick days',lDiffSub:'Set each day its own times',
   lNoDays:'No days',lWhich:'Which days',lBack:'Back',lHint:'Tap a time to add a class, or hold and slide.',
+  lHintMouse:'Click a time to add a class, or drag to move it.',
+  howLbl:'How it works',howOpen:'How it works',howSkip:'Skip',howNext:'Next',howDone:'Got it',howClose:'Close how-to',howOf:(i,n)=>`${i} of ${n}`,
+  howTouch:[['Add a class','Tap a time to add a class. Tap it again to take it off.'],['Move it','Press and hold, then slide. The time follows your finger.'],['Pick the days','The days button sets which days. Different by day gives each day its own times.']],
+  howMouse:[['Add a class','Click a time to add a class. Click it again to take it off.'],['Move it','Drag a class up or down. The time follows your pointer.'],['Pick the days','The days button sets which days. Different by day gives each day its own times.']],
   lOn:(n,d)=>d?`${n} · already on ${d}`:`${n} · already on`,
 },
 es:{
@@ -464,6 +521,10 @@ es:{
   colHelp:'Las flechas arriba y abajo mueven la línea. Intro agrega o quita una clase.',
   lEvery:'Todos los días',lWeekdays:'Entre semana',lWeekends:'Fines de semana',lPick:'Elegir días…',lPickT:'Elegir días',lDiffSub:'Cada día con sus propias horas',
   lNoDays:'Ningún día',lWhich:'Qué días',lBack:'Volver',lHint:'Toca una hora para agregar una clase, o mantén y desliza.',
+  lHintMouse:'Haz clic en una hora para agregar una clase, o arrástrala para moverla.',
+  howLbl:'Cómo funciona',howOpen:'Cómo funciona',howSkip:'Omitir',howNext:'Siguiente',howDone:'Entendido',howClose:'Cerrar la guía',howOf:(i,n)=>`${i} de ${n}`,
+  howTouch:[['Agrega una clase','Toca una hora para agregar una clase. Tócala otra vez para quitarla.'],['Muévela','Mantén presionado y desliza. La hora sigue tu dedo.'],['Elige los días','El botón de días fija qué días. Distinto por día le da a cada día sus propias horas.']],
+  howMouse:[['Agrega una clase','Haz clic en una hora para agregar una clase. Haz clic otra vez para quitarla.'],['Muévela','Arrastra una clase arriba o abajo. La hora sigue tu puntero.'],['Elige los días','El botón de días fija qué días. Distinto por día le da a cada día sus propias horas.']],
   lOn:(n,d)=>d?`${n} · ya está ${d}`:`${n} · ya está`,
 }};
 const W=WORDS[LANG];
@@ -563,7 +624,7 @@ function drawFrame(){
   $('#f-create').onclick=()=>toast(W.saved);
   const href=l=>{const u=new URL(location.href);if(l==='es')u.searchParams.set('lang','es');else u.searchParams.delete('lang');return u.pathname+u.search;};
   $('#mock').innerHTML=`<b>${W.mock}</b><div class="r">${W.lang} <a href="${href('en')}" aria-current="${LANG==='en'}">English</a><a href="${href('es')}" aria-current="${LANG==='es'}">Español</a></div><div class="r"><button type="button" id="m-reset">${W.reset}</button></div>`;
-  $('#m-reset').onclick=()=>{F=freshForm();drawFrame();};
+  $('#m-reset').onclick=()=>{F=freshForm();howSeen=false;try{localStorage.removeItem(HOW_KEY);}catch(e){}drawFrame();};
   $('#vbar').innerHTML=`<b>${W.version}</b><span class="vs" role="group" aria-label="${W.version}">${['light','day','grid','chips'].map(v=>`<button type="button" data-v="${v}" aria-pressed="${VERSION===v}">${{light:'Light',day:'Day',grid:'Grid',chips:'Chips'}[v]}</button>`).join('')}</span>`;
   $('#vbar').querySelectorAll('button').forEach(b=>b.onclick=()=>{VERSION=b.dataset.v;const u=new URL(location.href);u.searchParams.set('v',VERSION);history.replaceState(null,'',u);drawFrame();});
   drawTimes();
@@ -1319,6 +1380,27 @@ const BUSINESS_OPEN=null; // the sample business sets no opening days, so the de
 const PRESETS={every:[0,1,2,3,4,5,6],weekdays:[0,1,2,3,4],weekends:[5,6]};
 const ALL7=[0,1,2,3,4,5,6];
 let LT=null,lDrag=null,lLastUp=0;
+/* the how-to (PHO-573): opens by itself once on this device; the ? brings it back */
+const HOW_KEY='zl-wp-howto';
+let howSeen=false;try{howSeen=localStorage.getItem(HOW_KEY)==='1';}catch(e){}
+function seeHow(){howSeen=true;try{localStorage.setItem(HOW_KEY,'1');}catch(e){}}
+const fine=()=>matchMedia('(pointer:fine)').matches;
+const Q_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></svg>';
+function howDemo(i){
+  const rows='<div class="hd-row"></div>'.repeat(6)+'<span class="hd-h" style="top:4px">9 am</span><span class="hd-h" style="top:116px">10 am</span>';
+  if(i===0)return `<div class="hd hd-tap" aria-hidden="true">${rows}<div class="hd-blk"></div><div class="hd-dot"></div></div>`;
+  if(i===1)return `<div class="hd hd-move" aria-hidden="true">${rows}<div class="hd-blk"><span class="t1">${tt(555)}</span><span class="t2">${tt(585)}</span><div class="hd-dot"></div></div></div>`;
+  return `<div class="hd" aria-hidden="true"><div class="hd-days"><div class="hd-chip">${esc(W.lWeekdays)} ›</div><div class="hd-wk">${ALL7.map(d=>`<span class="${d<5?'on':''}">${esc(W.days[d])}</span>`).join('')}</div></div></div>`;
+}
+function howHtml(){
+  if(LT.how==null)return '';
+  const steps=fine()?W.howMouse:W.howTouch,i=LT.how,[t,p]=steps[i],last=i===steps.length-1;
+  return `<button type="button" class="how-s" data-do="howclose" aria-label="${esc(W.howClose)}"></button>`+
+    `<div class="how" role="dialog" aria-modal="true" aria-labelledby="how-t"><div class="how-grab" aria-hidden="true"></div>${howDemo(i)}`+
+    `<div class="how-txt"><span class="how-lbl">${Q_SVG}${esc(W.howLbl)}</span><h2 class="how-t" id="how-t">${esc(t)}</h2><p class="how-p">${esc(p)}</p>`+
+    `<div class="how-foot"><div class="how-dots" aria-label="${esc(W.howOf(i+1,steps.length))}">${steps.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`+
+    `<button type="button" class="how-skip" data-do="howclose" data-k="howskip">${esc(W.howSkip)}</button><button type="button" class="how-next" data-do="hownext" data-k="hownext">${esc(last?W.howDone:W.howNext)}</button></div></div></div>`;
+}
 const lGrid=()=>LT.mode==='diff'&&!dPhone();
 const lRow=()=>lGrid()&&!matchMedia('(pointer:coarse)').matches?24:44;
 const lCols=()=>LT.mode==='pattern'?['P']:lGrid()?ALL7:[LT.day];
@@ -1352,7 +1434,7 @@ function openLight(from){
     else if(withT.every(d=>sameSet(sorted(per[d]),sorted(per[withT[0]]))))st={mode:'pattern',days:withT,times:sorted(per[withT[0]]),preset:lPresetOf(withT),per:per.map(sorted),day:withT[0]};
     else st={mode:'diff',days:withT,times:sorted(per[withT[0]]),preset:'diff',per:per.map(sorted),day:withT[0]};
   }
-  LT={...st,pop:null,kc:{k:null,m:0},R:0};
+  LT={...st,pop:null,kc:{k:null,m:0},R:0,how:howSeen?null:0};
   const seen=LT.mode==='pattern'?LT.days:ALL7,ex=EX.filter(e=>e.days.some(d=>seen.includes(d)));
   const first=Math.min(...(ex.length?ex:EX).map(e=>e.start),...lCells().map(c=>c[1]));
   LT.kc.m=first;
@@ -1402,15 +1484,16 @@ function drawLight(){
   const swipe=LT.mode==='diff'&&!grid;
   const dots=swipe?`<div class="lt-dots" role="group" aria-label="${W.dayStrip}">${ALL7.map(d=>`<button type="button" data-do="ldot" data-d="${d}" data-k="ld:${d}" aria-current="${d===LT.day}" aria-label="${esc(capFirst(W.long[d])+', '+W.nTimes(LT.per[d].length))}"></button>`).join('')}</div>`:'';
   pk.innerHTML=
-    `<div class="lt-top"><span id="pk-title">${esc(W.types[F.type])} · ${W.min(F.len)}</span><button type="button" class="lt-x" data-do="close" data-k="x" aria-label="${W.close}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`+
+    `<div class="lt-top"><span id="pk-title">${esc(W.types[F.type])} · ${W.min(F.len)}</span><span class="lt-topr"><button type="button" class="lt-q" data-do="howopen" data-k="howq" aria-label="${esc(W.howOpen)}">${Q_SVG}</button><button type="button" class="lt-x" data-do="close" data-k="x" aria-label="${W.close}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>`+
     `<div class="lt-main">${swipe?`<span class="lt-day" aria-live="polite">${esc(capFirst(W.long[LT.day]))}</span>`:''}<div class="sc dsc lsc">${head}`+
       `<div class="dtl" style="--n:${cols.length};--R:${R}px;--rows:${DROWS}"><div class="dgut" aria-hidden="true">${gut}</div>${cols.map(k=>lColumn(k,R,colW)).join('')}`+
       `<div class="dhov" hidden><span></span></div><div class="dline" hidden></div><div class="dpill" hidden></div></div>`+
     `</div></div>`+
-    `<div class="lt-bar">${dots}<p class="lt-count" aria-live="polite">${cells.length?W.perWeek(cells.length):W.lHint}</p>`+
+    `<div class="lt-bar">${dots}<p class="lt-count" aria-live="polite">${cells.length?W.perWeek(cells.length):(fine()?W.lHintMouse:W.lHint)}</p>`+
       `<div class="lt-row"><button type="button" class="lt-days" data-do="lsheet" data-k="lsheet" aria-haspopup="dialog"><span>${esc(lLabel())}</span><i aria-hidden="true">›</i></button><button type="button" class="btn pri" data-do="done" data-k="done">${W.done}</button></div></div>`+
-    lSheet();
+    lSheet()+howHtml();
   if(keep!=null)lScrollTo(keep);
+  if(LT.how!=null){const f=pk.querySelector('[data-k="hownext"]');f&&f.focus({preventScroll:true});}
   if(LT.pop){const f=wantFocus&&pk.querySelector(`.lsheet [data-k="${CSS.escape(wantFocus)}"]`)||pk.querySelector('.lsheet [aria-checked=true]')||pk.querySelector('.lsheet button');wantFocus=null;f&&f.focus({preventScroll:true});}
   else if(wantFocus){const el=pk.querySelector(`[data-k="${CSS.escape(wantFocus)}"]`);wantFocus=null;el&&el.focus({preventScroll:true});}
   else if(fk){const el=pk.querySelector(`[data-k="${CSS.escape(fk)}"]`);el&&el.focus({preventScroll:true});}
@@ -1455,6 +1538,10 @@ function lightClick(e){
   const b=e.target.closest('[data-do]');if(!b)return;
   const act=b.dataset.do,d=+b.dataset.d;
   if(act==='lscrim'){if(e.target===b){LT.pop=null;wantFocus='lsheet';drawLight();}return;}
+  if(act==='howclose'){LT.how=null;seeHow();wantFocus='howq';drawLight();return;}
+  if(act==='hownext'){const n=(fine()?W.howMouse:W.howTouch).length;if(LT.how<n-1)LT.how++;else{LT.how=null;seeHow();wantFocus='howq';}drawLight();return;}
+  if(act==='howopen'){LT.pop=null;LT.how=0;drawLight();return;}
+  if(LT.how!=null)return;
   if(b.disabled)return;
   hideToast();
   switch(act){
@@ -1471,6 +1558,7 @@ function lightClick(e){
 }
 function lDay(step){const n=Math.max(0,Math.min(6,LT.day+step));if(n===LT.day)return false;LT.day=n;buzz(8);drawLight();return true;}
 function lightKey(e){
+  if(LT.how!=null){if(e.key==='Escape'){e.preventDefault();LT.how=null;seeHow();wantFocus='howq';drawLight();return true;}return false;}
   if(e.key==='Escape'){e.preventDefault();if(LT.pop){LT.pop=null;wantFocus='lsheet';drawLight();}else closePicker();return true;}
   if(LT.pop)return false;
   const col=e.target.classList&&e.target.classList.contains('dcol')?e.target:null;
@@ -1508,7 +1596,7 @@ pkEl.addEventListener('focusout',e=>{if(LT&&e.target.classList&&e.target.classLi
 
 /* press, hold, slide; and on Different by day on a phone, swipe sideways to change day */
 pkEl.addEventListener('pointerdown',e=>{
-  if(!LT||LT.pop||(e.pointerType==='mouse'&&e.button!==0))return;
+  if(!LT||LT.pop||LT.how!=null||(e.pointerType==='mouse'&&e.button!==0))return;
   const col=e.target.closest('.dcol');if(!col)return;
   const blk=e.target.closest('.dblk');
   lDrag={id:e.pointerId,type:e.pointerType,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,k:colKey(col),blk,m:blk?+blk.dataset.m:null,state:'press',start:null,range:null,axis:null};
