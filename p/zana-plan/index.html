@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zana plan: trial, choosing, paying, renewing, failing</title>
+<meta name="description" content="Prototype for PHO-138: the owner's Settings › Zana plan page and the Today banner, through every state of Zana billing.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
+<style>
+:root{--ink:#111111;--frame:#0E0E0E;--t2:#4A4A48;--t3:#5C5C59;--line:#E8E8E5;--row:#F0F0ED;--page:#F5F5F3;--fill:#F0F0ED;--fillh:#E4E4E0;--red:#A8261B;--redbg:#FDF1EF;--redln:#F6D3CE;--green:#17663A;--greenbg:#EAF4EC;--tint:#E2E9F2;--sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 var(--sans);-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:none;box-shadow:0 0 0 2px #FFF,0 0 0 4px var(--ink)}
+
+/* prototype controls (not part of the design) */
+.proto{background:#FFF8D6;border-bottom:1px solid #EADB8C;padding:10px 16px;font-size:13px}
+.proto b{display:block;margin-bottom:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6B5A00}
+.proto .row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.proto .row::-webkit-scrollbar{display:none}
+.proto button{flex:none;border:1px solid #E2D27A;background:#FFFDF0;border-radius:8px;height:32px;padding:0 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.proto button[aria-pressed=true]{background:#111;color:#FFF;border-color:#111}
+.proto .note{margin-top:6px;color:#5E5100}
+
+/* app frame */
+.hdr{height:56px;background:var(--frame);color:#FFF;display:flex;align-items:center;gap:10px;padding:0 16px}
+.hdr .tile{width:32px;height:32px;border-radius:9px;background:#2F6B5E;font-size:13px;font-weight:700;display:grid;place-items:center}
+.hdr .ttl{flex:1;font-size:18px;font-weight:700}
+.hdr .face{width:32px;height:32px;border-radius:16px;background:#E9E3D8;color:#111;font-size:12px;font-weight:700;display:grid;place-items:center}
+.col{max-width:640px;margin:0 auto;padding:16px 16px 64px}
+.where{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin:20px 0 8px}
+.where:first-child{margin-top:4px}
+
+/* Today banner: one at a time, always with its fix */
+.banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:16px;background:var(--fill);font-size:15px;font-weight:500}
+.banner.red{background:var(--redbg);border:1px solid var(--redln);color:var(--red)}
+.banner span{flex:1;min-width:180px}
+.today-ghost{margin-top:10px;padding:14px 16px;border-radius:16px;background:#FFF;border:1px solid var(--line);color:var(--t3);font-size:14px}
+
+/* page */
+.back{border:0;background:none;padding:0;height:40px;font-size:15px;font-weight:600;color:var(--t2)}
+h1{margin:0 0 16px;font-size:28px;font-weight:700;letter-spacing:-.02em}
+.card{background:#FFF;border:1px solid var(--line);border-radius:16px;padding:18px}
+.card+.card,.card+.sec,.sec+.card,.sec+.sec{margin-top:16px}
+.card.red{background:var(--redbg);border-color:var(--redln)}
+.card.grey{background:var(--fill);border-color:transparent}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.card.red .eyebrow{color:var(--red)}
+.big{font-size:22px;font-weight:700;margin:4px 0 2px;letter-spacing:-.01em}
+.sub{color:var(--t2);font-size:15px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin-top:14px;font-size:15px}
+.kv dt{color:var(--t3)} .kv dd{margin:0;font-weight:500}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;background:var(--fill);border-radius:10px;height:40px;padding:0 16px;font-size:15px;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--fillh)}
+.card.grey .btn,.card.red .btn{background:#FFF}
+.btn.pri{background:var(--ink);color:#FFF}
+.btn.pri:hover{background:#2E2E2C}
+.btn.lg{height:52px;border-radius:12px;font-size:16px;width:100%}
+.btn.link{background:none;padding:0;height:auto;color:var(--t2);text-decoration:underline;text-underline-offset:3px}
+.usage{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--t2)}
+.meter{flex:1;height:6px;border-radius:3px;background:var(--row);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.meter.over i{background:var(--red)}
+.sec h2{font-size:17px;font-weight:700;margin:0 0 10px}
+
+/* choose a plan */
+.seg{display:inline-flex;background:var(--row);border-radius:10px;padding:3px;gap:2px;margin-bottom:12px}
+.seg button{border:0;background:none;height:34px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:600;color:var(--t2)}
+.seg button[aria-pressed=true]{background:#FFF;color:var(--ink);box-shadow:0 1px 2px rgba(17,17,17,.12)}
+.seg em{font-style:normal;color:var(--green);font-weight:600}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.plan{text-align:left;border:1px solid var(--line);background:#FFF;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;min-height:72px}
+.plan[aria-checked=true]{border:2px solid var(--ink);padding:15px}
+.plan .nm{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700}
+.plan .radio{width:20px;height:20px;border-radius:10px;border:2px solid #BDBDB8;flex:none}
+.plan[aria-checked=true] .radio{border:6px solid var(--ink)}
+.plan .pr{font-size:15px;font-weight:600}
+.plan ul{margin:4px 0 0;padding-left:18px;color:var(--t2);font-size:14px}
+.plan .fp{font-size:13px;font-weight:600;color:var(--green)}
+
+/* card form (the processor's fields, drawn inside Zana) */
+.field{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.field label{font-size:14px;font-weight:600}
+.inp{height:48px;border:1px solid #DADAD6;border-radius:12px;padding:0 14px;display:flex;align-items:center;font-size:16px;color:#9A9A95;background:#FFF}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lock{font-size:13px;color:var(--t3);margin-top:8px}
+.fine{font-size:14px;color:var(--t2);margin-top:10px}
+.saved{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.saved .vis{width:40px;height:26px;border-radius:5px;background:#1A1F71;color:#FFF;font-size:10px;font-weight:800;display:grid;place-items:center;letter-spacing:.04em}
+.saved span{flex:1;font-weight:500}
+
+/* lists */
+.list{margin:0;padding:0;list-style:none}
+.list li{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--row);font-size:15px}
+.list li:first-child{border-top:0}
+.list .d{width:96px;flex:none;color:var(--t2)}
+.list .w{flex:1}
+.pill{font-size:12px;font-weight:700;letter-spacing:.04em;border-radius:6px;padding:3px 7px}
+.pill.ok{background:var(--greenbg);color:var(--green)}
+.pill.bad{background:var(--redbg);color:var(--red)}
+.pill.soon{background:var(--fill);color:var(--t2)}
+.changes li{align-items:flex-start;padding:10px 0}
+.changes b{display:block}
+.changes span{color:var(--t2);font-size:14px}
+
+/* the danger row, last on the page */
+.endrow{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:14px 18px;background:#FFF;border:1px solid var(--line);border-radius:16px;font-weight:600;color:var(--red);width:100%;border-style:solid}
+
+/* sheet */
+.dim{position:fixed;inset:0;background:rgba(17,17,17,.38);display:flex;align-items:flex-end;justify-content:center;z-index:40}
+.sheet{background:#FFF;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:10px 20px 28px}
+@media (min-width:700px){.dim{align-items:center}.sheet{border-radius:20px}}
+.grab{width:36px;height:4px;border-radius:2px;background:#DADAD6;margin:0 auto 14px}
+.sheet h3{margin:0 0 8px;font-size:20px}
+.sum{margin:14px 0;border-top:1px solid var(--row)}
+.sum div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--row)}
+.sum div b{font-weight:700}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#FFF;border-radius:12px;padding:14px 18px;font-weight:500;z-index:50;max-width:calc(100% - 32px)}
+</style>
+</head>
+<body>
+
+<div class="proto" aria-label="Prototype controls">
+  <b>Prototype · state of Bohío Strength's Zana plan</b>
+  <div class="row" id="states"></div>
+  <div class="note" id="note"></div>
+</div>
+
+<div class="hdr"><span class="tile">BS</span><span class="ttl" id="hdrTitle">Settings</span><span class="face">MR</span></div>
+
+<div class="col" id="app"></div>
+<div id="layer"></div>
+
+<script>
+const STATES=[
+ {id:'trial',   lab:'1 · Trial, nothing picked', today:'Dec 23'},
+ {id:'picked',  lab:'2 · Picked, trial running', today:'Dec 24'},
+ {id:'started', lab:'3 · Trial ends, first charge', today:'Dec 30'},
+ {id:'active',  lab:'4 · Active, monthly', today:'Jan 14'},
+ {id:'toannual',lab:'5 · Switching to annual', today:'Jan 14'},
+ {id:'annual',  lab:'6 · Active, annual', today:'Jan 14'},
+ {id:'changing',lab:'7 · Changing plan (Pro → Business)', today:'Jan 14'},
+ {id:'cancelled',lab:'8 · Cancelled, paid through', today:'Jan 20'},
+ {id:'failed',  lab:'9 · Card failed, retrying', today:'Feb 1'},
+ {id:'flex',    lab:'10 · Dropped to Flex', today:'Feb 7'},
+];
+let S={state:'trial',cadence:'monthly',pick:'pro'};
+const $=s=>document.querySelector(s);
+
+/* Today's banner: only when she has to act (1, 9, 10). Never for a paying gym. */
+const BANNER={
+ trial:{cls:'',txt:'Your Pro trial ends Dec 30. Choose a plan to keep Pro.',btn:'Choose a plan'},
+ failed:{cls:'red',txt:'We couldn’t charge your card for Pro. Update it by Feb 6 to keep Pro.',btn:'Update card'},
+ flex:{cls:'',txt:'You’re on Flex now. 14 active clients, Flex allows 5.',btn:'Choose a plan'},
+};
+
+function usage(cap,n=14){
+  if(cap==null) return `<div class="usage">14 active clients · no limit on Business</div>`;
+  const pct=Math.min(100,Math.round(n/cap*100));
+  return `<div class="usage"><span>${n} active clients · ${S.state==='flex'?'Flex':'Pro'} allows ${cap}</span><span class="meter ${n>cap?'over':''}"><i style="width:${pct}%"></i></span></div>`;
+}
+const savedCard=(extra='')=>`<div class="saved"><span class="vis">VISA</span><span>Visa ending 4242 · expires 08/28</span>${extra||'<button class="btn link" data-do="toast" data-arg="The card form opens here">Change</button>'}</div>`;
+const cardForm=()=>`
+  <div class="field"><label>Card number</label><div class="inp">1234 1234 1234 1234</div></div>
+  <div class="two"><div class="field"><label>Expires</label><div class="inp">MM / YY</div></div><div class="field"><label>CVC</label><div class="inp">CVC</div></div></div>
+  <div class="field"><label>ZIP code</label><div class="inp">00907</div></div>
+  <div class="lock">Your card is stored by our payment processor. Zana keeps only its last 4 digits.</div>`;
+
+function chooser(opts){
+  const annual=S.cadence==='annual';
+  const pro=annual?'$199 a year':'$19.99 a month', biz=annual?'$399 a year':'$39.99 a month';
+  const card=(id,nm,pr,items)=>`<button class="plan" role="radio" aria-checked="${S.pick===id}" data-pick="${id}">
+     <span class="nm"><span class="radio"></span>${nm}</span><span class="pr">${pr}</span>
+     ${opts.founding?'<span class="fp">Founding price, yours for life</span>':''}
+     <ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></button>`;
+  const startDay=opts.startDay||'Dec 30';
+  const price=S.pick==='pro'?(annual?'$199 a year':'$19.99 a month'):(annual?'$399 a year':'$39.99 a month');
+  const nm=S.pick==='pro'?'Pro':'Business';
+  return `<section class="sec card"><h2>${opts.title}</h2>
+    <div class="seg" role="group" aria-label="How often"><button data-cad="monthly" aria-pressed="${!annual}">Monthly</button><button data-cad="annual" aria-pressed="${annual}">Annual <em>2 months free</em></button></div>
+    <div class="plans" role="radiogroup" aria-label="Zana plan">
+      ${card('pro','Pro',pro,['Up to 20 active clients','25¢ per card payment','Cash, Zelle and ATH Móvil recorded'])}
+      ${card('business','Business',biz,['No limit on active clients','Staff: front desk, coaches, admins','25¢ per card payment'])}
+    </div>
+    ${opts.cardOnFile?savedCard():cardForm()}
+    <div style="margin-top:16px"><button class="btn pri lg" data-do="${opts.go}">${opts.cta(nm,price,startDay)}</button></div>
+    <div class="fine">${opts.fine(nm,price,startDay)}</div>
+  </section>`;
+}
+
+function history(rows){
+  return `<section class="sec card"><h2>Payments</h2><ul class="list">${rows.map(r=>`<li><span class="d">${r[0]}</span><span class="w">${r[1]}</span>${r[2]}</li>`).join('')}</ul></section>`;
+}
+const ok=t=>`<span class="pill ok">${t||'PAID'}</span>`, bad=t=>`<span class="pill bad">${t}</span>`, soon=t=>`<span class="pill soon">${t}</span>`;
+const endRow=t=>`<button class="endrow" data-do="cancel"><span>${t||'Cancel Pro'}</span><span aria-hidden="true">›</span></button>`;
+
+function page(){
+  const s=S.state;
+  if(s==='trial') return `
+    <div class="card grey"><div class="eyebrow">Pro trial · 7 days left</div><div class="big">Free until Dec 30</div>
+      <div class="sub">Then choose a plan, or you move to Flex: free, up to 5 active clients, nothing deleted.</div>${usage(20)}</div>
+    ${chooser({title:'Choose your plan',founding:true,go:'pick',
+      cta:(nm,pr,d)=>`Start ${nm} on ${d} · ${pr}`,
+      fine:(nm,pr,d)=>`Nothing is charged until ${d}. Change or cancel before then and you pay nothing.`})}`;
+  if(s==='picked') return `
+    <div class="card"><div class="eyebrow">Pro trial · 6 days left</div><div class="big">Pro starts Dec 30</div>
+      <div class="sub">$19.99 a month from Dec 30. Founding price, yours for life.</div>
+      <dl class="kv"><dt>First charge</dt><dd>Dec 30 · $19.99</dd><dt>Then</dt><dd>The 30th of every month</dd></dl>
+      ${savedCard()}${usage(20)}
+      <div class="acts"><button class="btn" data-do="state" data-arg="changing">Change plan</button></div></div>
+    ${endRow('Don’t start Pro')}`;
+  if(s==='started') return `
+    <div class="card"><div class="eyebrow">Pro · monthly</div><div class="big">$19.99 a month</div>
+      <div class="sub">Your trial ended today and Pro started. Receipt sent to marta@bohio.fit.</div>
+      <dl class="kv"><dt>Paid through</dt><dd>Jan 29</dd><dt>Next charge</dt><dd>Jan 30 · $19.99</dd></dl>
+      ${savedCard()}${usage(20)}</div>
+    ${history([['Dec 30','Pro · Dec 30 to Jan 29',ok()],['Nov 30','Pro trial started',soon('TRIAL')]])}`;
+  if(s==='active'||s==='toannual') return `
+    <div class="card"><div class="eyebrow">Pro · monthly</div><div class="big">$19.99 a month</div>
+      <div class="sub">Founding price, yours for life.</div>
+      <dl class="kv"><dt>Paid through</dt><dd>Jan 29</dd><dt>Next charge</dt><dd>Jan 30 · $19.99</dd></dl>
+      ${savedCard()}${usage(20)}
+      <div class="acts"><button class="btn" data-do="state" data-arg="toannual">Switch to annual · save $40.88</button><button class="btn" data-do="state" data-arg="changing">Change plan</button></div></div>
+    ${history([['Dec 30','Pro · Dec 30 to Jan 29',ok()]])}
+    ${endRow()}`;
+  if(s==='annual') return `
+    <div class="card"><div class="eyebrow">Pro · annual</div><div class="big">$199 a year</div>
+      <div class="sub">Founding price, yours for life. Your unused January days were added to the end of the year.</div>
+      <dl class="kv"><dt>Paid through</dt><dd>Jan 29, 2028</dd><dt>Next charge</dt><dd>Jan 30, 2028 · $199</dd></dl>
+      ${savedCard()}${usage(20)}
+      <div class="acts"><button class="btn" data-do="state" data-arg="changing">Change plan</button></div></div>
+    ${history([['Jan 14','Pro annual · Jan 14 to Jan 29, 2028',ok()],['Dec 30','Pro · Dec 30 to Jan 29',ok()]])}
+    ${endRow()}`;
+  if(s==='changing') return `
+    <div class="card"><div class="eyebrow">Pro · monthly</div><div class="big">$19.99 a month</div>
+      <dl class="kv"><dt>Paid through</dt><dd>Jan 29</dd></dl>${usage(20)}</div>
+    ${chooser({title:'Change plan',founding:true,cardOnFile:true,go:'change',startDay:'today',
+      cta:(nm,pr)=>nm==='Pro'?'You’re on Pro':`Move to ${nm} now · pay $10.32 today`,
+      fine:(nm)=>nm==='Pro'?'Pick another plan above.':`Business starts now. You pay $10.32 today for the 16 days left of this month, then $39.99 on Jan 30. Moving down waits until your paid month ends.`})}`;
+  if(s==='cancelled') return `
+    <div class="card grey"><div class="eyebrow">Pro · ends Jan 29</div><div class="big">Pro until Jan 29</div>
+      <div class="sub">You cancelled on Jan 20. Nothing more is charged. On Jan 30 you move to Flex: free, up to 5 active clients, nothing deleted.</div>
+      ${usage(20)}
+      <div class="acts"><button class="btn" data-do="state" data-arg="active">Keep Pro</button></div></div>
+    ${history([['Dec 30','Pro · Dec 30 to Jan 29',ok()]])}`;
+  if(s==='failed') return `
+    <div class="card red"><div class="eyebrow">Payment failed</div><div class="big">We couldn’t charge your card</div>
+      <div class="sub">Visa ending 4242 was declined for $19.99 on Jan 30. You still have Pro while we try again.</div>
+      <dl class="kv"><dt>Next try</dt><dd>Feb 2, then Feb 6</dd><dt>If all fail</dt><dd>Feb 6 you move to Flex. Nothing is deleted.</dd></dl>
+      <div class="acts"><button class="btn pri" data-do="fixcard">Update card</button></div></div>
+    ${history([['Jan 31','Pro · second try',bad('DECLINED')],['Jan 30','Pro · Jan 30 to Feb 28',bad('DECLINED')],['Dec 30','Pro · Dec 30 to Jan 29',ok()]])}`;
+  if(s==='flex') return `
+    <div class="card"><div class="eyebrow">Flex · free</div><div class="big">You’re on Flex</div>
+      <div class="sub">Since Feb 6, after your card was declined three times. Nothing was deleted, and everyone who’s paid keeps their access.</div>
+      ${usage(5)}</div>
+    <section class="sec card"><h2>What changed</h2><ul class="list changes">
+      <li><div><b>No new active clients past 5</b><span>You have 14. They all keep what they bought; you can’t sell to someone new until you’re back under 5 or on Pro.</span></div></li>
+      <li><div><b>No cash, Zelle or ATH Móvil</b><span>Card payments only. Payments already recorded stay.</span></div></li>
+      <li><div><b>$1 per card payment</b><span>Instead of 25¢.</span></div></li>
+      <li><div><b>One product for sale</b><span>Your other products stay and keep working; you can’t add a new one.</span></div></li></ul></section>
+    ${chooser({title:'Come back to Pro',founding:false,go:'pick',startDay:'today',
+      cta:(nm,pr)=>`Start ${nm} now · ${pr}`,
+      fine:()=>`You pay today. Your clients and settings are exactly where you left them.`})}`;
+  return '';
+}
+
+function render(){
+  const st=STATES.find(x=>x.id===S.state);
+  $('#states').innerHTML=STATES.map(x=>`<button data-state="${x.id}" aria-pressed="${x.id===S.state}">${x.lab}</button>`).join('');
+  $('#note').textContent=`Today is ${st.today}. Bohío Strength, owner Marta, 14 active clients, signed up Nov 30 with a 30-day Pro trial.`;
+  const b=BANNER[S.state];
+  let html=`<div class="where">On Today</div>`;
+  html+=b?`<div class="banner ${b.cls}"><span>${b.txt}</span><button class="btn ${b.cls?'pri':''}" data-do="gotoplan">${b.btn}</button></div>`
+         :`<div class="today-ghost">No banner. A paying gym is never nagged.</div>`;
+  html+=`<div class="where">Settings › Zana plan · owner only</div><button class="back">‹ Settings</button><h1>Zana plan</h1>`+page();
+  $('#app').innerHTML=html;
+  $('#layer').innerHTML=S.state==='toannual'?annualSheet():'';
+}
+
+function annualSheet(){return `<div class="dim" data-do="state" data-arg="active"><div class="sheet" role="dialog" aria-label="Switch to annual" data-stop>
+  <div class="grab"></div><h3>Switch Pro to annual</h3>
+  <div class="sub">Pay for the year now. The 16 days you already paid for this month are added to the end, so you lose nothing.</div>
+  <div class="sum"><div><span>Pro, annual</span><b>$199.00</b></div><div><span>Your year runs</span><b>Jan 14 to Jan 29, 2028</b></div><div><span>Next charge</span><b>Jan 30, 2028</b></div></div>
+  ${savedCard('<span></span>')}
+  <div style="margin-top:16px"><button class="btn pri lg" data-do="state" data-arg="annual">Pay $199 and switch</button></div>
+  <div class="fine">You save $40.88 a year compared with monthly.</div></div></div>`;}
+
+function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2200);}
+
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-stop]')&&!e.target.closest('[data-do]'))return;
+  const st=e.target.closest('[data-state]'); if(st){S.state=st.dataset.state;S.cadence=S.state==='annual'?'annual':'monthly';S.pick='pro';render();return;}
+  const c=e.target.closest('[data-cad]'); if(c){S.cadence=c.dataset.cad;render();return;}
+  const p=e.target.closest('[data-pick]'); if(p){S.pick=p.dataset.pick;render();return;}
+  const d=e.target.closest('[data-do]'); if(!d)return;
+  const a=d.dataset.do, arg=d.dataset.arg;
+  if(a==='state'){S.state=arg;S.pick='pro';render();if(arg==='annual')toast('Paid $199 · Pro annual until Jan 29, 2028');window.scrollTo(0,0);}
+  else if(a==='pick'){S.state='picked';render();toast(S.state==='picked'?'Pro starts Dec 30. Nothing charged today.':'');}
+  else if(a==='change'){if(S.pick==='pro')return;toast('Paid $10.32 · You’re on Business now');}
+  else if(a==='cancel'){toast(S.state==='picked'?'Pro won’t start. You move to Flex on Dec 30.':'Cancelled. Pro until Jan 29.');S.state=S.state==='picked'?'trial':'cancelled';render();}
+  else if(a==='fixcard'){toast('Card updated · Paid $19.99 · Pro until Feb 28');S.state='active';render();}
+  else if(a==='gotoplan'){document.querySelector('h1').scrollIntoView({behavior:'smooth'});}
+  else if(a==='toast'){toast(arg);}
+});
+render();
+</script>
+</body>
+</html>
