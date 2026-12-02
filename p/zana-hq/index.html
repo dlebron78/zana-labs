@@ -3,185 +3,236 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Zana HQ: every business's Zana plan, and what Daniel can change</title>
-<meta name="description" content="Prototype for PHO-138 and PHO-300: Zana HQ's view of Zana billing. Every business, its plan and charges, and Daniel's overrides, each logged with why.">
+<title>Zana HQ: Invite a gym and Businesses, with Zana billing</title>
+<meta name="description" content="Prototype for PHO-138: Zana HQ as designed (DESIGN_2026-11-07_signup § 1), with Zana billing's pieces added and marked new.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
 <style>
-:root{--ink:#111111;--frame:#0E0E0E;--t2:#4A4A48;--t3:#5C5C59;--line:#E8E8E5;--row:#F0F0ED;--page:#F5F5F3;--fill:#F0F0ED;--fillh:#E4E4E0;--red:#A8261B;--redbg:#FDF1EF;--redln:#F6D3CE;--green:#17663A;--greenbg:#EAF4EC;--amber:#7A5200;--amberbg:#FBF1DC;--blue:#1F5FAD;--bluebg:#E8F0FA;--sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+:root{--ink:#111111;--t2:#4A4A48;--t3:#5C5C59;--line:#E8E8E5;--row:#F0F0ED;--page:#F5F5F3;--head:#F3F3F0;--fill:#F0F0ED;--fillh:#E4E4E0;--red:#A8261B;--green:#17663A;--amber:#8A5A00;--blue:#1F5FAD;--new:#2F6FD6;--sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 var(--sans)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:0 0 0 2px #FFF,0 0 0 4px var(--ink)}
-.hdr{height:56px;background:var(--frame);color:#FFF;display:flex;align-items:center;gap:12px;padding:0 20px}
-.hdr b{font-size:18px} .hdr .who{color:#A3A3A0;font-size:14px;flex:1}
-.hdr .face{width:32px;height:32px;border-radius:16px;background:#E9E3D8;color:#111;font-size:12px;font-weight:700;display:grid;place-items:center}
-.wrap{max-width:1240px;margin:0 auto;padding:20px}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
-.tabs button{border:0;background:none;height:44px;padding:0 14px;font-weight:600;color:var(--t3);border-bottom:2px solid transparent;white-space:nowrap}
-.tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.proto{background:#111;color:#FFF;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.proto .lb{font-size:13px;font-weight:700;letter-spacing:.06em}
+.seg{display:inline-flex;background:#2A2A28;border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;color:#D8D8D4;height:34px;padding:0 12px;border-radius:8px;font-size:14px}
+.seg button[aria-pressed=true]{background:#FFF;color:#111}
+.cap{background:#1B1B1A;color:#E8E8E5;padding:10px 20px;font-size:14px}
+.cap b{color:#FFF}
+.stage{padding:32px 20px 64px}
+.hq{max-width:1200px;margin:0 auto;background:#FFF;border:1px solid var(--line);border-radius:24px;min-height:640px}
+.top{display:flex;align-items:center;gap:20px;padding:18px 28px;border-bottom:1px solid var(--line)}
+.logo{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.logo small{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--t3);margin-left:6px}
+.nav{margin-left:auto;display:flex;gap:4px}
+.nav button{border:0;background:none;height:36px;padding:0 10px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);border-radius:8px}
+.nav button[aria-current=page]{color:var(--ink);background:var(--fill)}
+.body{padding:28px}
+h2{font-size:22px;margin:0 0 16px}
+.two{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:16px;padding:20px}
+.fld{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.fld label{font-weight:600}
+.fld input,.fld select{height:52px;border:1px solid #DADAD6;border-radius:12px;padding:0 14px;font-size:16px;background:#FFF}
+.fld .hint{font-size:14px;color:var(--t3)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:6px 0 16px}
+.chk i{width:22px;height:22px;border-radius:6px;background:var(--ink);color:#FFF;font-style:normal;font-size:13px;display:grid;place-items:center;flex:none}
+.chk span{color:var(--t2)}
+.btn{border:0;background:var(--fill);border-radius:10px;height:40px;padding:0 16px;font-size:15px;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--fillh)} .btn.pri{background:var(--ink);color:#FFF} .btn.red{color:var(--red)}
+.btn.lg{height:52px;width:100%;border-radius:12px;font-size:16px}
+.tbl{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.th,.tr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px}
+.th{background:var(--head);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.tr{border-top:1px solid var(--row);width:100%;text-align:left;background:#FFF;border-left:0;border-right:0;border-bottom:0}
+button.tr:hover{background:#FAFAF8}
+.tr b{font-weight:600} .tr .s{display:block;font-size:14px;color:var(--t3)}
+.tag{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--t3);margin-left:8px}
+.stt{font-size:13px;font-weight:700;letter-spacing:.06em}
+.stt.g{color:var(--green)} .stt.a{color:var(--amber)} .stt.r{color:var(--red)} .stt.b{color:var(--blue)} .stt.k{color:var(--t3)}
+.foot{font-size:14px;color:var(--t2);margin-top:12px}
+.biz .th,.biz .tr{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,1fr) 28px}
+.chev{color:var(--t3);font-size:20px;text-align:right}
+body.mark .new{outline:2px dashed var(--new);outline-offset:4px;border-radius:10px;position:relative}
+body.mark .new::after{content:"NEW · Zana billing";position:absolute;top:-11px;right:8px;background:var(--new);color:#FFF;font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:5px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
-.tile{background:#FFF;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.tile .n{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tile{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tile .n{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
 .tile .l{font-size:13px;color:var(--t2)}
-.tile.bad .n{color:var(--red)}
-.tile.zero .n{color:var(--green)}
-.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
-@media (max-width:900px){.grid{grid-template-columns:1fr}}
-.card{background:#FFF;border:1px solid var(--line);border-radius:16px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--row)}
-.chips button{border:1px solid var(--line);background:#FFF;border-radius:999px;height:32px;padding:0 12px;font-size:14px;font-weight:600}
-.chips button.on{background:var(--ink);color:#FFF;border-color:var(--ink)}
-.biz{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:12px 16px;border-top:1px solid var(--row);width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0}
-.biz:first-of-type{border-top:0}
-.biz.on{background:#F7F7F4}
-.biz .nm{font-weight:700}
-.biz .sm{grid-column:1/-1;font-size:13px;color:var(--t2)}
-.biz .amt{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
-.pill{font-size:12px;font-weight:700;letter-spacing:.04em;border-radius:6px;padding:3px 7px;white-space:nowrap}
-.p-ok{background:var(--greenbg);color:var(--green)} .p-bad{background:var(--redbg);color:var(--red)}
-.p-trial{background:var(--bluebg);color:var(--blue)} .p-grey{background:var(--fill);color:var(--t2)} .p-amber{background:var(--amberbg);color:var(--amber)}
-.det{padding:18px}
-.det h2{margin:0;font-size:22px} .det .who{color:var(--t2);font-size:14px;margin:2px 0 14px}
-.sec{border-top:1px solid var(--row);padding:14px 0}
-.sec h3{margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
-.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:15px}
+.tile.zero .n{color:var(--green)} .tile.bad .n{color:var(--red)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{border:1px solid var(--line);background:#FFF;border-radius:999px;height:32px;padding:0 12px;font-size:14px;font-weight:600}
+.filters button.on{background:var(--ink);color:#FFF;border-color:var(--ink)}
+.dim{position:fixed;inset:0;background:rgba(17,17,17,.38);z-index:40;display:flex;justify-content:flex-end}
+.side{background:#FFF;width:100%;max-width:520px;height:100%;overflow-y:auto;padding:22px 24px 40px;box-shadow:-12px 0 32px rgba(17,17,17,.18)}
+.side .hd{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.side .hd h3{flex:1;margin:0;font-size:22px}
+.x{border:0;background:none;width:40px;height:40px;font-size:20px;color:var(--t2)}
+.who{color:var(--t2);font-size:14px;margin-bottom:12px}
+.blk{border-top:1px solid var(--row);padding:16px 0}
+.blk h4{margin:0 0 10px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:6px 12px}
 .kv dt{color:var(--t3)} .kv dd{margin:0;font-weight:500}
 .ov{color:var(--amber);font-weight:600}
+.row2{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.row2 .fld{flex:1;min-width:180px;margin:0}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
-.btn{border:0;background:var(--fill);border-radius:10px;height:36px;padding:0 14px;font-size:14px;font-weight:600;white-space:nowrap}
-.btn:hover{background:var(--fillh)} .btn.pri{background:var(--ink);color:#FFF} .btn.red{color:var(--red)}
 .list{list-style:none;margin:0;padding:0}
-.list li{display:flex;gap:10px;align-items:center;min-height:40px;border-top:1px solid var(--row);font-size:14px}
+.list li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--row);font-size:14px}
 .list li:first-child{border-top:0}
-.list .d{width:90px;flex:none;color:var(--t2)} .list .w{flex:1}
-.log li{align-items:flex-start;padding:8px 0}
-.log .why{color:var(--t2);display:block}
+.list .d{width:70px;flex:none;color:var(--t3)} .list .w{flex:1} .list .why{display:block;color:var(--t3)}
 .note{font-size:13px;color:var(--t3);margin-top:8px}
-.dim{position:fixed;inset:0;background:rgba(17,17,17,.38);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
-.sheet{background:#FFF;width:100%;max-width:480px;border-radius:20px;padding:22px}
-.sheet h3{margin:0 0 6px;font-size:20px} .sheet .sub{color:var(--t2);font-size:15px}
+.modal{position:fixed;inset:0;background:rgba(17,17,17,.38);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet{background:#FFF;width:100%;max-width:460px;border-radius:20px;padding:22px}
+.sheet h3{margin:0 0 6px;font-size:20px} .sheet .sub{color:var(--t2)}
 .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;width:100%;text-align:left;background:#FFF}
 .opt[aria-checked=true]{border:2px solid var(--ink);padding:11px}
 .opt .r{width:18px;height:18px;border-radius:9px;border:2px solid #BDBDB8;flex:none;margin-top:2px}
 .opt[aria-checked=true] .r{border:5px solid var(--ink)}
 .opt b{display:block} .opt span{font-size:14px;color:var(--t2)}
-.fld{display:flex;flex-direction:column;gap:6px;margin-top:14px}
-.fld label{font-size:14px;font-weight:600}
-.fld input,.fld select{height:44px;border:1px solid #DADAD6;border-radius:10px;padding:0 12px;background:#FFF}
-.sheet .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
-.fork{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--amberbg);color:var(--amber);font-size:13px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#FFF;border-radius:12px;padding:14px 18px;font-weight:500;z-index:50}
+.sheet .fld{margin:14px 0 0}
+.sheet .fld input,.sheet .fld select{height:44px;font-size:15px}
+.fork{margin-top:12px;padding:10px 12px;border-radius:10px;background:#FBF1DC;color:var(--amber);font-size:13px}
+.end{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#FFF;border-radius:12px;padding:14px 18px;font-weight:500;z-index:80}
 </style>
 </head>
-<body>
-<div class="hdr"><b>Zana HQ</b><span class="who">Daniel only</span><span class="face">DL</span></div>
-<div class="wrap">
-  <div class="tabs"><button class="on">Businesses</button><button>Invites</button><button>Log</button></div>
-  <div class="tiles" id="tiles"></div>
-  <div class="grid">
-    <div class="card"><div class="chips" id="chips"></div><div id="rows"></div></div>
-    <div class="card det" id="det"></div>
-  </div>
+<body class="mark">
+<div class="proto">
+  <span class="lb">START</span>
+  <span class="seg"><button data-page="invite">Invite a gym</button><button data-page="biz">Businesses</button></span>
+  <span class="lb">MARK WHAT’S NEW</span>
+  <span class="seg"><button data-mark="1">On</button><button data-mark="0">Off</button></span>
 </div>
+<div class="cap" id="cap"></div>
+<div class="stage"><div class="hq">
+  <div class="top"><span class="logo">zana<small>HQ</small></span>
+    <nav class="nav"><button data-page="invite">Invite a gym</button><button data-page="biz">Businesses</button></nav></div>
+  <div class="body" id="body"></div>
+</div></div>
 <div id="layer"></div>
+<div id="layer2"></div>
 <script>
-const B=[
- {id:'bohio',nm:'Bohío Strength',own:'Marta Rivera',plan:'Pro',cad:'Monthly',st:'paying',price:19.99,fee:'25¢',clients:14,cap:20,next:'Jan 30 · $19.99',card:'Visa 4242',founding:true,
-  hist:[['Dec 30','Pro · Dec 30 to Jan 29','$19.99','PAID']],terms:'Terms v2 · Privacy v1 · Dec 23, 4:12 pm · the plan button',log:[]},
- {id:'barrio',nm:'Barrio Fitness',own:'Carla Ortiz',plan:'Business',cad:'Monthly',st:'waived',price:0,fee:'none',clients:182,cap:null,next:'Nothing, fee waived',card:'none on file',founding:false,
-  hist:[],terms:'Terms v2 · Privacy v1 · Nov 12, 9:02 am · sign-up',log:[['Nov 12','Waived the Business fee, no end date','Moved from Afya, a friend’s gym'],['Nov 12','Set the per-payment fee to none','Same']]},
- {id:'kai',nm:'Kai Movement',own:'Kai Delgado',plan:'Pro',cad:'Monthly',st:'retrying',price:19.99,fee:'25¢',clients:9,cap:20,next:'Retry Feb 2, then Feb 6',card:'Mastercard 1180, declined',founding:true,
-  hist:[['Jan 31','Second try','$19.99','DECLINED'],['Jan 30','Pro · Jan 30 to Feb 28','$19.99','DECLINED'],['Dec 30','Pro · Dec 30 to Jan 29','$19.99','PAID']],terms:'Terms v2 · Privacy v1 · Dec 20 · the plan button',log:[]},
- {id:'iron',nm:'Iron Coast',own:'José Marín',plan:'Pro trial',cad:'—',st:'trial',price:0,fee:'25¢',clients:4,cap:20,next:'Trial ends Dec 30, no plan picked',card:'none yet',founding:false,
-  hist:[],terms:'Terms v2 · Privacy v1 · Nov 30 · sign-up',log:[]},
- {id:'lu',nm:'Lu Yoga',own:'Lucía Ramos',plan:'Pro',cad:'Annual',st:'paying',price:199,fee:'25¢',clients:17,cap:20,next:'Jan 29, 2028 · $199',card:'Visa 0071',founding:true,
-  hist:[['Jan 14','Pro annual · to Jan 29, 2028','$199.00','PAID'],['Dec 30','Pro · Dec 30 to Jan 29','$19.99','PAID']],terms:'Terms v2 · Privacy v1 · Jan 14 · the plan button',log:[]},
- {id:'pr',nm:'PR Barbell',own:'Ana Vélez',plan:'Flex',cad:'—',st:'flex',price:0,fee:'$1.00',clients:7,cap:5,next:'Nothing (free)',card:'Visa 5512, declined',founding:false,
-  hist:[['Feb 6','Third try','$19.99','DECLINED'],['Feb 2','Second try','$19.99','DECLINED'],['Jan 30','Pro','$19.99','DECLINED']],terms:'Terms v2 · Privacy v1 · Dec 18 · the plan button',log:[]},
-];
-const PILL={paying:['PAYING','p-ok'],waived:['FEE WAIVED','p-amber'],retrying:['RETRYING','p-bad'],trial:['TRIAL 7 DAYS','p-trial'],flex:['FLEX','p-grey'],cancelled:['ENDS JAN 29','p-grey']};
-const FILTERS=[['all','All'],['trial','Trials'],['paying','Paying'],['retrying','Retrying'],['flex','Flex'],['waived','Waived']];
-let S={sel:'bohio',f:'all',modal:null,opt:null};
+let S={page:'biz',sel:null,f:'all',m:null,opt:0};
 const $=s=>document.querySelector(s);
-const money=n=>'$'+n.toFixed(2);
-function mrr(){return B.reduce((a,b)=>a+(b.st==='paying'?(b.cad==='Annual'?b.price/12:b.price):0),0)}
-function render(){
-  const cnt=st=>B.filter(b=>b.st===st).length;
-  $('#tiles').innerHTML=[
-    ['Paying businesses',cnt('paying'),''],['Monthly revenue',money(mrr()),''],['Trials ending this week',cnt('trial'),''],
-    ['Retrying a card',cnt('retrying'),cnt('retrying')?'bad':''],['Due, not charged',0,'zero'],['Charged twice',0,'zero']]
-    .map(([l,n,c])=>`<div class="tile ${c}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
-  $('#chips').innerHTML=FILTERS.map(([k,l])=>`<button class="${S.f===k?'on':''}" data-f="${k}">${l}</button>`).join('');
-  const rows=B.filter(b=>S.f==='all'||b.st===S.f);
-  $('#rows').innerHTML=rows.map(b=>{const[p,c]=PILL[b.st];return `<button class="biz ${b.id===S.sel?'on':''}" data-sel="${b.id}">
-     <span class="nm">${b.nm}</span><span class="pill ${c}">${p}</span><span class="amt">${b.st==='paying'?(b.cad==='Annual'?money(b.price)+'/yr':money(b.price)+'/mo'):'—'}</span>
-     <span class="sm">${b.plan}${b.cad!=='—'?' · '+b.cad:''} · ${b.clients} active clients · next: ${b.next}</span></button>`}).join('')||'<div class="det">None.</div>';
-  det();
+const INV=[
+ ['Marta Fit',true,'Marta Rivera · marta@gmail.com','OPENED','a','today 9:12 am',''],
+ ['Box Ponce',true,'Luis Ortiz · luis@boxponce.com','FIRST SALE','g','Nov 3',''],
+ ['Isla Yoga',false,'Ana Cruz · ana@islayoga.com','SIGNED UP','g','Nov 5',''],
+ ['Vega PT',false,'Pedro Vega · pedro@gmail.com','SENT','k','Nov 6 · expires Nov 13','Resend'],
+ ['Spin PR',false,'Rosa Díaz · rosa@spin.pr','EXPIRED','k','Oct 28','Send again'],
+];
+const B=[
+ {id:'box',nm:'Box Ponce',own:'Luis Ortiz',founding:true,plan:'Pro',cad:'monthly',st:['PAYING','g'],price:'$19.99 a month · founding',fee:'25¢',clients:'14 of 20',next:'Jan 30 · $19.99',card:'Visa 4242',
+  hist:[['Dec 30','Pro · Dec 30 to Jan 29','$19.99','PAID']],agreed:'Terms v2 · Privacy v1 · Dec 23, 4:12 pm · the plan button',log:[['Nov 3','Granted the founding price','Spot 11 of 25']]},
+ {id:'barrio',nm:'Barrio Fitness',own:'Carla Ortiz',founding:false,plan:'Business',cad:'monthly',st:['FEE WAIVED','a'],price:'<span class="ov">$0, waived by Zana, no end date</span>',fee:'<span class="ov">None, set by Zana</span>',clients:'182 · no limit',next:'Nothing',card:'None on file',
+  hist:[],agreed:'Terms v2 · Privacy v1 · Nov 12 · sign-up',log:[['Nov 12','Waived the Business fee, no end date','Moved from Afya, a friend’s gym'],['Nov 12','Per-payment fee set to none','Same']]},
+ {id:'kai',nm:'Kai Movement',own:'Kai Delgado',founding:true,plan:'Pro',cad:'monthly',st:['RETRYING','r'],price:'$19.99 a month · founding',fee:'25¢',clients:'9 of 20',next:'Retry Feb 2, then Feb 6',card:'Mastercard 1180 · declined',
+  hist:[['Jan 31','Second try','$19.99','DECLINED'],['Jan 30','Pro · Jan 30 to Feb 28','$19.99','DECLINED'],['Dec 30','Pro · Dec 30 to Jan 29','$19.99','PAID']],agreed:'Terms v2 · Privacy v1 · Dec 20 · the plan button',log:[]},
+ {id:'isla',nm:'Isla Yoga',own:'Ana Cruz',founding:false,plan:'Pro trial',cad:'',st:['TRIAL · 7 DAYS LEFT','b'],price:'Free until Dec 5',fee:'25¢',clients:'4 of 20',next:'Trial ends Dec 5 · no plan picked yet',card:'None yet',
+  hist:[],agreed:'Terms v2 · Privacy v1 · Nov 5 · sign-up',log:[]},
+ {id:'marta',nm:'Marta Fit',own:'Marta Rivera',founding:true,plan:'Pro trial',cad:'',st:['TRIAL · 30 DAYS LEFT','b'],price:'Free until Jan 1',fee:'25¢',clients:'0 of 20',next:'Trial ends Jan 1',card:'None yet',
+  hist:[],agreed:'Terms v2 · Privacy v1 · today · sign-up',log:[]},
+ {id:'pr',nm:'PR Barbell',own:'Ana Vélez',founding:false,plan:'Flex',cad:'',st:['FLEX · CARD FAILED','k'],price:'Free',fee:'$1.00',clients:'7 of 5 · over',next:'Nothing',card:'Visa 5512 · declined',
+  hist:[['Feb 6','Third try','$19.99','DECLINED'],['Feb 2','Second try','$19.99','DECLINED'],['Jan 30','Pro','$19.99','DECLINED']],agreed:'Terms v2 · Privacy v1 · Dec 18 · the plan button',log:[]},
+];
+const FIL=[['all','All'],['b','Trials'],['g','Paying'],['r','Retrying'],['k','Flex'],['a','Waived']];
+function invitePage(){return `<div class="two">
+  <div><h2>Invite a gym</h2><div class="panel">
+    <div class="fld"><label>Owner’s name</label><input value="Marta Rivera"></div>
+    <div class="fld"><label>Owner’s email</label><input value="marta@gmail.com"></div>
+    <div class="fld"><label>Business name</label><input value="Marta Fit"><span class="hint">She can change it when she signs up.</span></div>
+    <div class="chk"><i>✓</i><div><b>Founding price</b><br><span>14 of 25 spots left</span></div></div>
+    <button class="btn pri lg">Send invite</button></div></div>
+  <div><h2>Invites</h2><div class="tbl"><div class="th"><span>Gym</span><span>Status</span><span></span></div>
+    ${INV.map(i=>`<div class="tr"><span><b>${i[0]}</b>${i[1]?'<span class="tag">FOUNDING</span>':''}<span class="s">${i[2]}</span></span><span><span class="stt ${i[4]}">${i[3]}</span><span class="s">${i[5]}</span></span><span>${i[6]?`<button class="btn">${i[6]}</button>`:''}</span></div>`).join('')}
+  </div><div class="foot">Opened = she tapped the link and is signed in; if she stops there, signing in again brings her back to the one screen. Signed up = her business exists. First sale = her first payment recorded.</div></div></div>`;}
+function bizPage(){
+  const rows=B.filter(b=>S.f==='all'||b.st[1]===S.f);
+  return `<h2>Businesses</h2>
+  <div class="tiles new">
+    <div class="tile"><div class="n">1</div><div class="l">Paying</div></div>
+    <div class="tile"><div class="n">$19.99</div><div class="l">Monthly revenue</div></div>
+    <div class="tile"><div class="n">2</div><div class="l">On trial</div></div>
+    <div class="tile bad"><div class="n">1</div><div class="l">Retrying a card</div></div>
+    <div class="tile zero"><div class="n">0</div><div class="l">Due, not charged</div></div>
+    <div class="tile zero"><div class="n">0</div><div class="l">Charged twice</div></div></div>
+  <div class="filters new">${FIL.map(([k,l])=>`<button class="${S.f===k?'on':''}" data-f="${k}">${l}</button>`).join('')}</div>
+  <div class="tbl biz"><div class="th"><span>Gym</span><span>Zana plan</span><span>Status</span><span></span></div>
+   ${rows.map(b=>`<button class="tr" data-sel="${b.id}"><span><b>${b.nm}</b>${b.founding?'<span class="tag">FOUNDING</span>':''}<span class="s">${b.own}</span></span>
+     <span>${b.plan}${b.cad?' · '+b.cad:''}<span class="s">${b.clients} active clients</span></span>
+     <span><span class="stt ${b.st[1]}">${b.st[0]}</span><span class="s">${b.next}</span></span><span class="chev">›</span></button>`).join('')}
+  </div>
+  <div class="foot">Today’s HQ lists every business with its Zana plan, and the trials that ended with no first payment. With Zana billing, a trial that ends with no plan picked moves the business to Flex by itself, so that second list becomes the <b>Flex</b> filter.</div>`;
 }
-function det(){
-  const b=B.find(x=>x.id===S.sel);
-  const capTxt=b.cap==null?`${b.clients} · no limit`:`${b.clients} of ${b.cap}${b.clients>b.cap?' · over':''}`;
-  $('#det').innerHTML=`<h2>${b.nm}</h2><div class="who">${b.own}, owner · <span class="pill ${PILL[b.st][1]}">${PILL[b.st][0]}</span></div>
-   <div class="sec"><h3>Plan</h3><dl class="kv">
-     <dt>Zana plan</dt><dd>${b.plan}${b.cad!=='—'?' · '+b.cad:''}</dd>
-     <dt>Price</dt><dd>${b.st==='waived'?'<span class="ov">$0, waived by Zana · no end date</span>':b.st==='paying'?(b.cad==='Annual'?money(b.price)+' a year':money(b.price)+' a month')+(b.founding?' · founding price':''):'—'}</dd>
-     <dt>Per card payment</dt><dd>${b.fee==='none'?'<span class="ov">None, set by Zana</span>':b.fee}</dd>
-     <dt>Next</dt><dd>${b.next}</dd>
-     <dt>Card</dt><dd>${b.card}</dd>
-     <dt>Active clients</dt><dd>${capTxt}</dd></dl></div>
-   <div class="sec"><h3>Change it</h3><div class="acts">
-     <button class="btn" data-m="plan">Change plan</button>
-     <button class="btn" data-m="waive">Waive the fee</button>
-     <button class="btn" data-m="fee">Per-payment fee</button>
-     <button class="btn" data-m="trial">Extend trial</button>
-     <button class="btn" data-m="founding">Grant founding price</button>
-     ${b.st==='retrying'?'<button class="btn pri" data-m="retry">Charge now</button>':''}
+function side(){
+  const b=B.find(x=>x.id===S.sel); if(!b)return '';
+  return `<div class="dim" data-close><div class="side" data-stop role="dialog" aria-label="${b.nm}">
+   <div class="hd"><h3>${b.nm}</h3><button class="x" aria-label="Close" data-close>✕</button></div>
+   <div class="who">${b.own}, owner · <span class="stt ${b.st[1]}">${b.st[0]}</span></div>
+   <div class="blk"><h4>Zana plan</h4>
+     <div class="row2"><div class="fld"><label>The one tap</label><select>${['Free','Flex','Pro trial','Pro','Business trial','Business'].map(p=>`<option ${p===b.plan?'selected':''}>${p}</option>`).join('')}</select></div>
+       <button class="btn" data-m="plan">Change</button></div>
+     <div class="note">Today’s one tap. With Zana billing it asks whether to charge her as usual or not for this change, and why.</div>
+     <dl class="kv new" style="margin-top:14px">
+      <dt>Price</dt><dd>${b.price}</dd><dt>Per card payment</dt><dd>${b.fee}</dd><dt>Next</dt><dd>${b.next}</dd><dt>Card</dt><dd>${b.card}</dd><dt>Active clients</dt><dd>${b.clients}</dd></dl></div>
+   <div class="blk"><h4>Founding price</h4>${b.founding?'<div>Holds the founding price.</div>':`<button class="btn" data-m="founding">Grant the founding price</button>`}<div class="note">Today’s act, granted by you alone with why.</div></div>
+   <div class="blk new"><h4>Overrides</h4><div class="acts">
+     <button class="btn" data-m="waive">Waive the fee</button><button class="btn" data-m="fee">Per-payment fee</button><button class="btn" data-m="trial">Extend trial</button>
+     ${b.st[1]==='r'?'<button class="btn pri" data-m="retry">Charge now</button>':''}
      ${b.hist.some(h=>h[3]==='PAID')?'<button class="btn" data-m="refund">Refund a charge</button>':''}
-     ${['paying','waived','retrying'].includes(b.st)?'<button class="btn red" data-m="cancel">Cancel plan</button>':''}
-   </div><div class="note">Every change asks why and goes in the log. The owner sees the result on her Zana plan page.</div></div>
-   <div class="sec"><h3>Charges</h3>${b.hist.length?`<ul class="list">${b.hist.map(h=>`<li><span class="d">${h[0]}</span><span class="w">${h[1]}</span><span>${h[2]}</span><span class="pill ${h[3]==='PAID'?'p-ok':'p-bad'}">${h[3]}</span></li>`).join('')}</ul>`:'<div class="note">No charges.</div>'}</div>
-   <div class="sec"><h3>Agreed to</h3><div>${b.terms}</div></div>
-   <div class="sec"><h3>Zana's changes</h3>${b.log.length?`<ul class="list log">${b.log.map(l=>`<li><span class="d">${l[0]}</span><span class="w">${l[1]}<span class="why">Why: ${l[2]}</span></span></li>`).join('')}</ul>`:'<div class="note">None. This business is on the standard terms.</div>'}</div>`;
+     ${['g','a','r'].includes(b.st[1])?'<button class="btn red" data-m="cancel">Cancel plan</button>':''}</div>
+     <div class="note">Each asks why and goes in Zana’s changes below. The owner sees the result on her Zana plan page.</div></div>
+   <div class="blk new"><h4>Charges</h4>${b.hist.length?`<ul class="list">${b.hist.map(h=>`<li><span class="d">${h[0]}</span><span class="w">${h[1]}</span><span>${h[2]}</span><span class="stt ${h[3]==='PAID'?'g':'r'}">${h[3]}</span></li>`).join('')}</ul>`:'<div class="note">No charges.</div>'}</div>
+   <div class="blk new"><h4>Agreed to</h4><div>${b.agreed}</div></div>
+   <div class="blk new"><h4>Zana’s changes</h4>${b.log.length?`<ul class="list">${b.log.map(l=>`<li><span class="d">${l[0]}</span><span class="w">${l[1]}<span class="why">Why: ${l[2]}</span></span></li>`).join('')}</ul>`:'<div class="note">None. Standard terms.</div>'}</div>
+  </div></div>`;
 }
 const MOD={
- plan:b=>({t:'Change '+b.nm+'’s plan',sub:'For a friend, a fix, or a gym that asked you to. A paying change follows the same rules as hers: up now for the difference, down at the end of the paid month.',
-   opts:[['Free',''],['Flex',''],['Pro, monthly','$19.99'],['Pro, annual','$199'],['Business, monthly','$39.99'],['Business, annual','$399']].map(([a,b])=>[a,b]),
-   extra:`<div class="fld"><label>Money</label><select><option>Charge her card as she would (the difference now)</option><option>Don’t charge for this change</option></select></div>`,go:'Change plan'}),
- waive:b=>({t:'Waive '+b.nm+'’s plan fee',sub:'She keeps the plan and its features and pays nothing for it. Her card is never charged while it lasts.',
-   opts:[['Until a date','e.g. 3 months while she moves over from Afya'],['No end date','A partner or a friend’s gym']],extra:`<div class="fld"><label>Until</label><input value="Mar 31, 2027"></div>`,go:'Waive the fee',
-   fork:'Fork to rule: the rules today let you grant the founding price "never a custom amount" (req 18, 2026-10-19). A waiver to $0 is a custom amount, so it needs your OK at the Zana billing Decide. Grandfathered Afya gyms already sit at "fee waived until Zana HQ sets it".'}),
- fee:b=>({t:'Per-payment fee for '+b.nm,sub:'Zana’s fee on each card payment her members make. Set by you, it stays when her plan changes.',
-   opts:[['The plan’s fee','25¢ on Pro and Business, $1 on Flex'],['None','Zana takes nothing'],['Another amount','A flat amount, never a percent']],extra:`<div class="fld"><label>Amount</label><input value="$0.10"></div>`,go:'Save fee',note:'Already in the rules: req 18, "adjust it per gym, which includes disable".'}),
- trial:b=>({t:'Extend '+b.nm+'’s trial',sub:'More free days before she has to pick a plan or move to Flex.',opts:[['7 more days',''],['14 more days',''],['30 more days','']],go:'Extend trial',fork:'New: the rules give one 30-day trial per business. Extending it is a new act for the Decide.'}),
- founding:b=>({t:'Grant the founding price',sub:'Pro at $19.99 and Business at $39.99 for as long as she pays without a break. Outside the public 25.',opts:[],go:'Grant',note:'Already in the rules: req 18, granted by you alone, logged with who and why.'}),
- retry:b=>({t:'Charge '+b.nm+' now',sub:'Tries her card for the $19.99 due instead of waiting for Feb 2. If it works, retries stop.',opts:[],go:'Charge $19.99 now'}),
- refund:b=>({t:'Refund a charge',sub:'Back to her card. Her plan stays unless you also cancel it.',opts:[['Dec 30 · $19.99, all of it',''],['Part of it','']],go:'Refund'}),
- cancel:b=>({t:'Cancel '+b.nm+'’s plan',sub:'Same as her own Cancel: the plan runs to the end of what she paid for, then Flex. Nothing is deleted.',opts:[['At the end of the paid period','Jan 29'],['Now, and refund the unused days','']],go:'Cancel plan'}),
+ plan:b=>({t:'Change '+b.nm+'’s Zana plan',sub:'A paying change follows her own rules: up now for the difference, down at the end of the paid month.',opts:[['Charge her as usual','The difference now, then the new price'],['Don’t charge for this change','Logged with why']],go:'Change'}),
+ founding:b=>({t:'Grant the founding price',sub:'Pro at $19.99 and Business at $39.99 for as long as she pays without a break. Outside the public 25.',opts:[],go:'Grant'}),
+ waive:b=>({t:'Waive '+b.nm+'’s plan fee',sub:'She keeps the plan and pays nothing for it. Her card isn’t charged while it lasts.',opts:[['Until a date',''],['No end date','A partner or a friend’s gym']],extra:'<div class="fld"><label>Until</label><input value="Mar 31, 2027"></div>',go:'Waive the fee',fork:'To rule at the Zana billing Decide: the founding grant is "never a custom amount" (req 18, 2026-10-19), and $0 is one.'}),
+ fee:b=>({t:'Per-payment fee',sub:'Zana’s fee on each card payment her members make. Set by you, it stays when her plan changes.',opts:[['The plan’s fee','25¢ on Pro and Business, $1 on Flex'],['None',''],['Another flat amount','Never a percent']],extra:'<div class="fld"><label>Amount</label><input value="$0.10"></div>',go:'Save',note:'Already in the rules (req 18: "adjust it per gym, which includes disable").'}),
+ trial:b=>({t:'Extend '+b.nm+'’s trial',sub:'More free days before she has to pick a plan or move to Flex.',opts:[['7 more days',''],['14 more days',''],['30 more days','']],go:'Extend',fork:'New: the rules give one 30-day trial per business.'}),
+ retry:b=>({t:'Charge '+b.nm+' now',sub:'Tries her card for the $19.99 due now instead of on Feb 2. If it works, retries stop.',opts:[],go:'Charge $19.99'}),
+ refund:b=>({t:'Refund a charge',sub:'Back to her card. Her plan stays unless you cancel it too.',opts:[['Dec 30 · $19.99, all of it',''],['Part of it','']],go:'Refund'}),
+ cancel:b=>({t:'Cancel '+b.nm+'’s plan',sub:'As her own Cancel: it runs to the end of what she paid for, then Flex. Nothing is deleted.',opts:[['At the end of the paid period',''],['Now, refunding the unused days','']],go:'Cancel plan'}),
 };
 function modal(){
-  if(!S.modal){$('#layer').innerHTML='';return;}
-  const b=B.find(x=>x.id===S.sel), m=MOD[S.modal](b);
-  $('#layer').innerHTML=`<div class="dim" data-close><div class="sheet" data-stop role="dialog" aria-label="${m.t}">
-   <h3>${m.t}</h3><div class="sub">${m.sub}</div>
+  if(!S.m){$('#layer2').innerHTML='';return}
+  const b=B.find(x=>x.id===S.sel), m=MOD[S.m](b);
+  $('#layer2').innerHTML=`<div class="modal" data-mclose><div class="sheet" data-stop2 role="dialog" aria-label="${m.t}"><h3>${m.t}</h3><div class="sub">${m.sub}</div>
    ${m.opts.map((o,i)=>`<button class="opt" data-opt="${i}" aria-checked="${S.opt===i}"><span class="r"></span><span><b>${o[0]}</b>${o[1]?`<span>${o[1]}</span>`:''}</span></button>`).join('')}
-   ${m.extra||''}
-   <div class="fld"><label>Why (goes in the log)</label><input placeholder="e.g. a friend’s gym, moved from Afya"></div>
+   ${m.extra||''}<div class="fld"><label>Why (goes in the log)</label><input placeholder="e.g. a friend’s gym, moved from Afya"></div>
    ${m.fork?`<div class="fork">${m.fork}</div>`:''}${m.note?`<div class="note">${m.note}</div>`:''}
-   <div class="row"><button class="btn" data-close>Back</button><button class="btn pri" data-go>${m.go}</button></div></div></div>`;
+   <div class="end"><button class="btn" data-mclose>Back</button><button class="btn pri" data-go>${m.go}</button></div></div></div>`;
+}
+function render(){
+  document.querySelectorAll('[data-page]').forEach(b=>{const on=b.dataset.page===S.page;b.setAttribute('aria-pressed',on);if(b.closest('.nav')){if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}});
+  document.querySelectorAll('[data-mark]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mark==='1')===document.body.classList.contains('mark')));
+  $('#cap').innerHTML=S.page==='invite'?'<b>Zana HQ › Invite a gym.</b> As designed (DESIGN_2026-11-07_signup § 1), unchanged.':'<b>Zana HQ › Businesses.</b> Today’s one-tap plan and founding grant, plus Zana billing’s pieces, marked NEW. Tap a gym.';
+  $('#body').innerHTML=S.page==='invite'?invitePage():bizPage();
+  $('#layer').innerHTML=side();
 }
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 document.addEventListener('click',e=>{
-  const stop=e.target.closest('[data-stop]');
-  const f=e.target.closest('[data-f]'); if(f){S.f=f.dataset.f;render();return}
-  const s=e.target.closest('[data-sel]'); if(s){S.sel=s.dataset.sel;render();if(innerWidth<900)$('#det').scrollIntoView({behavior:'smooth'});return}
-  const m=e.target.closest('[data-m]'); if(m){S.modal=m.dataset.m;S.opt=0;modal();return}
+  const pg=e.target.closest('[data-page]'); if(pg){S.page=pg.dataset.page;S.sel=null;render();return}
+  const mk=e.target.closest('[data-mark]'); if(mk){document.body.classList.toggle('mark',mk.dataset.mark==='1');render();return}
+  const s2=e.target.closest('[data-stop2]');
   const o=e.target.closest('[data-opt]'); if(o){S.opt=+o.dataset.opt;modal();return}
-  if(e.target.closest('[data-go]')){const t=MOD[S.modal](B.find(x=>x.id===S.sel)).go;S.modal=null;modal();toast(t+' · logged');return}
-  const c=e.target.closest('[data-close]'); if(c&&(!stop||stop.contains(c))){S.modal=null;modal();}
+  if(e.target.closest('[data-go]')){const t=MOD[S.m](B.find(x=>x.id===S.sel)).go;S.m=null;modal();toast(t+' · logged');return}
+  const mc=e.target.closest('[data-mclose]'); if(mc&&(!s2||s2.contains(mc))){S.m=null;modal();return}
+  if(s2)return;
+  const m=e.target.closest('[data-m]'); if(m){S.m=m.dataset.m;S.opt=0;modal();return}
+  const f=e.target.closest('[data-f]'); if(f){S.f=f.dataset.f;render();return}
+  const s=e.target.closest('[data-sel]'); if(s){S.sel=s.dataset.sel;render();return}
+  const st=e.target.closest('[data-stop]'); const c=e.target.closest('[data-close]');
+  if(c&&(!st||st.contains(c))){S.sel=null;render();}
 });
 render();
 </script>
