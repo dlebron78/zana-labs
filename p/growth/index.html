@@ -79,6 +79,11 @@ td{padding:10px 8px 10px 0;border-top:1px solid var(--row);font-variant-numeric:
 td.r,th.r{text-align:right}
 .top{margin-bottom:16px}.toph{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.toph h2{flex:1}
 .legend{font-size:13px;color:var(--t2);display:flex;align-items:center;gap:6px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px}.lg-l{background:#D8D8D3}.lg-w{background:var(--ink)}
+.lg-c{background:var(--ink);border-radius:6px!important;height:4px!important}
+#wk svg{width:100%;height:auto;display:block}
+#wk .wb{fill:#D8D8D3}#wk .wb:hover,#wk .wb.on{fill:#BDBDB7}
+#wk text{font:12px var(--sans);fill:var(--t3)}
+.read{margin:10px 0 0;font-size:14px;color:var(--t2)}.read b{color:var(--ink)}
 .gbars{display:flex;flex-direction:column;gap:12px}
 .gbar{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr) 92px;gap:12px;align-items:center;border:0;background:none;text-align:left;padding:4px 6px;border-radius:10px}
 .gbar:hover,.gbar.on{background:var(--row)}
@@ -117,6 +122,8 @@ body.src [data-src^="Needs"]::after{background:#C25E00}
     <div class="tabs"><span class="on">Growth</span><span>Business page</span></div>
     <div class="head"><p id="lede"></p>
       <span class="pseg"><button data-per="month" aria-pressed="true">Last 30 days</button><button data-per="q" aria-pressed="false">Last 90 days</button></span></div>
+    <section class="card top" data-src="Needs a week-by-week count (the reports group by month today)"><div class="toph"><h2>Leads and new clients, week by week</h2><span class="legend"><i class="lg-l"></i>Leads <i class="lg-c"></i>New clients</span></div>
+      <p class="sub">The last 12 weeks. Tap a week to see who.</p><div id="wk"></div><p class="read" id="wkread"></p></section>
     <section class="card top" data-src="Today: Leads report, by goal"><div class="toph"><h2>What you’re selling</h2><span class="legend"><i class="lg-l"></i>Leads <i class="lg-w"></i>Won</span></div>
       <p class="sub">Last 30 days, by what each lead is after. Tap one to see its funnel below.</p><div class="gbars" id="gbars"></div></section>
     <div class="kpis" id="kpis"></div>
@@ -138,7 +145,7 @@ body.src [data-src^="Needs"]::after{background:#C25E00}
 </div>
 <script>
 const P={
- month:{lede:'In the last 30 days Barrio gained <b>5 active clients</b>, mostly from Instagram and trials. <b>11 new leads</b> are waiting on you.',
+ month:{lede:'Leads are up, sales aren’t yet. In the last 30 days Barrio gained <b>5 active clients</b>, and <b>11 new leads</b> are waiting on you.',
   k:[['New leads','23','↑ 8 vs the 30 days before','up','Today: Leads report'],['Trials booked','9','↑ 3','up','Today: bookings by Prospects'],['New clients','6','↑ 2','up','Today: Sales report'],['Lead to client','26%','↑ 4 points','up','Today: Leads report (won ÷ leads)'],['Active clients','182','↑ 5 net','up','Today: active clients count'],['Business page visits','340','↓ 12%','down','Today: page visits by source']],
   fun:[['Leads',23,'',''],['Contacted',12,'11 never contacted','warn'],['Tried a class',9,'3 contacted, never booked',''],['Bought',6,'3 tried, didn’t buy','']]},
  q:{lede:'Over 90 days Barrio grew from <b>170 to 182 active clients</b>. Trials are your best path to a sale.',
@@ -161,12 +168,22 @@ const GF={all:null,mem:[['Leads',10,'',''],['Contacted',6,'4 never contacted','w
  nut:[['Leads',3,'',''],['Contacted',2,'1 never contacted','warn'],['Consult booked',0,'2 contacted, no consult',''],['Bought',1,'','']],
  pt:[['Leads',2,'',''],['Contacted',1,'1 never contacted','warn'],['Session booked',0,'',''],['Bought',0,'','']]};
 const GT=[['mem','A membership','',10,3],['any','Any purchase','packs, drop-ins, anything',8,2],['nut','Nutrition coaching','upsell to members',3,1],['pt','Personal training','',2,0]];
+const WK=[['Sep 15',3,1],['Sep 22',4,2],['Sep 29',3,1],['Oct 6',4,1],['Oct 13',4,2],['Oct 20',3,1],['Oct 27',4,1],['Nov 3',4,2],['Nov 10',5,1],['Nov 17',6,2],['Nov 24',6,1],['Dec 1',6,2]];
 let goal='all';
 let per='month';
 const $=s=>document.querySelector(s);
 function render(){
   const d=P[per];
   $('#lede').innerHTML=d.lede;
+  {const W=760,H=200,pl=28,pr=8,pt=12,pb=26,n=WK.length,cw=(W-pl-pr)/n,mx=8,y=v=>pt+(H-pt-pb)*(1-v/mx);
+   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Leads and new clients per week, last 12 weeks">`;
+   [0,2,4,6,8].forEach(v=>{s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#F0F0ED"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`});
+   WK.forEach((w,i)=>{const x=pl+i*cw+cw*0.18,bw=cw*0.64;s+=`<rect class="wb" data-toast="Week of ${w[0]}: ${w[1]} leads, ${w[2]} new clients. Opens People › Leads for that week" x="${x}" y="${y(w[1])}" width="${bw}" height="${y(0)-y(w[1])}" rx="4"><title>${w[0]}: ${w[1]} leads, ${w[2]} new clients</title></rect>`;
+     if(i%2===1||i===n-1)s+=`<text x="${pl+i*cw+cw/2}" y="${H-8}" text-anchor="middle">${w[0]}</text>`});
+   s+=`<polyline fill="none" stroke="#111" stroke-width="2.5" stroke-linejoin="round" points="${WK.map((w,i)=>`${pl+i*cw+cw/2},${y(w[2])}`).join(' ')}"/>`;
+   WK.forEach((w,i)=>{s+=`<circle cx="${pl+i*cw+cw/2}" cy="${y(w[2])}" r="3.5" fill="#111"/>`});
+   $('#wk').innerHTML=s+'</svg>';
+   $('#wkread').innerHTML='Leads have grown <b>4 weeks in a row</b> (3 a week in October, 6 now). New clients haven’t: still <b>1 or 2 a week</b>. More people are coming in; the desk isn’t turning them into clients yet.';}
   $('#kpis').innerHTML=d.k.map(k=>`<div class="kpi" data-src="${k[4]}"><div class="l">${k[0]}</div><div class="n">${k[1]}</div><div class="d ${k[3]}">${k[2]}</div></div>`).join('');
   const fun=(per==='month'&&GF[goal])||d.fun; const max=fun[0][1];
   $('#goals').innerHTML=GOALS.map(g=>`<button class="${goal===g[0]?'on':''}" data-goal="${g[0]}">${g[1]}</button>`).join('');
