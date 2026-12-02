@@ -89,6 +89,7 @@ h1{margin:0 0 16px;font-size:28px;font-weight:700;letter-spacing:-.02em}
 .field label{font-size:14px;font-weight:600}
 .inp{height:48px;border:1px solid #DADAD6;border-radius:12px;padding:0 14px;display:flex;align-items:center;font-size:16px;color:#9A9A95;background:#FFF}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.terms{font-size:13px;color:var(--t3)} .terms a{color:var(--ink);font-weight:600}
 .lock{font-size:13px;color:var(--t3);margin-top:8px}
 .fine{font-size:14px;color:var(--t2);margin-top:10px}
 .saved{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
@@ -191,6 +192,7 @@ function chooser(opts){
     ${opts.cardOnFile?savedCard():cardForm()}
     <div style="margin-top:16px"><button class="btn pri lg" data-do="${opts.go}">${opts.cta(nm,price,startDay)}</button></div>
     <div class="fine">${opts.fine(nm,price,startDay)}</div>
+    <div class="fine terms">By tapping the button you agree to Zana’s <a href="#">Terms</a> and <a href="#">Privacy Policy</a>, and you allow Zana to charge your card ${price} ${S.cadence==='annual'?'every year':'every month'} from ${startDay==='today'?'today':startDay} until you cancel. Cancel anytime here, in Zana plan.</div>
   </section>`;
 }
 
