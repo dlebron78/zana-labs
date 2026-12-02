@@ -166,7 +166,7 @@ function usage(cap,n=14){
   const pct=Math.min(100,Math.round(n/cap*100));
   return `<div class="usage"><span>${n} active clients · ${S.state==='flex'?'Flex':'Pro'} allows ${cap}</span><span class="meter ${n>cap?'over':''}"><i style="width:${pct}%"></i></span></div>`;
 }
-const savedCard=(extra='')=>`<div class="saved"><span class="vis">VISA</span><span>Visa ending 4242 · expires 08/28</span>${extra||'<button class="btn link" data-do="toast" data-arg="The card form opens here">Change</button>'}</div>`;
+const savedCard=(extra='')=>`<div class="saved"><span class="vis">VISA</span><span>Visa ending 4242 · expires 08/28</span>${extra||'<button class="btn link" data-do="cardsheet" data-arg="change">Change</button>'}</div>`;
 const cardForm=()=>`
   <div class="field"><label>Card number</label><div class="inp">1234 1234 1234 1234</div></div>
   <div class="two"><div class="field"><label>Expires</label><div class="inp">MM / YY</div></div><div class="field"><label>CVC</label><div class="inp">CVC</div></div></div>
@@ -255,7 +255,7 @@ function page(){
     <div class="card red"><div class="eyebrow">Payment failed</div><div class="big">We couldn’t charge your card</div>
       <div class="sub">Visa ending 4242 was declined for $19.99 on Jan 30. You still have Pro while we try again.</div>
       <dl class="kv"><dt>Next try</dt><dd>Feb 2, then Feb 6</dd><dt>If all fail</dt><dd>Feb 6 you move to Flex. Nothing is deleted.</dd></dl>
-      <div class="acts"><button class="btn pri" data-do="fixcard">Update card</button></div></div>
+      <div class="acts"><button class="btn pri" data-do="cardsheet" data-arg="fix">Update card</button></div></div>
     ${history([['Jan 31','Pro · second try',bad('DECLINED')],['Jan 30','Pro · Jan 30 to Feb 28',bad('DECLINED')],['Dec 30','Pro · Dec 30 to Jan 29',ok()]])}`;
   if(s==='flex') return `
     <div class="card"><div class="eyebrow">Flex · free</div><div class="big">You’re on Flex</div>
@@ -278,7 +278,7 @@ function render(){
   $('#note').textContent=`Today is ${st.today}. Bohío Strength, owner Marta, 14 active clients, signed up Nov 30 with a 30-day Pro trial.`;
   const b=BANNER[S.state];
   let html=`<div class="where">On Today</div>`;
-  html+=b?`<div class="banner ${b.cls}"><span>${b.txt}</span><button class="btn ${b.cls?'pri':''}" data-do="gotoplan">${b.btn}</button></div>`
+  html+=b?`<div class="banner ${b.cls}"><span>${b.txt}</span><button class="btn ${b.cls?'pri':''}" data-do="${S.state==='failed'?'cardsheet':'gotoplan'}" data-arg="fix">${b.btn}</button></div>`
          :`<div class="today-ghost">No banner. A paying gym is never nagged.</div>`;
   html+=`<div class="where">Settings › Zana plan · owner only</div><button class="back">‹ Settings</button><h1>Zana plan</h1>`+page();
   $('#app').innerHTML=html;
@@ -293,6 +293,15 @@ function annualSheet(){return `<div class="dim" data-do="state" data-arg="active
   <div style="margin-top:16px"><button class="btn pri lg" data-do="state" data-arg="annual">Pay $199 and switch</button></div>
   <div class="fine">You save $40.88 a year compared with monthly.</div></div></div>`;}
 
+function cardSheet(kind){
+  const fix=kind==='fix';
+  return `<div class="dim" data-do="closesheet"><div class="sheet" role="dialog" aria-label="${fix?'Update card':'Change card'}" data-stop>
+  <div class="grab"></div><h3>${fix?'Update your card':'Change your card'}</h3>
+  <div class="sub">${fix?'We’ll charge the $19.99 that’s due as soon as you save it, and stop retrying the old card.':'Your next charge goes to this card. Nothing is charged now.'}</div>
+  ${cardForm()}
+  <div style="margin-top:16px"><button class="btn pri lg" data-do="${fix?'fixcard':'savecard'}">${fix?'Save card and pay $19.99':'Save card'}</button></div>
+  <div class="fine terms">${fix?'By saving you allow Zana to charge this card $19.99 now and every month until you cancel.':'By saving you allow Zana to charge this card for your Zana plan until you cancel.'}</div></div></div>`;
+}
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2200);}
 
 document.addEventListener('click',e=>{
@@ -306,7 +315,10 @@ document.addEventListener('click',e=>{
   else if(a==='pick'){S.state='picked';render();toast(S.state==='picked'?'Pro starts Dec 30. Nothing charged today.':'');}
   else if(a==='change'){if(S.pick==='pro')return;toast('Paid $10.32 · You’re on Business now');}
   else if(a==='cancel'){toast(S.state==='picked'?'Pro won’t start. You move to Flex on Dec 30.':'Cancelled. Pro until Jan 29.');S.state=S.state==='picked'?'trial':'cancelled';render();}
-  else if(a==='fixcard'){toast('Card updated · Paid $19.99 · Pro until Feb 28');S.state='active';render();}
+  else if(a==='fixcard'){$('#layer').innerHTML='';toast('Card updated · Paid $19.99 · Pro until Feb 28');S.state='active';render();}
+  else if(a==='cardsheet'){$('#layer').innerHTML=cardSheet(arg);}
+  else if(a==='savecard'){$('#layer').innerHTML='';toast('Card saved · Visa ending 1881');}
+  else if(a==='closesheet'){$('#layer').innerHTML='';}
   else if(a==='gotoplan'){document.querySelector('h1').scrollIntoView({behavior:'smooth'});}
   else if(a==='toast'){toast(arg);}
 });
