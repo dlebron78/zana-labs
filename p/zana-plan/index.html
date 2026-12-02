@@ -305,7 +305,7 @@ function cardSheet(kind){
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2200);}
 
 document.addEventListener('click',e=>{
-  if(e.target.closest('[data-stop]')&&!e.target.closest('[data-do]'))return;
+  const stop=e.target.closest('[data-stop]'); if(stop){const dd=e.target.closest('[data-do]'); if(!dd||!stop.contains(dd))return;}
   const st=e.target.closest('[data-state]'); if(st){S.state=st.dataset.state;S.cadence=S.state==='annual'?'annual':'monthly';S.pick='pro';render();return;}
   const c=e.target.closest('[data-cad]'); if(c){S.cadence=c.dataset.cad;render();return;}
   const p=e.target.closest('[data-pick]'); if(p){S.pick=p.dataset.pick;render();return;}
