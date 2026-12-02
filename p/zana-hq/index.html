@@ -17,7 +17,7 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:0 0 0 2px #FFF,0 0 0 4px var(--ink)}
 .hdr{height:56px;background:var(--frame);color:#FFF;display:flex;align-items:center;gap:12px;padding:0 20px}
-.hdr b{font-size:18px} .hdr span{color:#A3A3A0;font-size:14px;flex:1}
+.hdr b{font-size:18px} .hdr .who{color:#A3A3A0;font-size:14px;flex:1}
 .hdr .face{width:32px;height:32px;border-radius:16px;background:#E9E3D8;color:#111;font-size:12px;font-weight:700;display:grid;place-items:center}
 .wrap{max-width:1240px;margin:0 auto;padding:20px}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
@@ -78,7 +78,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-s
 </style>
 </head>
 <body>
-<div class="hdr"><b>Zana HQ</b><span>Daniel only</span><span class="face">DL</span></div>
+<div class="hdr"><b>Zana HQ</b><span class="who">Daniel only</span><span class="face">DL</span></div>
 <div class="wrap">
   <div class="tabs"><button class="on">Businesses</button><button>Invites</button><button>Log</button></div>
   <div class="tiles" id="tiles"></div>
