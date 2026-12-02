@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Growth: the pulse of a gym's leads and sales</title>
+<meta name="description" content="Prototype: Marketing › Growth for Barrio Fitness. KPIs against last month, the lead funnel, insights with a next step each, sources, and the client trend.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
+<style>
+:root{--ink:#111111;--frame:#0E0E0E;--t2:#4A4A48;--t3:#5C5C59;--line:#E8E8E5;--row:#F0F0ED;--page:#F5F5F3;--fill:#F0F0ED;--fillh:#E4E4E0;--red:#A8261B;--redbg:#FDF1EF;--redln:#F6D3CE;--green:#17663A;--greenbg:#EAF4EC;--blue:#1F5FAD;--bluebg:#E8F0FA;--amber:#8A5A00;--amberbg:#FBF1DC;--src:#2F6FD6;--sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:none;box-shadow:0 0 0 2px #FFF,0 0 0 4px var(--ink)}
+.proto{background:#111;color:#FFF;padding:10px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}
+.proto b{letter-spacing:.06em}
+.seg{display:inline-flex;background:#2A2A28;border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;color:#D8D8D4;height:32px;padding:0 12px;border-radius:8px;font-size:13px}
+.seg button[aria-pressed=true]{background:#FFF;color:#111}
+.shell{display:flex;min-height:calc(100vh - 52px)}
+.band{width:96px;flex:none;background:var(--frame);display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0}
+.band .tile{width:40px;height:40px;border-radius:10px;background:#2F6B5E;color:#FFF;font-weight:700;font-size:14px;display:grid;place-items:center;margin-bottom:14px}
+.band span{width:76px;height:56px;border-radius:14px;display:grid;place-items:center;color:#A3A3A0;font-size:12px;font-weight:500}
+.band span.on{background:rgba(255,255,255,.13);color:#FFF;font-weight:600}
+@media (max-width:760px){.band{display:none}}
+main{flex:1;min-width:0}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 28px 64px}
+@media (max-width:760px){.wrap{padding:16px}}
+.cap{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+h1{margin:4px 0 14px;font-size:36px;letter-spacing:-.03em}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
+.tabs span{height:44px;display:flex;align-items:center;padding:0 12px;font-weight:600;color:var(--t3);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs span.on{color:var(--ink);border-bottom-color:var(--ink)}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.head p{margin:0;flex:1;min-width:220px;color:var(--t2)}
+.pseg{display:inline-flex;background:var(--row);border-radius:10px;padding:3px;gap:2px}
+.pseg button{border:0;background:none;height:32px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:600;color:var(--t2)}
+.pseg button[aria-pressed=true]{background:#FFF;color:var(--ink);box-shadow:0 1px 2px rgba(17,17,17,.12)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.kpi{background:#FFF;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi .l{font-size:13px;color:var(--t2)}
+.kpi .n{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0}
+.kpi .d{font-size:13px;font-weight:600}
+.up{color:var(--green)} .down{color:var(--red)} .flat{color:var(--t3)}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+@media (max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:#FFF;border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 4px;font-size:18px}
+.card .sub{margin:0 0 14px;color:var(--t2);font-size:14px}
+/* funnel */
+.fun{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.step{border:0;text-align:left;background:var(--fill);border-radius:12px;padding:12px;position:relative;min-height:110px;display:flex;flex-direction:column;justify-content:space-between}
+.step:hover{background:var(--fillh)}
+.step .k{font-size:13px;font-weight:600;color:var(--t2)}
+.step .n{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.step .bar{height:6px;border-radius:3px;background:var(--ink)}
+.step .drop{font-size:12px;color:var(--t3)}
+.step.warn{background:var(--redbg)}
+.step.warn .drop{color:var(--red);font-weight:600}
+@media (max-width:560px){.fun{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* insights */
+.ins{display:flex;flex-direction:column;gap:10px}
+.in{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:14px}
+.in .dot{width:10px;height:10px;border-radius:5px;margin-top:6px;flex:none}
+.in.r .dot{background:var(--red)} .in.g .dot{background:var(--green)} .in.a .dot{background:#C98A00} .in.b .dot{background:var(--blue)}
+.in .tx{flex:1}
+.in b{display:block;font-size:15px}
+.in span{font-size:14px;color:var(--t2)}
+.in .go{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;background:var(--fill);border-radius:10px;height:36px;padding:0 14px;font-size:14px;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--fillh)} .btn.pri{background:var(--ink);color:#FFF}
+/* sources */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);padding:0 8px 8px 0}
+td{padding:10px 8px 10px 0;border-top:1px solid var(--row);font-variant-numeric:tabular-nums}
+td.r,th.r{text-align:right}
+.rate{display:inline-block;min-width:44px;text-align:right;font-weight:600}
+/* trend */
+.trend{display:flex;align-items:flex-end;gap:10px;height:150px;margin-top:8px}
+.trend div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.trend i{display:block;width:100%;max-width:44px;background:#CFCFCA;border-radius:6px 6px 0 0}
+.trend div.now i{background:var(--ink)}
+.trend small{font-size:12px;color:var(--t3)} .trend em{font-style:normal;font-size:12px;font-weight:600}
+.flow{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--t2)}
+.flow b{color:var(--ink)}
+/* where each number comes from */
+body.src [data-src]{position:relative;outline:2px dashed var(--src);outline-offset:3px}
+body.src [data-src]::after{content:attr(data-src);position:absolute;top:-10px;right:6px;background:var(--src);color:#FFF;font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px;white-space:nowrap;z-index:2}
+body.src [data-src^="Needs"]{outline-color:#C25E00}
+body.src [data-src^="Needs"]::after{background:#C25E00}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#FFF;border-radius:12px;padding:14px 18px;font-weight:500;z-index:50}
+</style>
+</head>
+<body>
+<div class="proto"><b>PROTOTYPE</b><span>Barrio Fitness · Dec 2 · sample numbers</span>
+  <span style="flex:1"></span><b>WHERE EACH NUMBER COMES FROM</b>
+  <span class="seg"><button data-srcmode="0" aria-pressed="true">Hide</button><button data-srcmode="1" aria-pressed="false">Show</button></span></div>
+<div class="shell">
+  <nav class="band"><div class="tile">BF</div><span>Today</span><span>Schedule</span><span>People</span><span class="on">Marketing</span><span>Money</span><span>Settings</span></nav>
+  <main><div class="wrap">
+    <div class="cap">Marketing</div><h1>Growth</h1>
+    <div class="tabs"><span class="on">Growth</span><span>Business page</span></div>
+    <div class="head"><p id="lede"></p>
+      <span class="pseg"><button data-per="month" aria-pressed="true">Last 30 days</button><button data-per="q" aria-pressed="false">Last 90 days</button></span></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <section class="card"><h2>What to do now</h2><p class="sub">Read from your numbers. Each one comes with its next step.</p><div class="ins" id="ins"></div></section>
+        <section class="card" data-src="Today: leads board stages · Contacted needs PHO-401"><h2>From lead to sale</h2><p class="sub">Last 30 days. Tap a step to see who’s in it.</p><div class="fun" id="fun"></div></section>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <section class="card" data-src="Needs a month-by-month count (new read)"><h2>Active clients</h2><p class="sub">Everyone holding a plan, pack or drop-in, end of each month.</p><div class="trend" id="trend"></div>
+          <div class="flow"><span><b>+11</b> new</span><span><b>+2</b> came back</span><span><b>−8</b> stopped</span><span>= <b>+5</b> this month</span></div></section>
+        <section class="card" data-src="Today: Leads and Sales report, by source"><h2>Where they come from</h2><p class="sub">Last 30 days, by where they heard about you.</p>
+          <table><thead><tr><th>Source</th><th class="r">Leads</th><th class="r">Bought</th><th class="r">Rate</th></tr></thead><tbody id="src"></tbody></table></section>
+      </div>
+    </div>
+  </div></main>
+</div>
+<script>
+const P={
+ month:{lede:'In the last 30 days Barrio gained <b>5 active clients</b>, mostly from Instagram and trials. <b>11 new leads</b> are waiting on you.',
+  k:[['New leads','23','↑ 8 vs the 30 days before','up','Today: Leads report'],['Trials booked','9','↑ 3','up','Today: bookings by Prospects'],['New clients','6','↑ 2','up','Today: Sales report'],['Lead to client','26%','↑ 4 points','up','Today: Leads report (won ÷ leads)'],['Active clients','182','↑ 5 net','up','Today: active clients count'],['Business page visits','340','↓ 12%','down','Today: page visits by source']],
+  fun:[['Leads',23,'',''],['Contacted',12,'11 never contacted','warn'],['Tried a class',9,'3 contacted, never booked',''],['Bought',6,'3 tried, didn’t buy','']]},
+ q:{lede:'Over 90 days Barrio grew from <b>170 to 182 active clients</b>. Trials are your best path to a sale.',
+  k:[['New leads','61','↑ 15 vs the 90 days before','up','Today: Leads report'],['Trials booked','24','↑ 6','up','Today: bookings by Prospects'],['New clients','17','↑ 4','up','Today: Sales report'],['Lead to client','28%','↑ 2 points','up','Today: Leads report'],['Active clients','182','↑ 12 net','up','Today: active clients count'],['Business page visits','1,120','↑ 9%','up','Today: page visits by source']],
+  fun:[['Leads',61,'',''],['Contacted',38,'23 never contacted','warn'],['Tried a class',24,'14 contacted, never booked',''],['Bought',17,'7 tried, didn’t buy','']]},
+};
+const INS=[
+ ['r','11 new leads haven’t heard from you','4 have waited more than 3 days. Leads reached within a day buy about twice as often.',[['Message them','pri','Opens People › Leads: the 11, oldest first'],['See who','','People › Leads, filtered: never contacted']],'Needs PHO-401 (contact logging)'],
+ ['g','Trials turn into clients','6 of the 9 people who tried a class bought (67%). But only 9 of 23 leads booked one.',[['Offer a trial to 14 leads','pri','Message to the 14 open leads with no trial'],['See who','','People › Leads, filtered: no trial yet']],'Today: bookings + Sales report'],
+ ['b','Instagram is working; Google isn’t','Instagram brought 12 leads and 4 clients. Google brought 3 leads and no one has bought from it in 60 days.',[['See sources','','Scrolls to sources']],'Today: Leads and Sales report by source'],
+ ['a','8 clients stopped this month','2 more than November. 3 said Price, 2 said Schedule. 5 of them came for over a year.',[['Win them back','pri','Opens Lapsed: the 8, with their reason'],['See who','','The Lapsed list']],'Today: Lapsed list · reasons from Stop renewal'],
+ ['a','4 packs run out this week','Luis, Ana, Kevin and Mía have 1 class left or end by Sunday.',[['Remind them','','Message the 4 with a buy link']],'Needs a "running out" read'],
+];
+const SRC=[['Instagram',12,4],['Walk-in',5,1],['Referral',3,1],['Google',3,0]];
+const TR=[['Jul',164],['Aug',166],['Sep',170],['Oct',174],['Nov',177],['Dec',182]];
+let per='month';
+const $=s=>document.querySelector(s);
+function render(){
+  const d=P[per];
+  $('#lede').innerHTML=d.lede;
+  $('#kpis').innerHTML=d.k.map(k=>`<div class="kpi" data-src="${k[4]}"><div class="l">${k[0]}</div><div class="n">${k[1]}</div><div class="d ${k[3]}">${k[2]}</div></div>`).join('');
+  const max=d.fun[0][1];
+  $('#fun').innerHTML=d.fun.map(f=>`<button class="step ${f[3]}" data-toast="Opens People › Leads, filtered: ${f[0]}"><span class="k">${f[0]}</span><span class="n">${f[1]}</span><span class="bar" style="width:${Math.round(f[1]/max*100)}%"></span><span class="drop">${f[2]||'&nbsp;'}</span></button>`).join('');
+  $('#ins').innerHTML=INS.map(i=>`<div class="in ${i[0]}" data-src="${i[4]}"><span class="dot"></span><div class="tx"><b>${i[1]}</b><span>${i[2]}</span><div class="go">${i[3].map(a=>`<button class="btn ${a[1]}" data-toast="${a[2]}">${a[0]}</button>`).join('')}</div></div></div>`).join('');
+  $('#src').innerHTML=SRC.map(s=>`<tr><td>${s[0]}</td><td class="r">${s[1]}</td><td class="r">${s[2]}</td><td class="r"><span class="rate ${s[2]===0?'down':''}">${Math.round(s[2]/s[1]*100)}%</span></td></tr>`).join('');
+  const mx=Math.max(...TR.map(t=>t[1])), mn=150;
+  $('#trend').innerHTML=TR.map((t,i)=>`<div class="${i===TR.length-1?'now':''}"><em>${t[1]}</em><i style="height:${Math.round((t[1]-mn)/(mx-mn)*100)+12}px"></i><small>${t[0]}</small></div>`).join('');
+}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-per]'); if(p){per=p.dataset.per;document.querySelectorAll('[data-per]').forEach(b=>b.setAttribute('aria-pressed',b===p));render();return}
+  const s=e.target.closest('[data-srcmode]'); if(s){document.body.classList.toggle('src',s.dataset.srcmode==='1');document.querySelectorAll('[data-srcmode]').forEach(b=>b.setAttribute('aria-pressed',b===s));return}
+  const t=e.target.closest('[data-toast]'); if(t)toast(t.dataset.toast);
+});
+render();
+</script>
+</body>
+</html>
