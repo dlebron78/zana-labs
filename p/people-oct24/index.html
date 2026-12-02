@@ -1,0 +1,1620 @@
+<title>People Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* Layout: a working phone on the right, a quiet control strip on the left; stacks on narrow screens.
+   One deliberate look (Zana staff app, Black look on a light page), so no dark variant. */
+:root {
+  --ink: #111111; --frame: #0E0E0E; --t2: #4A4A48; --t3: #5C5C59; --t4: #8A8A86;
+  --line: #E8E8E5; --rowline: #F0F0ED; --page: #F5F5F3; --card: #FFFFFF;
+  --fill: #F0F0ED; --fill-h: #E4E4E0; --fill-p: #D8D8D3; --off: #ECECE9; --off-t: #9A9A96;
+  --red-bg: #FDE8E6; --red: #A8261B; --prob-bg: #FDF1EF; --prob-line: #F6D3CE;
+  --blue-bg: #E5EEFF; --blue: #1F4FB8; --green-bg: #E4F5E8; --green: #17663A;
+  --desk: #E9E9E5; --sub-on-black: #C9C9C5;
+  --sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--desk); color: var(--ink); font-family: var(--sans); font-size: 15px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--ink); }
+
+.stage { min-height: 100%; display: flex; gap: 40px; align-items: flex-start; justify-content: center; padding-block: 32px; }
+.panel { width: 300px; flex: none; display: flex; flex-direction: column; gap: 20px; padding-top: 12px; }
+.panel h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
+.panel p { margin: 0; color: var(--t3); line-height: 1.5; }
+.ctl { display: flex; flex-direction: column; gap: 8px; }
+.ctl-l { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--t2); }
+.seg { display: flex; padding: 3px; gap: 3px; border-radius: 12px; background: #DDDDD8; }
+.seg button { flex: 1; height: 38px; border: 0; border-radius: 9px; background: transparent; font-weight: 600; font-size: 14px; color: var(--t2); }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); }
+.sw { display: flex; align-items: center; gap: 12px; min-height: 44px; border: 0; background: none; padding: 0; text-align: left; }
+.sw .track { width: 52px; height: 32px; border-radius: 16px; background: #CFCFCA; position: relative; flex: none; transition: background .15s; }
+.sw .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; transition: transform .15s; }
+.sw[aria-checked="true"] .track { background: var(--ink); }
+.sw[aria-checked="true"] .track::after { transform: translateX(20px); }
+.jump { display: flex; gap: 8px; flex-wrap: wrap; }
+.jump button { height: 40px; padding: 0 14px; border: 1px solid #D3D3CE; border-radius: 20px; background: var(--card); font-weight: 600; font-size: 14px; }
+.tries { margin: 0; padding-left: 18px; color: var(--t3); line-height: 1.6; font-size: 14px; }
+
+.phone { width: 390px; height: 844px; flex: none; position: relative; overflow: hidden; border-radius: 46px; border: 10px solid #1A1A1A; background: var(--page); box-shadow: 0 30px 60px rgba(17,17,17,.18); }
+.scr { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.scr::-webkit-scrollbar { display: none; }
+@media (max-width: 760px) {
+  .stage { flex-direction: column; align-items: stretch; gap: 16px; padding-block: 16px; }
+  .panel { width: auto; padding-top: 0; }
+  .phone { order: -1; width: 100%; max-width: 430px; margin: 0 auto; height: 80svh; min-height: 560px; border-width: 6px; border-radius: 28px; }
+}
+
+/* app header */
+.hdr { position: sticky; top: 0; z-index: 4; height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 16px; background: var(--frame); color: #FFFFFF; }
+.gtile { width: 32px; height: 32px; border-radius: 9px; background: #FFFFFF; color: var(--frame); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+.htitle { flex: 1; display: flex; align-items: center; gap: 4px; font-size: 18px; font-weight: 700; }
+.hbtn { width: 44px; height: 44px; border: 0; background: none; display: flex; align-items: center; justify-content: center; color: #FFFFFF; }
+
+.body { display: flex; flex-direction: column; gap: 10px; padding: 8px 16px 96px; }
+.topnav { display: flex; align-items: center; justify-content: space-between; margin: 0 -10px; }
+.link { height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 10px; border: 0; background: none; font-weight: 600; color: #3A3A38; }
+.ibtn { width: 44px; height: 44px; border: 0; background: none; display: flex; align-items: center; justify-content: center; border-radius: 12px; }
+
+.who { display: flex; gap: 14px; align-items: center; }
+.facewrap { position: relative; flex: none; border-radius: 50%; display: flex; }
+.facewrap.ring { box-shadow: 0 0 0 3px var(--page), 0 0 0 5px var(--red); }
+.b-pays { position: absolute; right: -4px; bottom: -4px; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 12px; background: var(--ink); color: #FFFFFF; box-shadow: 0 0 0 2px var(--page); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+.b-paid { position: absolute; left: -4px; top: -4px; width: 22px; height: 22px; border-radius: 50%; background: var(--line); box-shadow: 0 0 0 2px var(--page); display: flex; align-items: center; justify-content: center; }
+.name { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 15px; color: var(--t2); }
+.ok { color: var(--green); font-weight: 700; }
+.av { border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; color: #3A3A38; flex: none; }
+
+.pill { height: 24px; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 7px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.p-red { background: var(--red-bg); color: var(--red); } .p-green { background: var(--green-bg); color: var(--green); }
+.p-grey { background: var(--fill); color: var(--t2); } .p-blue { background: var(--blue-bg); color: var(--blue); }
+
+.cline { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: -4px; }
+.cline span { flex: 1; min-width: 0; color: #3A3A38; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ulink { height: 44px; padding: 0 2px; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.ties { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chip { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 14px 0 6px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); font-weight: 600; }
+.contacts { display: flex; gap: 8px; margin-top: 4px; }
+.contacts button { flex: 1; height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-weight: 600; }
+
+.cap { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--t2); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.prob { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: var(--prob-bg); border: 1px solid var(--prob-line); }
+.prob b { font-size: 16px; font-weight: 600; color: var(--red); }
+.prob span { color: #3A3A38; line-height: 1.4; }
+.btn { height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--fill); font-weight: 600; transition: background .12s, transform .08s; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn:hover { background: var(--fill-h); } .btn:active { background: var(--fill-p); transform: scale(.97); }
+.btn.main { background: var(--ink); color: #FFFFFF; font-size: 16px; } .btn.main:hover { background: #2E2E2C; } .btn.main:active { background: #454543; }
+.btn.risk { background: var(--red-bg); color: var(--red); } .btn.risk:hover { background: #FAD7D3; }
+.btn.white { background: var(--card); }
+.btn.sm { height: 36px; padding: 0 12px; border-radius: 10px; }
+.btn:disabled, .btn.main:disabled { background: var(--off); color: var(--off-t); transform: none; }
+.btn.full { width: 100%; }
+
+.next { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 0; border-radius: 16px; background: var(--ink); color: #FFFFFF; text-align: left; width: 100%; }
+.next .cap { color: var(--sub-on-black); }
+.next .t { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
+.next .s { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 14px; color: var(--sub-on-black); }
+.next .s b { color: #FFFFFF; font-weight: 600; }
+
+.ic { width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--fill); display: flex; align-items: center; justify-content: center; }
+.ic.red { background: var(--red-bg); }
+.chead { display: flex; align-items: center; gap: 10px; }
+.chead .cap { flex: 1; }
+
+.plans { padding: 14px 16px; }
+.plans .top { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; padding: 0; text-align: left; }
+.plans .top .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.big20 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.sub { font-size: 14px; color: var(--t3); }
+.stack { display: flex; padding-left: 10px; }
+.stack .av { margin-left: -10px; box-shadow: 0 0 0 2px #FFFFFF; }
+.prow { display: flex; align-items: center; gap: 12px; min-height: 64px; margin: 0 -16px; padding: 8px 16px; border-top: 1px solid #F2F2EF; transition: background .4s; }
+.prow.hl { background: var(--page); }
+.prow .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.prow .nm { font-size: 16px; font-weight: 600; }
+.wrow { display: flex; align-items: center; gap: 8px; min-height: 56px; margin: 0 -16px -14px; padding: 6px 16px 10px; border: 0; border-top: 1px solid var(--rowline); background: none; width: calc(100% + 32px); text-align: left; border-radius: 0 0 16px 16px; }
+.wrow:hover, .lrow:hover { background: #FAFAF8; }
+.seg10 { display: flex; gap: 3px; margin-top: 6px; }
+.seg10 span { flex: 1; height: 6px; border-radius: 3px; background: var(--fill); }
+.seg10 span.on { background: var(--ink); }
+
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tiles.one { grid-template-columns: 1fr; }
+.tile { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.bign { display: flex; align-items: baseline; gap: 6px; }
+.bign b { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.bign span { font-size: 14px; color: var(--t3); }
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 36px; }
+.bars span { flex: 1; border-radius: 3px; background: var(--fill-p); }
+.bars span:last-child { background: var(--ink); }
+.lrow { display: flex; align-items: center; gap: 10px; padding: 12px 16px; width: 100%; text-align: left; }
+.lrow .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lrow .v { font-size: 15px; font-weight: 600; }
+
+/* pages */
+.ptitle { margin: 0 0 4px; font-size: 28px; font-weight: 700; letter-spacing: -0.03em; }
+.list { padding: 0 16px; }
+.li { display: flex; align-items: center; gap: 12px; min-height: 60px; border-bottom: 1px solid #F2F2EF; width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; padding: 0; text-align: left; }
+.li:last-child { border-bottom: 0; }
+.li .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.li .a { font-size: 15px; font-weight: 600; }
+.amt { font-weight: 600; font-variant-numeric: tabular-nums; }
+.amt.failed { color: var(--red); text-decoration: line-through; }
+.cardchip { width: 40px; height: 28px; border-radius: 6px; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex: none; }
+.chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
+.chips button { flex: none; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); font-size: 14px; font-weight: 600; }
+.chips button[aria-pressed="true"] { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+/* sheets */
+.layer { position: absolute; inset: 0; z-index: 10; display: flex; align-items: flex-end; background: rgba(17,17,17,.38); animation: fade .15s ease-out; }
+.sheet { width: 100%; max-height: 88%; overflow-y: auto; background: var(--card); border-radius: 20px 20px 0 0; padding: 10px 18px 26px; display: flex; flex-direction: column; gap: 14px; animation: up .2s ease-out; }
+.grab { align-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--fill-p); }
+.sh-t { display: flex; flex-direction: column; gap: 4px; }
+.sh-t b { font-size: 20px; font-weight: 700; }
+.mi { display: flex; align-items: center; gap: 12px; min-height: 56px; width: 100%; padding: 6px 4px; border: 0; background: none; border-radius: 12px; text-align: left; }
+.mi:hover:not(:disabled) { background: var(--page); }
+.mi .txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.mi .l { font-size: 16px; font-weight: 600; }
+.mi:disabled .l { color: var(--t4); }
+.mi .note { font-size: 13px; color: var(--t4); }
+.hr { height: 1px; background: var(--rowline); margin: 2px 0; }
+.say { margin: 0; color: #3A3A38; line-height: 1.5; }
+.fld { display: flex; flex-direction: column; gap: 6px; }
+.fld span { font-size: 14px; font-weight: 600; color: #3A3A38; }
+.fld input { height: 48px; padding: 0 14px; border: 1px solid #DADAD6; border-radius: 12px; font: inherit; font-size: 16px; }
+.fld input:focus { outline: none; border: 2px solid var(--ink); padding: 0 13px; }
+.optchips { display: flex; gap: 8px; flex-wrap: wrap; }
+.optchips button { height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); font-weight: 600; }
+.optchips button[aria-pressed="true"] { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+.hold { position: relative; overflow: hidden; }
+.hold i { position: absolute; inset: 0 auto 0 0; width: 0; background: rgba(168,38,27,.18); }
+.hold.go i { width: 100%; transition: width 1s linear; }
+.result { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 12px; background: var(--green-bg); color: var(--green); font-weight: 600; }
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: rot .7s linear infinite; }
+
+.bar { position: absolute; left: 12px; right: 12px; bottom: 16px; z-index: 20; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 4px 6px 4px 16px; border-radius: 14px; background: var(--ink); color: #FFFFFF; font-weight: 500; animation: up .2s ease-out; }
+.bar span { flex: 1; }
+.bar button { height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: rgba(255,255,255,.13); color: #FFFFFF; font-weight: 600; }
+
+@keyframes up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rot { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+
+/* ===== desktop shell (overrides) ===== */
+body { padding-block: 20px 32px; }
+.ctrl { max-width: 1440px; margin: 0 auto 14px; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: flex-end; }
+.ctrl h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.03em; flex-basis: 100%; }
+.ctrl p { margin: 0; color: var(--t3); line-height: 1.5; max-width: 760px; flex-basis: 100%; font-size: 14px; }
+.vp { max-width: 1440px; margin: 0 auto; position: relative; overflow: hidden; border-radius: 14px; box-shadow: 0 20px 50px rgba(17,17,17,.15); }
+.app { width: 1440px; height: 900px; display: flex; transform-origin: 0 0; background: var(--page); position: absolute; left: 0; top: 0; }
+.band { width: 96px; flex: none; background: var(--frame); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 0; }
+.gt { width: 40px; height: 40px; border-radius: 11px; background: #FFFFFF; color: var(--frame); font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+.bi { width: 76px; height: 64px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: #A3A3A0; font-size: 12px; font-weight: 500; }
+.bi.on { background: rgba(255,255,255,.13); color: #FFFFFF; font-weight: 600; }
+#main { flex: 1; min-width: 0; position: relative; overflow: hidden; }
+.rep { position: absolute; inset: 0; padding: 32px 40px; display: flex; flex-direction: column; gap: 18px; overflow: hidden; }
+.tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); }
+.tabs span { padding-bottom: 12px; font-weight: 600; color: var(--t3); } .tabs span.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+.ftiles { display: flex; gap: 8px; }
+.ftile { height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.ftile[aria-pressed="true"] { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+.tbl { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.tr { display: grid; grid-template-columns: 2.3fr 1fr 1.7fr 1fr .9fr .9fr 90px; align-items: center; gap: 12px; padding: 0 20px; height: 60px; border: 0; border-top: 1px solid var(--rowline); width: 100%; background: none; text-align: left; }
+.tr.h { height: 44px; border-top: 0; font-size: 13px; font-weight: 600; color: var(--t3); cursor: default; }
+.tr:not(.h):hover { background: #FAFAF8; } .tr.sel, .tr.sel:hover { background: #ECEEF2; }
+.tr .go { opacity: 0; justify-self: end; height: 32px; padding: 0 10px; border-radius: 8px; background: var(--ink); color: #FFFFFF; font-size: 13px; font-weight: 600; display: flex; align-items: center; }
+.tr:hover .go { opacity: 1; } .tr.sel .go { opacity: 0; }
+.who { display: flex; align-items: center; gap: 12px; min-width: 0; } .who b { font-weight: 600; white-space: nowrap; }
+.t3 { color: var(--t3); }
+.btn.k { background: var(--ink); color: #FFFFFF; } .btn.k:hover { background: #2E2E2C; }
+.btn.sm { height: 36px; padding: 0 12px; border-radius: 9px; font-size: 14px; }
+.ib { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); display: inline-flex; align-items: center; justify-content: center; }
+.ib:hover:not(:disabled) { background: #FAFAF8; } .ib:disabled { opacity: .35; cursor: default; }
+/* the preview panel */
+.pv { position: absolute; top: 0; right: 0; bottom: 0; width: 520px; background: var(--page); border-left: 1px solid var(--line); box-shadow: -16px 0 40px rgba(17,17,17,.10); display: flex; flex-direction: column; animation: slidein .22s ease-out; z-index: 3; }
+.pbar { height: 60px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line); background: var(--card); }
+.pscroll, .fscroll { flex: 1; overflow-y: auto; position: relative; }
+.pv .body { padding: 16px 20px 96px; }
+/* full page */
+.fv { position: absolute; inset: 0; display: flex; flex-direction: column; animation: fadein .2s ease-out; background: var(--page); z-index: 4; }
+.fbody { max-width: 1060px; margin: 0 auto; padding: 20px 40px 96px !important; }
+.fv.isperson .fbody > div:last-child { display: block !important; columns: 2; column-gap: 16px; }
+.fv.isperson .fbody > div:last-child > * { break-inside: avoid; margin-bottom: 12px; }
+.fv.isperson .contacts { max-width: 520px; }
+/* sheets become popovers on desktop */
+.app #layer .layer { position: absolute; inset: 0; z-index: 10; display: flex; align-items: flex-start; justify-content: center; padding: 72px 20px 20px; background: rgba(17,17,17,.24); }
+.app .fv #layer .layer { padding-top: 96px; }
+.app #layer .sheet { width: 100%; max-width: 460px; max-height: 100%; border-radius: 16px; box-shadow: 0 24px 60px rgba(17,17,17,.24); padding: 18px 20px 20px; animation: pop .15s ease-out; }
+.app #layer .grab { display: none; }
+.app #layer .layer.dock { background: transparent; align-items: flex-end; padding: 0; pointer-events: none; }
+.app #layer .layer.dock .sheet { max-width: none; border-radius: 16px 16px 0 0; pointer-events: auto; box-shadow: 0 -12px 40px rgba(17,17,17,.18); }
+.app .fv #layer .layer.dock { justify-content: flex-end; padding-right: 40px; }
+.app .fv #layer .layer.dock .sheet { max-width: 520px; }
+.app .bar { left: auto; right: 24px; bottom: 24px; width: 420px; z-index: 30; }
+.tr { grid-template-columns: 36px 2.4fr 1fr 1.7fr .9fr 1.5fr .8fr 80px !important; }
+.tr.st { grid-template-columns: 2.2fr 1fr 1.4fr 1.7fr 1.2fr 1.1fr !important; }
+.ck { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid #BDBDB8; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; }
+.ck.on { background: var(--ink); border-color: var(--ink); }
+.vbar { flex: 1; max-width: 90px; height: 4px; border-radius: 2px; background: var(--fill); position: relative; overflow: hidden; }
+.vbar i { position: absolute; inset: 0 auto 0 0; background: var(--ink); border-radius: 2px; }
+.bulk { position: absolute; left: 50%; transform: translateX(-50%); bottom: 28px; z-index: 6; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 18px; border-radius: 16px; background: var(--ink); color: #FFFFFF; box-shadow: 0 16px 40px rgba(17,17,17,.3); animation: fadein .18s ease-out; }
+.bulk button { height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: rgba(255,255,255,.13); color: #FFFFFF; font-weight: 600; }
+.bulk button:hover { background: rgba(255,255,255,.2); }
+.sws { width: 44px; height: 26px; border-radius: 13px; background: #CFCFCA; position: relative; flex: none; border: 0; padding: 0; }
+.sws::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; transition: left .15s; }
+.sws.on { background: var(--ink); } .sws.on::after { left: 21px; } .sws:disabled { opacity: .45; cursor: default; }
+.ptabs { display: flex; gap: 22px; border-bottom: 1px solid #EDEDEA; }
+.ptabs button { height: 40px; border: 0; background: none; padding: 0; font-size: 15px; font-weight: 500; color: var(--t3); }
+.ptabs button[aria-current="true"] { font-weight: 600; color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+.prow2 { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 0 16px; border: 0; border-bottom: 1px solid #F2F2EF; background: #FFFFFF; width: 100%; text-align: left; }
+body.dev-fold .vp { max-width: 884px; }
+body.dev-fold .app { width: 884px; height: 1040px; }
+body.dev-fold .band { width: 72px; } body.dev-fold .bi { width: 60px; font-size: 11px; }
+body.dev-fold .rep { padding: 24px 24px; }
+body.dev-fold .ftiles { flex-wrap: wrap; flex: 1; min-width: 0; }
+body.dev-fold .ftile { flex: none; }
+body.dev-fold .tr .go { white-space: nowrap; }
+body.dev-fold .rep span[style*="width:420px"] { width: 280px !important; white-space: nowrap; overflow: hidden; }
+body.dev-fold .tr:not(.st) { grid-template-columns: 36px 2.4fr 1.5fr 1fr 64px !important; }
+body.dev-fold .tr:not(.st) > :nth-child(3), body.dev-fold .tr:not(.st) > :nth-child(6), body.dev-fold .tr:not(.st) > :nth-child(7) { display: none !important; }
+body.dev-fold .tr.st:not(.ld) { grid-template-columns: 2fr 1fr 1.6fr 1.1fr !important; }
+body.dev-fold .tr.st:not(.ld) > :nth-child(3), body.dev-fold .tr.st:not(.ld) > :nth-child(6) { display: none !important; }
+body.dev-fold .tr.ld > :nth-child(4) { display: none !important; }
+body.dev-fold .tr .go { opacity: 1; background: none; color: var(--t3); }
+body.dev-fold .fbody { padding: 16px 24px 96px !important; }
+body.dev-fold .bulk { max-width: calc(100% - 32px); overflow-x: auto; }
+.pwrap { display: none; justify-content: center; padding-block: 8px 24px; }
+body.dev-phone .pwrap { display: flex; } body.dev-phone .vp { display: none; }
+.stbanner { display: flex; flex-direction: column; gap: 10px; }
+
+@keyframes slidein { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+</style>
+
+<div class="ctrl">
+  <h1>People · the full prototype</h1>
+  <p>Every final decision in one place. Laptop: the list with tiles, checkboxes and the bulk bar; click a row to open the person in a panel; lists and histories open as a full page. Phone: the same people, one screen at a time. Staff is the third tab.</p>
+  <div style="display:flex;flex-direction:column;gap:6px"><span class="ctl-l" id="devL">Device</span>
+    <div class="seg" role="group" aria-labelledby="devL" style="width:220px">
+      <button type="button" data-a="dev" data-x="laptop" id="d-laptop">Laptop</button>
+      <button type="button" data-a="dev" data-x="fold" id="d-fold">Fold open</button>
+      <button type="button" data-a="dev" data-x="phone" id="d-phone">Phone</button>
+    </div></div>
+  <div style="display:flex;flex-direction:column;gap:6px"><span class="ctl-l" id="roleL">View as</span>
+    <div class="seg" role="group" aria-labelledby="roleL" style="width:320px">
+      <button type="button" data-a="role" data-x="desk" id="r-desk">Front desk</button>
+      <button type="button" data-a="role" data-x="admin" id="r-admin">Admin</button>
+      <button type="button" data-a="role" data-x="owner" id="r-owner">Owner</button>
+    </div></div>
+  <button type="button" class="sw" role="switch" id="sw-train" data-a="train"><span class="track"></span><span>Members log workouts</span></button>
+  <button type="button" class="sw" role="switch" id="sw-book" data-a="bookon"><span class="track"></span><span>Takes bookings</span></button>
+  <button type="button" class="btn" data-a="reset" style="background:#FFFFFF;border:1px solid #D3D3CE">Start over</button>
+</div>
+<div class="pwrap"><div class="phone" id="phoneframe"><div class="scr" id="pscr"></div><div id="playerslot"></div><div id="pbarslot"></div></div></div>
+<div class="vp" id="vp"><div class="app" id="app">
+  <nav class="band" aria-label="Sections"><span class="gt">IV</span>
+    <span class="bi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7v9H4z"/></svg>Today</span>
+    <span class="bi on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="9" r="3.5"/><path d="M3 20c.8-3 3-5 6-5s5.2 2 6 5M16 5.5a3 3 0 0 1 0 6M18 15c1.6.6 2.6 2.4 3 5"/></svg>People</span>
+    <span class="bi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Schedule</span>
+    <span class="bi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18v12H3zM12 9v6"/></svg>Money</span>
+    <span class="bi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Training</span>
+  </nav>
+  <div id="main"></div>
+  <div id="barslot"></div>
+</div></div>
+
+<script>window.ZDESK = true;</script>
+<script>(function () {
+  var ICON = {
+    call: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
+    text: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z',
+    email: 'M3 6h18v12H3zM3 7l9 6 9-6',
+    pin: 'M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+    bolt: 'M13 3L5 14h6l-1 7 8-11h-6z',
+    doc: 'M6 3h9l4 4v14H6zM14 3v5h5',
+    clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+    heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+    card: 'M3 6h18v12H3zM3 10h18',
+    back: 'M15 6l-6 6 6 6', right: 'M9 6l6 6-6 6', down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6',
+    search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+    person: 'M12 12a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2zM5.5 20c1.2-3.3 3.6-5 6.5-5s5.3 1.7 6.5 5',
+    plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', expand: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7', check: 'M5 12.5l4.5 4.5L19 7.5', pause: 'M9 5v14M15 5v14'
+  };
+  function ic(k, size, color, w) { return '<svg width="' + (size || 18) + '" height="' + (size || 18) + '" viewBox="0 0 24 24" fill="none" stroke="' + (color || 'currentColor') + '" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICON[k] + '"></path></svg>'; }
+  var TINTS = ['#E3DED5', '#D8E3DF', '#E5DCD6', '#DDE1E8', '#E6E2D0'];
+  function av(name, size) {
+    var parts = name.split(' '), ini = (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+    var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    return '<span class="av" style="width:' + size + 'px;height:' + size + 'px;background:' + TINTS[h % TINTS.length] + ';font-size:' + Math.round(size * 0.36) + 'px">' + ini + '</span>';
+  }
+  function chev(k) { return ic(k, 18, '#3A3A38', 2.2); }
+
+  // ---------- people ----------
+  var P = {
+    carmen: { name: 'Carmen Ortiz', first: 'Carmen', her: 'her', since: 'Member · since Mar 2024', phone: '787-555-0142', email: 'carmen.ortiz@gmail.com',
+      bday: 'Apr 12, 1988', addr: 'Calle Loíza 1801, San Juan', em: { name: 'Luis Ortiz', rel: 'Spouse', phone: '787-555-0177' }, src: 'Instagram',
+      notes: [{ text: 'Knee: no jumping', health: true, by: 'Ana Colón', when: 'Sep 2' }, { text: 'Prefers texts over calls', health: false, by: 'Daniel León', when: 'Aug 14' }, { text: 'Asked about the annual plan, follow up in December', health: false, by: 'Daniel León', when: 'Oct 12' }], visits: 9, weeks: [2, 3, 2, 2], last: '2 days ago',
+      logged: 3, lastLog: '2 days ago', latest: 'Back squat 185 lb · Oct 21', docs: 'Waiver, membership', act: 'Checked in Oct 21 · 6:02 PM' },
+    mia: { name: 'Mía Ortiz', first: 'Mía', her: 'her', since: 'Member · Under 18', payer: 'carmen', kid: true,
+      bday: 'Feb 3, 2015', addr: '', em: { name: 'Carmen Ortiz', rel: 'Mother', phone: '787-555-0142' }, src: 'Friend',
+      notes: [{ text: 'Pickup: Carmen or Luis only', health: false, by: 'Daniel León', when: 'Jan 10' }], visits: 7, weeks: [2, 2, 1, 2], last: '3 days ago',
+      logged: 0, docs: 'Signed by Carmen', act: 'Checked in Oct 20 · 4:05 PM' },
+    luis: { name: 'Luis Ortiz', first: 'Luis', her: 'his', since: 'Member · since Jun 2024', payer: 'carmen', staff: 'Front desk · weekends',
+      phone: '787-555-0177', email: 'luis.ortiz@gmail.com', bday: 'Dec 1, 1986', addr: 'Calle Loíza 1801, San Juan', em: { name: 'Carmen Ortiz', rel: 'Spouse', phone: '787-555-0142' }, src: 'Friend',
+      notes: [], visits: 6, weeks: [1, 2, 1, 2], last: 'yesterday',
+      logged: 1, lastLog: '5 days ago', latest: 'Deadlift 275 lb · Oct 18', docs: 'Waiver, membership', act: 'Checked in Oct 22 · 7:15 AM' },
+    leo: { name: 'Leo Ortiz', first: 'Leo', her: 'his', since: 'Member · Under 18', payer: 'carmen', kid: true,
+      bday: 'Aug 9, 2010', addr: '', em: { name: 'Carmen Ortiz', rel: 'Mother', phone: '787-555-0142' }, src: 'Friend',
+      notes: [], visits: 4, weeks: [1, 1, 1, 1], last: '6 days ago',
+      logged: 2, lastLog: '6 days ago', latest: 'Row 500 m · 1:52 · Oct 17', docs: 'Waiver', act: 'Checked in Oct 17 · 5:10 PM' }
+  };
+  P.ana = { solo: true, name: 'Ana Martínez', first: 'Ana', her: 'her', since: 'Member · since May 2023', phone: '787-555-0108', email: 'ana.mtz@gmail.com',
+    bday: 'Jul 2, 1992', addr: '', em: { name: 'Raúl Martínez', rel: 'Brother', phone: '787-555-0131' }, src: 'Walk-in', notes: [], visits: 11, weeks: [3, 3, 2, 3], last: 'today',
+    logged: 6, lastLog: 'today', latest: 'Clean 135 lb · Oct 24', docs: 'Waiver, membership', act: 'Checked in Oct 24 · 7:02 AM' };
+  P.jose = { solo: true, name: 'José Rivera', first: 'José', her: 'his', since: 'Member · since Feb 2024', phone: '787-555-0166', email: 'jose.rivera@gmail.com',
+    bday: 'Mar 9, 1990', addr: '', em: { name: 'Marta Rivera', rel: 'Partner', phone: '787-555-0167' }, src: 'Google', notes: [{ text: 'Asthma: inhaler in his bag', health: true, by: 'Ana Colón', when: 'Apr 3' }], visits: 8, weeks: [2, 2, 2, 2], last: 'yesterday',
+    logged: 4, lastLog: 'yesterday', latest: 'Bench 205 lb · Oct 23', docs: 'Waiver, membership', act: 'Checked in Oct 23 · 7:31 PM' };
+  P.laura = { solo: true, name: 'Laura Vélez', first: 'Laura', her: 'her', since: 'Member · since Nov 2024', phone: '787-555-0190', email: 'lauravelez@gmail.com',
+    bday: 'Sep 30, 1995', addr: '', em: { name: 'Pedro Vélez', rel: 'Father', phone: '787-555-0191' }, src: 'Instagram', notes: [{ text: 'Started a new job in October', health: false, by: 'Daniel León', when: 'Oct 2' }], visits: 1, weeks: [2, 1, 0, 0], last: '21 days ago',
+    logged: 0, docs: 'Waiver, membership', act: 'Checked in Oct 3 · 6:10 PM' };
+  function solo(id, o) { P[id] = Object.assign({ solo: true, her: 'her', notes: [], src: 'Walk-in', social: {}, bday: '', addr: '', logged: 0, docs: 'Waiver, membership' }, o); }
+  solo('sofia', { name: 'Sofía Ramos', first: 'Sofía', rel: 'Client', since: 'Client · since Feb 2025', phone: '787-555-0150', email: 'sofia.ramos@gmail.com', em: { name: 'Elena Ramos', rel: 'Mother', phone: '787-555-0151' }, visits: 2, weeks: [1, 1, 0, 0], last: '18 days ago', act: 'Checked in Oct 5 · 7:10 AM' });
+  solo('rosa', { name: 'Rosa Díaz', first: 'Rosa', rel: 'Visitor', since: 'Visitor · today', phone: '305-555-0118', email: 'rosa.diaz@gmail.com', em: { name: '—', rel: '', phone: '' }, visits: 3, weeks: [0, 1, 1, 1], last: 'today', act: 'Checked in today · 9:05 AM · 3rd day pass', notes: [{ text: 'Visiting from Miami until Nov 2', health: false, by: 'Luis Ortiz', when: 'Today' }] });
+  solo('pedro', { name: 'Pedro Marrero', first: 'Pedro', her: 'his', rel: 'Member', since: 'Member · since Nov 2024', phone: '787-555-0133', email: 'pmarrero@gmail.com', em: { name: 'Ivelisse Marrero', rel: 'Wife', phone: '787-555-0134' }, visits: 0, weeks: [2, 1, 0, 0], last: 'Sep 30', act: 'Paused his plan Oct 5' });
+  solo('marta', { name: 'Marta Díaz', first: 'Marta', rel: 'Prospect', since: 'Prospect · since today', phone: '787-555-0164', email: 'marta.d@gmail.com', em: { name: '—', rel: '', phone: '' }, src: 'Instagram', social: { ig: 'martadiaz.fit' }, visits: 0, weeks: [0, 0, 0, 0], last: '—', act: 'Signed up from Instagram today' });
+  solo('kevin', { name: 'Kevin Soto', first: 'Kevin', her: 'his', rel: 'Prospect', since: 'Prospect · since Oct 20', phone: '787-555-0171', email: 'ksoto@gmail.com', em: { name: '—', rel: '', phone: '' }, src: 'Google', visits: 1, weeks: [0, 0, 0, 1], last: 'Oct 22', act: 'Came to a free trial class Oct 22' });
+  solo('vale', { name: 'Valeria Cruz', first: 'Valeria', rel: 'Prospect', since: 'Prospect · since Oct 18', phone: '787-555-0177', email: 'vale.cruz@gmail.com', em: { name: '—', rel: '', phone: '' }, src: 'Walk-in', visits: 0, weeks: [0, 0, 0, 0], last: '—', act: 'Walked in and asked about personal training' });
+  solo('nina', { name: 'Nina Ortega', first: 'Nina', rel: 'Prospect', since: 'Prospect · since Oct 2', phone: '787-555-0181', email: 'nina.o@gmail.com', em: { name: '—', rel: '', phone: '' }, src: 'Friend', visits: 1, weeks: [1, 0, 0, 0], last: 'Oct 4', act: 'Marked lost Oct 12: price' });
+  solo('diego', { name: 'Diego Ruiz', first: 'Diego', her: 'his', rel: 'Prospect', since: 'Prospect · since Oct 21', phone: '787-555-0186', email: 'diego.ruiz@gmail.com', em: { name: '—', rel: '', phone: '' }, src: 'Facebook', visits: 0, weeks: [0, 0, 0, 0], last: '—', act: 'Missed his trial class Oct 23' });
+  P.anac = { name: 'Ana Colón', first: 'Ana', her: 'her', noMember: true, staff: 'Coach', since: 'Coach since Jan 2024 · not a member', phone: '787-555-0199', email: 'ana.colon@islaverde.fit',
+    bday: 'May 20, 1991', addr: '', em: { name: 'Tomás Colón', rel: 'Brother', phone: '787-555-0198' }, src: 'Other', social: { ig: 'anacoach.pr' }, notes: [], visits: 0, weeks: [0, 0, 0, 0], last: '—', logged: 0, docs: '', act: 'Taught Strength · today 6:00 PM',
+    staffInfo: { role: 'Coach', since: 'Jan 2024', week: '6 classes · 2 one-on-ones', access: 'Active · signed in today', onPage: true, certDates: false,
+      bio: 'Former college sprinter. Ana coaches strength and Olympic lifting, and runs the kids program on Wednesdays.', specs: ['Olympic lifting', 'Strength', 'Kids'],
+      certs: [{ name: 'CPR / AED', by: 'Red Cross', exp: 'Nov 5, 2026', st: 'soon', left: '12 days' }, { name: 'CrossFit Level 2', by: 'CrossFit', exp: 'Mar 2, 2027', st: 'ok' }, { name: 'USAW Level 1', by: 'USA Weightlifting', exp: 'No expiry', st: 'ok' }] } };
+  P.luis.staffInfo = { role: 'Front desk', since: 'Jun 2024', week: 'Sat, Sun', access: 'Active · signed in Sat', onPage: false, certDates: false, bio: '', specs: [], certs: [] };
+  var PLAN = {
+    carmen: { name: 'Unlimited monthly', renew: 'Nov 19', price: '$89', mo: 89, pack: false },
+    mia: { name: 'Kids · 2x a week', renew: 'Nov 1', price: '$60', mo: 60, pack: false },
+    luis: { name: 'Unlimited monthly', renew: 'Nov 19', price: '$79', mo: 79, pack: false },
+    leo: { name: '10-pack', renew: 'Jan 15', price: '$120', pack: true },
+    ana: { name: '3x a week', renew: 'Nov 7', price: '$69', mo: 69, pack: false },
+    jose: { name: 'Unlimited monthly', renew: 'Nov 12', price: '$89', mo: 89, pack: false },
+    laura: { name: 'Unlimited monthly', renew: 'Nov 2', price: '$89', mo: 89, pack: false },
+    sofia: { none: true, name: 'Nothing covering', sub: 'Her 10-pack ran out Oct 5', pack: false },
+    rosa: { none: true, name: 'Day pass', sub: 'Used today', pack: false },
+    pedro: { name: 'Unlimited monthly', renew: 'Dec 4', price: '$89', mo: 89, pack: false },
+    marta: { none: true, name: 'Nothing yet', sub: 'Signed up from Instagram · Fall promo', pack: false },
+    kevin: { none: true, name: 'Free trial class', sub: 'Came Oct 22 · no plan yet', pack: false },
+    vale: { none: true, name: 'Nothing yet', sub: 'Asked about personal training', pack: false },
+    nina: { none: true, name: 'Nothing yet', sub: 'Marked lost Oct 12', pack: false },
+    diego: { none: true, name: 'Nothing yet', sub: 'Booked a trial from Facebook', pack: false }
+  };
+  var ALT = {
+    Strength: [['Today 7:30 PM', 'Today 7:30pm', 'Strength', 'Ana Colón', '3 spots left'], ['Sat 10:00 AM', 'Sat 10am', 'Strength', 'José Vega', '6 spots left'], ['Mon 6:00 PM', 'Mon 6pm', 'Strength', 'Ana Colón', '4 spots left']],
+    'Kids Strength': [['Thu 4:00 PM', 'Thu 4pm', 'Kids Strength', 'Ana Colón', '5 spots left'], ['Sat 11:00 AM', 'Sat 11am', 'Kids Strength', 'José Vega', '8 spots left']],
+    'Open gym': [['Sun 9:00 AM', 'Sun 9am', 'Open gym', '', 'No limit']]
+  };
+  function bk(a) { return { when: a[0], short: a[1], cls: a[2], coach: a[3], spots: a[4] }; }
+
+  function fresh() {
+    return {
+      stack: [{ v: 'person', id: 'carmen' }], role: 'desk', train: true, bookOn: true,
+      failed: true, declined: false, leoSigned: false, leoSent: false, plansOpen: false, hl: null,
+      plans: { carmen: { st: 'active' }, luis: { st: 'active' }, mia: { st: 'active' }, leo: { st: 'active' }, ana: { st: 'active' }, jose: { st: 'active' }, laura: { st: 'active' }, sofia: { st: 'active' }, rosa: { st: 'active' }, marta: { st: 'active' }, kevin: { st: 'active' }, vale: { st: 'active' }, nina: { st: 'active' }, diego: { st: 'active' }, pedro: { st: 'paused', until: 'Nov 4' } }, leoLeft: 6,
+      next: {
+        carmen: [bk(['Today 6:00 PM', 'Today 6pm', 'Strength', 'Ana Colón', '9 of 12 booked']), bk(['Sat 9:00 AM', 'Sat 9am', 'Open gym', '', 'No limit']), bk(['Mon 6:00 PM', 'Mon 6pm', 'Strength', 'Ana Colón', '7 of 12 booked']), bk(['Wed 6:00 PM', 'Wed 6pm', 'Strength', 'Ana Colón', '5 of 12 booked'])],
+        mia: [bk(['Wed 4:00 PM', 'Wed 4pm', 'Kids Strength', 'Ana Colón', '6 of 10 booked']), bk(['Fri 4:00 PM', 'Fri 4pm', 'Kids Strength', 'Ana Colón', '4 of 10 booked']), bk(['Mon 4:00 PM', 'Mon 4pm', 'Kids Strength', 'José Vega', '3 of 10 booked'])],
+        luis: [bk(['Sat 8:00 AM', 'Sat 8am', 'Strength', 'José Vega', '5 of 12 booked'])],
+        leo: [],
+        ana: [bk(['Mon 7:00 AM', 'Mon 7am', 'Strength', 'José Vega', '8 of 12 booked'])],
+        jose: [bk(['Today 7:30 PM', 'Today 7:30pm', 'Strength', 'Ana Colón', '9 of 12 booked'])],
+        laura: [],
+        sofia: [], rosa: [], pedro: [], anac: [], marta: [], vale: [], nina: [], diego: [], kevin: []
+      },
+      cards: [{ brand: 'VISA', color: '#1F3A8A', name: 'Visa •• 4242', exp: '08/27', def: true }, { brand: 'MC', color: '#3A3A38', name: 'Mastercard •• 8812', exp: '02/28', def: false }],
+      pays: [
+        { what: 'Unlimited monthly', when: 'Oct 19 · Visa •• 4242 · declined', amt: '$89.00', failed: true },
+        { what: 'Unlimited monthly · Luis', when: 'Oct 19 · Visa •• 4242', amt: '$79.00' },
+        { what: 'Kids · 2x a week · Mía', when: 'Oct 1 · Visa •• 4242', amt: '$60.00' },
+        { what: '10-pack · Leo', when: 'Sep 28 · Visa •• 4242', amt: '$120.00' },
+        { what: 'Unlimited monthly', when: 'Sep 19 · Visa •• 4242', amt: '$89.00' }
+      ],
+      actFilter: 'All', sheet: null, bar: null, busy: null, where: 'table', tile: 'Everyone', ret: null, dev: 'laptop', ltile: 'Open', tab: (location.hash === '#leads' ? 'leads' : 'community'), leads: [
+        { id: 'L1', p: 'marta', goal: 'Membership', stage: 'New', src: 'Instagram · Fall promo', opened: 'Today', lc: 'Never', next: 'Reply to her sign-up', fu: 'No reply yet · signed up 9:12 AM' },
+        { id: 'L2', p: 'kevin', goal: 'Any purchase', stage: 'Trial', src: 'Google', opened: 'Oct 20', lc: 'Oct 22 · in person', next: 'Came to his trial Oct 22 · how did it go?', trial: 'came' },
+        { id: 'L3', p: 'vale', goal: 'Personal training', stage: 'New', src: 'Walk-in', opened: 'Oct 18', lc: 'Oct 19 · text', next: 'Send prices for personal training', fu: '5 days quiet since the prices text' },
+        { id: 'L4', p: 'ana', goal: 'Nutrition coaching', stage: 'New', src: 'Opened by Daniel', opened: 'Oct 21', lc: 'Oct 21 · in person', next: 'She’s a member · second lead' },
+        { id: 'L5', p: 'tomas', goal: 'Membership', stage: 'Won', src: 'Instagram · Fall promo', opened: 'Oct 9', lc: 'Oct 18 · in person', next: 'Bought Unlimited monthly Oct 18' },
+        { id: 'L6', p: 'nina', goal: 'Membership', stage: 'Lost', src: 'Friend', opened: 'Oct 2', lc: 'Oct 9 · call', next: 'Lost · price' },
+        { id: 'L7', p: 'diego', goal: 'Membership', stage: 'Trial', src: 'Facebook', opened: 'Oct 21', lc: 'Oct 21 · call', next: 'Missed his trial Oct 23 · rebook him', trial: 'missed' }], from: 'community', sel: {}, archived: {}, staffOpen: {}
+    };
+  }
+  var S = fresh();
+  var scr = null, layer = null, barslot = document.getElementById('barslot'), mainEl = document.getElementById('main');
+  var barTimer = null;
+
+  // ---------- helpers ----------
+  function top() { return S.stack[S.stack.length - 1]; }
+  function canEnd() { return S.role !== 'desk'; }
+  function plan(id) { return S.plans[id]; }
+  function planTitle(id) { return PLAN[id].pack ? '10-pack · ' + S.leoLeft + ' left' : PLAN[id].name; }
+  function planSub(id, forPayer) {
+    var st = plan(id), pl = PLAN[id];
+    if (st.st === 'cancelled') return { t: 'Cancelled today · access ended', c: 'var(--t3)' };
+    if (id === 'carmen' && S.failed) return { t: 'Charge failed Oct 19', c: 'var(--red)', strong: true };
+    if (st.st === 'paused') return { t: 'Paused until ' + st.until, c: 'var(--t2)', icon: true };
+    if (st.st === 'stopped') return { t: 'Ends ' + pl.renew + ' · won’t renew', c: 'var(--t2)' };
+    var base = pl.pack ? 'Expires ' + pl.renew : 'Renews ' + pl.renew;
+    if (!forPayer && id !== 'carmen' && !P[id].solo) base += ' · Carmen manages it';
+    return { t: base, c: 'var(--t3)' };
+  }
+  var DESK = !!window.ZDESK;
+  var PAYS = ['luis', 'mia', 'leo'];
+  P.carmen.social = { ig: 'carmenlifts', tt: 'carmen.lifts' }; P.luis.social = { ig: 'luisortiz.pr' };
+  P.mia.social = {}; P.leo.social = { ig: 'leo.ortiz10' }; P.mia.direct = false; P.leo.direct = false; P.leo.phone = '787-555-0123'; P.leo.email = 'leo.ortiz10@gmail.com';
+  var SOC = { ig: ['Instagram', 'IG', 'https://instagram.com/'], tt: ['TikTok', 'TT', 'https://tiktok.com/@'], x: ['X', 'X', 'https://x.com/'], fb: ['Facebook', 'FB', 'https://facebook.com/'] };
+  function socialIcons(p) {
+    if (p.kid && !p.direct) return '';
+    var so = p.social || {};
+    return Object.keys(SOC).filter(function (k) { return so[k]; }).map(function (k) { return '<a href="' + SOC[k][2] + so[k] + '" target="_blank" rel="noopener" title="' + SOC[k][0] + ' @' + so[k] + '" aria-label="' + SOC[k][0] + '" style="flex:none;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--ink);text-decoration:none">' + SOC[k][1] + '</a>'; }).join('');
+  }
+  var DOCS = {
+    carmen: [{ k: 'waiver', name: 'Waiver', signed: 'Signed by Carmen Ortiz · Mar 3, 2024' }, { k: 'agreement', name: 'Membership agreement', signed: 'Signed by Carmen Ortiz · Mar 3, 2024' }],
+    luis: [{ k: 'waiver', name: 'Waiver', signed: 'Signed by Luis Ortiz · Jun 2, 2024' }, { k: 'agreement', name: 'Membership agreement', signed: 'Signed by Luis Ortiz · Jun 2, 2024' }],
+    mia: [{ k: 'waiver', name: 'Waiver', signed: 'Signed by Carmen Ortiz for Mía · Jan 10, 2025' }],
+    leo: [{ k: 'waiver', name: 'Waiver', signed: null }],
+    ana: [{ k: 'waiver', name: 'Waiver', signed: 'Signed by Ana Martínez · May 4, 2023' }, { k: 'agreement', name: 'Membership agreement', signed: 'Signed by Ana Martínez · May 4, 2023' }],
+    jose: [{ k: 'waiver', name: 'Waiver', signed: 'Signed by José Rivera · Feb 1, 2024' }, { k: 'agreement', name: 'Membership agreement', signed: 'Signed by José Rivera · Feb 1, 2024' }],
+    laura: [{ k: 'waiver', name: 'Waiver', signed: 'Signed by Laura Vélez · Nov 8, 2024' }, { k: 'agreement', name: 'Membership agreement', signed: 'Signed by Laura Vélez · Nov 8, 2024' }],
+    sofia: [{ k: 'waiver', name: 'Waiver', signed: 'Signed by Sofía Ramos · Feb 3, 2025' }],
+    rosa: [{ k: 'waiver', name: 'Waiver', signed: 'Signed by Rosa Díaz · today' }],
+    pedro: [{ k: 'waiver', name: 'Waiver', signed: 'Signed by Pedro Marrero · Nov 2, 2024' }, { k: 'agreement', name: 'Membership agreement', signed: 'Signed by Pedro Marrero · Nov 2, 2024' }],
+    anac: [], marta: [{ k: 'waiver', name: 'Waiver', signed: 'Signed by Marta Díaz at sign-up · today' }], kevin: [{ k: 'waiver', name: 'Waiver', signed: 'Signed by Kevin Soto when he booked his trial · Oct 20' }], vale: [], nina: [], diego: [{ k: 'waiver', name: 'Waiver', signed: 'Signed by Diego Ruiz at sign-up · Oct 21' }]
+  };
+  var WAIVER = ['I understand that strength training, conditioning and group classes involve physical exertion and a risk of injury, including strains, sprains and, rarely, more serious harm.',
+    'I confirm that I am, or the minor I sign for is, fit to take part, and that I have told the staff about any health condition that could affect training.',
+    'I agree to follow the coaches’ instructions, use equipment as shown, and stop if I feel unwell. I release Isla Verde Strength and its staff from claims for injuries that come from the normal risks of training, except where caused by their negligence.',
+    'Isla Verde Strength may give or arrange first aid in an emergency and contact the emergency contact on file.'];
+  function docs(id) { if (id === 'leo') return [{ k: 'waiver', name: 'Waiver', signed: S.leoSigned ? 'Signed by Carmen Ortiz for Leo · today' : null }]; return DOCS[id]; }
+  function money(n) { return '$' + n; }
+  function covered(id) { return !!(P[id] && P[id].payer); }
+  function msgLink(ch, digits, body) {
+    var t = encodeURIComponent(body || '');
+    return ch === 'sms' ? 'sms:+' + digits + (t ? '?&body=' + t : '') : 'https://wa.me/' + digits + (t ? '?text=' + t : '');
+  }
+  function quick(pid) {
+    var f = reach(pid).first, k = P[pid].first;
+    var q = [['Payment', 'Hi ' + f + ', your card was declined for your membership. You can update it at the front desk or reply here. Thanks! Isla Verde Strength'],
+      ['Waiver', 'Hi ' + f + ', we still need ' + (pid === 'carmen' || !P[pid].kid ? 'your' : k + '’s') + ' waiver signed before the next class. We just emailed it. Thanks!'],
+      ['Miss you', 'Hi ' + f + ', we haven’t seen you in a bit. Want me to save you a spot this week?']];
+    return q;
+  }
+  function staffName() { return { desk: 'Dana at the front desk', admin: 'Marisol (admin)', owner: 'Daniel (owner)' }[S.role]; }
+  function mailFor(id, kind, until) {
+    var f = firstOf(id), pl = PLAN[id], self = id === 'carmen', who = self ? 'Your' : f + '’s';
+    var subj = { pause: who + ' plan is paused until ' + until, stop: who + ' plan won’t renew after ' + pl.renew, cancel: who + ' plan is cancelled', resume: who + ' plan is active again', renewon: who + ' plan will keep renewing' }[kind];
+    var line = { pause: 'You won’t be charged ' + (pl.price || '') + ' for ' + (self ? 'your plan' : f) + ' while it’s paused.', stop: (self ? 'You keep' : f + ' keeps') + ' access until ' + pl.renew + '. After that, nothing more is charged for it.', cancel: 'Access ended today. Nothing more is charged for it.', resume: 'Billing restarts at the next cycle.', renewon: 'It renews every month as before.' }[kind];
+    var now = monthlyNow(), after = monthlyNow([id]), tot = (kind === 'pause' || kind === 'stop' || kind === 'cancel') && !pl.pack ? 'Your monthly total goes from ' + money(now) + ' to ' + money(after) + (kind === 'pause' ? ' until ' + until : '') + '.' : '';
+    if (tot && covered(id) && top().id !== 'carmen') tot = '<span style="color:var(--t4)">Plus her new monthly total (shown in her email, not here).</span>';
+    return { subj: subj, body: 'Changed by ' + staffName() + ', today.<br>' + line + (tot ? '<br>' + tot : '') };
+  }
+  function notifyBlock(id, kind, until) {
+    if (P[id].solo) return '';
+    var who = id === 'luis' ? 'Carmen and Luis each get an email' : 'Carmen gets an email';
+    var m = mailFor(id, kind, until), open = S.sheet && S.sheet.preview;
+    return '<div style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:12px;background:var(--page)">' +
+      '<button type="button" data-a="preview" style="display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;min-height:32px;text-align:left;font-size:14px;color:#3A3A38">' + ic('email', 16, '#3A3A38', 1.8) + '<span style="flex:1"><b style="font-weight:600;color:var(--ink)">' + who + '</b> about this</span><span style="font-weight:600;color:var(--ink)">' + (open ? 'Hide' : 'Preview') + '</span>' + ic(open ? 'up' : 'down', 14, '#111111', 2.4) + '</button>' +
+      (open ? '<div style="background:#FFFFFF;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:14px"><span style="font-size:12px;color:var(--t4)">From Isla Verde Strength · to ' + P.carmen.email + '</span><b style="font-size:15px">' + m.subj + '</b><span style="color:#3A3A38;line-height:1.5">' + m.body + '</span>' +
+        (id === 'luis' ? '<span style="font-size:12px;color:var(--t4)">Luis gets the same news without the amounts.</span>' : '') + '</div>' : '') + '</div>';
+  }
+  function logChange(id, text) {
+    S.log = S.log || [];
+    S.log.unshift({ id: id, text: text + ' · by ' + staffName() });
+  }
+  function monthlyNow(exclude) {
+    var t = 0; ['carmen'].concat(PAYS).forEach(function (k) { var pl = PLAN[k], st = S.plans[k].st; if (!pl.pack && (st === 'active' || st === 'paused') && (!exclude || exclude.indexOf(k) < 0)) t += pl.mo; }); return t;
+  }
+  function reach(id) { return P[id].kid && !(P[id].direct && P[id].phone) ? P.carmen : P[id]; }
+  function tieLabel(id) { return P[id].kid ? 'Carmen · guardian' : 'Carmen · spouse'; }
+  function firstOf(id) { return id === 'carmen' ? 'Carmen' : P[id].first; }
+  function hasProblem(id) { return (id === 'carmen' && S.failed) || (id === 'leo' && !S.leoSigned); }
+  function say(text, undo) {
+    clearTimeout(barTimer);
+    S.bar = { text: text, undo: undo || null };
+    renderBar();
+    barTimer = setTimeout(function () { S.bar = null; renderBar(); }, 5000);
+  }
+  var EXPANDS = { wallet: 1, activity: 1, details: 1, notes: 1, docs: 1, doc: 1, reservations: 1 };
+  function go(view) {
+    if (S.where === 'panel' && EXPANDS[view.v]) { S.where = 'full'; view.ret = 'panel'; }
+    S.stack.push(view); S.sheet = null; render(true);
+  }
+  function back() {
+    var t = top();
+    if (S.stack.length > 1) { S.stack.pop(); if (t.ret === 'panel') S.where = 'panel'; }
+    else if (S.where === 'full') S.where = S.ret === 'panel' ? 'panel' : 'table';
+    else S.where = 'table';
+    S.sheet = null; render(true);
+  }
+  function openSheet(sh) { S.sheet = sh; if (S.bar) { clearTimeout(barTimer); S.bar = null; renderBar(); } renderSheet(); }
+  function closeSheet() { S.sheet = null; renderSheet(); }
+  function backLabel() { if (S.stack.length < 2) return S.ret === 'panel' ? 'Back to ' + (S.tile === 'Everyone' ? 'the list' : S.tile) : 'People'; var p = S.stack[S.stack.length - 2]; return p.v === 'person' ? P[p.id].name : 'Back'; }
+
+  // ---------- views ----------
+  function fmtDate(iso) { var m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], p = (iso || '').split('-'); return p.length === 3 ? m[+p[1] - 1] + ' ' + (+p[2]) + (p[0] !== '2026' ? ', ' + p[0] : '') : iso; }
+  function priceBox(label, ids) {
+    var solo = P[ids[0]] && P[ids[0]].solo, who = solo ? P[ids[0]].first : 'Carmen';
+    var now = solo ? PLAN[ids[0]].mo : monthlyNow(), after = solo ? 0 : monthlyNow(ids);
+    return '<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:12px 14px;border-radius:12px;background:var(--page)">' +
+      '<span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--t3)">' + who + ' pays now</span><b style="font-size:20px;font-variant-numeric:tabular-nums">' + money(now) + '<span style="font-size:13px;font-weight:500;color:var(--t3)"> /mo</span></b></span>' +
+      ic('right', 18, '#8A8A86', 2) +
+      '<span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--t3)">' + label + '</span><b style="font-size:20px;font-variant-numeric:tabular-nums">' + money(after) + '<span style="font-size:13px;font-weight:500;color:var(--t3)"> /mo</span></b></span></div>';
+  }
+  function header() {
+    return '<header class="hdr"><span class="gtile">IV</span><span class="htitle">People ' + ic('down', 16, '#FFFFFF', 2.4) + '</span>' +
+      '<button type="button" class="hbtn" aria-label="Search" data-a="noop">' + ic('search', 20, '#FFFFFF') + '</button>' +
+      '<button type="button" class="hbtn" aria-label="Your account" data-a="noop">' + av('Daniel León', 32) + '</button></header>';
+  }
+  function topnav(more) {
+    return '<div class="topnav"><button type="button" class="link" data-a="back">' + ic('back', 18, '#3A3A38', 2.2) + backLabel() + '</button>' +
+      (more ? '<button type="button" class="ibtn" aria-label="More" data-a="more">' + '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="#3A3A38"/><circle cx="12" cy="12" r="1.8" fill="#3A3A38"/><circle cx="19" cy="12" r="1.8" fill="#3A3A38"/></svg></button>' : '') + '</div>';
+  }
+
+  var TOUCH = {
+    L1: [['Signed up from the Fall promo join link', 'Today 9:12 AM'], ['Opened the Fall promo page from Instagram', 'Today 9:08 AM'], ['Followed the gym on Instagram', 'Oct 21']],
+    L7: [['Missed his free trial class · Strength', 'Oct 23 · 6:00 PM'], ['Called, booked a free trial class', 'Oct 21 · by Luis Ortiz'], ['Signed up from a Facebook ad', 'Oct 21']],
+    L2: [['Came to a free trial class · Strength', 'Oct 22 · 6:00 PM'], ['Booked a free trial class', 'Oct 20 · by Luis Ortiz'], ['Filled the contact form from Google', 'Oct 20']],
+    L3: [['Text sent: prices for personal training', 'Oct 19 · by Luis Ortiz'], ['Walked in, asked about personal training', 'Oct 18 · by Luis Ortiz'], ['Lead opened at the desk', 'Oct 18 · by Luis Ortiz']],
+    L4: [['Lead opened: nutrition coaching', 'Oct 21 · by Daniel Lebrón'], ['Asked Ana Colón about meal plans after class', 'Oct 20']],
+    L6: [['Marked lost: price', 'Oct 12 · by Daniel Lebrón'], ['Called, no answer', 'Oct 9 · by Luis Ortiz'], ['Came to a free trial class', 'Oct 4']]
+  };
+  function clearFU(pid, what) { openLeads(pid).forEach(function (l) { l.lc = 'Today · ' + (/call/i.test(what) ? 'call' : 'text'); if (l.fu) { l.fu = null; ltouch(l.id, what); } }); }
+  function leadTouches(lid) { return ((S.lt || {})[lid] || []).concat(TOUCH[lid] || []).slice(0, 3); }
+  function ltouch(lid, text) { S.lt = S.lt || {}; (S.lt[lid] = S.lt[lid] || []).unshift([text, 'Just now · by ' + staffName()]); }
+  function nudge(id) {
+    var p = P[id]; S.nudgeOff = S.nudgeOff || {};
+    if (p.rel !== 'Visitor' || p.visits < 3 || openLeads(id).length || S.nudgeOff[id]) return '';
+    return '<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-direction:column;gap:4px"><b style="font-size:16px;font-weight:600">' + p.first + ' has come ' + p.visits + ' times this month</b><span class="sub" style="font-size:15px;color:var(--t2)">All on day passes. Open a lead so someone follows up.</span></div>' +
+      '<div style="display:flex;align-items:center;gap:8px"><button type="button" class="btn sm main" data-a="openlead" data-x="' + id + '">Open a lead</button><span style="flex:1"></span><button type="button" class="ulink" style="font-size:15px" data-a="nudgeoff" data-x="' + id + '">Not now</button></div></div>';
+  }
+  function person(id) {
+    var p = P[id], payer = id === 'carmen', prob = hasProblem(id), h = '';
+    if (S.where === 'full') h += topnav(true);
+    // who
+    h += '<div class="who"><button type="button" class="facewrap' + (prob ? ' ring' : '') + '" style="border:0;padding:0;background:none" aria-label="Change photo" data-a="photo" data-x="' + id + '">' + av(p.name, 64) +
+      (p.solo || p.noMember ? '' : payer ? '<span class="b-pays" title="Pays for ' + PAYS.length + '">' + PAYS.length + '</span>' : '<span class="b-paid" title="Paid by Carmen Ortiz">' + ic('person', 13, '#4A4A48', 2.6) + '</span>') + '</button>' +
+      '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><h2 class="name">' + p.name + '</h2><div class="meta">';
+    if (id === 'carmen' && S.failed) h += '<span class="pill p-red">Past due</span>';
+    if (id === 'leo' && !S.leoSigned) h += '<span class="pill p-red">Waiver unsigned</span>';
+    var parts = p.since.split(' · '), st = parts[0], rest = parts.slice(1).join(' · ');
+    var stStyle = { Prospect: 'background:var(--blue-bg);color:var(--blue)', Visitor: 'background:#FFFFFF;color:var(--ink);box-shadow:inset 0 0 0 1.5px #CFCFCB', Member: prob ? 'background:var(--fill);color:var(--ink)' : 'background:#E3F1E7;color:#1F6B3A' }[st] || 'background:var(--fill);color:var(--ink)';
+    var stHint = { Prospect: 'Not a member yet', Visitor: 'Day pass · not a member' }[st];
+    var stPill = '<span class="pill" style="' + stStyle + '"' + (st === 'Member' && !prob ? ' title="In good standing: active plan, nothing owed, documents signed"' : '') + '>' + st + (st === 'Member' && !prob ? ' ✓' : '') + '</span>';
+    var mk = h.lastIndexOf('<div class="meta">') + 18; h = h.slice(0, mk) + stPill + h.slice(mk);
+    h += '<span>' + (stHint ? stHint + ' · ' : '') + rest + '</span></div>' + (p.staff ? '<span class="pill" style="align-self:flex-start;background:var(--ink);color:#FFFFFF">' + (p.noMember ? 'Staff · ' : 'Also staff · ') + p.staff + '</span>' : '') + '</div></div>';
+    // contact line
+    var cl = p.kid && !p.direct ? 'Reaches Carmen (guardian) · ' + P.carmen.phone : p.phone + ' · ' + p.email;
+    h += '<div class="cline"><span>' + cl + '</span>' + socialIcons(p) + '<button type="button" class="ulink" data-a="details" data-x="' + id + '">Details</button></div>';
+    // ties
+    if (p.solo || p.noMember) {
+    } else if (payer) {
+      h += '<div class="ties"><span class="cap" style="margin-right:2px">Pays for</span>' +
+        (PAYS.length > 2 ? '<button type="button" class="chip" data-a="payslist"><span class="stack" style="padding-left:10px">' + PAYS.map(function (k) { return av(P[k].name, 28); }).join('') + '</span>' + PAYS.length + ' people ' + ic('right', 16, '#111111', 2.4) + '</button>'
+          : PAYS.map(function (k) { return '<button type="button" class="chip" data-a="open" data-x="' + k + '">' + av(P[k].name, 32) + P[k].first + '</button>'; }).join('')) + '</div>';
+    } else {
+      h += '<div class="ties"><span class="cap" style="margin-right:2px">Paid by</span><button type="button" class="chip" data-a="open" data-x="carmen">' + av('Carmen Ortiz', 32) + tieLabel(id) + '</button></div>';
+    }
+    h += '<div class="contacts">' + ['call', 'text', 'email'].map(function (k) {
+      return '<button type="button" data-a="contact" data-x="' + id + ':' + k + '">' + ic(k, 18, '#111111', 1.8) + { call: 'Call', text: 'Message', email: 'Email' }[k] + '</button>';
+    }).join('') + '</div>';
+    // problem
+    if (id === 'carmen' && S.failed) {
+      h += '<div class="prob"><div style="display:flex;flex-direction:column;gap:4px"><b>Charge failed Oct 19 · $89</b><span>' +
+        (S.declined ? 'Declined again on Visa •• 4242. Ask Carmen for a new card.' : 'Card declined. Access continues 4 more days.') +
+        '</span></div><button type="button" class="btn main full" data-a="fix">Fix payment</button></div>';
+    }
+    if (id === 'leo' && !S.leoSigned) {
+      h += '<div class="prob"><div style="display:flex;flex-direction:column;gap:4px"><b>Waiver not signed</b><span>' +
+        (S.leoSent ? 'Sent to Carmen today. Leo can’t come in until she signs it.' : 'Leo can’t come in until Carmen signs it. She signs for him.') +
+        '</span></div>' + (S.leoSent ? '<button type="button" class="btn white full" data-a="doc" data-x="leo:0">View waiver</button>' : '<button type="button" class="btn main full" data-a="waivermail" data-x="leo">Send waiver to Carmen</button>') + '</div>';
+    }
+    if (p.staffInfo && p.staffInfo.certs.some(function (c) { return c.st === 'soon'; }) && (S.from === 'staff' || p.noMember)) {
+      var cc = p.staffInfo.certs.filter(function (c) { return c.st === 'soon'; })[0];
+      h += '<div class="prob"><div style="display:flex;flex-direction:column;gap:4px"><b>' + cc.name + ' expires ' + cc.exp.replace(', 2026', '') + ' · in ' + cc.left + '</b><span>' + p.first + ' can keep coaching. This is a reminder, not a block.</span></div><button type="button" class="btn main full" data-a="remind" data-x="' + id + '">Remind ' + p.first + '</button></div>';
+    }
+    h += leadCard(id) + nudge(id);
+    h += '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">';
+    var staffFirst = p.staffInfo && (S.from === 'staff' || p.noMember);
+    if (staffFirst) h += staffCard(id);
+    // next
+    var isLead = P[id].rel === 'Prospect';
+    if (S.bookOn && !p.noMember) {
+      var nx = S.next[id];
+      if (nx.length) {
+        var n = nx[0], more = nx.length > 1 ? 'Then ' + nx[1].short + ' · ' + nx[1].cls : 'Nothing else booked';
+        h += '<button type="button" class="next" data-a="booking" data-x="' + id + ':0"><span class="cap">Next · ' + n.when + '</span>' +
+          '<span class="t">' + (n.coach ? '<span style="display:flex;border-radius:50%;box-shadow:0 0 0 2px #111">' + av(n.coach, 36) + '</span>' : '') +
+          '<span style="flex:1">' + n.cls + (n.coach ? ' with ' + n.coach.split(' ')[0] : '') + '</span>' + ic('right', 18, '#FFFFFF', 2.2) + '</span>' +
+          '<span class="s"><span style="flex:1">' + more + '</span>' + (nx.length > 1 ? '<b data-a="reservations" data-x="' + id + '" role="link" tabindex="0">All ' + nx.length + ' ›</b>' : '') + '</span></button>';
+      } else {
+        h += '<div class="card" style="padding:14px 16px;display:flex;align-items:center;gap:12px"><span class="ic">' + ic('clock', 18, '#111111', 1.8) + '</span>' +
+          '<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="cap">Next</span><span style="font-size:16px;font-weight:600">Nothing booked</span></span>' +
+          '<button type="button" class="btn sm" data-a="book" data-x="' + id + '">Book</button></div>';
+      }
+    }
+    // plans
+    if (!p.noMember && !(isLead && PLAN[id].none)) h += payer ? plansPayer() : p.solo ? planSolo(id) : planCovered(id);
+    // notes
+    var hn = p.notes.filter(function (n) { return n.health; }), rn = p.notes.filter(function (n) { return !n.health; });
+    if (!p.notes.length) h += '<div class="card" style="padding:10px 16px;display:flex;align-items:center;gap:12px"><span class="ic">' + ic('heart', 18, '#111111', 1.8) + '</span><span style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><span class="cap">Notes</span>' + (p.em.phone ? '<span class="sub">Emergency: ' + p.em.name + ' · ' + p.em.phone + '</span>' : '') + '</span><button type="button" class="btn sm" data-a="addnote" data-x="' + id + '">Add a note</button></div>';
+    else h += '<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px"><div class="chead"><span class="ic">' + ic('heart', 18, '#111111', 1.8) + '</span><span class="cap">Notes</span>' +
+      '<button type="button" class="btn sm" data-a="addnote" data-x="' + id + '">Add</button></div>' +
+      hn.map(function (n) { return '<span style="font-size:16px;font-weight:600">⚕ ' + n.text + '</span>'; }).join('') +
+      (rn.length ? '<span style="font-size:15px;color:#3A3A38;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + rn[0].text + '</span>' : '') +
+      (!p.notes.length ? '<span style="font-size:16px;font-weight:500;color:var(--t3)">No notes yet</span>' : '') +
+      (p.em.phone ? '<span class="sub">Emergency: ' + p.em.name + ' · ' + p.em.phone + '</span>' : '') +
+      (p.notes.length ? '<button type="button" class="ulink" style="align-self:flex-start;height:36px;font-size:14px" data-a="notes" data-x="' + id + '">All notes · ' + p.notes.length + '</button>' : '') + '</div>';
+    // tiles
+    var tiles = [];
+    var mx = Math.max.apply(null, p.weeks);
+    tiles.push('<div class="card tile"><div class="chead"><span class="ic">' + ic('pin', 18, '#111111', 1.8) + '</span><span class="cap">Visits</span></div>' +
+      '<div class="bign"><b>' + p.visits + '</b><span>in 4 weeks</span></div>' +
+      '<div class="bars" aria-label="Visits per week: ' + p.weeks.join(', ') + '">' + p.weeks.map(function (w) { return '<span style="height:' + (8 + w / mx * 26) + 'px"></span>'; }).join('') + '</div>' +
+      '<span class="sub">Last visit <b style="color:var(--ink);font-weight:600">' + p.last + '</b></span>' +
+      (id === 'carmen' ? '<span class="pill p-green" style="align-self:flex-start">3-week streak</span>' : '') + '</div>');
+    if (S.train) {
+      tiles.push(p.logged ? '<div class="card tile"><div class="chead"><span class="ic">' + ic('bolt', 18, '#111111', 1.8) + '</span><span class="cap">Training</span></div>' +
+        '<div class="bign"><b>' + p.logged + '</b><span>logged this month</span></div><span class="sub">Last logged <b style="color:var(--ink);font-weight:600">' + p.lastLog + '</b></span>' +
+        '<span style="flex:1"></span><span style="font-size:13px;color:var(--t4);line-height:1.35">Latest: ' + p.latest + '</span>' +
+        (id === 'carmen' ? '<button type="button" class="ulink" style="align-self:flex-start;height:36px;font-size:14px" data-a="noopclose" data-x="Her program opens in Training">Her program: week 5 of 12</button>' : '') + '</div>'
+        : '<div class="card tile"><div class="chead"><span class="ic">' + ic('bolt', 18, '#111111', 1.8) + '</span><span class="cap">Training</span></div>' +
+        '<span style="font-size:16px;font-weight:600;color:var(--t3)">Hasn’t logged yet</span><span class="sub">' + (p.her === 'his' ? 'His' : 'Her') + ' coach can log results from the class roster.</span></div>');
+    }
+    if (!p.noMember && !isLead) h += '<div class="tiles' + (tiles.length === 1 ? ' one' : '') + '">' + tiles.join('') + '</div>';
+    // documents
+    var docOk = id !== 'leo' || S.leoSigned;
+    if (!p.noMember) h += '<button type="button" class="card lrow" data-a="docs" data-x="' + id + '"><span class="ic' + (docOk ? '' : ' red') + '">' + ic('doc', 18, docOk ? '#111111' : '#A8261B', 1.8) + '</span>' +
+      '<span class="txt"><span class="cap">Documents</span><span class="v">' + docs(id).map(function (d) { return d.name; }).join(', ') + '</span></span>' +
+      (!docs(id).length ? '<span class="pill" style="background:var(--fill);color:var(--t2)">None yet</span>' : docOk ? '<span class="pill p-green">All signed</span>' : '<span class="pill p-red">' + (S.leoSent ? 'Sent today' : 'Unsigned') + '</span>') + chev('right') + '</button>';
+    // activity
+    h += '<button type="button" class="card lrow" data-a="activity" data-x="' + id + '"><span class="ic">' + ic('clock', 18, '#111111', 1.8) + '</span>' +
+      '<span class="txt"><span class="cap">Activity</span><span class="v">' + (function () { var l = (S.log || []).filter(function (x) { return x.id === id || (id === 'carmen' && covered(x.id)); })[0]; return l ? l.text.split(' · by ')[0] : p.act; })() + '</span></span>' + chev('right') + '</button>';
+    if (p.staffInfo && !staffFirst) h += S.staffOpen[id] ? staffCard(id) : '<button type="button" class="card lrow" data-a="staffopen" data-x="' + id + '"><span class="ic">' + ic('person', 18, '#111111', 1.8) + '</span><span class="txt"><span class="cap">Staff</span><span class="v">' + p.staffInfo.role + ' · ' + p.staffInfo.week + '</span></span>' + chev('down') + '</button>';
+    h += '</div>';
+    return h;
+  }
+
+  function staffCard(id) {
+    var p = P[id], si = p.staffInfo, owner = S.role !== 'desk';
+    var certPill = function (c) { return c.st === 'soon' ? '<span class="pill p-red">' + c.left + '</span>' : '<span class="pill ' + (c.exp === 'No expiry' ? '' : 'p-green') + '" style="' + (c.exp === 'No expiry' ? 'background:var(--fill);color:var(--t2)' : '') + '">Current</span>'; };
+    var h = '<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:4px" id="staffcard"><div class="chead"><span class="ic">' + ic('person', 18, '#111111', 1.8) + '</span><span class="cap">Staff</span>' + (S.from !== 'staff' && !p.noMember ? '<button type="button" class="btn sm" data-a="staffopen" data-x="' + id + '">Hide</button>' : '') + '</div>' +
+      '<div style="display:flex;align-items:center;gap:10px;padding:8px 0 10px"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="big20">' + si.role + '</span><span class="sub">Since ' + si.since + ' · ' + si.access + '</span></span>' +
+      '<button type="button" class="btn sm" data-a="rolemenu" data-x="' + id + '">Manage role ' + ic('down', 14, '#111111', 2.4) + '</button></div>' +
+      '<div style="display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid var(--rowline)"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">This week</b><span class="sub">' + si.week + '</span></span>' + chev('right') + '</div></div>';
+    if (si.role === 'Coach' || si.bio) {
+      h += '<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:12px"><div class="chead"><span class="ic">' + ic('search', 18, '#111111', 1.8) + '</span><span class="cap">Public profile</span><button type="button" class="btn sm" data-a="pubedit" data-x="' + id + '">Edit</button></div>' +
+        '<div style="display:flex;gap:14px"><div style="width:88px;height:110px;border-radius:12px;background:linear-gradient(160deg,#D8E3DF,#B9C8C2);flex:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-size:11px;font-weight:600;color:#3A4A44">Pro photo</div><div style="display:flex;flex-direction:column;gap:8px;min-width:0"><span style="font-size:14px;line-height:1.5;color:#3A3A38">' + (si.bio || 'No bio yet') + '</span><div style="display:flex;gap:6px;flex-wrap:wrap">' + si.specs.map(function (x) { return '<span class="pill" style="background:var(--fill);color:var(--ink)">' + x + '</span>'; }).join('') + '</div></div></div>' +
+        '<div style="display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--rowline)"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">Show on business page</b><span class="sub">' + (owner ? 'Your public page where people book and buy' : 'Only an owner or admin can change this') + '</span></span><button type="button" class="sws' + (si.onPage ? ' on' : '') + '" aria-label="Show on business page" data-a="bizpage" data-x="' + id + '"' + (owner ? '' : ' disabled') + '></button></div>' +
+        '<div style="display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--rowline)"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">Show certification dates</b><span class="sub">Optional, on the business page</span></span><button type="button" class="sws' + (si.certDates ? ' on' : '') + '" aria-label="Show certification dates" data-a="certdates" data-x="' + id + '"></button></div></div>';
+      h += '<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:4px"><div class="chead" style="padding-bottom:6px"><span class="ic">' + ic('doc', 18, '#111111', 1.8) + '</span><span class="cap">Certifications · ' + si.certs.length + '</span><button type="button" class="btn sm" data-a="addcert" data-x="' + id + '">Add</button></div>' +
+        si.certs.map(function (c) { return '<div style="display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--rowline)"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">' + c.name + '</b><span class="sub">' + c.by + ' · ' + (c.exp === 'No expiry' ? 'No expiry' : 'Expires ' + c.exp) + ' · file attached</span></span>' + certPill(c) + '</div>'; }).join('') + '</div>';
+    }
+    return h;
+  }
+
+  function plansPayer() {
+    var open = S.plansOpen, ids = ['carmen'].concat(PAYS);
+    var h = '<div class="card plans" id="plans"><button type="button" class="top" data-a="plans" aria-expanded="' + open + '">' +
+      '<span class="txt"><span class="cap">Plans · ' + ids.length + ' people</span><span class="big20">' + planTitle('carmen') + ' + ' + PAYS.length + '</span>' +
+      '<span style="font-size:15px;color:' + (S.failed ? 'var(--red);font-weight:600' : 'var(--t3)') + '">' + (S.failed ? 'Her charge failed' : 'Hers, Luis’s, Mía’s and Leo’s') + '</span></span>' +
+      '<span class="stack">' + ids.map(function (k) { return av(P[k].name, 32); }).join('') + '</span>' + chev(open ? 'up' : 'down') + '</button>';
+    if (open) {
+      h += '<div style="margin-top:12px">';
+      ids.forEach(function (id) {
+        var sb = planSub(id, true), seg = '';
+        if (PLAN[id].pack && plan(id).st !== 'cancelled') { seg = '<span class="seg10" aria-label="' + S.leoLeft + ' of 10 left">'; for (var i = 0; i < 10; i++) seg += '<span class="' + (i < S.leoLeft ? 'on' : '') + '"></span>'; seg += '</span>'; }
+        h += '<div class="prow' + (S.hl === id ? ' hl' : '') + '" id="prow-' + id + '">' + av(P[id].name, 36) +
+          '<span class="txt"><span class="nm">' + planTitle(id) + '</span><span style="font-size:14px;color:' + sb.c + (sb.strong ? ';font-weight:600' : '') + '">' +
+          (id === 'carmen' ? 'Hers' : P[id].first) + ' · ' + sb.t + '</span>' + seg + '</span>' +
+          (plan(id).st === 'cancelled' ? '' : '<button type="button" class="btn sm" data-a="manage" data-x="' + id + '">Manage</button>') + '</div>';
+      });
+      var tot = monthlyNow();
+      h += '<div style="display:flex;flex-direction:column;gap:10px;margin:0 -16px;padding:12px 16px;border-top:1px solid var(--rowline)">' +
+        '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><span class="sub">Carmen pays each month</span><span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums">' + money(tot) + '</span></div>' +
+        '<span class="sub" style="margin-top:-6px">Each plan renews on its own date: Mía Nov 1, Carmen and Luis Nov 19. Leo’s pack was paid once.</span>' +
+        (canEnd() ? '<button type="button" class="btn full" data-a="stopall">Stop all renewals</button>' : '<button type="button" class="btn full" disabled>Stop all renewals · admin or owner</button>') + '</div>';
+      h += '<button type="button" class="wrow" data-a="wallet"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">Wallet &amp; payments</span>' +
+        '<span class="sub">Pays for all ' + ids.length + ' · ' + S.cards.filter(function (c) { return c.def; })[0].name + '</span></span>' + chev('right') + '</button></div>';
+    }
+    return h + '</div>';
+  }
+
+  function planSolo(id) {
+    if (PLAN[id].none) return '<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;flex-direction:column;gap:4px"><div class="chead"><span class="ic">' + ic('card', 18, '#111111', 1.8) + '</span><span class="cap">Plan</span></div>' +
+      '<span class="big20" style="' + (id === 'sofia' ? 'color:var(--t2)' : '') + '">' + PLAN[id].name + '</span><span style="font-size:15px;color:var(--t3)">' + PLAN[id].sub + '</span></div>' +
+      '<button type="button" class="btn full" data-a="noopclose" data-x="Selling a plan is the Money screen’s job; not wired up here">Sell a plan or pack</button></div>';
+    var sb = planSub(id, true);
+    return '<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;flex-direction:column;gap:4px">' +
+      '<div class="chead"><span class="ic">' + ic('card', 18, '#111111', 1.8) + '</span><span class="cap">Plan</span></div>' +
+      '<span class="big20">' + planTitle(id) + '</span><span style="font-size:15px;color:' + sb.c + '">' + sb.t + ' · ' + PLAN[id].price + ' a month</span></div>' +
+      (plan(id).st === 'cancelled' ? '' : '<button type="button" class="btn full" data-a="manage" data-x="' + id + '">Manage plan ' + ic('down', 16, '#111111', 2.4) + '</button>') +
+      '<button type="button" class="wrow" style="margin:0 -16px -14px" data-a="noopclose" data-x="In this prototype only Carmen’s wallet is filled in"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">Wallet &amp; payments</span><span class="sub">Visa •• 1' + (100 + P[id].name.length) + '</span></span>' + chev('right') + '</button></div>';
+  }
+  function planCovered(id) {
+    var sb = planSub(id, true), seg = '', pl = PLAN[id], st = plan(id).st;
+    if (pl.pack && st !== 'cancelled') { seg = '<span class="seg10" aria-label="' + S.leoLeft + ' of 10 left">'; for (var i = 0; i < 10; i++) seg += '<span class="' + (i < S.leoLeft ? 'on' : '') + '"></span>'; seg += '</span>'; }
+    var price = pl.pack ? pl.price + ' paid once' : pl.price + ' a month';
+    var h = '<div class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;flex-direction:column;gap:4px">' +
+      '<div class="chead"><span class="ic">' + ic('card', 18, '#111111', 1.8) + '</span><span class="cap">Plan</span>' +
+      '<button type="button" data-a="open" data-x="carmen" title="Carmen pays for this plan" style="height:30px;display:flex;align-items:center;gap:6px;padding:0 10px 0 3px;border:1px solid var(--line);border-radius:15px;background:#FFFFFF;font-size:13px;font-weight:600">' + av('Carmen Ortiz', 24) + 'Paid by Carmen</button></div>' +
+      '<span class="big20">' + planTitle(id) + '</span>' + seg + '<span style="font-size:15px;color:' + sb.c + '">' + sb.t + ' · ' + price + '</span></div>';
+    if (S.failed && !pl.pack && st !== 'cancelled') {
+      h += '<div style="display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:12px;background:var(--prob);border:1px solid var(--prob-line)"><span style="font-size:14px;line-height:1.4"><b style="color:var(--red);font-weight:600">Carmen’s card was declined Oct 19.</b> ' + P[id].first + '’s next charge on ' + pl.renew + ' goes to the same card.</span>' +
+        '<button type="button" class="btn white full" data-a="wallet">Open Carmen’s wallet ' + ic('right', 16, '#111111', 2.4) + '</button></div>';
+    }
+    if (st !== 'cancelled') h += '<button type="button" class="btn full" data-a="manage" data-x="' + id + '">Manage plan ' + ic('down', 16, '#111111', 2.4) + '</button>';
+    return h + '</div>';
+  }
+
+  function walletView() {
+    var h = topnav(false) + '<div style="display:flex;align-items:center;gap:14px;margin-bottom:4px"><span style="display:flex;border-radius:50%' + (S.failed ? ';box-shadow:0 0 0 3px var(--page),0 0 0 5px var(--red)' : '') + '">' + av('Carmen Ortiz', 56) + '</span><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><h2 class="ptitle" style="margin:0">Carmen Ortiz’s wallet</h2><span class="sub">Pays for herself, ' + PAYS.map(function (k) { return P[k].first; }).join(', ').replace(/, ([^,]*)$/, ' and $1') + '</span></div></div>';
+    if (S.failed) {
+      h += '<div class="prob"><div style="display:flex;flex-direction:column;gap:4px"><b>Charge failed Oct 19</b><span style="font-size:15px;color:var(--ink)">$89.00 · Unlimited monthly</span><span>' +
+        (S.declined ? 'Declined again just now. Use a new card.' : 'Visa •• 4242 was declined. Access continues 4 more days.') + '</span></div>' +
+        '<button type="button" class="btn main full" data-a="addcard">Use a new card</button>' +
+        (S.busy === 'retry' ? '<button type="button" class="btn white full" disabled><span class="spin"></span>Trying Visa •• 4242</button>' :
+          '<button type="button" class="btn white full" data-a="retry">Retry Visa •• 4242</button>') + '</div>';
+    }
+    h += '<span class="cap" style="margin-top:8px">Cards on file</span><div class="card list">';
+    S.cards.forEach(function (c, i) {
+      var declined = S.failed && c.name === 'Visa •• 4242';
+      h += '<div class="li"><span class="cardchip" style="background:' + c.color + '">' + c.brand + '</span><span class="txt"><span class="a">' + c.name + '</span>' +
+        '<span style="font-size:13px;color:' + (declined ? 'var(--red)' : 'var(--t3)') + '">' + (declined ? 'Declined Oct 19 · ' : '') + 'Expires ' + c.exp + '</span></span>' +
+        (c.def ? '<span class="pill p-grey">Default</span>' : '') +
+        '<button type="button" class="ibtn" style="margin-right:-12px" aria-label="Options for ' + c.name + '" data-a="cardopts" data-x="' + i + '"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="#3A3A38"/><circle cx="12" cy="12" r="1.8" fill="#3A3A38"/><circle cx="19" cy="12" r="1.8" fill="#3A3A38"/></svg></button></div>';
+    });
+    h += '<button type="button" class="li" data-a="addcard" style="min-height:52px">' + ic('plus', 20, '#111111', 2.2) + '<span class="a" style="font-size:15px;font-weight:600">Add a card</span></button></div>';
+    h += '<span class="cap" style="margin-top:8px">This wallet pays for</span><div class="card list">';
+    ['carmen'].concat(PAYS).forEach(function (id) {
+      h += '<button type="button" class="li" data-a="open" data-x="' + id + '">' + av(P[id].name, 32) + '<span class="txt"><span class="a">' + P[id].first + '</span></span><span class="sub">' + planTitle(id) + '</span>' + chev('right') + '</button>';
+    });
+    h += '</div><span class="cap" style="margin-top:8px">Recent payments</span><div class="card list">';
+    S.pays.slice(0, 5).forEach(function (r, i) {
+      h += '<button type="button" class="li" data-a="payment" data-x="' + i + '"><span class="txt"><span class="a" style="font-weight:500">' + r.what + '</span><span style="font-size:13px;color:' + (r.failed ? 'var(--red)' : 'var(--t3)') + '">' + r.when + '</span></span><span class="amt' + (r.failed || r.refunded ? ' failed' : '') + '"' + (r.refunded ? ' style="color:var(--t3)"' : '') + '>' + r.amt + '</span>' + chev('right') + '</button>';
+    });
+    h += '<button type="button" class="li" data-a="noop" style="min-height:52px"><span class="txt"><span class="a">All payments</span></span>' + chev('right') + '</button></div>';
+    return h;
+  }
+
+  function detailsView(id) {
+    var p = P[id], h = topnav(false) + '<h2 class="ptitle">Details</h2><span class="sub" style="margin-top:-8px">' + p.name + '</span>';
+    function f(idn, label, val, type) { return '<label class="fld"><span>' + label + '</span><input id="' + idn + '" type="' + (type || 'text') + '" value="' + (val || '') + '"></label>'; }
+    h += '<span class="cap" style="margin-top:8px">Contact</span><div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">';
+    if (p.kid) {
+      h += '<button type="button" class="sw" role="switch" aria-checked="' + !!p.direct + '" data-a="direct" data-x="' + id + '"><span class="track"></span><span>Carmen allows contacting ' + p.first + ' directly<br><span style="color:var(--t3);font-size:13px">' + (p.direct ? 'Recorded: Carmen, at the front desk, today' : 'Off: calls, messages, emails and the login go to Carmen') + '</span></span></button>';
+      h += p.direct ? f('d-phone', p.first + '’s phone', p.phone, 'tel') + f('d-email', p.first + '’s email', p.email, 'email')
+        : '<button type="button" class="btn full" data-a="open" data-x="carmen">Open Carmen, ' + p.her + ' guardian</button>';
+    } else h += f('d-phone', 'Phone', p.phone, 'tel') + f('d-email', 'Email', p.email, 'email');
+    h += '</div><span class="cap" style="margin-top:8px">Personal</span><div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">' +
+      f('d-name', 'Full name', p.name) + f('d-bday', 'Birthday', p.bday) + f('d-addr', 'Address (optional)', p.addr) + '</div>';
+    h += '<span class="cap" style="margin-top:8px">Emergency contact</span><div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">' +
+      f('d-emn', 'Name', p.em.name) + f('d-emr', 'Relationship', p.em.rel) + f('d-emp', 'Phone', p.em.phone, 'tel') + '</div>';
+    var so = p.social || {};
+    h += '<span class="cap" style="margin-top:8px">Social</span><div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">' +
+      (p.kid && !p.direct ? '<span class="say">Hidden for under-18s. Turn on “Carmen allows contacting ' + p.first + ' directly” to add them.</span>'
+        : '<span class="sub">Optional. Used to tag ' + p.first + ' in the gym’s posts and to match messages to the right person.</span>' +
+          f('d-ig', 'Instagram', so.ig ? '@' + so.ig : '') + f('d-tt', 'TikTok', so.tt ? '@' + so.tt : '') + f('d-x', 'X', so.x ? '@' + so.x : '') + f('d-fb', 'Facebook', so.fb || '') + f('d-wa', 'WhatsApp, if not the phone above', so.wa || '', 'tel')) + '</div>';
+    h += '<span class="cap" style="margin-top:8px">How they found us</span><div class="optchips" role="group" aria-label="How they found us">' +
+      ['Instagram', 'Friend', 'Walk-in', 'Google', 'Other'].map(function (o) { return '<button type="button" aria-pressed="' + (o === p.src) + '" data-a="src" data-x="' + o + '">' + o + '</button>'; }).join('') + '</div>';
+    h += '<button type="button" class="btn main full" style="margin-top:12px" data-a="savedetails" data-x="' + id + '">Save</button>';
+    return h;
+  }
+  function notesView(id) {
+    var p = P[id], h = topnav(false) + '<div style="display:flex;align-items:center;justify-content:space-between"><h2 class="ptitle">Notes</h2><button type="button" class="btn sm" data-a="addnote" data-x="' + id + '">Add note</button></div><span class="sub" style="margin-top:-8px">' + p.name + '</span>';
+    function list(health) {
+      var items = p.notes.map(function (n, i) { return { n: n, i: i }; }).filter(function (o) { return !!o.n.health === health; });
+      if (!items.length) return '<div class="card" style="padding:14px 16px"><span class="sub">' + (health ? 'No health notes' : 'No other notes') + '</span></div>';
+      return '<div class="card list">' + items.map(function (o) { return '<button type="button" class="li" style="min-height:64px;padding:8px 0" data-a="noteopts" data-x="' + id + ':' + o.i + '"><span class="txt"><span class="a" style="font-weight:' + (health ? 600 : 500) + '">' + (health ? '⚕ ' : '') + o.n.text + '</span><span style="font-size:13px;color:var(--t3)">' + o.n.by + ' · ' + o.n.when + '</span></span>' + chev('right') + '</button>'; }).join('') + '</div>';
+    }
+    h += '<span class="cap" style="margin-top:8px">Health</span><span class="sub" style="margin-top:-6px">Pinned on the profile and shown to coaches on the class roster</span>' + list(true);
+    h += '<span class="cap" style="margin-top:8px">Other notes</span><span class="sub" style="margin-top:-6px">Staff only, newest first</span>' + list(false);
+    return h;
+  }
+  function docsView(id) {
+    var p = P[id], h = topnav(false) + '<h2 class="ptitle">Documents</h2><span class="sub" style="margin-top:-8px">' + p.name + (p.kid ? ' · Carmen signs for ' + (p.her === 'his' ? 'him' : 'her') : '') + '</span><div class="card list">';
+    docs(id).forEach(function (d, i) {
+      h += '<button type="button" class="li" data-a="doc" data-x="' + id + ':' + i + '"><span class="ic' + (d.signed ? '' : ' red') + '">' + ic('doc', 18, d.signed ? '#111111' : '#A8261B', 1.8) + '</span><span class="txt"><span class="a">' + d.name + '</span><span style="font-size:13px;color:' + (d.signed ? 'var(--t3)' : 'var(--red)') + '">' + (d.signed || (S.leoSent ? 'Sent to Carmen today · not signed yet' : 'Not signed')) + '</span></span>' + chev('right') + '</button>';
+    });
+    return h + '</div>';
+  }
+  function docView(id, i) {
+    var d = docs(id)[i], p = P[id];
+    var h = topnav(false) + '<span class="cap">' + p.name + '</span><h2 class="ptitle">' + d.name + '</h2>' +
+      (d.signed ? '<span class="pill p-green" style="align-self:flex-start">' + d.signed + '</span>' : '<span class="pill p-red" style="align-self:flex-start">' + (S.leoSent ? 'Sent to Carmen today · not signed' : 'Not signed') + '</span>');
+    h += '<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px;max-height:300px;overflow-y:auto"><b style="font-size:16px">Isla Verde Strength · Release and waiver</b>' +
+      WAIVER.map(function (t) { return '<p class="say" style="font-size:14px">' + t + '</p>'; }).join('') +
+      '<p class="say" style="font-size:14px;color:var(--t3)">Member: ' + p.name + (p.kid ? ' · Signed by a parent or guardian' : '') + '</p></div>';
+    if (d.signed) {
+      h += '<button type="button" class="btn full" data-a="noopclose" data-x="A signed copy was emailed to ' + reach(id).email + '">Email a signed copy</button>';
+    } else {
+      h += '<button type="button" class="btn main full" data-a="waivermail" data-x="' + id + '">' + (S.leoSent ? 'Resend to Carmen' : 'Send to Carmen to sign') + '</button>' +
+        '<button type="button" class="btn full" data-a="sign" data-x="' + id + '">Sign here on this phone</button>' +
+        '<span class="sub">Use this when Carmen is at the desk with Leo.</span>';
+    }
+    return h;
+  }
+  function activityView(id) {
+    var p = P[id];
+    var logged = (S.log || []).filter(function (l) { return l.id === id || (id === 'carmen' && covered(l.id)); }).map(function (l) { return [/^(Call|Text|WhatsApp) to/.test(l.text) ? 'Messages' : 'Plan', l.text + (covered(l.id) ? ' · Carmen emailed' : ''), 'Just now']; });
+    var all = logged.concat([
+      ['Visits', 'Checked in', p.act.replace('Checked in ', '')],
+      ['Bookings', 'Booked ' + (S.next[id][0] ? S.next[id][0].cls + ' · ' + S.next[id][0].short : 'a class'), 'Oct 21 · by the desk'],
+      ['Money', id === 'carmen' ? 'Charge failed · $89.00' : 'Paid by Carmen', id === 'carmen' ? 'Oct 19 · Visa •• 4242' : 'Oct 1'],
+      ['Messages', 'Announcement: closed Monday, Nov 3', 'Oct 18 · email'],
+      ['Training', p.logged ? 'Logged ' + p.latest.split(' · ')[0] : 'No results logged', p.logged ? p.latest.split(' · ').pop() : 'This month'],
+      ['Documents', id === 'leo' ? 'Waiver sent to Carmen' : 'Membership agreement signed', id === 'leo' ? 'Today' : 'Mar 3, 2024'],
+      ['Notes', 'Note added: ' + (p.notes[0] ? p.notes[0].text : 'first visit'), 'Sep 2 · Ana Colón'],
+      ['Visits', 'Checked in', 'Oct 19 · 6:01 PM']
+    ]);
+    var f = S.actFilter, items = all.filter(function (r) { return f === 'All' || r[0] === f; });
+    var h = topnav(false) + '<h2 class="ptitle">Activity</h2><span class="sub" style="margin-top:-8px">' + p.name + '</span>';
+    h += '<div class="chips" role="group" aria-label="Filter activity">' + ['All', 'Plan', 'Visits', 'Bookings', 'Money', 'Messages', 'Documents', 'Notes', 'Training'].map(function (c) {
+      return '<button type="button" aria-pressed="' + (c === f) + '" data-a="actf" data-x="' + c + '">' + c + '</button>';
+    }).join('') + '</div><div class="card list">';
+    h += items.length ? items.map(function (r) { return '<div class="li"><span class="txt"><span class="a" style="font-weight:500">' + r[1] + '</span><span style="font-size:13px;color:var(--t3)">' + r[0] + ' · ' + r[2] + '</span></span></div>'; }).join('') :
+      '<div class="li"><span class="txt"><span class="a" style="font-weight:500;color:var(--t3)">Nothing here yet</span></span></div>';
+    return h + '</div>';
+  }
+
+  function reservationsView(id) {
+    var h = topnav(false) + '<h2 class="ptitle">Bookings</h2><span class="sub" style="margin-top:-8px">' + P[id].name + ' · ' + S.next[id].length + ' upcoming</span><div class="card list">';
+    S.next[id].forEach(function (n, i) {
+      h += '<button type="button" class="li" data-a="booking" data-x="' + id + ':' + i + '"><span class="txt"><span class="a">' + n.cls + (n.coach ? ' with ' + n.coach.split(' ')[0] : '') + '</span><span style="font-size:13px;color:var(--t3)">' + n.when + ' · ' + n.spots + '</span></span>' + chev('right') + '</button>';
+    });
+    return h + '</div>';
+  }
+
+  // ---------- sheets ----------
+  function sheetHTML() {
+    var sh = S.sheet; if (!sh) return '';
+    var h = '', id = sh.id, p = id ? P[id] : null;
+    function mi(a, x, label, note, dis, color) {
+      return '<button type="button" class="mi" ' + (dis ? 'disabled' : 'data-a="' + a + '" data-x="' + (x || '') + '"') + '><span class="txt"><span class="l"' + (color && !dis ? ' style="color:' + color + '"' : '') + '>' + label + '</span>' + (note ? '<span class="note">' + note + '</span>' : '') + '</span>' + (dis ? '<span class="note">Admin or owner</span>' : '') + '</button>';
+    }
+    if (sh.t === 'manage') {
+      var st = plan(id), pl = PLAN[id], who = id === 'carmen' ? 'Carmen' : P[id].first;
+      h += '<div class="sh-t"><span class="cap">' + who + '’s plan</span><b>' + planTitle(id) + '</b><span class="sub">' + (id === 'carmen' ? 'Billed to her card' : P[id].solo ? 'Billed to ' + P[id].her + ' card' : covered(id) ? 'Paid by Carmen · ' + PLAN[id].price + (PLAN[id].pack ? ' paid once' : ' a month') : 'Billed to Carmen') + ' · ' + planSub(id, true).t + '</span></div><div>';
+      h += st.st === 'paused' ? mi('resume', id, 'Resume now', 'Billing restarts at the next cycle') :
+        mi('pause', id, 'Pause', pl.pack ? 'The Jan 15 expiry moves by the paused days' : 'Billing stops at the next cycle, ' + pl.renew);
+      if (!pl.pack) h += mi('switch', id, 'Switch plan', 'Pick a different plan');
+      h += '<div class="hr"></div>';
+      if (!pl.pack) h += st.st === 'stopped' ? mi('renewon', id, 'Turn renewal back on', 'Keeps renewing every month', !canEnd()) : mi('stop', id, 'Stop renewal', 'Keeps access until ' + pl.renew, !canEnd());
+      h += mi('cancel', id, 'Cancel now', 'Access ends today', !canEnd(), 'var(--red)');
+      if (covered(id)) h += '<div class="hr"></div><span class="sub" style="display:flex;align-items:center;gap:8px;padding:6px 4px">' + ic('email', 16, '#5C5C59', 1.8) + 'Any change here is emailed to Carmen, who pays for it.</span>';
+      if (S.role === 'owner') h += '<div class="hr"></div>' + mi('comp', id, 'Give free access', 'Owner only');
+      h += '</div>';
+    }
+    if (sh.t === 'pause') {
+      var pl2 = PLAN[id], len = sh.len || '2 weeks';
+      var until = len === 'Pick a date' ? fmtDate(sh.date || '2026-11-15') : { '1 week': 'Oct 30', '2 weeks': 'Nov 6', '1 month': 'Nov 23' }[len];
+      var who2 = firstOf(id);
+      h += '<div class="sh-t"><b>Pause ' + who2 + '’s plan</b><span class="sub">' + planTitle(id) + '</span></div>' +
+        '<div class="optchips" role="group" aria-label="How long">' + ['1 week', '2 weeks', '1 month', 'Pick a date'].map(function (o) { return '<button type="button" aria-pressed="' + (o === len) + '" data-a="pauselen" data-x="' + o + '">' + o + '</button>'; }).join('') + '</div>' +
+        (len === 'Pick a date' ? '<label class="fld"><span>Back on</span><input id="f-until" type="date" min="2026-10-24" max="2027-04-23" value="' + (sh.date || '2026-11-15') + '"></label>' : '') +
+        '<p class="say">' + (pl2.pack ? who2 + '’s ' + S.leoLeft + ' classes stay. The Jan 15 expiry moves by the paused days. ' : 'Billing' + (id === 'carmen' || P[id].solo ? '' : ' to Carmen for ' + who2) + ' stops at the next cycle, ' + pl2.renew + '. The renewal date moves by the paused days. ') +
+        who2 + ' can’t book while paused. Back on <b id="untiltxt">' + until + '</b>.</p>' +
+        (pl2.pack ? '' : covered(id) ? '<p class="say" style="font-weight:600">Carmen won’t be charged ' + pl2.price + ' for ' + who2 + ' while ' + (P[id].her === 'his' ? 'he' : 'she') + '’s paused.</p>' : priceBox(id === 'carmen' ? 'While paused' : 'While ' + who2 + ' is paused', [id])) +
+        notifyBlock(id, 'pause', until) +
+        '<button type="button" class="btn main full" id="pausebtn" data-a="dopause" data-x="' + id + '|' + until + '">Pause until ' + until + '</button>';
+    }
+    if (sh.t === 'stop') {
+      var who3 = id === 'carmen' ? 'Carmen' : P[id].first;
+      h += '<div class="sh-t"><b>Stop renewal</b><span class="sub">' + who3 + ' · ' + planTitle(id) + '</span></div><p class="say">' + who3 + ' keeps access until <b>' + PLAN[id].renew + '</b>, then this membership ends. Nothing more is charged for it. ' + (id === 'carmen' ? 'Her family’s plans keep renewing.' : P[id].solo ? '' : 'Carmen’s other plans keep renewing.') + '</p>' +
+        (covered(id) ? '<p class="say" style="font-weight:600">Carmen stops paying ' + PLAN[id].price + ' a month for ' + who3 + ' after ' + PLAN[id].renew + '.</p>' : priceBox('After ' + PLAN[id].renew, [id])) +
+        notifyBlock(id, 'stop') +
+        '<button type="button" class="btn risk full" data-a="dostop" data-x="' + id + '">Stop renewal</button>';
+    }
+    if (sh.t === 'stopall') {
+      var mids = ['carmen'].concat(PAYS).filter(function (k) { return !PLAN[k].pack && (S.plans[k].st === 'active' || S.plans[k].st === 'paused'); });
+      h += '<div class="sh-t"><b>Stop all renewals</b><span class="sub">Everything Carmen pays for each month</span></div><div class="card list">' +
+        mids.map(function (k) { return '<div class="li">' + av(P[k].name, 32) + '<span class="txt"><span class="a">' + firstOf(k) + ' · ' + PLAN[k].name + '</span><span style="font-size:13px;color:var(--t3)">Access until ' + PLAN[k].renew + ', then ends</span></span><span class="amt">' + money(PLAN[k].mo) + '</span></div>'; }).join('') +
+        '</div>' + priceBox('After Nov 19', mids) +
+        '<p class="say" style="font-size:14px;color:var(--t3)">Leo’s 10-pack isn’t affected. It was paid once and keeps working until Jan 15.</p>' +
+        '<button type="button" class="btn risk full" data-a="dostopall">Stop ' + mids.length + ' renewals</button>';
+    }
+    if (sh.t === 'cancel') {
+      var who4 = id === 'carmen' ? 'Carmen' : P[id].first;
+      h += '<div class="sh-t"><b>Cancel now</b><span class="sub">' + who4 + ' · ' + planTitle(id) + '</span></div><p class="say">Access ends today and ' + who4 + '’s upcoming bookings are released. Billing stops. A refund is separate. This can’t be undone.</p>' +
+        notifyBlock(id, 'cancel') +
+        '<button type="button" class="btn risk full hold" id="holdbtn" data-x="' + id + '"><i></i><span style="position:relative">Hold to cancel</span></button>';
+    }
+    if (sh.t === 'switch') {
+      h += '<div class="sh-t"><b>Switch plan</b><span class="sub">' + firstOf(id) + ' · now on ' + planTitle(id) + '</span></div><div>' +
+        (id === 'mia' ? [['Kids · unlimited', '$80 a month'], ['Kids · 1x a week', '$40 a month']] : [['Unlimited annual', '$890 a year'], ['3x a week', '$69 a month']]).map(function (o) { return '<button type="button" class="mi" data-a="noopclose" data-x="Switching isn’t wired up in this prototype"><span class="txt"><span class="l">' + o[0] + '</span><span class="note">' + o[1] + '</span></span>' + chev('right') + '</button>'; }).join('') + '</div>';
+    }
+    if (sh.t === 'booking') {
+      var b = S.next[id][sh.i];
+      h += '<div class="sh-t"><span class="cap">' + b.when + '</span><b>' + b.cls + (b.coach ? ' with ' + b.coach.split(' ')[0] : '') + '</b><span class="sub">' + P[id].first + ' · ' + b.spots + '</span></div>' +
+        '<div><button type="button" class="mi" data-a="move" data-x="' + id + ':' + sh.i + '"><span class="txt"><span class="l">Move to another time</span><span class="note">Keeps her spot until the new one is confirmed</span></span>' + chev('right') + '</button>' +
+        '<button type="button" class="mi" data-a="cancelbk" data-x="' + id + ':' + sh.i + '"><span class="txt"><span class="l">Cancel this booking</span><span class="note">Free to cancel until 2 hours before</span></span></button></div>';
+    }
+    if (sh.t === 'move') {
+      var b2 = S.next[id][sh.i];
+      h += '<div class="sh-t"><b>Move ' + P[id].first + '</b><span class="sub">From ' + b2.when + ' · ' + b2.cls + '</span></div><div>' +
+        (ALT[b2.cls] || []).map(function (a, k) { return '<button type="button" class="mi" data-a="domove" data-x="' + id + ':' + sh.i + ':' + k + '"><span class="txt"><span class="l">' + a[0] + '</span><span class="note">' + a[2] + (a[3] ? ' with ' + a[3].split(' ')[0] : '') + ' · ' + a[4] + '</span></span>' + chev('right') + '</button>'; }).join('') + '</div>';
+    }
+    if (sh.t === 'book') {
+      if (!sh.step) {
+        h += '<div class="sh-t"><b>Book ' + P[id].first + '</b></div><div>' +
+          '<button type="button" class="mi" data-a="bookstep" data-x="' + id + '"><span class="txt"><span class="l">Into a class</span><span class="note">Uses ' + (PLAN[id].pack ? 'one of his ' + S.leoLeft + ' classes' : (P[id].rel === 'Prospect' ? 'a free trial class' : 'her plan')) + '</span></span>' + chev('right') + '</button>' +
+          '<button type="button" class="mi" data-a="noopclose" data-x="1:1 booking isn’t wired up in this prototype"><span class="txt"><span class="l">A 1:1 session</span><span class="note">Pick a coach and a time</span></span>' + chev('right') + '</button></div>';
+      } else {
+        h += '<div class="sh-t"><b>Pick a class</b><span class="sub">Uses 1 of ' + S.leoLeft + ' left</span></div><div>' +
+          ALT.Strength.map(function (a, k) { return '<button type="button" class="mi" data-a="dobook" data-x="' + id + ':' + k + '"><span class="txt"><span class="l">' + a[0] + '</span><span class="note">' + a[2] + ' with ' + a[3].split(' ')[0] + ' · ' + a[4] + '</span></span>' + chev('right') + '</button>'; }).join('') + '</div>';
+      }
+    }
+    if (sh.t === 'more') {
+      var payer = id === 'carmen';
+      h += '<div class="sh-t"><b>' + p.name + '</b></div><div>' +
+        mi('details', id, 'Edit details', 'Contact, birthday, emergency contact') +
+        mi('logcontact', id, 'Log contact', 'A talk at the desk, a DM, a call from your own phone') +
+        (payer ? mi('wallet', '', 'Wallet & payments', 'Cards on file, payment history') : '') +
+        mi('noopclose', 'Login link sent to ' + reach(id).email, 'Send login link', p.kid ? 'Goes to Carmen, ' + p.her + ' guardian' : 'To ' + p.email) +
+        mi('noopclose', 'Message preferences aren’t wired up in this prototype', 'Message preferences', 'Email on · texts on') +
+        (payer ? mi('noopclose', 'Adding a person isn’t wired up in this prototype', 'Add a person under her', 'A kid or partner she pays for') : '') +
+        (S.role === 'owner' ? mi('noopclose', 'Credit override isn’t wired up in this prototype', 'Credit override', 'Owner only') : '') +
+        '<div class="hr"></div><button type="button" class="mi" disabled><span class="txt"><span class="l">Archive</span><span class="note">Can’t archive while a plan is live or money is owed</span></span></button></div>';
+    }
+    if (sh.t === 'email') {
+      var rr = reach(id), toName = P[id].kid ? 'Carmen Ortiz, ' + P[id].first + '’s guardian' : rr.name;
+      h += '<div class="sh-t"><b>Email ' + rr.first + '</b><span class="sub">To ' + toName + ' · ' + rr.email + '</span></div>' +
+        '<label class="fld"><span>Subject</span><input id="f-subj" value="' + (sh.kind === 'waiver' ? 'Please sign Leo’s waiver' : id === 'carmen' && S.failed ? 'Your payment didn’t go through' : '') + '" placeholder="What it’s about"></label>' +
+        '<label class="fld"><span>Message</span><textarea id="f-msg" rows="5" style="padding:12px 14px;border:1px solid #DADAD6;border-radius:12px;font:inherit;font-size:16px;resize:vertical">Hi ' + rr.first + ',\n\n' + (sh.kind === 'waiver' ? 'Before Leo’s next class we need his waiver signed. It takes a minute.\n\nSee you soon,\nIsla Verde Strength' : '') + '</textarea></label>' +
+        (sh.kind === 'waiver' ? '<div class="card" style="padding:12px 14px;display:flex;align-items:center;gap:10px"><span class="ic">' + ic('doc', 18, '#111111', 1.8) + '</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Waiver · Leo Ortiz</span><span class="sub">Attached as a “Sign now” button</span></span></div>' : '') +
+        '<span class="sub">Sends from Isla Verde Strength, not your personal email. Replies come to the gym inbox and show in ' + P[id].first + '’s Activity.</span>' +
+        '<button type="button" class="btn main full" data-a="sendemail" data-x="' + id + '|' + (sh.kind || '') + '">' + (sh.kind === 'waiver' ? 'Send to Carmen' : 'Send email') + '</button>';
+    }
+    if (sh.t === 'contact') {
+      var parts = sh.x.split(':'), kind = parts[1], pid = parts[0], rp = reach(pid), val = rp.phone, digits = '1' + val.replace(/\D/g, '');
+      var to = P[pid].kid ? 'Carmen, ' + P[pid].first + '’s guardian' : rp.first;
+      function qrBox(cap) { return '<div style="display:flex;align-items:center;gap:14px;padding:12px;border-radius:12px;background:var(--page)"><div id="qr" data-qr="' + sh.qr + '" style="width:120px;height:120px;flex:none;background:#FFFFFF;padding:6px;border-radius:8px"></div><span style="font-size:14px;color:#3A3A38;line-height:1.45">' + cap + '</span></div>'; }
+      h += '<div class="sh-t"><span class="cap">' + (kind === 'call' ? 'Call ' : 'Message ') + to + '</span><b style="font-variant-numeric:tabular-nums;font-size:26px">' + val + '</b></div>';
+      if (kind === 'call') {
+        sh.qr = 'tel:+' + digits;
+        h += qrBox('<b>Scan to call from your phone.</b><br>Point the camera at the code.') +
+          '<div style="display:flex;gap:8px"><button type="button" class="btn" style="flex:1" data-a="copy" data-x="' + val + '">Copy number</button><a class="btn" style="flex:1;text-decoration:none;color:inherit" href="tel:+' + digits + '">Call from this computer</a></div>' +
+          '<div class="hr"></div><span class="cap">Log this call</span><div class="optchips">' + ['Talked', 'No answer', 'Left voicemail'].map(function (o) { return '<button type="button" data-a="logcall" data-x="' + pid + '|' + o + '">' + o + '</button>'; }).join('') + '</div>';
+      } else {
+        var body = sh.body || '', step = sh.step || 'write'; sh.digits = digits;
+        var preview = '<div style="padding:12px 14px;border-radius:12px;background:var(--page);font-size:15px;line-height:1.45;color:#3A3A38;white-space:pre-wrap">' + (body ? body.replace(/</g, '&lt;') : '<span style="color:var(--t4)">No message, just open the chat</span>') + '</div>';
+        if (step === 'write') {
+          h += '<label class="fld"><span>Message</span><textarea id="f-sms" rows="4" maxlength="300" style="padding:12px 14px;border:1px solid #DADAD6;border-radius:12px;font:inherit;font-size:16px;resize:vertical" placeholder="Hi ' + rp.first + ', ...">' + body.replace(/</g, '&lt;') + '</textarea></label>' +
+            '<div class="optchips" style="margin-top:-4px">' + quick(pid).map(function (q, i) { return '<button type="button" style="height:36px;font-size:13px" data-a="msgquick" data-x="' + i + '">' + q[0] + '</button>'; }).join('') + '</div>';
+          if (S.dev !== 'phone') {
+            h += '<a class="btn k full" id="walink" style="text-decoration:none" href="' + msgLink('wa', digits, body) + '" target="_blank" rel="noopener" data-a="msgopen" data-x="wa">Send on WhatsApp</a>' +
+              '<button type="button" class="btn full" data-a="msgstep" data-x="phone">Send from my phone ' + ic('right', 16, '#111111', 2.4) + '</button>' +
+              '<span class="sub">WhatsApp opens on this computer with the message written. From your phone, you pick Text or WhatsApp next.</span>';
+          } else {
+            h += '<span class="cap" style="margin-top:4px">Send with</span><div style="display:flex;gap:8px">' +
+              '<a class="btn" id="smslink" style="flex:1;text-decoration:none;color:inherit" href="' + msgLink('sms', digits, body) + '" data-a="msgopen" data-x="sms">' + ic('text', 18, '#111111', 1.8) + 'Text</a>' +
+              '<a class="btn" id="walink" style="flex:1;text-decoration:none;color:inherit" href="' + msgLink('wa', digits, body) + '" data-a="msgopen" data-x="wa">WhatsApp</a></div>' +
+              '<span class="sub">Opens the app with the message written. Just press send.</span>';
+          }
+        } else if (step === 'phone') {
+          var ch = sh.ch || 'sms';
+          sh.qr = msgLink(ch, digits, body);
+          h += '<button type="button" class="ulink" style="align-self:flex-start;height:32px" data-a="msgstep" data-x="write">‹ Edit message</button>' + preview +
+            '<div class="optchips" role="group" aria-label="Send with">' + [['sms', 'Text'], ['wa', 'WhatsApp']].map(function (o) { return '<button type="button" aria-pressed="' + (ch === o[0]) + '" data-a="msgch" data-x="' + o[0] + '">' + o[1] + '</button>'; }).join('') +
+            '<button type="button" disabled style="opacity:.45" title="Later">Instagram · later</button></div>' +
+            qrBox('<b>Scan with your phone.</b><br>' + (ch === 'sms' ? 'Messages' : 'WhatsApp') + ' opens with the message written. Just press send.') +
+            '<button type="button" class="btn k full" data-a="msgsent" data-x="' + pid + '">I sent it · save to Activity</button>';
+        } else {
+          h += preview + '<span style="font-size:16px;font-weight:600">Did it send on ' + (sh.ch === 'sms' ? 'Text' : 'WhatsApp') + '?</span>' +
+            '<div style="display:flex;gap:8px"><button type="button" class="btn k" style="flex:1" data-a="msgsent" data-x="' + pid + '">Yes, save to Activity</button><button type="button" class="btn" style="flex:1" data-a="noopclose">Not sent</button></div>';
+        }
+        h += '<span class="sub">Zana saves what you wrote here as “sent from a phone”. Once the gym texts from its own number, this happens on its own.</span>';
+      }
+    }
+    if (sh.t === 'payslist') {
+      h += '<div class="sh-t"><b>Carmen pays for</b><span class="sub">' + PAYS.length + ' people, plus herself</span></div><div>' +
+        PAYS.map(function (k) { return '<button type="button" class="mi" data-a="open" data-x="' + k + '">' + av(P[k].name, 40) + '<span class="txt"><span class="l">' + P[k].name + '</span><span class="note">' + tieLabel(k).replace('Carmen · ', '') + ' · ' + planTitle(k) + '</span></span>' + chev('right') + '</button>'; }).join('') + '</div>' +
+        '<button type="button" class="btn full" data-a="plansfrom">See their plans</button>';
+    }
+    if (sh.t === 'noteopts') {
+      var nn = P[id].notes[sh.i];
+      h += '<div class="sh-t"><span class="cap">' + (nn.health ? 'Health note' : 'Note') + ' · ' + nn.by + ' · ' + nn.when + '</span><b style="font-size:17px;line-height:1.35">' + nn.text + '</b></div><div>' +
+        mi('notetype', id + ':' + sh.i, nn.health ? 'Make it a regular note' : 'Make it a health note', nn.health ? 'Staff only, not shown on the roster' : 'Pinned and shown to coaches on the roster') +
+        mi('notedel', id + ':' + sh.i, 'Delete', '', false, 'var(--red)') + '</div>';
+    }
+    if (sh.t === 'sign') {
+      h += '<div class="sh-t"><span class="cap">Hand the phone to Carmen</span><b>Sign Leo’s waiver</b><span class="sub">Carmen Ortiz signs as Leo’s guardian</span></div>' +
+        '<div style="position:relative"><canvas id="sigpad" width="680" height="260" style="width:100%;height:130px;border:1px solid #DADAD6;border-radius:12px;background:#FFFFFF;touch-action:none;display:block"></canvas><span style="position:absolute;left:14px;bottom:10px;font-size:13px;color:var(--t4);pointer-events:none">Sign here</span></div>' +
+        '<button type="button" class="sw" role="switch" aria-checked="' + (!!sh.agree) + '" data-a="signagree"><span class="track"></span><span>I’ve read the waiver and agree for Leo</span></button>' +
+        '<button type="button" class="btn main full" data-a="dosign"' + (sh.agree ? '' : ' disabled') + '>Sign</button>';
+    }
+    if (sh.t === 'leadlost') {
+      var ll = S.leads.filter(function (x) { return x.id === sh.lid; })[0];
+      h += '<div class="sh-t"><b>Mark lost</b><span class="sub">' + leadName(ll) + ' · wants ' + ll.goal.toLowerCase() + '</span></div><span class="cap">Why</span><div class="optchips">' + ['Price', 'Schedule', 'Moved away', 'No reply', 'Chose another gym', 'Other'].map(function (r) { return '<button type="button" aria-pressed="' + (sh.why === r) + '" data-a="lostwhy" data-x="' + r + '">' + r + '</button>'; }).join('') + '</div>' +
+        '<p class="say" style="font-size:14px;color:var(--t3)">She stays a prospect. If she comes back, she shows under “Returned recently”.</p><button type="button" class="btn full" data-a="dolost" data-x="' + sh.lid + '"' + (sh.why ? '' : ' disabled') + '>Mark lost</button>';
+    }
+    if (sh.t === 'leadsell') {
+      var ls = S.leads.filter(function (x) { return x.id === sh.lid; })[0];
+      h += '<div class="sh-t"><b>Sell to ' + P[ls.p].first + '</b><span class="sub">Wants ' + ls.goal.toLowerCase() + '. A purchase wins the lead on its own.</span></div><div>' +
+        [['Unlimited monthly', '$89 a month'], ['3x a week', '$69 a month'], ['10-pack', '$120 once'], ['Intro month', '$49 once · still counts as won']].map(function (o) { return '<button type="button" class="mi" data-a="dosell" data-x="' + sh.lid + '|' + o[0] + '|' + o[1] + '"><span class="txt"><span class="l">' + o[0] + '</span><span class="note">' + o[1] + '</span></span>' + chev('right') + '</button>'; }).join('') + '</div>';
+    }
+    if (sh.t === 'logc') {
+      var lp = P[sh.id], lw = sh.how || 'In person', wn = sh.when || 'Now';
+      h += '<div class="sh-t"><b>Log contact</b><span class="sub">' + lp.name + ' · for contact outside Zana</span></div>' +
+        '<span class="cap">How</span><div class="optchips">' + ['In person', 'Call', 'Instagram', 'WhatsApp', 'Other'].map(function (r) { return '<button type="button" aria-pressed="' + (lw === r) + '" data-a="lchow" data-x="' + r + '">' + r + '</button>'; }).join('') + '</div>' +
+        '<span class="cap">When</span><div class="optchips">' + ['Now', 'Earlier today', 'Yesterday', 'Pick a date'].map(function (r) { return '<button type="button" aria-pressed="' + (wn === r) + '" data-a="lcwhen" data-x="' + r + '">' + r + '</button>'; }).join('') + '</div>' +
+        (wn === 'Pick a date' ? '<div style="display:flex;gap:8px"><label class="fld" style="flex:1"><span>Day</span><input id="f-lcd" type="date" max="2026-10-24" value="' + (sh.d || '2026-10-20') + '"></label><label class="fld" style="flex:1"><span>Time · optional</span><input id="f-lct" type="time" value="' + (sh.tm || '') + '"></label></div>' : '') +
+        '<label class="fld"><span>Note · optional</span><textarea id="f-lc" rows="3" maxlength="300" style="padding:12px 14px;border:1px solid #DADAD6;border-radius:12px;font:inherit;font-size:16px;resize:vertical" placeholder="Came by, wants mornings, will decide after payday">' + (sh.note || '').replace(/</g, '&lt;') + '</textarea></label>' +
+        '<button type="button" class="btn main full" data-a="dologc" data-x="' + sh.id + '">Save</button>';
+    }
+    if (sh.t === 'bmsg') {
+      var ids = Object.keys(S.sel).filter(function (k) { return S.sel[k]; });
+      var ok = ids.filter(function (k) { return !(PLAN[k] && PLAN[k].none); }), skip = ids.filter(function (k) { return PLAN[k] && PLAN[k].none; });
+      if (!sh.step) {
+        h += '<div class="sh-t"><span class="cap">1 of 2 · Write</span><b>New announcement</b></div><button type="button" class="ulink" style="align-self:flex-start;height:32px;text-decoration:none;font-weight:500;color:#3A3A38" data-a="bmsghelp">ⓘ <b>Announcements only</b> · who gets it and why ' + (sh.help ? '▴' : '▾') + '</button>' +
+          (sh.help ? '<p class="say" style="font-size:14px;color:var(--t3)">This goes to people with an active plan, pack or trial. It’s for news like a closure or a schedule change, not marketing.</p>' : '') +
+          '<label class="fld"><span>Subject</span><input id="f-asub" value="We’re closed Monday, Nov 3"></label><label class="fld"><span>Message</span><textarea rows="4" style="padding:12px 14px;border:1px solid #DADAD6;border-radius:12px;font:inherit;font-size:16px">Hi, we’re redoing the floor on Monday, Nov 3, so the gym is closed all day. Classes are back Tuesday at 6am.</textarea></label>' +
+          '<button type="button" class="btn main full" data-a="bmsgnext">Next: choose who</button>';
+      } else {
+        h += '<div class="sh-t"><span class="cap">2 of 2 · Who</span><b>Send to ' + ok.length + '</b></div><div style="padding:12px 14px;border-radius:12px;border:1px solid var(--line);display:flex;flex-direction:column;gap:6px"><span><b>' + ok.length + ' people</b> will get this email: ' + ok.map(function (k) { return P[k].name; }).join(', ') + '.</span>' + (skip.length ? '<span class="sub">Skipped ' + skip.length + ': ' + skip.map(function (k) { return P[k].first; }).join(', ') + ' (no active plan or pack).</span>' : '') + '</div>' +
+          '<button type="button" class="btn main full" data-a="bmsgsend" data-x="' + ok.length + '">Send to ' + ok.length + '</button>';
+      }
+    }
+    if (sh.t === 'bpause') {
+      var ids2 = Object.keys(S.sel).filter(function (k) { return S.sel[k]; });
+      var ok2 = ids2.filter(function (k) { return !PLAN[k].none && S.plans[k].st === 'active'; }), sk2 = ids2.filter(function (k) { return ok2.indexOf(k) < 0; });
+      h += '<div class="sh-t"><b>Pause ' + ok2.length + ' plans</b><span class="sub">For example, the gym is closed for renovation</span></div><div class="optchips">' + ['1 week', '2 weeks', '1 month'].map(function (o, i) { return '<button type="button" aria-pressed="' + (i === 1) + '">' + o + '</button>'; }).join('') + '</div>' +
+        '<p class="say">Back on <b>Nov 6</b>. Billing stops at each plan’s next cycle, and each renewal date moves by the paused days.' + (ok2.some(covered) ? ' Carmen gets an email for the plans she pays for.' : '') + '</p>' +
+        (sk2.length ? '<span class="sub">Skipped ' + sk2.length + ': ' + sk2.map(function (k) { return P[k].first; }).join(', ') + ' (nothing to pause, or already paused).</span>' : '') +
+        '<span class="sub">If the whole gym closes, use “Pause memberships for these days” in Schedule instead. It gives the time back to everyone.</span>' +
+        '<button type="button" class="btn main full" data-a="bpausego" data-x="' + ok2.join(',') + '">Pause ' + ok2.length + ' until Nov 6</button>';
+    }
+    if (sh.t === 'barchive') {
+      var ids3 = Object.keys(S.sel).filter(function (k) { return S.sel[k]; });
+      var ok3 = ids3.filter(function (k) { return PLAN[k].none; }), sk3 = ids3.filter(function (k) { return !PLAN[k].none; });
+      h += '<div class="sh-t"><b>Archive ' + ok3.length + '</b><span class="sub">Hidden from lists. Find them under More filters › Archived, and Restore any time.</span></div>' +
+        (sk3.length ? '<span class="sub">Skipped ' + sk3.length + ': ' + sk3.map(function (k) { return P[k].first; }).join(', ') + '. Can’t archive someone with a live plan or pack, or money owed.</span>' : '') +
+        '<button type="button" class="btn ' + (ok3.length ? 'risk' : '') + ' full" data-a="barchgo" data-x="' + ok3.join(',') + '"' + (ok3.length ? '' : ' disabled') + '>Archive ' + ok3.length + '</button>';
+    }
+    if (sh.t === 'rolemenu') {
+      var can = S.role !== 'desk';
+      h += '<div class="sh-t"><span class="cap">' + P[id].name + '</span><b>' + P[id].staffInfo.role + '</b></div><div>' +
+        ['Coach', 'Front desk', 'Admin'].filter(function (r2) { return r2 !== P[id].staffInfo.role; }).map(function (r2) { return can ? '<button type="button" class="mi" data-a="setrole" data-x="' + id + '|' + r2 + '"><span class="txt"><span class="l">Make ' + r2.toLowerCase() + '</span><span class="note">' + { Coach: 'Teaches classes and 1:1s, sees rosters', 'Front desk': 'Checks people in, sells, manages bookings', Admin: 'Everything except ownership and payouts' }[r2] + '</span></span></button>' : '<button type="button" class="mi" disabled><span class="txt"><span class="l">Make ' + r2.toLowerCase() + '</span></span><span class="note">Admin or owner</span></button>'; }).join('') +
+        '<div class="hr"></div>' + (can ? '<button type="button" class="mi" data-a="rmstaff" data-x="' + id + '"><span class="txt"><span class="l" style="color:var(--red)">Remove from staff</span><span class="note">' + (P[id].noMember ? 'Their login stops working' : 'They stay a member; only staff access goes') + '</span></span></button>' : '<button type="button" class="mi" disabled><span class="txt"><span class="l">Remove from staff</span></span><span class="note">Admin or owner</span></button>') +
+        '<span class="sub" style="display:block;padding:6px 4px">Nobody can be made owner from here.</span></div>';
+    }
+    if (sh.t === 'pubedit') {
+      var si2 = P[id].staffInfo;
+      h += '<div class="sh-t"><b>Public profile</b><span class="sub">' + P[id].first + ' can edit this from My profile too</span></div><label class="fld"><span>Bio</span><textarea id="f-bio" rows="4" style="padding:12px 14px;border:1px solid #DADAD6;border-radius:12px;font:inherit;font-size:16px">' + si2.bio + '</textarea></label>' +
+        '<label class="fld"><span>Specialties, comma separated</span><input id="f-spec" value="' + si2.specs.join(', ') + '"></label><button type="button" class="btn main full" data-a="pubsave" data-x="' + id + '">Save</button>';
+    }
+    if (sh.t === 'addcert') {
+      h += '<div class="sh-t"><b>Add a certification</b></div><label class="fld"><span>Name</span><input id="f-cn" value="Kettlebell Level 1"></label><label class="fld"><span>Issued by</span><input id="f-cb" value="StrongFirst"></label><label class="fld"><span>Expires</span><input id="f-ce" value="Oct 2028"></label>' +
+        '<button type="button" class="btn full" data-a="noopclose" data-x="File upload isn’t wired up in this prototype">Attach the certificate</button><button type="button" class="btn main full" data-a="certsave" data-x="' + id + '">Save</button>';
+    }
+    if (sh.t === 'note') {
+      h += '<div class="sh-t"><b>Add a note</b><span class="sub">' + P[id].name + ' · staff see notes, members don’t</span></div>' +
+        '<label class="fld"><span>Note</span><textarea id="f-note" rows="3" style="padding:12px 14px;border:1px solid #DADAD6;border-radius:12px;font:inherit;font-size:16px;resize:vertical" placeholder="e.g. Shoulder surgery in May, no overhead work"></textarea></label>' +
+        '<button type="button" class="sw" role="switch" aria-checked="' + (!!sh.health) + '" data-a="notehealth"><span class="track"></span><span>Health note<br><span style="color:var(--t3);font-size:13px">Pinned at the top and shown to coaches on the roster</span></span></button>' +
+        '<button type="button" class="btn main full" data-a="savenote" data-x="' + id + '">Save note</button>';
+    }
+    if (sh.t === 'photo') {
+      h += '<div class="sh-t"><b>Photo</b><span class="sub">Helps the desk and coaches recognise ' + P[id].first + '</span></div><div>' +
+        mi('noopclose', 'The camera isn’t wired up in this prototype', 'Take a photo', 'Use this device’s camera') +
+        mi('noopclose', 'Upload isn’t wired up in this prototype', 'Upload a photo', 'From this device') + '</div>';
+    }
+    if (sh.t === 'payment') {
+      var py = S.pays[sh.i], ok = !py.failed && !py.refunded;
+      h += '<div class="sh-t"><span class="cap">' + py.when + '</span><b>' + py.amt + ' · ' + py.what + '</b><span class="sub">' + (py.failed ? 'Declined, nothing was charged' : py.refunded ? 'Refunded today' : 'Paid') + '</span></div><div>' +
+        (ok ? mi('noopclose', 'Receipt emailed to ' + P.carmen.email, 'Email a receipt', 'From Isla Verde Strength to ' + P.carmen.email) : '') +
+        (ok ? mi('refund', sh.i, 'Refund…', 'Back to the card it was paid with', !canEnd(), 'var(--red)') : '') +
+        (py.failed ? mi('fix', '', 'Fix this payment', 'Use a new card or retry') : '') + '</div>';
+    }
+    if (sh.t === 'refund') {
+      var pr = S.pays[sh.i];
+      h += '<div class="sh-t"><b>Refund ' + pr.amt + '</b><span class="sub">' + pr.what + ' · ' + pr.when + '</span></div><p class="say">The money goes back to the card it was paid with in 5 to 10 days. The plan itself doesn’t change.</p>' +
+        '<button type="button" class="btn risk full hold" id="holdbtn" data-k="refund" data-x="' + sh.i + '"><i></i><span style="position:relative">Hold to refund ' + pr.amt + '</span></button>';
+    }
+    if (sh.t === 'cardopts') {
+      var c = S.cards[sh.i];
+      h += '<div class="sh-t"><b>' + c.name + '</b><span class="sub">Expires ' + c.exp + '</span></div><div>' +
+        (c.def ? '<button type="button" class="mi" disabled><span class="txt"><span class="l">Default card</span><span class="note">Charges for all 4 plans go here</span></span></button>' : mi('makedef', sh.i, 'Make default', 'Charges for all 4 plans go here')) +
+        (c.def ? '<button type="button" class="mi" disabled><span class="txt"><span class="l">Remove</span><span class="note">Make another card default first</span></span></button>' : mi('rmcard', sh.i, 'Remove', '', false, 'var(--red)')) + '</div>';
+    }
+    if (sh.t === 'addcard') {
+      h += '<div class="sh-t"><b>Add a card</b><span class="sub">For Carmen · becomes the default</span></div>';
+      if (S.busy === 'paid') {
+        h += '<div class="result">' + ic('check', 18, '#17663A', 2.6) + 'Paid $89</div>';
+      } else {
+        h += '<label class="fld"><span>Card number</span><input id="f-num" inputmode="numeric" value="4111 1111 1111 1881"></label>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="fld"><span>Expires</span><input id="f-exp" value="11/29"></label><label class="fld"><span>ZIP</span><input id="f-zip" inputmode="numeric" value="00979"></label></div>' +
+          (S.busy === 'save' ? '<button type="button" class="btn main full" disabled><span class="spin"></span>Saving</button>' :
+            '<button type="button" class="btn main full" data-a="savecard">' + (S.failed ? 'Save and charge $89' : 'Save card') + '</button>');
+      }
+    }
+    return '<div class="layer" data-a="closebg"><div class="sheet" role="dialog" aria-modal="true"><span class="grab"></span>' + h + '</div></div>';
+  }
+
+  // ---------- render ----------
+  var ROWS = ['carmen', 'luis', 'mia', 'leo', 'ana', 'jose', 'laura', 'sofia', 'rosa', 'pedro'];
+  var RISK = { laura: 21, sofia: 18 };
+  var TILES = [['Everyone', function () { return true; }, ''], ['Past due', function (k) { return k === 'carmen' && S.failed; }, 'red'],
+    ['At risk', function (k) { return !!RISK[k]; }, ''], ['New', function (k) { return k === 'rosa'; }, 'blue'], ['Paused', function (k) { return S.plans[k] && S.plans[k].st === 'paused'; }, '']];
+  function live() { return ROWS.filter(function (k) { return !S.archived[k]; }); }
+  function rows() { var f = TILES.filter(function (t) { return t[0] === S.tile; })[0][1]; return live().filter(function (k) { return f(k); }); }
+  function rowFlag(k) {
+    if (k === 'carmen' && S.failed) return '<span class="pill p-red">Past due</span>';
+    if (k === 'leo' && !S.leoSigned) return '<span class="pill p-red">Unsigned</span>';
+    if (k === 'rosa') return '<span style="font-size:14px;font-weight:600;color:var(--blue)">New</span>';
+    return '';
+  }
+  function rowRing(k) { return (k === 'carmen' && S.failed) || (k === 'leo' && !S.leoSigned) ? 'box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px var(--red);' : k === 'rosa' ? 'box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px var(--blue);' : ''; }
+  function rowFace(k, size) {
+    var p = P[k], b = Math.round(size * 0.42);
+    return '<span style="position:relative;flex:none;border-radius:50%;display:flex;' + rowRing(k) + '">' + av(p.name, size) +
+      (k === 'carmen' ? '<span style="position:absolute;right:-4px;bottom:-4px;min-width:' + b + 'px;height:' + b + 'px;padding:0 3px;border-radius:9px;background:#111;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff">' + PAYS.length + '</span>' : '') +
+      (p.payer ? '<span style="position:absolute;left:-4px;top:-4px;width:' + b + 'px;height:' + b + 'px;border-radius:50%;background:#E8E8E5;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff">' + ic('person', Math.round(b * .7), '#4A4A48', 2.6) + '</span>' : '') + '</span>';
+  }
+  function rowPlan(k) {
+    var pl = PLAN[k], st = S.plans[k].st;
+    if (pl.none) return (k === 'sofia' ? 'Nothing · ran out Oct 5' : 'Day pass · today');
+    return (st === 'paused' ? '⏸ ' : '') + planTitle(k) + (st === 'paused' ? ' · until ' + S.plans[k].until : st === 'stopped' ? ' · ends ' + pl.renew : st === 'cancelled' ? ' · cancelled' : '');
+  }
+  function joined(p) { var m = /since (.*)$/.exec(p.since); return m ? m[1] : p.since.indexOf('today') >= 0 ? 'Today' : 'Jan 2025'; }
+  function tilesBar(small) {
+    return TILES.map(function (t) { var n = live().filter(t[1]).length; if (!n && S.tile !== t[0]) return ''; var on = S.tile === t[0];
+      return '<button type="button" class="ftile" style="' + (small ? 'height:36px;padding:0 12px;flex:none' : '') + '" aria-pressed="' + on + '" data-a="tile" data-x="' + t[0] + '"><span' + (!on && t[2] ? ' style="color:var(--' + t[2] + ')"' : '') + '>' + t[0] + '</span> <b' + (!on && t[2] ? ' style="color:var(--' + t[2] + ')"' : '') + '>' + n + '</b></button>'; }).join('');
+  }
+  var STAFF = [{ id: 'anac', name: 'Ana Colón', role: 'Coach', week: '6 classes · 2 1:1s', cert: '<span class="pill p-red">CPR expires in 12 days</span>', access: 'Active' },
+    { id: 'josev', name: 'José Vega', role: 'Coach', week: '4 classes', cert: '<span class="pill p-green">All current</span>', access: 'Active', onPage: true },
+    { id: 'gabi', name: 'Gabi Torres', role: 'Coach', week: 'Not scheduled yet', cert: '<span class="t3">None added</span>', access: '<span class="pill" style="background:var(--blue-bg);color:var(--blue)">Invited</span> <u style="font-size:14px;font-weight:600">Resend</u>', onPage: false },
+    { id: 'luis', name: 'Luis Ortiz', role: 'Front desk', week: 'Sat, Sun', cert: '<span class="t3">Not needed</span>', access: 'Active', member: true },
+    { id: 'marisol', name: 'Marisol Vega', role: 'Admin', week: '—', cert: '<span class="t3">Not needed</span>', access: 'Active', onPage: false },
+    { id: 'daniel', name: 'Daniel León', role: 'Owner', week: '—', cert: '<span class="t3">Not needed</span>', access: 'Active', onPage: false }];
+  var STAGE = { New: 'background:var(--blue-bg);color:var(--blue)', Trial: 'background:var(--blue-bg);color:var(--blue)', Won: 'background:var(--green-bg);color:var(--green)', Lost: 'background:var(--fill);color:var(--t2)' };
+  function needsFU(l) { return (l.stage === 'New' || l.stage === 'Trial') && (!!l.fu || !!l.trial); }
+  var LTILES = [['Open', function (l) { return l.stage === 'New' || l.stage === 'Trial'; }], ['Needs follow-up', needsFU], ['New', function (l) { return l.stage === 'New'; }], ['Trial', function (l) { return l.stage === 'Trial'; }], ['Won', function (l) { return l.stage === 'Won'; }], ['Lost', function (l) { return l.stage === 'Lost'; }]];
+  function leadRows() { var f = LTILES.filter(function (t) { return t[0] === S.ltile; })[0][1]; return S.leads.filter(f); }
+  function leadName(l) { return l.p === 'tomas' ? 'Tomás Rivera' : P[l.p].name; }
+  function openLeads(id) { return S.leads.filter(function (l) { return l.p === id && (l.stage === 'New' || l.stage === 'Trial'); }); }
+  function LGRID() { return S.dev === 'fold' ? '1.8fr 1.2fr .8fr 1.2fr 1.8fr' : '1.9fr 1.2fr .8fr 1.4fr 1.1fr 1.7fr'; }
+  function leadWarn(l) { return (l.stage === 'New' || l.stage === 'Trial') && (!!l.fu || l.trial === 'missed'); }
+  function leadsTable() {
+    var h = '<div style="display:flex;align-items:center;gap:12px"><div class="ftiles">' + LTILES.map(function (t) { var n = S.leads.filter(t[1]).length, on = S.ltile === t[0]; return '<button type="button" class="ftile" aria-pressed="' + on + '" data-a="ltile" data-x="' + t[0] + '"><span' + (!on && (t[0] === 'New' || t[0] === 'Trial' || t[0] === 'Needs follow-up') ? ' style="color:' + (t[0] === 'Needs follow-up' ? 'var(--red)' : 'var(--blue)') + '"' : '') + '>' + t[0] + (t[0] === 'Won' ? ' · Oct' : '') + '</span> <b' + (!on && (t[0] === 'New' || t[0] === 'Trial' || t[0] === 'Needs follow-up') ? ' style="color:' + (t[0] === 'Needs follow-up' ? 'var(--red)' : 'var(--blue)') + '"' : '') + '>' + n + '</b></button>'; }).join('') + '</div><span style="flex:1"></span><button type="button" class="btn" data-a="noopclose" data-x="Join links and campaigns already exist; not part of this prototype">Join links</button></div>' +
+      '<div class="tbl"><div class="tr st ld h" style="grid-template-columns:' + LGRID() + ' !important"><span>Person</span><span>Selling</span><span>Stage</span><span>Came from</span><span>Last contact</span><span>Next</span></div>';
+    leadRows().forEach(function (l) {
+      var nm = leadName(l), sel = S.where === 'panel' && top().id === l.p;
+      h += '<div class="tr st ld' + (sel ? ' sel' : '') + '" style="cursor:pointer;grid-template-columns:' + LGRID() + ' !important" data-a="leadrow" data-x="' + l.id + '"><span class="who">' + av(nm, 34) + '<span style="display:flex;flex-direction:column;gap:2px"><b>' + nm + '</b>' + (l.p === 'ana' ? '<span style="font-size:13px;color:var(--t3)">Member</span>' : '') + '</span></span><span>' + l.goal + '</span><span><span class="pill" style="' + STAGE[l.stage] + '">' + l.stage + '</span></span><span class="t3">' + l.src + '</span><span' + (l.lc === 'Never' ? ' style="color:var(--red);font-weight:600"' : ' class="t3"') + '>' + (l.lc || '—') + '</span><span' + (leadWarn(l) ? ' style="color:var(--red);font-weight:600"' : ' class="t3"') + '>' + (l.fu || l.next) + '</span></div>';
+    });
+    return h + '</div><span class="t3" style="font-size:14px">A lead is one sale someone is after; a person can have several. Won comes only from a purchase. Visitors never open a lead.</span>';
+  }
+  function leadsPhone() {
+    return '<div style="display:flex;gap:8px;overflow-x:auto;padding:6px 12px;scrollbar-width:none">' + LTILES.map(function (t) { var n = S.leads.filter(t[1]).length, on = S.ltile === t[0]; return '<button type="button" class="ftile" style="height:36px;padding:0 12px;flex:none" aria-pressed="' + on + '" data-a="ltile" data-x="' + t[0] + '">' + t[0] + ' <b>' + n + '</b></button>'; }).join('') + '</div>' +
+      leadRows().map(function (l) { var nm = leadName(l); return '<button type="button" class="prow2" data-a="leadrow" data-x="' + l.id + '">' + av(nm, 40) + '<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="display:flex;align-items:center;gap:6px"><span style="font-size:16px;font-weight:600">' + nm + '</span><span class="pill" style="height:22px;font-size:12px;' + STAGE[l.stage] + '">' + l.stage + '</span></span><span style="font-size:14px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + l.goal + ' · ' + l.src + '</span></span><span style="font-size:13px;color:var(--t3)">' + l.opened + '</span></button>'; }).join('');
+  }
+  function leadCard(id) {
+    S.leadOpen = S.leadOpen || {};
+    return openLeads(id).map(function (l) {
+      var open = !!S.leadOpen[l.id], wb = 'class="btn sm" style="background:#FFFFFF"';
+      var dk = wb.replace('background:#FFFFFF', 'background:var(--ink);color:#FFFFFF'), canTrial = l.stage === 'New' && P[id].rel === 'Prospect';
+      var mk = (l.fu || l.trial === 'came') ? 'msg' : l.trial === 'missed' ? 'book' : canTrial ? 'book' : 'sell';
+      var bt = function (k, html) { return html.replace('BTN', k === mk ? dk : wb); };
+      var main = bt('msg', '<button type="button" BTN data-a="contact" data-x="' + id + ':text">Message</button>') +
+        (P[id].rel === 'Prospect' ? bt('book', '<button type="button" BTN data-a="book" data-x="' + id + '">' + (l.trial === 'missed' ? 'Rebook trial' : l.stage === 'Trial' ? 'Book a class' : 'Book a trial class') + '</button>') : '') +
+        bt('sell', '<button type="button" BTN data-a="leadsell" data-x="' + l.id + '">Sell</button>');
+      var h = '<div style="display:flex;flex-direction:column;gap:8px;padding:12px 16px;border-radius:16px;background:var(--blue-bg);border:1px solid #C9D8F6">' +
+        '<button type="button" data-a="leadopen" data-x="' + l.id + '" aria-expanded="' + open + '" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px">' +
+        '<span style="flex:1;display:flex;flex-direction:column;gap:3px;min-width:0"><span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="pill" style="background:#FFFFFF;color:var(--blue)">Lead · ' + l.stage + '</span><span style="font-size:16px;font-weight:600;color:#14254D">' + l.goal + '</span></span>' +
+        '<span style="font-size:15px;' + (leadWarn(l) ? 'color:var(--red);font-weight:600' : 'color:#2A3F73') + '">' + (l.fu || l.next) + '</span></span>' + chev(open ? 'up' : 'down') + '</button>';
+      if (open) {
+        var t = leadTouches(l.id);
+        h += '<div style="display:flex;flex-direction:column;gap:10px;padding:4px 0 2px;border-top:1px solid #C9D8F6">' +
+          '<span style="font-size:14px;color:#2A3F73;padding-top:8px">From ' + l.src + ' · opened ' + l.opened + '</span>' +
+          t.map(function (x) { return '<div style="display:flex;align-items:baseline;gap:10px;font-size:16px"><span style="flex:1;color:#14254D;min-width:0">' + x[0] + '</span><span style="color:#2A3F73;white-space:nowrap;font-size:14px">' + x[1].split(' · ')[0] + '</span></div>'; }).join('') + '<button type="button" class="ulink" style="align-self:flex-start;height:36px;font-size:15px;color:#14254D" data-a="activity" data-x="' + id + '">All activity</button></div>';
+      }
+      h += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' + main + (open ? '' + '' : '') + '</div>' + (open ? '<div style="display:flex;gap:20px;border-top:1px solid #C9D8F6;margin-top:2px"><button type="button" class="ulink" style="height:44px;font-size:15px;color:#14254D" data-a="logcontact" data-x="' + id + '">Log contact</button><button type="button" class="ulink" style="height:44px;font-size:15px;color:#14254D" data-a="leadlost" data-x="' + l.id + '">Mark lost</button></div>' : '');
+      return h + '</div>';
+    }).join('');
+  }
+  function onPage(s1) { return P[s1.id] && P[s1.id].staffInfo ? P[s1.id].staffInfo.onPage : s1.onPage; }
+  function tabsHTML(phone) {
+    var t = [['community', 'Community'], ['leads', 'Leads'], ['staff', 'Staff']];
+    if (phone) return '<nav class="ptabs">' + t.map(function (x) { return '<button type="button" aria-current="' + (S.tab === x[0]) + '" data-a="tab" data-x="' + x[0] + '">' + x[1] + (x[0] === 'leads' ? ' <span class="pill" style="height:20px;font-size:12px;background:var(--blue-bg);color:var(--blue)">' + (S.leads || []).filter(function (l) { return l.stage === 'New'; }).length + ' new</span>' : '') + '</button>'; }).join('') + '</nav>';
+    return '<div class="tabs" style="display:flex;gap:24px;border-bottom:1px solid var(--line)">' + t.map(function (x) { return '<button type="button" data-a="tab" data-x="' + x[0] + '" style="border:0;background:none;padding:0 0 12px;font:inherit;font-weight:600;color:' + (S.tab === x[0] ? 'var(--ink);box-shadow:inset 0 -2px 0 var(--ink)' : 'var(--t3)') + '">' + x[1] + (x[0] === 'leads' ? ' <span class="pill" style="height:22px;font-size:12px;background:var(--blue-bg);color:var(--blue)">' + (S.leads || []).filter(function (l) { return l.stage === 'New'; }).length + ' new</span>' : '') + '</button>'; }).join('') + '</div>';
+  }
+  function report() {
+    var L = rows(), sel = (S.where === 'panel' && top().v === 'person') ? top().id : null, nsel = Object.keys(S.sel).filter(function (k) { return S.sel[k]; }).length;
+    var h = '<div class="rep"><div style="display:flex;align-items:flex-end;gap:12px"><h2 style="margin:0;flex:1;font-size:40px;font-weight:700;letter-spacing:-.03em">People</h2><button type="button" class="btn">⋯</button>' +
+      (S.tab === 'leads' ? '<button type="button" class="btn k" data-a="noopclose" data-x="Add a lead isn’t wired up in this prototype">+ Add lead</button>' : S.tab === 'staff' ? '<button type="button" class="btn k" data-a="noopclose" data-x="Invite staff lives in Settings; not wired up here">Invite staff</button>' : '<button type="button" class="btn k" data-a="noopclose" data-x="Add person is on the canvas (People · 9); not wired up here">+ Add person</button>') + '</div>' + tabsHTML(false);
+    if (S.tab === 'leads') return h + leadsTable() + '</div>' + (S.where === 'table' ? '<div id="layer"></div>' : '');
+    if (S.tab === 'staff') {
+      h += '<div style="display:flex;gap:8px;align-items:center"><div class="ftiles"><button type="button" class="ftile" aria-pressed="true">Everyone <b>6</b></button><button type="button" class="ftile"><span style="color:var(--red)">Certs expiring</span> <b style="color:var(--red)">1</b></button><button type="button" class="ftile"><span style="color:var(--blue)">Invited</span> <b style="color:var(--blue)">1</b></button><button type="button" class="ftile">On business page <b>' + STAFF.filter(onPage).length + '</b></button></div></div>' +
+        '<div class="tbl"><div class="tr st h"><span>Person</span><span>Role</span><span>This week</span><span>Certifications</span><span>Business page</span><span>App access</span></div>';
+      STAFF.forEach(function (s1) {
+        var can = S.role !== 'desk';
+        h += '<div class="tr st' + (sel === s1.id ? ' sel' : '') + '" style="cursor:pointer" data-a="staffrow" data-x="' + s1.id + '"><span class="who">' + av(s1.name, 34) + '<span style="display:flex;flex-direction:column;gap:2px"><b>' + s1.name + '</b>' + (s1.member ? '<span style="font-size:13px;color:var(--t3)">Also a member</span>' : '') + '</span></span><span>' + s1.role + '</span><span class="t3">' + s1.week + '</span><span>' + s1.cert + '</span>' +
+          '<span style="display:flex;align-items:center;gap:8px"><button type="button" class="sws' + (onPage(s1) ? ' on' : '') + '" data-a="bizrow" data-x="' + s1.id + '"' + (can ? '' : ' disabled') + ' aria-label="Show on business page"></button><span class="t3" style="font-size:14px">' + (onPage(s1) ? 'Shown' : 'Hidden') + '</span></span><span>' + s1.access + '</span></div>';
+      });
+      return h + '</div><span class="t3" style="font-size:14px">Owners and admins change roles, access and the business page. Staff edit their own photo, bio and certifications from My profile. Only Ana and Luis are filled in.</span></div>' + (S.where === 'table' ? '<div id="layer"></div>' : '');
+    }
+    h += '<div style="display:flex;align-items:center;gap:12px"><div class="ftiles">' + tilesBar(false) + '</div><span style="flex:1"></span></div>' +
+      '<div style="display:flex;align-items:center;gap:12px"><span style="width:420px;height:44px;border:1px solid var(--line);border-radius:12px;background:#FFFFFF;display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--t4)">' + ic('search', 18, '#8A8A86') + 'Search people by name, phone or email</span><span class="t3">Showing <b style="color:var(--ink)">' + (S.tile === 'Everyone' ? 'all ' + L.length : L.length + ' · ' + S.tile) + '</b></span><span style="flex:1"></span><button type="button" class="btn" style="background:var(--fill)">Sort: Most at risk first ' + ic('down', 14, '#111111', 2.4) + '</button></div>' +
+      '<div class="tbl"><div class="tr h"><button type="button" class="ck' + (nsel && nsel === L.length ? ' on' : '') + '" data-a="selall" aria-label="Select all" style="padding:0">' + (nsel ? ic(nsel === L.length ? 'check' : 'x', 12, '#FFFFFF', 3) : '') + '</button><span>Person</span><span>Relationship</span><span>Plan</span><span>Last visit</span><span>Visits · 30 days</span><span>Joined</span><span></span></div>';
+    L.forEach(function (k) {
+      var p = P[k], on = !!S.sel[k];
+      h += '<div class="tr' + (sel === k ? ' sel' : '') + '" style="cursor:pointer;' + (on ? 'background:#F7F7F4' : '') + '" data-a="row" data-x="' + k + '"><button type="button" class="ck' + (on ? ' on' : '') + '" data-a="selone" data-x="' + k + '" aria-label="Select ' + p.name + '" style="padding:0">' + (on ? ic('check', 12, '#FFFFFF', 3) : '') + '</button>' +
+        '<span class="who">' + rowFace(k, 36) + '<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="display:flex;align-items:center;gap:8px"><b>' + p.name + '</b>' + rowFlag(k) + '</span>' + (p.kid ? '<span style="font-size:13px;color:var(--t3)">Under 18</span>' : '') + '</span></span>' +
+        '<span>' + (p.rel || 'Member') + '</span><span class="t3">' + rowPlan(k) + '</span><span class="t3">' + p.last + '</span>' +
+        '<span style="display:flex;align-items:center;gap:10px"><b style="width:18px;font-weight:600">' + p.visits + '</b><span class="vbar"><i style="width:' + Math.min(100, p.visits * 9) + '%"></i></span>' + (RISK[k] ? '<span style="font-size:13px;color:var(--t3);white-space:nowrap">↘ not seen ' + RISK[k] + ' days</span>' : '') + '</span>' +
+        '<span class="t3">' + joined(p) + '</span><span class="go">Open ›</span></div>';
+    });
+    h += '</div></div>';
+    if (nsel) h += '<div class="bulk"><span style="font-weight:600;margin-right:6px">' + nsel + ' selected</span><button type="button" data-a="bulk" data-x="msg">Message</button><button type="button" data-a="bulk" data-x="free">Give free access</button><button type="button" data-a="bulk" data-x="pause">Pause</button><button type="button" data-a="bulk" data-x="export">Export</button><button type="button" data-a="bulk" data-x="archive">Archive</button><button type="button" aria-label="Clear selection" data-a="selclear" style="width:40px;padding:0">' + ic('x', 16, '#FFFFFF', 2.4) + '</button></div>';
+    return h + (S.where === 'table' ? '<div id="layer"></div>' : '');
+  }
+  function phoneList() {
+    var L = rows();
+    var h = '<div style="background:#FFFFFF;min-height:100%"><div style="display:flex;flex-direction:column;gap:10px;padding:12px 12px 0"><div style="display:flex;align-items:center;gap:8px;padding-left:4px"><h2 style="margin:0;flex:1;font-size:26px;font-weight:700;letter-spacing:-.025em">People</h2>' +
+      (S.tab === 'staff' ? '' : '<button type="button" class="btn k" style="height:40px" data-a="noopclose" data-x="Add person is on the canvas (People · 10)">+ Add</button>') + '</div>' + tabsHTML(true);
+    if (S.tab === 'leads') return h + '</div>' + leadsPhone() + '</div>';
+    if (S.tab === 'staff') {
+      return h + '</div>' + STAFF.map(function (s1) { return '<button type="button" class="prow2" data-a="staffrow" data-x="' + s1.id + '">' + av(s1.name, 40) + '<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:600">' + s1.name + '</span><span style="font-size:14px;color:var(--t3)">' + s1.week + '</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span style="font-size:13px;color:var(--t3)">' + s1.role + '</span>' + (s1.id === 'anac' ? '<span class="pill p-red" style="height:20px;font-size:12px">CPR · 12 days</span>' : '') + '</span></button>'; }).join('') + '</div>';
+    }
+    h += '<label style="height:44px;display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid #E2E2DE;border-radius:12px;color:var(--t4)">' + ic('search', 18, '#5C5C59') + 'Search people</label></div>' +
+      '<div style="display:flex;gap:8px;overflow-x:auto;padding:6px 12px;scrollbar-width:none">' + tilesBar(true) + '</div>' +
+      '<div style="height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-top:1px solid #EDEDEA;border-bottom:1px solid #EDEDEA;background:#FAFAF8;font-size:13px;font-weight:600;color:#3A3A38"><span>' + S.tile + ' · ' + L.length + '</span><span>' + (S.tile === 'At risk' ? 'Longest away' : 'Name A–Z') + ' ▾</span></div>';
+    L.forEach(function (k) {
+      var p = P[k], line = rowPlan(k);
+      if (S.tile === 'At risk' && RISK[k]) line = 'Not seen ' + RISK[k] + ' days · ' + line;
+      if (p.kid) line = 'Under 18 · ' + line;
+      h += '<button type="button" class="prow2" data-a="prow" data-x="' + k + '">' + rowFace(k, 40) + '<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="display:flex;align-items:center;gap:6px"><span style="font-size:16px;font-weight:600;white-space:nowrap">' + p.name + '</span>' + rowFlag(k).replace('class="pill', 'style="height:22px;font-size:12px" class="pill') + '</span><span style="font-size:14px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + line + '</span></span><span style="font-size:13px;color:var(--t3)">' + (p.rel || 'Member') + '</span></button>';
+    });
+    return h + '</div>';
+  }
+  function viewBody(t) {
+    if (t.v === 'person') return person(t.id);
+    if (t.v === 'wallet') return walletView();
+    if (t.v === 'activity') return activityView(t.id);
+    if (t.v === 'details') return detailsView(t.id);
+    if (t.v === 'notes') return notesView(t.id);
+    if (t.v === 'docs') return docsView(t.id);
+    if (t.v === 'doc') return docView(t.id, t.i);
+    if (t.v === 'reservations') return reservationsView(t.id);
+    return '';
+  }
+  function render(resetScroll) {
+    var t = top(), L = rows(), h = '';
+    var keep = scr ? scr.scrollTop : 0;
+    document.body.classList.toggle('dev-phone', S.dev === 'phone'); document.body.classList.toggle('dev-fold', S.dev === 'fold'); if (S.dev === 'fold' && S.where === 'panel') { S.where = 'full'; S.ret = null; } if (window.fit) fit();
+    var pscr = document.getElementById('pscr'), pls = document.getElementById('playerslot');
+    if (S.dev === 'phone') {
+      mainEl.innerHTML = '';
+      pscr.innerHTML = header() + (S.where === 'table' ? phoneList() : '<div class="body">' + viewBody(t) + '</div>');
+      pls.innerHTML = '<div id="layer"></div>';
+      scr = pscr; if (resetScroll) scr.scrollTop = 0; else scr.scrollTop = keep;
+      renderSheet(); renderPanel(); ['laptop', 'fold', 'phone'].forEach(function (d) { var b = document.getElementById('d-' + d); if (b) b.setAttribute('aria-pressed', S.dev === d); }); return;
+    }
+    pscr.innerHTML = ''; pls.innerHTML = '';
+    if (S.where === 'full') {
+      h = '<div class="fv' + (t.v === 'person' ? ' isperson' : '') + '"><div class="fscroll" id="scroller"><div class="body fbody">' + viewBody(t) + '</div></div><div id="layer"></div></div>';
+    } else {
+      h = report();
+      if (S.where === 'panel') {
+        var i = L.indexOf(t.id);
+        h += '<aside class="pv" aria-label="' + P[t.id].name + '"><div class="pbar"><span class="t3" style="font-size:14px;flex:1">' + (i >= 0 && S.from !== 'staff' ? (i + 1) + ' of ' + L.length + ' · ' + S.tile : P[t.id].name) + '</span>' +
+          (S.stack.length > 1 ? '<button type="button" class="btn sm" data-a="back">' + ic('back', 16, '#111111', 2.2) + backLabel() + '</button>' : '') +
+          '<button type="button" class="ib" aria-label="Previous person" data-a="prev"' + (i <= 0 ? ' disabled' : '') + '>' + ic('up', 18, '#111111') + '</button><button type="button" class="ib" aria-label="Next person" data-a="next"' + (i < 0 || i >= L.length - 1 ? ' disabled' : '') + '>' + ic('down', 18, '#111111') + '</button>' +
+          '<button type="button" class="ib" aria-label="More" data-a="more"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="#3A3A38"/><circle cx="12" cy="12" r="1.8" fill="#3A3A38"/><circle cx="19" cy="12" r="1.8" fill="#3A3A38"/></svg></button>' +
+          '<button type="button" class="btn sm" data-a="expand">' + ic('expand', 16, '#111111') + 'Full page</button><button type="button" class="ib" aria-label="Close" data-a="close">' + ic('x', 18, '#111111') + '</button></div>' +
+          '<div class="pscroll" id="scroller"><div class="body">' + viewBody(t) + '</div></div><div id="layer"></div></aside>';
+      }
+    }
+    mainEl.innerHTML = h;
+    scr = document.getElementById('scroller');
+    if (scr) scr.scrollTop = resetScroll ? 0 : keep;
+    renderSheet(); renderPanel();
+    ['laptop', 'fold', 'phone'].forEach(function (d) { var b = document.getElementById('d-' + d); if (b) b.setAttribute('aria-pressed', S.dev === d); });
+  }
+  function renderSheet() { layer = document.getElementById('layer'); if (!layer) return; layer.innerHTML = sheetHTML(); var sh = layer.querySelector('.layer'); if (sh && S.sheet && S.sheet.t === 'email') sh.classList.add('dock'); bindHold(); bindSig(); bindUntil(); bindQR(); }
+  var qrTimer = null;
+  function drawQR(text) { var el = document.getElementById('qr'); if (!el || !window.QRCode) return; el.innerHTML = ''; try { new QRCode(el, { text: text || ' ', width: 108, height: 108, colorDark: '#111111', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.L }); } catch (e) {} }
+  function bindQR() {
+    var el = document.getElementById('qr'); if (el) drawQR(el.dataset.qr);
+    var t = document.getElementById('f-sms'); if (!t) return;
+    t.addEventListener('input', function () {
+      S.sheet.body = t.value;
+      var w = document.getElementById('walink'); if (w) w.href = msgLink('wa', S.sheet.digits, t.value);
+      var m = document.getElementById('smslink'); if (m) m.href = msgLink('sms', S.sheet.digits, t.value);
+    });
+  }
+  function bindUntil() {
+    var inp = document.getElementById('f-until'); if (!inp) return;
+    inp.addEventListener('change', function () {
+      S.sheet.date = inp.value; var u = fmtDate(inp.value);
+      var t = document.getElementById('untiltxt'), b = document.getElementById('pausebtn');
+      if (t) t.textContent = u; if (b) { b.textContent = 'Pause until ' + u; b.dataset.x = S.sheet.id + '|' + u; }
+    });
+  }
+  function bindSig() {
+    var c = document.getElementById('sigpad'); if (!c) return;
+    var g = c.getContext('2d'), down = false; g.lineWidth = 4; g.lineCap = 'round'; g.strokeStyle = '#111111';
+    function pt(e) { var r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; }
+    c.addEventListener('pointerdown', function (e) { down = true; var p = pt(e); g.beginPath(); g.moveTo(p[0], p[1]); c.setPointerCapture(e.pointerId); });
+    c.addEventListener('pointermove', function (e) { if (!down) return; var p = pt(e); g.lineTo(p[0], p[1]); g.stroke(); S.sheet.inked = true; });
+    c.addEventListener('pointerup', function () { down = false; });
+  }
+  function renderBar() {
+    barslot.innerHTML = ''; document.getElementById('pbarslot').innerHTML = '';
+    (S.dev === 'phone' ? document.getElementById('pbarslot') : barslot).innerHTML = S.bar ? '<div class="bar" role="status"><span>' + S.bar.text + '</span>' + (S.bar.undo ? '<button type="button" data-a="undo">Undo</button>' : '') + '</div>' : '';
+  }
+  function renderPanel() {
+    ['desk', 'admin', 'owner'].forEach(function (r) { document.getElementById('r-' + r).setAttribute('aria-pressed', S.role === r); });
+    document.getElementById('sw-train').setAttribute('aria-checked', S.train);
+    document.getElementById('sw-book').setAttribute('aria-checked', S.bookOn);
+  }
+  function bindHold() {
+    var b = document.getElementById('holdbtn'); if (!b) return;
+    var timer = null;
+    function start(e) { e.preventDefault(); b.classList.add('go'); timer = setTimeout(function () { if (b.dataset.k === 'refund') doRefund(+b.dataset.x); else doCancel(b.dataset.x); }, 1000); }
+    function stop() { b.classList.remove('go'); clearTimeout(timer); }
+    b.addEventListener('pointerdown', start); b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop);
+    b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { if (!timer || !b.classList.contains('go')) start(e); } });
+    b.addEventListener('keyup', stop);
+  }
+  function doRefund(i) {
+    S.pays[i].refunded = true; S.pays[i].when = S.pays[i].when + ' · refunded'; S.sheet = null; render(); say('Refunded ' + S.pays[i].amt);
+  }
+  function doCancel(id) {
+    S.plans[id] = { st: 'cancelled' }; S.next[id] = []; S.sheet = null;
+    logChange(id, firstOf(id) + '’s plan cancelled'); render(); say(firstOf(id) + '’s plan cancelled' + (covered(id) ? ' · Carmen notified' : ''));
+  }
+  function scrollToPlans(id) {
+    var el = document.getElementById('prow-' + id) || document.getElementById('plans');
+    if (el && scr) scr.scrollTop = Math.max(0, el.getBoundingClientRect().top - scr.getBoundingClientRect().top + scr.scrollTop - 140);
+    setTimeout(function () { S.hl = null; var r = document.getElementById('prow-' + id); if (r) r.classList.remove('hl'); }, 2600);
+  }
+
+  // ---------- actions ----------
+  var A = {
+    noop: function () {},
+    back: back,
+    role: function (r) { S.role = r; render(); },
+    train: function () { S.train = !S.train; render(); },
+    bookon: function () { S.bookOn = !S.bookOn; render(); },
+    jump: function (id) { S.stack = [{ v: 'person', id: id }]; S.sheet = null; S.where = 'full'; S.ret = null; render(true); },
+    row: function (k, el, e) { if (e && e.target.closest('.ck')) return; S.from = 'community'; S.stack = [{ v: 'person', id: k }]; S.sheet = null; S.where = 'panel'; S.ret = null; render(true); },
+    prow: function (k) { S.from = 'community'; S.stack = [{ v: 'person', id: k }]; S.sheet = null; S.where = 'full'; S.ret = null; render(true); },
+    staffrow: function (k, el, e) { if (e && e.target.closest('.sws')) return; if (!P[k] || !P[k].staffInfo) { say('Only Ana and Luis are filled in for this prototype'); return; } S.from = 'staff'; S.stack = [{ v: 'person', id: k }]; S.sheet = null; S.where = S.dev === 'phone' ? 'full' : 'panel'; S.ret = null; render(true); },
+    dev: function (d) { S.dev = d; S.sheet = null; if (S.where === 'panel') S.where = d === 'phone' ? 'full' : 'panel'; if (d === 'laptop' && S.where === 'full' && !S.ret) S.where = 'table', S.stack = [S.stack[0]]; render(true); renderBar(); },
+    tab: function (t) { S.tab = t; S.where = 'table'; S.sel = {}; render(true); },
+    selone: function (k) { S.sel[k] = !S.sel[k]; render(); },
+    selall: function () { var L = rows(), all = L.every(function (k) { return S.sel[k]; }); L.forEach(function (k) { S.sel[k] = !all; }); render(); },
+    selclear: function () { S.sel = {}; render(); },
+    bulk: function (x) {
+      var ids = Object.keys(S.sel).filter(function (k) { return S.sel[k]; });
+      if (x === 'msg') openSheet({ t: 'bmsg' });
+      if (x === 'pause') openSheet({ t: 'bpause' });
+      if (x === 'archive') openSheet({ t: 'barchive' });
+      if (x === 'export') say('Exported ' + ids.length + ' people as a spreadsheet (prototype)');
+      if (x === 'free') say(S.role === 'owner' ? 'Give free access to several isn’t wired up in this prototype' : 'Give free access is owner only');
+    },
+    ltile: function (x) { S.ltile = x; render(); },
+    openlead: function (id) { var lid = 'L' + (S.leads.length + 1); S.leads.push({ id: lid, p: id, goal: 'Membership', stage: 'New', src: 'Returned recently', opened: 'Today', lc: 'Today · in person', next: 'Offer ' + (P[id].her === 'his' ? 'him' : 'her') + ' a plan' }); ltouch(lid, 'Lead opened after ' + P[id].visits + ' day passes'); logChange(id, 'Lead opened: membership'); render(); say('Lead opened · ' + P[id].first + ' is in Leads now'); },
+    nudgeoff: function (id) { S.nudgeOff = S.nudgeOff || {}; S.nudgeOff[id] = true; render(); say('Hidden for now. It comes back after another visit'); },
+    logcontact: function (id) { openSheet({ t: 'logc', id: id }); },
+    lchow: function (x) { var t = document.getElementById('f-lc'); if (t) S.sheet.note = t.value; S.sheet.how = x; renderSheet(); },
+    lcwhen: function (x) { var t = document.getElementById('f-lc'); if (t) S.sheet.note = t.value; S.sheet.when = x; renderSheet(); },
+    lcdate: function () {},
+    dologc: function (id) {
+      var sh = S.sheet, t = document.getElementById('f-lc'), note = (t ? t.value : sh.note || '').trim(), how = sh.how || 'In person', wn = sh.when || 'Now';
+      var day = wn === 'Yesterday' ? 'Yesterday' : 'Today', stamp = (wn === 'Now' ? 'Just now' : wn) + ' · by ' + staffName();
+      if (wn === 'Pick a date') { var dv = (document.getElementById('f-lcd') || {}).value || '2026-10-20', tv = (document.getElementById('f-lct') || {}).value || '', dd = new Date(dv + 'T12:00:00'); day = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][dd.getMonth()] + ' ' + dd.getDate(); stamp = day + (tv ? ' ' + tv : '') + ' · by ' + staffName(); }
+      var text = how + (note ? ': ' + note : '');
+      var ago = wn === 'Pick a date' ? Math.round((new Date('2026-10-24T12:00:00') - new Date(((document.getElementById('f-lcd') || {}).value || '2026-10-20') + 'T12:00:00')) / 864e5) : 0;
+      openLeads(id).forEach(function (l) { l.lc = day + ' · ' + how.toLowerCase(); l.fu = ago >= 3 ? ago + ' days quiet since ' + day : null; S.lt = S.lt || {}; (S.lt[l.id] = S.lt[l.id] || []).unshift([text, stamp]); });
+      logChange(id, 'Contact logged · ' + text); closeSheet(); render(); say('Contact logged');
+    },
+    leadopen: function (lid) { S.leadOpen = S.leadOpen || {}; S.leadOpen[lid] = !S.leadOpen[lid]; render(); },
+    leadrow: function (lid) { var l = S.leads.filter(function (x) { return x.id === lid; })[0]; if (l.p === 'tomas') { say('Tomás is a member now; his profile isn’t filled in here'); return; } S.from = 'leads'; S.stack = [{ v: 'person', id: l.p }]; S.sheet = null; S.where = S.dev === 'phone' ? 'full' : 'panel'; S.ret = null; render(true); },
+    leadlost: function (lid) { openSheet({ t: 'leadlost', lid: lid }); },
+    lostwhy: function (r) { S.sheet.why = r; renderSheet(); },
+    dolost: function (lid) { var l = S.leads.filter(function (x) { return x.id === lid; })[0], prev = { stage: l.stage, next: l.next }; l.stage = 'Lost'; l.next = 'Lost · ' + S.sheet.why.toLowerCase(); logChange(l.p, 'Marked lost: ' + S.sheet.why.toLowerCase()); ltouch(l.id, 'Marked lost: ' + S.sheet.why.toLowerCase()); S.sheet = null; render(); say('Lead marked lost', function () { l.stage = prev.stage; l.next = prev.next; render(); }); },
+    leadsell: function (lid) { openSheet({ t: 'leadsell', lid: lid }); },
+    dosell: function (x) {
+      var p = x.split('|'), l = S.leads.filter(function (y) { return y.id === p[0]; })[0], id = l.p;
+      l.stage = 'Won'; l.next = 'Bought ' + p[1] + ' today'; logChange(id, 'Bought ' + p[1] + ' · lead won'); ltouch(l.id, 'Bought ' + p[1] + ' · lead won');
+      if (P[id].rel === 'Prospect') { P[id].rel = /once/.test(p[2]) ? 'Client' : 'Member'; P[id].since = P[id].rel + ' · since today'; PLAN[id] = /once/.test(p[2]) ? { none: true, name: p[1], sub: 'Bought today', pack: false } : { name: p[1], renew: 'Nov 24', price: p[2].split(' ')[0], mo: parseInt(p[2].replace('$', ''), 10), pack: false }; }
+      S.sheet = null; render(); say(P[id].first + ' bought ' + p[1] + ' · lead won');
+    },
+    bmsghelp: function () { S.sheet.help = !S.sheet.help; renderSheet(); },
+    bmsgnext: function () { S.sheet.step = 2; renderSheet(); },
+    bmsgsend: function (n) { S.sel = {}; S.sheet = null; render(); say('Announcement sent to ' + n); },
+    bpausego: function (x) { var ids = x ? x.split(',') : [], prev = {}; ids.forEach(function (k) { prev[k] = S.plans[k]; S.plans[k] = { st: 'paused', until: 'Nov 6' }; logChange(k, firstOf(k) + '’s plan paused until Nov 6'); }); S.sel = {}; S.sheet = null; render(); say(ids.length + ' plans paused until Nov 6', function () { ids.forEach(function (k) { S.plans[k] = prev[k]; }); render(); }); },
+    barchgo: function (x) { var ids = x ? x.split(',') : []; ids.forEach(function (k) { S.archived[k] = true; }); S.sel = {}; S.sheet = null; render(); say(ids.length + ' archived', function () { ids.forEach(function (k) { delete S.archived[k]; }); render(); }); },
+    staffopen: function (id) { S.staffOpen[id] = !S.staffOpen[id]; render(); },
+    remind: function (id) { say('Reminder emailed to ' + P[id].first); },
+    rolemenu: function (id) { openSheet({ t: 'rolemenu', id: id }); },
+    setrole: function (x) { var p = x.split('|'); P[p[0]].staffInfo.role = p[1]; P[p[0]].staff = p[1]; closeSheet(); render(); say(P[p[0]].first + ' is now ' + p[1].toLowerCase()); },
+    rmstaff: function (id) { closeSheet(); say('Removing staff isn’t wired up in this prototype'); },
+    bizpage: function (id) { var si = P[id].staffInfo; si.onPage = !si.onPage; render(); say(si.onPage ? P[id].first + ' is shown on the business page' : P[id].first + ' is hidden from the business page'); },
+    bizrow: function (id) { if (P[id] && P[id].staffInfo) return A.bizpage(id); var s1 = STAFF.filter(function (x) { return x.id === id; })[0]; s1.onPage = !s1.onPage; render(); },
+    certdates: function (id) { var si = P[id].staffInfo; si.certDates = !si.certDates; render(); },
+    pubedit: function (id) { openSheet({ t: 'pubedit', id: id }); },
+    pubsave: function (id) { var si = P[id].staffInfo; si.bio = document.getElementById('f-bio').value; si.specs = document.getElementById('f-spec').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean); closeSheet(); render(); say('Public profile saved'); },
+    addcert: function (id) { openSheet({ t: 'addcert', id: id }); },
+    certsave: function (id) { P[id].staffInfo.certs.push({ name: document.getElementById('f-cn').value, by: document.getElementById('f-cb').value, exp: document.getElementById('f-ce').value, st: 'ok' }); closeSheet(); render(); say('Certification added'); },
+    tile: function (x) { S.tile = x; S.where = 'table'; render(); },
+    close: function () { S.where = 'table'; S.sheet = null; S.stack = [S.stack[0]]; render(); },
+    expand: function () { S.stack = [S.stack[S.stack.length - 1].v === 'person' ? S.stack[S.stack.length - 1] : S.stack[0]]; S.where = 'full'; S.ret = 'panel'; render(true); },
+    prev: function () { var L = rows(), i = L.indexOf(top().id); if (i > 0) A.row(L[i - 1]); },
+    next: function () { var L = rows(), i = L.indexOf(top().id); if (i >= 0 && i < L.length - 1) A.row(L[i + 1]); },
+    reset: function () { var r = S.role; S = fresh(); S.role = r; render(true); renderBar(); },
+    open: function (id) { if (top().v === 'person' && top().id === id) return; S.sheet = null; S.stack.push({ v: 'person', id: id }); render(true); },
+    more: function () { openSheet({ t: 'more', id: top().id }); },
+    details: function (id) { go({ v: 'details', id: id || top().id }); },
+    direct: function (id) { P[id].direct = !P[id].direct; render(); say(P[id].direct ? 'Carmen’s consent recorded' : 'Contact goes to Carmen again'); },
+    src: function (o) { P[top().id].src = o; render(); },
+    savedetails: function (id) {
+      var p = P[id], v = function (k) { var el = document.getElementById(k); return el ? el.value.trim() : null; };
+      if (!p.kid || p.direct) { if (v('d-phone')) p.phone = v('d-phone'); if (v('d-email')) p.email = v('d-email'); }
+      if (document.getElementById('d-ig')) { var cl = function (x) { return (x || '').replace(/^@/, ''); }; p.social = { ig: cl(v('d-ig')), tt: cl(v('d-tt')), x: cl(v('d-x')), fb: v('d-fb'), wa: v('d-wa') }; }
+      if (v('d-name')) { p.name = v('d-name'); p.first = p.name.split(' ')[0]; }
+      p.bday = v('d-bday'); p.addr = v('d-addr'); p.em = { name: v('d-emn'), rel: v('d-emr'), phone: v('d-emp') };
+      back(); say('Details saved');
+    },
+    contact: function (x) { var p = x.split(':'); if (p[1] === 'email') openSheet({ t: 'email', id: p[0] }); else openSheet({ t: 'contact', x: x }); },
+    msgch: function (c) { S.sheet.ch = c; renderSheet(); },
+    msgstep: function (st) { var t = document.getElementById('f-sms'); if (t) S.sheet.body = t.value; S.sheet.step = st; renderSheet(); },
+    msgopen: function (c) { S.sheet.ch = c; setTimeout(function () { if (S.sheet && S.sheet.t === 'contact') { S.sheet.step = 'confirm'; renderSheet(); } }, 600); },
+    msgquick: function (i) { var pid = S.sheet.x.split(':')[0]; S.sheet.body = quick(pid)[+i][1]; renderSheet(); },
+    msgsent: function (pid) { clearFU(pid, (S.sheet.ch === 'wa' ? 'WhatsApp' : 'Text') + ' sent'); var body = (S.sheet.body || '').trim(); logChange(pid, (S.sheet.ch === 'wa' ? 'WhatsApp' : 'Text') + ' to ' + reach(pid).first + (body ? ': “' + body.slice(0, 60) + (body.length > 60 ? '…' : '') + '”' : '') + ' · sent from a phone'); closeSheet(); render(); say('Saved to Activity'); },
+    logcall: function (x) { var p = x.split('|'); clearFU(p[0], 'Call: ' + p[1].toLowerCase()); logChange(p[0], 'Call to ' + reach(p[0]).first + ': ' + p[1].toLowerCase()); closeSheet(); render(); say('Call logged: ' + p[1].toLowerCase()); },
+    sendemail: function (x) { var p = x.split('|'), id = p[0]; closeSheet(); if (p[1] === 'waiver') { var was = S.leoSent; S.leoSent = true; render(); say(was ? 'Waiver sent to Carmen again' : 'Waiver sent to Carmen'); } else say('Email sent to ' + reach(id).first); },
+    photo: function (id) { openSheet({ t: 'photo', id: id }); },
+    addnote: function (id) { openSheet({ t: 'note', id: id, health: false }); },
+    notehealth: function () { var v = document.getElementById('f-note').value; S.sheet.health = !S.sheet.health; renderSheet(); document.getElementById('f-note').value = v; },
+    savenote: function (id) {
+      var t = document.getElementById('f-note').value.trim(); if (!t) { closeSheet(); return; }
+      var n = { text: t, health: !!S.sheet.health, by: 'Daniel León', when: 'Today' }; P[id].notes.unshift(n); S.sheet = null; render();
+      say('Note saved', function () { P[id].notes.splice(P[id].notes.indexOf(n), 1); render(); });
+    },
+    payment: function (i) { openSheet({ t: 'payment', i: +i }); },
+    refund: function (i) { openSheet({ t: 'refund', i: +i }); },
+    copy: function (v) {
+      var done = function () { closeSheet(); say('Copied ' + v); };
+      try { navigator.clipboard.writeText(v).then(done, done); } catch (e) { done(); }
+    },
+    fix: function () { go({ v: 'wallet' }); },
+    wallet: function () { go({ v: 'wallet' }); },
+    plans: function () { S.plansOpen = !S.plansOpen; render(); },
+    manage: function (id) { openSheet({ t: 'manage', id: id }); },
+    managecarmen: function (id) { S.plansOpen = true; S.hl = id; S.stack.push({ v: 'person', id: 'carmen' }); S.sheet = null; render(true); scrollToPlans(id); },
+    pause: function (id) { openSheet({ t: 'pause', id: id, len: '2 weeks' }); },
+    pauselen: function (len) { S.sheet.len = len; renderSheet(); },
+    preview: function () { S.sheet.preview = !S.sheet.preview; var d = S.sheet.date; renderSheet(); },
+    stopall: function () { openSheet({ t: 'stopall' }); },
+    dostopall: function () {
+      var prev = JSON.parse(JSON.stringify(S.plans)), n = 0;
+      ['carmen'].concat(PAYS).forEach(function (k) { if (!PLAN[k].pack && (S.plans[k].st === 'active' || S.plans[k].st === 'paused')) { S.plans[k] = { st: 'stopped' }; n++; } });
+      S.sheet = null; render(); say(n + ' renewals stopped', function () { S.plans = prev; render(); });
+    },
+    payslist: function () { openSheet({ t: 'payslist' }); },
+    plansfrom: function () { S.sheet = null; S.plansOpen = true; render(); scrollToPlans('carmen'); },
+    notes: function (id) { go({ v: 'notes', id: id }); },
+    noteopts: function (x) { var p = x.split(':'); openSheet({ t: 'noteopts', id: p[0], i: +p[1] }); },
+    notetype: function (x) { var p = x.split(':'), n = P[p[0]].notes[+p[1]]; n.health = !n.health; S.sheet = null; render(); say(n.health ? 'Now a health note' : 'Now a regular note'); },
+    notedel: function (x) { var p = x.split(':'), arr = P[p[0]].notes, i = +p[1], n = arr.splice(i, 1)[0]; S.sheet = null; render(); say('Note deleted', function () { arr.splice(i, 0, n); render(); }); },
+    docs: function (id) { go({ v: 'docs', id: id }); },
+    doc: function (x) { var p = x.split(':'); go({ v: 'doc', id: p[0], i: +p[1] }); },
+    waivermail: function (id) { openSheet({ t: 'email', id: id, kind: 'waiver' }); },
+    sign: function () { openSheet({ t: 'sign', agree: false }); },
+    signagree: function () { S.sheet.agree = !S.sheet.agree; var inked = S.sheet.inked; var img = document.getElementById('sigpad').toDataURL(); renderSheet(); S.sheet.inked = inked; var c = document.getElementById('sigpad'), im = new Image(); im.onload = function () { c.getContext('2d').drawImage(im, 0, 0); }; im.src = img; },
+    dosign: function () {
+      if (!S.sheet.inked) { say('Ask Carmen to sign in the box first'); return; }
+      S.leoSigned = true; S.sheet = null; render(); say('Signed. Leo can come in.');
+    },
+    dopause: function (x) {
+      var id = x.split('|')[0], until = x.split('|')[1], prev = S.plans[id];
+      S.plans[id] = { st: 'paused', until: until }; S.sheet = null; logChange(id, firstOf(id) + '’s plan paused until ' + until); render();
+      say(firstOf(id) + ' paused until ' + until + (covered(id) ? ' · Carmen notified' : ''), function () { S.plans[id] = prev; S.log.shift(); render(); });
+    },
+    resume: function (id) { var prev = S.plans[id]; S.plans[id] = { st: 'active' }; S.sheet = null; logChange(id, firstOf(id) + '’s plan resumed'); render(); say(firstOf(id) + ' resumed' + (covered(id) ? ' · Carmen notified' : ''), function () { S.plans[id] = prev; S.log.shift(); render(); }); },
+    switch: function (id) { openSheet({ t: 'switch', id: id }); },
+    stop: function (id) { openSheet({ t: 'stop', id: id }); },
+    dostop: function (id) { var prev = S.plans[id]; S.plans[id] = { st: 'stopped' }; S.sheet = null; logChange(id, firstOf(id) + '’s renewal stopped, ends ' + PLAN[id].renew); render(); say(firstOf(id) + '’s renewal stopped' + (covered(id) ? ' · Carmen notified' : ''), function () { S.plans[id] = prev; S.log.shift(); render(); }); },
+    renewon: function (id) { S.plans[id] = { st: 'active' }; S.sheet = null; render(); say('Renewal back on'); },
+    cancel: function (id) { openSheet({ t: 'cancel', id: id }); },
+    comp: function () { closeSheet(); say('Free access isn’t wired up in this prototype'); },
+    noopclose: function (msg) { closeSheet(); if (msg) say(msg); },
+    booking: function (x) { var p = x.split(':'); openSheet({ t: 'booking', id: p[0], i: +p[1] }); },
+    reservations: function (id) { go({ v: 'reservations', id: id }); },
+    move: function (x) { var p = x.split(':'); openSheet({ t: 'move', id: p[0], i: +p[1] }); },
+    domove: function (x) {
+      var p = x.split(':'), id = p[0], i = +p[1], b = S.next[id][i], prev = S.next[id].slice();
+      S.next[id][i] = bk(ALT[b.cls][+p[2]]); S.sheet = null; render();
+      say('Moved to ' + S.next[id][i].when, function () { S.next[id] = prev; render(); });
+    },
+    cancelbk: function (x) {
+      var p = x.split(':'), id = p[0], prev = S.next[id].slice();
+      S.next[id].splice(+p[1], 1); S.sheet = null; render();
+      say('Booking cancelled', function () { S.next[id] = prev; render(); });
+    },
+    book: function (id) { openSheet({ t: 'book', id: id }); },
+    bookstep: function (id) { S.sheet.step = 1; renderSheet(); },
+    dobook: function (x) {
+      var p = x.split(':'), id = p[0];
+      S.next[id] = [bk(ALT.Strength[+p[1]])]; if (PLAN[id].pack) S.leoLeft -= 1; S.sheet = null;
+      var moved = P[id].rel === 'Prospect' ? openLeads(id).filter(function (l) { return l.stage === 'New'; }) : []; openLeads(id).forEach(function (l) { l.fu = null; l.lc = 'Today · booked'; }); openLeads(id).filter(function (l) { return l.trial === 'missed'; }).forEach(function (l) { l.trial = null; l.next = 'Trial class ' + S.next[id][0].short; ltouch(l.id, 'Rebooked a free trial class · ' + S.next[id][0].cls); }); if (moved.length) logChange(id, 'Booked a free trial class · ' + S.next[id][0].cls); moved.forEach(function (l) { ltouch(l.id, 'Booked a free trial class · ' + S.next[id][0].cls); }); moved.forEach(function (l) { l.stage = 'Trial'; l.next = 'Trial class ' + S.next[id][0].short; });
+      render(); if (moved.length) { say('Trial booked · lead moved to Trial'); return; }
+      say('Booked · ' + S.next[id][0].when, function () { S.next[id] = []; if (PLAN[id].pack) S.leoLeft += 1; render(); });
+    },
+    sendwaiver: function () { var was = S.leoSent; S.leoSent = true; render(); say(was ? 'Waiver sent to Carmen again' : 'Waiver sent to Carmen'); },
+    signed: function () { S.leoSigned = true; render(); say('Leo’s waiver is signed. He can come in.'); },
+    activity: function (id) { S.actFilter = 'All'; go({ v: 'activity', id: id }); },
+    actf: function (f) { S.actFilter = f; render(); },
+    retry: function () {
+      S.busy = 'retry'; render();
+      setTimeout(function () { S.busy = null; S.declined = true; render(); say('Visa •• 4242 was declined again'); }, 1300);
+    },
+    addcard: function () { S.busy = null; openSheet({ t: 'addcard' }); },
+    savecard: function () {
+      var num = (document.getElementById('f-num').value || '').replace(/\D/g, ''), last = num.slice(-4) || '1881';
+      var wasFailed = S.failed;
+      S.busy = 'save'; renderSheet();
+      setTimeout(function () {
+        S.cards.forEach(function (c) { c.def = false; });
+        S.cards.unshift({ brand: 'VISA', color: '#1F3A8A', name: 'Visa •• ' + last, exp: (document.getElementById('f-exp') || {}).value || '11/29', def: true });
+        if (wasFailed) {
+          S.busy = 'paid'; renderSheet();
+          setTimeout(function () {
+            S.busy = null; S.failed = false; S.declined = false; S.sheet = null;
+            S.pays[0] = { what: 'Unlimited monthly', when: 'Oct 23 · Visa •• ' + last, amt: '$89.00' };
+            render(); say('Carmen is paid up');
+          }, 900);
+        } else { S.busy = null; S.sheet = null; render(); say('Card saved'); }
+      }, 1100);
+    },
+    cardopts: function (i) { openSheet({ t: 'cardopts', i: +i }); },
+    makedef: function (i) { S.cards.forEach(function (c, k) { c.def = k === +i; }); S.sheet = null; render(); say(S.cards[+i].name + ' is now the default'); },
+    rmcard: function (i) { var c = S.cards.splice(+i, 1)[0], at = +i; S.sheet = null; render(); say(c.name + ' removed', function () { S.cards.splice(at, 0, c); render(); }); },
+    undo: function () { var u = S.bar && S.bar.undo; S.bar = null; renderBar(); if (u) u(); },
+    closebg: function (x, el, e) { if (e.target === el) closeSheet(); }
+  };
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-a]'); if (!t) return;
+    if ((t.dataset.a === 'row' || t.dataset.a === 'staffrow') && e.target.closest('.ck, .sws')) { var inner = e.target.closest('.ck, .sws'); t = inner; }
+    var a = t.dataset.a;
+    if (a === 'closebg') { if (e.target === t) closeSheet(); return; }
+    if (t.id === 'holdbtn') return;
+    if (t.closest('.next') && a !== 'reservations' && t.classList.contains('next') === false && a !== 'booking') return;
+    if (a === 'reservations') e.stopPropagation();
+    if (A[a]) { if (t.tagName !== 'A') e.preventDefault(); A[a](t.dataset.x, t, e); }
+  });
+  document.addEventListener('keydown', function (e) {
+    var tg = e.target, typing = tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA');
+    if (e.key === 'Escape') { if (S.sheet) closeSheet(); else if (S.where !== 'table') back(); return; }
+    if (!typing && !S.sheet && S.where === 'panel' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); e.key === 'ArrowDown' ? A.next() : A.prev(); return; }
+    var t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t.getAttribute && t.getAttribute('role') === 'link' && t.dataset.a) { e.preventDefault(); e.stopPropagation(); A[t.dataset.a](t.dataset.x); }
+  });
+
+  var vp = document.getElementById('vp'), app = document.getElementById('app');
+  function fit() { var W = S.dev === 'fold' ? 884 : 1440, H = S.dev === 'fold' ? 1040 : 900, w = vp.clientWidth, s = Math.min(1, w / W); app.style.transform = 'scale(' + s + ')'; vp.style.height = (H * s) + 'px'; }
+  window.fit = fit;
+  window.addEventListener('resize', fit); fit();
+  render(true);
+})();
+</script>
