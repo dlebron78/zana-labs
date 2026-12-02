@@ -183,7 +183,7 @@ function render(){
    s+=`<polyline fill="none" stroke="#111" stroke-width="2.5" stroke-linejoin="round" points="${WK.map((w,i)=>`${pl+i*cw+cw/2},${y(w[2])}`).join(' ')}"/>`;
    WK.forEach((w,i)=>{s+=`<circle cx="${pl+i*cw+cw/2}" cy="${y(w[2])}" r="3.5" fill="#111"/>`});
    $('#wk').innerHTML=s+'</svg>';
-   $('#wkread').innerHTML='Leads have grown <b>4 weeks in a row</b> (3 a week in October, 6 now). New clients haven’t: still <b>1 or 2 a week</b>. More people are coming in; the desk isn’t turning them into clients yet.';}
+   $('#wkread').innerHTML='Leads have <b>doubled since October</b> (3 or 4 a week then, 6 now). New clients haven’t: still <b>1 or 2 a week</b>. More people are coming in; the desk isn’t turning them into clients yet.';}
   $('#kpis').innerHTML=d.k.map(k=>`<div class="kpi" data-src="${k[4]}"><div class="l">${k[0]}</div><div class="n">${k[1]}</div><div class="d ${k[3]}">${k[2]}</div></div>`).join('');
   const fun=(per==='month'&&GF[goal])||d.fun; const max=fun[0][1];
   $('#goals').innerHTML=GOALS.map(g=>`<button class="${goal===g[0]?'on':''}" data-goal="${g[0]}">${g[1]}</button>`).join('');
