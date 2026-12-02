@@ -77,6 +77,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);padding:0 8px 8px 0}
 td{padding:10px 8px 10px 0;border-top:1px solid var(--row);font-variant-numeric:tabular-nums}
 td.r,th.r{text-align:right}
+.goals{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.goals button{border:1px solid var(--line);background:#FFF;border-radius:999px;height:32px;padding:0 12px;font-size:14px;font-weight:600}.goals button.on{background:var(--ink);color:#FFF;border-color:var(--ink)}
 .rate{display:inline-block;min-width:44px;text-align:right;font-weight:600}
 /* trend */
 .trend{display:flex;align-items:flex-end;gap:10px;height:150px;margin-top:8px}
@@ -109,7 +110,10 @@ body.src [data-src^="Needs"]::after{background:#C25E00}
     <div class="grid">
       <div style="display:flex;flex-direction:column;gap:16px">
         <section class="card"><h2>What to do now</h2><p class="sub">Read from your numbers. Each one comes with its next step.</p><div class="ins" id="ins"></div></section>
-        <section class="card" data-src="Today: leads board stages · Contacted needs PHO-401"><h2>From lead to sale</h2><p class="sub">Last 30 days. Tap a step to see who’s in it.</p><div class="fun" id="fun"></div></section>
+        <section class="card" data-src="Today: leads board stages, by goal · Contacted needs PHO-401"><h2>From lead to sale</h2><p class="sub">Last 30 days. Tap a step to see who’s in it.</p>
+          <div class="goals" id="goals"></div><div class="fun" id="fun"></div></section>
+        <section class="card" data-src="Today: Leads report, by goal"><h2>What you’re selling</h2><p class="sub">Each lead names what the gym is after. Last 30 days.</p>
+          <table><thead><tr><th>Goal</th><th class="r">Leads</th><th class="r">Won</th><th class="r">Rate</th></tr></thead><tbody id="goaltbl"></tbody></table></section>
       </div>
       <div style="display:flex;flex-direction:column;gap:16px">
         <section class="card" data-src="Needs a month-by-month count (new read)"><h2>Active clients</h2><p class="sub">Everyone holding a plan, pack or drop-in, end of each month.</p><div class="trend" id="trend"></div>
@@ -134,18 +138,28 @@ const INS=[
  ['g','Trials turn into clients','6 of the 9 people who tried a class bought (67%). But only 9 of 23 leads booked one.',[['Offer a trial to 14 leads','pri','Message to the 14 open leads with no trial'],['See who','','People › Leads, filtered: no trial yet']],'Today: bookings + Sales report'],
  ['b','Instagram is working; Google isn’t','Instagram brought 12 leads and 4 clients. Google brought 3 leads and no one has bought from it in 60 days.',[['See sources','','Scrolls to sources']],'Today: Leads and Sales report by source'],
  ['a','8 clients stopped this month','2 more than November. 3 said Price, 2 said Schedule. 5 of them came for over a year.',[['Win them back','pri','Opens Lapsed: the 8, with their reason'],['See who','','The Lapsed list']],'Today: Lapsed list · reasons from Stop renewal'],
+ ['b','5 pack clients come like members','Each came 8 or more times in 30 days on packs. A membership would cost them less and keep them.',[['Open a membership lead for each','pri','Opens 5 Leads, goal: a membership'],['See who','','People: pack holders, 8+ visits']],'Needs a visits-per-holder read'],
  ['a','4 packs run out this week','Luis, Ana, Kevin and Mía have 1 class left or end by Sunday.',[['Remind them','','Message the 4 with a buy link']],'Needs a "running out" read'],
 ];
 const SRC=[['Instagram',12,4],['Walk-in',5,1],['Referral',3,1],['Google',3,0]];
 const TR=[['Jul',164],['Aug',166],['Sep',170],['Oct',174],['Nov',177],['Dec',182]];
+const GOALS=[['all','All goals'],['mem','A membership'],['any','Any purchase'],['nut','Nutrition coaching'],['pt','Personal training']];
+const GF={all:null,mem:[['Leads',10,'',''],['Contacted',6,'4 never contacted','warn'],['Tried a class',5,'1 contacted, never booked',''],['Became members',3,'2 tried, didn’t join','']],
+ any:[['Leads',8,'',''],['Contacted',3,'5 never contacted','warn'],['Tried a class',4,'',''],['Bought',2,'2 tried, didn’t buy','']],
+ nut:[['Leads',3,'',''],['Contacted',2,'1 never contacted','warn'],['Consult booked',0,'2 contacted, no consult',''],['Bought',1,'','']],
+ pt:[['Leads',2,'',''],['Contacted',1,'1 never contacted','warn'],['Session booked',0,'',''],['Bought',0,'','']]};
+const GT=[['A membership',10,3],['Any purchase',8,2],['Nutrition coaching (upsell to members)',3,1],['Personal training',2,0]];
+let goal='all';
 let per='month';
 const $=s=>document.querySelector(s);
 function render(){
   const d=P[per];
   $('#lede').innerHTML=d.lede;
   $('#kpis').innerHTML=d.k.map(k=>`<div class="kpi" data-src="${k[4]}"><div class="l">${k[0]}</div><div class="n">${k[1]}</div><div class="d ${k[3]}">${k[2]}</div></div>`).join('');
-  const max=d.fun[0][1];
-  $('#fun').innerHTML=d.fun.map(f=>`<button class="step ${f[3]}" data-toast="Opens People › Leads, filtered: ${f[0]}"><span class="k">${f[0]}</span><span class="n">${f[1]}</span><span class="bar" style="width:${Math.round(f[1]/max*100)}%"></span><span class="drop">${f[2]||'&nbsp;'}</span></button>`).join('');
+  const fun=(per==='month'&&GF[goal])||d.fun; const max=fun[0][1];
+  $('#goals').innerHTML=GOALS.map(g=>`<button class="${goal===g[0]?'on':''}" data-goal="${g[0]}">${g[1]}</button>`).join('');
+  $('#goaltbl').innerHTML=GT.map(g=>`<tr><td>${g[0]}</td><td class="r">${g[1]}</td><td class="r">${g[2]}</td><td class="r"><span class="rate ${g[2]===0?'down':''}">${Math.round(g[2]/g[1]*100)}%</span></td></tr>`).join('');
+  $('#fun').innerHTML=fun.map(f=>`<button class="step ${f[3]}" data-toast="Opens People › Leads, filtered: ${f[0]}"><span class="k">${f[0]}</span><span class="n">${f[1]}</span><span class="bar" style="width:${Math.round(f[1]/max*100)}%"></span><span class="drop">${f[2]||'&nbsp;'}</span></button>`).join('');
   $('#ins').innerHTML=INS.map(i=>`<div class="in ${i[0]}" data-src="${i[4]}"><span class="dot"></span><div class="tx"><b>${i[1]}</b><span>${i[2]}</span><div class="go">${i[3].map(a=>`<button class="btn ${a[1]}" data-toast="${a[2]}">${a[0]}</button>`).join('')}</div></div></div>`).join('');
   $('#src').innerHTML=SRC.map(s=>`<tr><td>${s[0]}</td><td class="r">${s[1]}</td><td class="r">${s[2]}</td><td class="r"><span class="rate ${s[2]===0?'down':''}">${Math.round(s[2]/s[1]*100)}%</span></td></tr>`).join('');
   const mx=Math.max(...TR.map(t=>t[1])), mn=150;
@@ -153,6 +167,7 @@ function render(){
 }
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-goal]'); if(g){goal=g.dataset.goal;render();return}
   const p=e.target.closest('[data-per]'); if(p){per=p.dataset.per;document.querySelectorAll('[data-per]').forEach(b=>b.setAttribute('aria-pressed',b===p));render();return}
   const s=e.target.closest('[data-srcmode]'); if(s){document.body.classList.toggle('src',s.dataset.srcmode==='1');document.querySelectorAll('[data-srcmode]').forEach(b=>b.setAttribute('aria-pressed',b===s));return}
   const t=e.target.closest('[data-toast]'); if(t)toast(t.dataset.toast);
