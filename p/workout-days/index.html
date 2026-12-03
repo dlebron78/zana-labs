@@ -56,7 +56,6 @@ input,select,textarea{font:inherit;color:inherit}
 
 /* ---------- the editor ---------- */
 .ehead{display:flex;align-items:center;gap:8px;margin:0 0 12px}
-.ehead .back{display:none}
 .etitle{flex:1;min-width:0}
 .etitle .cap{display:block}
 .etitle b{font-size:22px;font-weight:700;letter-spacing:-.02em}
@@ -155,15 +154,23 @@ input,select,textarea{font:inherit;color:inherit}
 .day.cell.on{box-shadow:inset 0 0 0 2px var(--ink);background:var(--card)}
 body.gridview .split{grid-template-columns:minmax(0,1fr)}
 body.gridview .split:not(.editing) .editcol{display:none}
-body.gridview .ehead .back{display:grid}
-@media (min-width:761px){
-  body.gridview .split.editing .editcol{position:fixed;right:0;top:28px;bottom:0;width:min(600px,94vw);overflow:auto;background:var(--page);padding:20px 24px 0;box-shadow:-12px 0 40px rgba(17,17,17,.16);z-index:45;border-left:1px solid var(--line)}
-  body.gridview .split.editing .listcol{display:block}
-}
+@media (min-width:761px){body.gridview .split.editing .listcol{display:block}body.gridview .split.editing .editcol{border-top:1px solid var(--line);padding-top:18px;margin-top:8px}}
+.days.grid.compact .day.cell{min-height:0;padding:10px}
+.days.grid.compact .day.cell .dd span{font-size:17px}
+.dnav{display:flex;gap:6px}
+@media (min-width:761px){body:not(.gridview) #back{display:none}}
+.ehead .btn.backw{display:inline-flex;align-items:center;flex:none}
+.days.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;background:none;border:0;overflow:visible}
+.chipday{border:1px solid var(--line);background:var(--card);border-radius:14px;height:72px;display:grid;justify-items:center;align-content:center;gap:2px;padding:0}
+.chipday b{font-size:12px;color:var(--text3);font-weight:600}.chipday span{font-size:18px;font-weight:700}
+.chipday.today span{text-decoration:underline;text-underline-offset:3px}
+.chipday.sel{background:var(--ink);border-color:var(--ink);color:#FFF}.chipday.sel b{color:#C9C9C6}
+.dot{width:6px;height:6px;border-radius:3px;display:block}.dot.r{background:#17663A}.dot.d{background:#9A9A96}.dot.e{background:transparent;box-shadow:inset 0 0 0 1px #BDBDB8}
+.chipday.sel .dot.d{background:#C9C9C6}.chipday.sel .dot.r{background:#7FD49B}
+.pickday{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:10px;display:grid;gap:12px}
+.pdh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.pdh b{display:block;font-size:22px}
 @media (max-width:760px){
   .views .vl{display:none}.views button{padding:0 10px;font-size:13px}
-  .days.grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
-  .days.grid .day.cell{flex:0 0 46%;scroll-snap-align:start}
 }
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#FFF;border-radius:12px;padding:10px 16px;font-size:14px;z-index:70}
 .labsbar{background:#111;color:#C9C9C6;font-size:12px;padding:6px 16px;display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:40}
@@ -176,7 +183,6 @@ body.gridview .ehead .back{display:grid}
   body.editing .phd{display:none}
   .ehead{margin-top:14px}
   .split:not(.editing) .editcol{display:none}
-  .ehead .back{display:grid}
   .phd{padding-block:18px 12px}
   h1{font-size:30px}
   .fr{grid-template-columns:1fr;gap:4px}
@@ -200,11 +206,12 @@ body.gridview .ehead .back{display:grid}
   <div class="phd"><div class="t"><div class="cap">Training · Programs</div><h1>CrossFit</h1>
     <div class="meta"><span>Group program</span><span>In the CrossFit track</span><span>Day 1 was Mon, Nov 23</span></div></div></div>
   <div class="split" id="split">
-    <section class="listcol" aria-label="Days">
+    <section class="listcol" id="listcol_click" aria-label="Days">
       <div class="views" role="group" aria-label="Compare views"><span class="vl">Compare</span><button data-v="rows">Rows</button><button data-v="rich">Detailed rows</button><button data-v="grid">Week grid</button></div>
       <div class="colhead"><div class="weeknav" style="flex:1"><button class="icon" id="wprev" aria-label="Week before">‹</button><span class="wk" id="wk"></span><button class="icon" id="wnext" aria-label="Week after">›</button></div></div>
       <div class="wsum" id="wsum" hidden></div>
       <div class="days" id="days"></div>
+      <div class="pickday" id="pickday" hidden></div>
       <p class="release">Each day shows to members the day before at 6:00 pm, once it’s Ready.</p>
     </section>
     <section class="editcol" id="editcol" aria-label="The day’s workout"></section>
@@ -301,7 +308,7 @@ function partLines(w,rep,max){var out=[];wouts(w).filter(wUsed).forEach(function
  var lines=out.filter(function(o){return o.line;}).length,shownN=0,res=[];out.forEach(function(o){if(o.line){shownN++;if(shownN>max)return;}res.push(o);});if(lines>max)res.push({more:lines-max});return res;}
 function linesHtml(ls){return ls.map(function(o){if(o.div)return '<i class="ldiv"></i>';if(o.head)return '<span class="lhead">'+esc(o.head)+'</span>';if(o.link)return '<span class="lline lk">↗ '+esc(o.link)+'</span>';if(o.more)return '<span class="lmore">+'+o.more+' more</span>';
  return '<span class="lline">'+esc(o.line)+(o.rep.length?' <span class="rp" title="Also on other days this week: '+esc(o.rep.join(', '))+'">↻</span>':'')+'</span>';}).join('');}
-function renderList(){var s=weekStart,e=addD(s,6),F=weekFacts(s);
+function renderList(){var s=weekStart,e=addD(s,6),F=weekFacts(s);if(open)gridSel=open;if(fromIso(gridSel)<s||fromIso(gridSel)>e)gridSel=iso(s>monday(TODAY)||e<TODAY?s:TODAY);
  $('wk').textContent=(iso(s)===iso(monday(TODAY))?'This week · ':'')+MO[s.getMonth()]+' '+s.getDate()+' – '+(e.getMonth()!==s.getMonth()?MO[e.getMonth()]+' ':'')+e.getDate();
  $('wprev').disabled=s<=DAY1;
  var ws=$('wsum');if(VIEW==='rows'){ws.hidden=true;}else{ws.hidden=false;var rk=Object.keys(F.rep);
@@ -312,10 +319,17 @@ function renderList(){var s=weekStart,e=addD(s,6),F=weekFacts(s);
    '<span class="dw'+(used(w)?'':' none')+(w&&w.rest?' rest':'')+'"><b>'+(used(w)?esc(t):'Nothing written')+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+pill+'</button>';continue;}
   var body=!used(w)?'<span class="lnone">Nothing written</span>':w.rest?'<span class="lrest">Rest</span>'+(w.restNote?'<span class="lline">'+esc(w.restNote)+'</span>':''):linesHtml(partLines(w,F.rep,4));
   if(VIEW==='rich'){h+='<button class="'+cls+' rich" data-day="'+k+'"><span class="dd"><b>'+WD[d.getDay()]+'</b><span>'+d.getDate()+'</span></span><span class="dl">'+body+'</span>'+pill+'</button>';continue;}
-  h+='<button class="'+cls+' cell" data-day="'+k+'"><span class="ch"><span class="dd"><b>'+WD[d.getDay()]+'</b><span>'+d.getDate()+'</span></span>'+pill+'</span><span class="dl">'+body+'</span></button>';}
- var D=$('days');D.className='days'+(VIEW==='grid'?' grid':'');D.innerHTML=h;}
+  if(!wide()){var sel=k===gridSel;h+='<button class="chipday'+(sel?' sel':'')+(k===iso(TODAY)?' today':'')+'" data-pick="'+k+'" aria-pressed="'+sel+'"><b>'+WD[d.getDay()].charAt(0)+'</b><span>'+d.getDate()+'</span><i class="dot '+(!used(w)?'e':w.ready?'r':'d')+'"></i></button>';continue;}
+  h+='<button class="'+cls+' cell" data-day="'+k+'"><span class="ch"><span class="dd"><b>'+WD[d.getDay()]+'</b><span>'+d.getDate()+'</span></span>'+pill+'</span><span class="dl">'+(open?'<span class="lline">'+(used(w)?esc(t):'—')+'</span>':body)+'</span></button>';}
+ var D=$('days');D.className='days'+(VIEW==='grid'?(wide()?' grid'+(open?' compact':''):' strip'):'');D.innerHTML=h;
+ var pv=$('pickday');if(VIEW==='grid'&&!wide()){var sd=fromIso(gridSel),sw=dayOf(gridSel);pv.hidden=false;
+  pv.innerHTML='<div class="pdh"><div><span class="cap">'+(gridSel===iso(TODAY)?'Today · ':'')+WD[sd.getDay()]+'</span><b>'+MO[sd.getMonth()]+' '+sd.getDate()+'</b></div>'+(used(sw)?'<span class="pill '+(sw.ready?'ready">Ready':'draft">Draft')+'</span>':'')+'</div>'+
+  '<div class="dl">'+(!used(sw)?'<span class="lnone">Nothing written</span>':sw.rest?'<span class="lrest">Rest</span>'+(sw.restNote?'<span class="lline">'+esc(sw.restNote)+'</span>':''):linesHtml(partLines(sw,F.rep,8)))+'</div>'+
+  '<button class="btn lg pri" data-day="'+gridSel+'">'+(used(sw)?'Edit '+WD[sd.getDay()]:'Write '+WD[sd.getDay()])+'</button>';}else pv.hidden=true;}
+var gridSel=iso(TODAY);
+document.addEventListener('click',function(e){var b=e.target.closest('[data-pick]');if(!b)return;gridSel=b.dataset.pick;renderList();});
 var cameIn=false;
-$('days').addEventListener('click',function(e){var b=e.target.closest('[data-day]');if(!b)return;if(open){go('day/'+b.dataset.day,true);return;}cameIn=true;listY=window.scrollY;go('day/'+b.dataset.day);});
+$('listcol_click').addEventListener('click',function(e){var b=e.target.closest('[data-day]');if(!b)return;if(open){go('day/'+b.dataset.day,true);return;}cameIn=true;listY=window.scrollY;go('day/'+b.dataset.day);});
 $('wprev').addEventListener('click',function(){go('week/'+iso(addD(weekStart,-7)),true);});
 $('wnext').addEventListener('click',function(){go('week/'+iso(addD(weekStart,7)),true);});
 
@@ -326,8 +340,8 @@ function shown(p){return p.log||guess(p);}
 function W(wi){return DAYS[open].items[wi];}
 function renderEditor(){var col=$('editcol');if(!open){col.innerHTML=wide()?'<div class="days" style="padding:40px 24px;text-align:center;color:var(--text3)">Pick a day to write its workout.</div>':'';return;}
  var d=fromIso(open),day=ensure(open),prev=addD(d,-1),next=addD(d,1),first=d<=DAY1,nW=wouts(day).length;
- var h='<div class="ehead"><button class="icon back" id="back" aria-label="Back to the week">‹</button><div class="etitle"><span class="cap">CrossFit · '+(iso(d)===iso(TODAY)?'Today · ':'')+'Day '+(Math.round((d-DAY1)/864e5)+1)+'</span><b>'+WD[d.getDay()]+', '+MO[d.getMonth()]+' '+d.getDate()+'</b></div>'+
-  '<button class="icon" id="dprev" aria-label="'+WD[prev.getDay()]+'"'+(first?' disabled':'')+'>‹</button><button class="icon" id="dnext" aria-label="'+WD[next.getDay()]+'">›</button></div>';
+ var gridOpen=VIEW==='grid'&&wide();var h='<div class="ehead">'+(gridOpen?'':'<button class="btn backw" id="back">‹ Week</button>')+'<div class="etitle"><span class="cap">CrossFit · '+(iso(d)===iso(TODAY)?'Today · ':'')+'Day '+(Math.round((d-DAY1)/864e5)+1)+'</span><b>'+WD[d.getDay()]+', '+MO[d.getMonth()]+' '+d.getDate()+'</b></div>'+
+  (gridOpen?'<button class="btn" id="back">Close ×</button></div>':'<span class="dnav"><button class="btn sm" id="dprev"'+(first?' disabled':'')+'>‹ '+WD[prev.getDay()]+'</button><button class="btn sm" id="dnext">'+WD[next.getDay()]+' ›</button></span></div>');
  if(day.rest){h+='<div class="restcard"><b>Rest day</b><p>Members see a rest day, not an empty one.</p><label for="restnote">A line for members (optional)</label><input id="restnote" placeholder="Walk, stretch, sleep." value="'+esc(day.restNote||'')+'"><button class="link quiet" data-a="unrest">Not a rest day</button></div>';}
  else{
   day.items.forEach(function(it,wi){
