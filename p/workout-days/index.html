@@ -214,7 +214,7 @@ body.gridview .split:not(.editing) .editcol{display:none}
 .dfield{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dfield .btn{flex:none}.dfield span{font-size:15px;color:var(--text2);white-space:nowrap}
 .dfield input{flex:1 1 150px;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px}
 .phead{display:grid;gap:6px;margin:4px 0 12px}
-.backl{justify-self:start;font-size:15px}
+.backl{justify-self:start;height:40px;padding:0 14px 0 10px;border-radius:12px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:6px}.backl span{font-size:20px;line-height:1;margin-top:-2px}
 .dpager{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px}
 .dpager .icon{width:44px;height:44px;border-radius:12px;font-size:22px}
 .etitle.c{text-align:center}.etitle.c .cap{display:block}
@@ -418,7 +418,7 @@ function renderEditor(){var col=$('editcol');if(!open){col.innerHTML=wide()?'<di
  var d=fromIso(open),day=ensure(open),prev=addD(d,-1),next=addD(d,1),first=d<=DAY1,nW=wouts(day).length;
  var gridOpen=VIEW==='grid'&&wide();var h='<div class="ehead">'+(gridOpen?'':'<button class="btn backw" id="back">‹ Week</button>')+'<div class="etitle"><span class="cap">CrossFit · '+(iso(d)===iso(TODAY)?'Today · ':'')+'Day '+(Math.round((d-DAY1)/864e5)+1)+'</span><b>'+WD[d.getDay()]+', '+MO[d.getMonth()]+' '+d.getDate()+'</b></div>'+
   (gridOpen?'<button class="btn" id="back">Close ×</button></div>':'<span class="dnav"><button class="btn sm" id="dprev"'+(first?' disabled':'')+'>‹ '+WD[prev.getDay()]+'</button><button class="btn sm" id="dnext">'+WD[next.getDay()]+' ›</button></span></div>');
- if(!wide()){var cap='CrossFit · '+(iso(d)===iso(TODAY)?'Today · ':'')+'Day '+(Math.round((d-DAY1)/864e5)+1);h='<div class="phead"><button class="link backl" id="back">‹ Week</button><div class="dpager"><button class="icon" id="dprev" aria-label="'+WD[prev.getDay()]+', '+MO[prev.getMonth()]+' '+prev.getDate()+'"'+(first?' disabled':'')+'>‹</button><div class="etitle c"><span class="cap">'+cap+'</span><b>'+WD[d.getDay()]+', '+MO[d.getMonth()]+' '+d.getDate()+'</b></div><button class="icon" id="dnext" aria-label="'+WD[next.getDay()]+', '+MO[next.getMonth()]+' '+next.getDate()+'">›</button></div></div>';}
+ if(!wide()){var cap='CrossFit · '+(iso(d)===iso(TODAY)?'Today · ':'')+'Day '+(Math.round((d-DAY1)/864e5)+1);var ws=monday(d);h='<div class="phead"><button class="btn backl" id="back"><span aria-hidden="true">‹</span> Week of '+MO[ws.getMonth()]+' '+ws.getDate()+'</button><div class="dpager"><button class="icon" id="dprev" aria-label="'+WD[prev.getDay()]+', '+MO[prev.getMonth()]+' '+prev.getDate()+'"'+(first?' disabled':'')+'>‹</button><div class="etitle c"><span class="cap">'+cap+'</span><b>'+WD[d.getDay()]+', '+MO[d.getMonth()]+' '+d.getDate()+'</b></div><button class="icon" id="dnext" aria-label="'+WD[next.getDay()]+', '+MO[next.getMonth()]+' '+next.getDate()+'">›</button></div></div>';}
  if(EDMODE==='simple'||EDMODE==='fable'){h+=simpleBody(day,d,prev);col.innerHTML=h;col.querySelectorAll('textarea.body').forEach(grow);return;}
  if(day.rest){h+='<div class="restcard"><b>Rest day</b><p>Members see a rest day, not an empty one.</p><label for="restnote">A line for members (optional)</label><input id="restnote" placeholder="Walk, stretch, sleep." value="'+esc(day.restNote||'')+'"><button class="link quiet" data-a="unrest">Not a rest day</button></div>';}
  else{
