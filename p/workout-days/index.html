@@ -112,6 +112,10 @@ input,select,textarea{font:inherit;color:inherit}
 .item.multi{background:#FBFBF9;border:1px solid var(--line);border-radius:20px;padding:12px 14px 16px}
 .ihead{display:flex;align-items:center;gap:10px;margin:0 2px 6px}.ihead .cap{flex:1}
 .link-item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 0 6px}.link-item .ihead{padding:0 18px}.link-item .fr:first-of-type{border-top:0}
+.picks{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 2px 14px}
+.pchip{height:30px;padding:0 11px;border-radius:15px;border:1px dashed #C9C9C6;background:none;font-size:13px;font-weight:500;color:var(--text2)}
+.pchip.on{border:1px solid var(--ink);background:var(--ink);color:#FFF;font-weight:600}
+.moves{display:flex;gap:4px}.icon.sm{width:32px;height:32px;border-radius:8px;font-size:15px}
 .tiers{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 2px 14px}
 .tiers .fl{font-size:14px;color:var(--text3);margin-right:4px}
 .tchip{height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500}
@@ -225,8 +229,10 @@ function wouts(d){return d?d.items.filter(function(x){return x.kind==='workout';
 function wUsed(w){return w.parts.some(function(p){return p.text.trim();});}
 function used(d){return !!d&&(!!d.rest||wouts(d).some(wUsed)||d.items.some(function(x){return x.kind==='link'&&x.url.trim();}));}
 function partName(p){return (p.text.split('\n')[0]||'').trim();}
-function wTitle(w){return w.name.trim()||w.parts.map(partName).filter(Boolean).join(' · ');}
-function dayTitle(d){if(!used(d))return '';if(d.rest)return 'Rest day';var ws=wouts(d).filter(wUsed);if(ws.length>1)return ws.map(function(w){return w.name.trim()||partName(w.parts[0])||'Workout';}).join(' · ');if(ws.length)return wTitle(ws[0]);var l=d.items.filter(function(x){return x.kind==='link';})[0];return l?(l.title||'A link'):'';}
+var PICKS=['Main','Optional','AM','PM','Accessory'];
+function wTitle(w){var n=w.name.trim(),f=w.parts.map(partName).filter(Boolean);if(n&&PICKS.indexOf(n)>=0)return n+(f[0]?': '+f[0]:'');return n||f.join(' · ');}
+function wShort(w){var n=w.name.trim(),f=partName(w.parts[0]);if(n&&PICKS.indexOf(n)>=0)return n+(f?': '+f:'');return n||f||'Workout';}
+function dayTitle(d){if(!used(d))return '';if(d.rest)return 'Rest day';var ws=wouts(d).filter(wUsed);if(ws.length>1)return ws.map(wShort).join(' · ');if(ws.length)return wTitle(ws[0]);var l=d.items.filter(function(x){return x.kind==='link';})[0];return l?(l.title||'A link'):'';}
 function daySub(d){if(!used(d))return '';if(d.rest)return d.restNote||'';var ws=wouts(d).filter(wUsed),ls=d.items.filter(function(x){return x.kind==='link'&&x.url.trim();}).length,bits=[];
  if(ws.length>1)bits.push(ws.length+' workouts');else if(ws.length){var n=ws[0].parts.filter(function(p){return p.text.trim();}).length;bits.push(ws[0].name.trim()?ws[0].parts.map(partName).filter(Boolean).join(' · '):n+' part'+(n===1?'':'s'));}
  if(ls)bits.push(ls+' link'+(ls>1?'s':''));return bits.join(' · ');}
@@ -267,10 +273,12 @@ function renderEditor(){var col=$('editcol');if(!open){col.innerHTML=wide()?'<di
  if(day.rest){h+='<div class="restcard"><b>Rest day</b><p>Members see a rest day, not an empty one.</p><label for="restnote">A line for members (optional)</label><input id="restnote" placeholder="Walk, stretch, sleep." value="'+esc(day.restNote||'')+'"><button class="link quiet" data-a="unrest">Not a rest day</button></div>';}
  else{
   day.items.forEach(function(it,wi){
-   if(it.kind==='link'){h+='<div class="item link-item"><div class="ihead"><span class="cap">Link</span><button class="link quiet" data-a="rmitem" data-w="'+wi+'">Remove</button></div><div class="fr"><label for="lt'+wi+'">Title</label><input id="lt'+wi+'" data-w="'+wi+'" data-f="ltitle" value="'+esc(it.title)+'" placeholder="Toes-to-bar progressions"></div><div class="fr"><label for="lu'+wi+'">Link</label><input id="lu'+wi+'" data-w="'+wi+'" data-f="lurl" value="'+esc(it.url)+'" placeholder="https://"></div></div>';return;}
-   var multi=nW>1;
-   h+='<div class="item'+(multi?' multi':'')+'">'+(multi?'<div class="ihead"><span class="cap">Workout '+(wouts(day).indexOf(it)+1)+' of '+nW+'</span><button class="link quiet" data-a="rmitem" data-w="'+wi+'">Remove workout</button></div>':'')+
+   var mv=moveBtns(wi,day.items.length);
+   if(it.kind==='link'){h+='<div class="item link-item"><div class="ihead"><span class="cap">Link</span>'+mv+'<button class="link quiet" data-a="rmitem" data-w="'+wi+'">Remove</button></div><div class="fr"><label for="lt'+wi+'">Title</label><input id="lt'+wi+'" data-w="'+wi+'" data-f="ltitle" value="'+esc(it.title)+'" placeholder="Toes-to-bar progressions"></div><div class="fr"><label for="lu'+wi+'">Link</label><input id="lu'+wi+'" data-w="'+wi+'" data-f="lurl" value="'+esc(it.url)+'" placeholder="https://"></div></div>';return;}
+   var multi=nW>1,head=day.items.length>1;
+   h+='<div class="item'+(multi?' multi':'')+'">'+(head?'<div class="ihead"><span class="cap">Workout'+(multi?' '+(wouts(day).indexOf(it)+1)+' of '+nW:'')+'</span>'+mv+(multi?'<button class="link quiet" data-a="rmitem" data-w="'+wi+'">Remove workout</button>':'')+'</div>':'')+
     '<input class="wname" data-w="'+wi+'" data-f="wname" placeholder="'+(multi?'Name it, e.g. 6am WOD or Optional finisher':'Name this workout (optional)')+'" value="'+esc(it.name)+'">'+
+    (multi?'<div class="picks" role="group" aria-label="Quick names">'+PICKS.map(function(k){var on=it.name.trim()===k;return '<button class="pchip'+(on?' on':'')+'" aria-pressed="'+on+'" data-a="pick" data-w="'+wi+'" data-k="'+k+'">'+k+'</button>';}).join('')+'</div>':'')+
     '<div class="tiers" role="group" aria-label="Levels"><span class="fl">Levels</span>'+TIERS.map(function(t){var on=it.tiers.indexOf(t)>=0;return '<button class="tchip'+(on?' on':'')+'" aria-pressed="'+on+'" data-a="tier" data-w="'+wi+'" data-t="'+t+'">'+t+'</button>';}).join('')+'<span class="thint">'+(it.tiers.length?'Members pick their level when they log.':'None picked: logged as written.')+'</span></div>'+
     '<div class="parts">'+it.parts.map(function(p,i){return partHtml(p,i,wi);}).join('')+'</div>'+
     '<div class="under"><button class="link" data-a="add" data-w="'+wi+'">+ Part</button>'+(it.noteOpen||it.note?'':'<button class="link quiet" data-a="note" data-w="'+wi+'">+ Coach note</button>')+(it.videoOpen||it.video?'':'<button class="link quiet" data-a="video" data-w="'+wi+'">+ Video</button>')+'</div>'+
@@ -280,6 +288,7 @@ function renderEditor(){var col=$('editcol');if(!open){col.innerHTML=wide()?'<di
    '<p class="hint">A <b>part</b> is a piece of the same session (warm-up, strength, metcon). <b>Another workout</b> is a separate session members log on its own, like a 6pm class or an optional finisher.</p>';}
  h+='<div class="ebar"><span class="st'+(day.ready?' ready':'')+'" id="st">'+(day.ready?'Ready · members see it '+WD[prev.getDay()]+' at 6:00 pm':'Draft · saved')+'</span>'+(day.rest?'':'<button class="btn lg" id="pv">Preview</button>')+'<button class="btn lg pri" id="ready">'+(day.ready?'Ready ✓':'Mark ready')+'</button></div>';
  col.innerHTML=h;col.querySelectorAll('textarea.body').forEach(grow);}
+function moveBtns(wi,n){if(n<2)return '';return '<span class="moves"><button class="icon sm" data-a="up" data-w="'+wi+'" aria-label="Move up"'+(wi===0?' disabled':'')+'>↑</button><button class="icon sm" data-a="down" data-w="'+wi+'" aria-label="Move down"'+(wi===n-1?' disabled':'')+'>↓</button></span>';}
 function partHtml(p,i,wi){var lk_=shown(p),g=!p.log,lg=L(lk_),u=lg[2],first=partName(p),past=PAST[plain(first)],id=wi+'-'+i,da=' data-w="'+wi+'" data-i="'+i+'"';
  var tags=movesIn(p.text).filter(function(m){return p.removed.indexOf(m)<0;});
  return '<div class="pc"><textarea class="body"'+da+' data-f="text" spellcheck="false" placeholder="'+(i===0?'Type or paste the workout.&#10;First line is its name.&#10;An empty line starts the next part.':'Part name&#10;The workout')+'">'+esc(p.text)+'</textarea>'+
@@ -324,6 +333,8 @@ $('editcol').addEventListener('click',function(e){var b=e.target.closest('button
  if(a==='rest'){if(wouts(day).some(wUsed)&&!confirmInline(b))return;day.rest=true;day.keep=day.items;day.items=[];renderEditor();changed();return;}
  if(a==='unrest'){day.rest=false;day.items=day.keep&&day.keep.length?day.keep:[wo()];day.keep=null;renderEditor();changed();return;}
  if(a==='rmitem'){day.items.splice(wi,1);if(!wouts(day).length&&!day.items.length)day.items.push(wo());renderEditor();changed();return;}
+ if(a==='pick'){var k=b.dataset.k;it.name=it.name.trim()===k?'':k;renderEditor();changed();return;}
+ if(a==='up'||a==='down'){var j=a==='up'?wi-1:wi+1;if(j<0||j>=day.items.length)return;var x=day.items[wi];day.items[wi]=day.items[j];day.items[j]=x;renderEditor();changed();var bb=$('editcol').querySelector('[data-a="'+a+'"][data-w="'+j+'"]');if(bb&&!bb.disabled)bb.focus();return;}
  if(a==='tier'){var t=b.dataset.t,k=it.tiers.indexOf(t);if(k>=0)it.tiers.splice(k,1);else it.tiers=TIERS.filter(function(x){return x===t||it.tiers.indexOf(x)>=0;});renderEditor();changed();return;}
  if(a==='add'){it.parts.push(blankPart());renderEditor();changed();var all=$('editcol').querySelectorAll('textarea[data-w="'+wi+'"]');all[all.length-1].focus();return;}
  if(a==='note'){it.noteOpen=true;renderEditor();refocus('#note'+wi);return;}
