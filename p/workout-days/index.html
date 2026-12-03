@@ -18,7 +18,8 @@
    a video link). The editor's look is the Type, then set test (write/?v=combo). Nothing here is saved anywhere but this browser. */
 [hidden]{display:none!important}
 :root{--labs-h:28px}
-html,body{margin:0;overflow-x:hidden}
+html,body{margin:0}
+body{overflow-x:clip}
 .labsbar{height:28px;box-sizing:border-box;align-items:center}
 input,select,textarea{font:inherit;color:inherit}
 .link{border:0;background:none;padding:0;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;color:var(--ink);cursor:pointer}
@@ -172,6 +173,30 @@ body.gridview .split:not(.editing) .editcol{display:none}
 @media (max-width:760px){
   .views .vl{display:none}.views button{padding:0 10px;font-size:13px}
 }
+/* the simple editor */
+.views.see{margin:0 0 14px}
+.whead{display:flex;align-items:flex-start;gap:10px}.namewrap{flex:1;min-width:0}
+.item.s .wname{margin-bottom:10px}
+.sug{display:none;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}.namewrap:focus-within .sug{display:flex}
+.wcap{display:block;margin:0 2px 6px}
+.wmeta{font-size:13px;color:var(--text3);margin:-4px 2px 12px}
+.optbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:0 0 12px;display:grid;gap:12px}
+.ob{display:grid;gap:6px}.ob small{font-size:13px;color:var(--text3)}
+.ob textarea,.ob input{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;font-size:15px;width:100%}.ob textarea{min-height:60px;resize:vertical}
+.ob .fl{font-size:14px;color:var(--text3)}
+.optrow{display:flex;gap:8px;flex-wrap:wrap;padding:4px 18px 8px}.optbox .optrow{padding:0}
+.btn.sm{height:36px;padding:0 12px;font-size:14px}
+.btn.danger{color:#A8261B}
+.sumline{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid var(--rowline);background:#FBFBF9;padding:10px 18px;text-align:left;font-size:14px;color:var(--text2);cursor:pointer}
+.sumline span{flex:1;min-width:0}.sumline b{color:var(--ink);font-weight:600;white-space:nowrap}
+.sumline em{font-style:normal;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.pc.open{border-color:var(--ink)}
+.addwrap{margin-top:18px;display:grid;gap:8px;justify-items:start}
+.addmenu{width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.addmenu button{display:grid;gap:2px;width:100%;border:0;border-top:1px solid var(--rowline);background:none;text-align:left;padding:12px 16px}
+.addmenu button:first-child{border-top:0}.addmenu button:hover{background:#FAFAF8}
+.addmenu b{font-size:15px}.addmenu span{font-size:13px;color:var(--text3)}
+.seebox .pvw:first-child{margin-top:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#FFF;border-radius:12px;padding:10px 16px;font-size:14px;z-index:70}
 .labsbar{background:#111;color:#C9C9C6;font-size:12px;padding:6px 16px;display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:40}
 .labsbar a{color:#FFF}
@@ -208,6 +233,7 @@ body.gridview .split:not(.editing) .editcol{display:none}
   <div class="split" id="split">
     <section class="listcol" id="listcol_click" aria-label="Days">
       <div class="views" role="group" aria-label="Compare views"><span class="vl">Compare</span><button data-v="rows">Rows</button><button data-v="rich">Detailed rows</button><button data-v="grid">Week grid</button></div>
+      <div class="views" role="group" aria-label="Compare editors" id="edsw"><span class="vl">Editor</span><button data-e="simple">Simple</button><button data-e="full">Full</button></div>
       <div class="colhead"><div class="weeknav" style="flex:1"><button class="icon" id="wprev" aria-label="Week before">‹</button><span class="wk" id="wk"></span><button class="icon" id="wnext" aria-label="Week after">›</button></div></div>
       <div class="wsum" id="wsum" hidden></div>
       <div class="days" id="days"></div>
@@ -296,6 +322,9 @@ addEventListener('hashchange',route);
 /* ---------- the list ---------- */
 var VIEW=(function(){var q=new URLSearchParams(location.search).get('view');if(/^(rows|rich|grid)$/.test(q||''))return q;try{return localStorage.getItem('labs:wd:view')||'rows';}catch(e){return 'rows';}})();
 function setView(v){VIEW=v;try{localStorage.setItem('labs:wd:view',v);}catch(e){}document.body.classList.toggle('gridview',v==='grid');[].forEach.call(document.querySelectorAll('.views button'),function(x){x.setAttribute('aria-pressed',x.dataset.v===v);});render();}
+var EDMODE=(function(){var q=new URLSearchParams(location.search).get('editor');if(/^(simple|full)$/.test(q||''))return q;try{return localStorage.getItem('labs:wd:editor')||'simple';}catch(e){return 'simple';}})(),SEE=false;
+function syncEd(){[].forEach.call(document.querySelectorAll('#edsw button'),function(x){x.setAttribute('aria-pressed',x.dataset.e===EDMODE);});}
+$('edsw').addEventListener('click',function(e){var b=e.target.closest('[data-e]');if(!b)return;EDMODE=b.dataset.e;SEE=false;try{localStorage.setItem('labs:wd:editor',EDMODE);}catch(x){}syncEd();renderEditor();});
 document.querySelector('.views').addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(b)setView(b.dataset.v);});
 /* the week's facts: counts, and movements written on two or more days */
 function weekFacts(s){var n={written:0,rest:0,empty:0,ready:0},seen={};
@@ -342,6 +371,7 @@ function renderEditor(){var col=$('editcol');if(!open){col.innerHTML=wide()?'<di
  var d=fromIso(open),day=ensure(open),prev=addD(d,-1),next=addD(d,1),first=d<=DAY1,nW=wouts(day).length;
  var gridOpen=VIEW==='grid'&&wide();var h='<div class="ehead">'+(gridOpen?'':'<button class="btn backw" id="back">‹ Week</button>')+'<div class="etitle"><span class="cap">CrossFit · '+(iso(d)===iso(TODAY)?'Today · ':'')+'Day '+(Math.round((d-DAY1)/864e5)+1)+'</span><b>'+WD[d.getDay()]+', '+MO[d.getMonth()]+' '+d.getDate()+'</b></div>'+
   (gridOpen?'<button class="btn" id="back">Close ×</button></div>':'<span class="dnav"><button class="btn sm" id="dprev"'+(first?' disabled':'')+'>‹ '+WD[prev.getDay()]+'</button><button class="btn sm" id="dnext">'+WD[next.getDay()]+' ›</button></span></div>');
+ if(EDMODE==='simple'){h+=simpleBody(day,d,prev);col.innerHTML=h;col.querySelectorAll('textarea.body').forEach(grow);return;}
  if(day.rest){h+='<div class="restcard"><b>Rest day</b><p>Members see a rest day, not an empty one.</p><label for="restnote">A line for members (optional)</label><input id="restnote" placeholder="Walk, stretch, sleep." value="'+esc(day.restNote||'')+'"><button class="link quiet" data-a="unrest">Not a rest day</button></div>';}
  else{
   day.items.forEach(function(it,wi){
@@ -361,6 +391,57 @@ function renderEditor(){var col=$('editcol');if(!open){col.innerHTML=wide()?'<di
  h+='<div class="ebar"><span class="st'+(day.ready?' ready':'')+'" id="st">'+(day.ready?'Ready · members see it '+WD[prev.getDay()]+' at 6:00 pm':'Draft · saved')+'</span>'+(day.rest?'':'<button class="btn lg" id="pv">Preview</button>')+'<button class="btn lg pri" id="ready">'+(day.ready?'Ready ✓':'Mark ready')+'</button></div>';
  col.innerHTML=h;col.querySelectorAll('textarea.body').forEach(grow);}
 function moveBtns(wi,n){if(n<2)return '';return '<span class="moves"><button class="icon sm" data-a="up" data-w="'+wi+'" aria-label="Move up"'+(wi===0?' disabled':'')+'>↑</button><button class="icon sm" data-a="down" data-w="'+wi+'" aria-label="Move down"'+(wi===n-1?' disabled':'')+'>↓</button></span>';}
+/* ---------- the simple editor [2026-12-03]: the workout shows, the knobs wait until asked ---------- */
+function partSummary(p){var lg=L(shown(p)),u=lg[2],bits=[],ask='';
+ if(lg[0]==='not_scored')bits.push('Not logged');else bits.push('Logs '+lg[1]+(!p.log&&p.text.trim()?' (guessed)':''));
+ if(u){if(p.target)bits.push((u[0]==='cap'?'cap ':'')+(u[1]?u[1]+' ':'')+p.target+(u[3]&&u[3].indexOf(',')<0?' '+u[3]:''));else ask=u[0]==='cap'?'Set a time cap?':'Set a target?';}
+ if(p.scaled)bits.push('scaled version');if(parseInt(p.time,10))bits.push(parseInt(p.time,10)+' min');
+ var n=movesIn(p.text).filter(function(m){return p.removed.indexOf(m)<0;}).length;if(n)bits.push(n+' movement'+(n>1?'s':''));
+ return {text:bits.join(' · '),ask:ask};}
+function simplePart(p,i,wi){var lk_=shown(p),g=!p.log,lg=L(lk_),u=lg[2],first=partName(p),past=PAST[plain(first)],id=wi+'-'+i,da=' data-w="'+wi+'" data-i="'+i+'"';
+ var tags=movesIn(p.text).filter(function(m){return p.removed.indexOf(m)<0;}),sm=partSummary(p);
+ var h='<div class="pc'+(p.open?' open':'')+'"><textarea class="body"'+da+' data-f="text" spellcheck="false" placeholder="'+(i===0?'Type or paste the workout.&#10;First line is its name.&#10;An empty line starts the next part.':'Part name&#10;The workout')+'">'+esc(p.text)+'</textarea>'+
+ (past&&!p.repeat?'<div class="repeat">Barrio did <b>'+esc(first)+'</b> on '+past+'.<button class="link"'+da+' data-a="rep">Repeat to compare</button></div>':'')+
+ (p.repeat?'<div class="repeat"><span class="star">★ Benchmark</span>Members see their last '+esc(first)+' next to today’s.<button class="link quiet"'+da+' data-a="unrep">Undo</button></div>':'')+
+ (p.cleanNote?'<div class="say"><span>Cleaned up the paste: '+esc(p.cleanNote)+'</span><button class="link"'+da+' data-a="undoclean">Undo</button></div>':'')+
+ (p.offer>1?'<div class="say"><span>This looks like '+p.offer+' parts.</span><span style="display:flex;gap:14px"><button class="link"'+da+' data-a="split">Split into '+p.offer+'</button><button class="link quiet"'+da+' data-a="keep">Keep as one</button></span></div>':'');
+ if(!p.open){if(p.text.trim())h+='<button class="sumline"'+da+' data-a="popen"><span>'+esc(sm.text)+'</span>'+(sm.ask?'<b>'+sm.ask+'</b>':'')+'<em>Settings</em></button>';return h+'</div>';}
+ h+='<div class="fr"><label for="l'+id+'">Members log</label><div class="withg"><select id="l'+id+'"'+da+' data-f="log"'+(g?' class="guess"':'')+'>'+LOGS.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===lk_?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+(g&&p.text.trim()?'<span class="guessn">guessed</span>':'')+'</div></div>'+
+ (u?'<div class="fr"><label for="t'+id+'">'+(u[0]==='cap'?'Time cap':'Target')+'</label><div class="unit">'+(u[1]?'<span>'+u[1]+'</span>':'')+'<input id="t'+id+'"'+da+' data-f="target" value="'+esc(p.target)+'" placeholder="'+u[2]+'">'+(u[3]?'<span>'+u[3]+'</span>':'')+'</div></div>':'')+
+ '<div class="fr"><label for="s'+id+'">Scaled</label><input id="s'+id+'"'+da+' data-f="scaled" value="'+esc(p.scaled)+'" placeholder="an easier version (optional)"></div>'+
+ '<div class="fr"><label for="m'+id+'">Minutes</label><input id="m'+id+'"'+da+' data-f="time" value="'+esc(p.time)+'" inputmode="numeric" placeholder="optional" style="width:120px"></div>'+
+ (tags.length?'<div class="fr"><span class="fl">Movements</span><div class="tags">'+tags.map(function(m){return '<span class="chip">'+esc(m)+'<button'+da+' data-a="untag" data-m="'+esc(m)+'" aria-label="Remove '+esc(m)+'">×</button></span>';}).join('')+'</div></div>':'')+
+ '<div class="adds"><button class="btn sm"'+da+' data-a="pdone">Done</button><button class="link rm"'+da+' data-a="rm">Remove part</button></div>';
+ return h+'</div>';}
+function simpleBody(day,d,prev){var h='',nW=wouts(day).length,N=day.items.length;
+ if(SEE){h+=seeSwitch()+'<div class="seebox">'+previewInner(day)+'</div>';return h+ebar(day,prev);}
+ h+=seeSwitch();
+ if(day.rest){h+='<div class="restcard"><b>Rest day</b><p>Members see a rest day, not an empty one.</p><label for="restnote">A line for members (optional)</label><input id="restnote" placeholder="Walk, stretch, sleep." value="'+esc(day.restNote||'')+'"><button class="link quiet" data-a="unrest">Not a rest day</button></div>';return h+ebar(day,prev);}
+ day.items.forEach(function(it,wi){
+  var moves=N>1?(wi>0?'<button class="btn sm" data-a="up" data-w="'+wi+'">Move up</button>':'')+(wi<N-1?'<button class="btn sm" data-a="down" data-w="'+wi+'">Move down</button>':''):'';
+  if(it.kind==='link'){h+='<div class="item link-item"><div class="ihead"><span class="cap">Link</span><button class="btn sm" data-a="wopt" data-w="'+wi+'">'+(it.optOpen?'Done':'Options')+'</button></div>'+
+   '<div class="fr"><label for="lt'+wi+'">Title</label><input id="lt'+wi+'" data-w="'+wi+'" data-f="ltitle" value="'+esc(it.title)+'" placeholder="Toes-to-bar progressions"></div><div class="fr"><label for="lu'+wi+'">Link</label><input id="lu'+wi+'" data-w="'+wi+'" data-f="lurl" value="'+esc(it.url)+'" placeholder="https://"></div>'+
+   (it.optOpen?'<div class="optrow">'+moves+'<button class="btn sm danger" data-a="rmitem" data-w="'+wi+'">Remove link</button></div>':'')+'</div>';return;}
+  var multi=nW>1;
+  h+='<div class="item s'+(multi?' multi':'')+'">'+(multi?'<span class="cap wcap">Workout '+(wouts(day).indexOf(it)+1)+' of '+nW+'</span>':'')+
+   '<div class="whead"><div class="namewrap"><input class="wname" data-w="'+wi+'" data-f="wname" placeholder="Workout name" value="'+esc(it.name)+'">'+
+   (multi?'<div class="sug">'+PICKS.map(function(k){return '<button class="pchip" data-a="pick" data-w="'+wi+'" data-k="'+k+'">'+k+'</button>';}).join('')+'</div>':'')+'</div>'+
+   '<button class="btn sm" data-a="wopt" data-w="'+wi+'" aria-expanded="'+!!it.optOpen+'">'+(it.optOpen?'Done':'Options')+'</button></div>'+
+   ((it.tiers.length||it.note||it.video)&&!it.optOpen?'<div class="wmeta">'+[it.tiers.length?'Levels: '+it.tiers.join(', '):'',it.note?'Coach note: '+esc(it.note.slice(0,48))+(it.note.length>48?'…':''):'',it.video?'▶ Video':''].filter(Boolean).join(' · ')+'</div>':'');
+  if(it.optOpen){h+='<div class="optbox"><div class="ob"><span class="fl">Levels</span><div class="tiers">'+TIERS.map(function(t){var on=it.tiers.indexOf(t)>=0;return '<button class="tchip'+(on?' on':'')+'" aria-pressed="'+on+'" data-a="tier" data-w="'+wi+'" data-t="'+t+'">'+t+'</button>';}).join('')+'</div><small>'+(it.tiers.length?'Members pick their level when they log.':'None picked: logged as written.')+'</small></div>'+
+   '<div class="ob"><label class="fl" for="note'+wi+'">Coach note · only staff see it</label><textarea id="note'+wi+'" data-w="'+wi+'" data-f="note" placeholder="Cues, scaling reminders, what to watch for">'+esc(it.note||'')+'</textarea></div>'+
+   '<div class="ob"><label class="fl" for="video'+wi+'">Video · members see it on this workout</label><input id="video'+wi+'" data-w="'+wi+'" data-f="video" placeholder="https://" value="'+esc(it.video||'')+'"></div>'+
+   ((moves||multi)?'<div class="optrow">'+moves+(multi?'<button class="btn sm danger" data-a="rmitem" data-w="'+wi+'">Remove workout</button>':'')+'</div>':'')+'</div>';}
+  h+='<div class="parts">'+it.parts.map(function(p,i){return simplePart(p,i,wi);}).join('')+'</div></div>';});
+ var lastW=-1;day.items.forEach(function(x,k){if(x.kind==='workout')lastW=k;});
+ h+='<div class="addwrap"><button class="btn" data-a="addmenu" aria-expanded="'+!!day.addOpen+'">+ Add</button>'+(day.addOpen?'<div class="addmenu">'+
+  (lastW>=0?'<button data-a="add" data-w="'+lastW+'"><b>Part</b><span>A piece of the same session: warm-up, strength, metcon.</span></button>':'')+
+  '<button data-a="addw"><b>Another workout</b><span>A separate session members log on its own, like a 6pm class or an optional finisher.</span></button>'+
+  '<button data-a="addl"><b>Link</b><span>A video or a page for the day.</span></button>'+
+  '<button data-a="rest"><b>Rest day</b><span>Members see rest, not an empty day.</span></button></div>':'')+'</div>';
+ return h+ebar(day,prev);}
+function seeSwitch(){return '<div class="views see" role="group" aria-label="Write or see"><button data-a="see" data-s="0" aria-pressed="'+!SEE+'">Write</button><button data-a="see" data-s="1" aria-pressed="'+SEE+'">Members see</button></div>';}
+function ebar(day,prev){return '<div class="ebar"><span class="st'+(day.ready?' ready':'')+'" id="st">'+(day.ready?'Ready · members see it '+WD[prev.getDay()]+' at 6:00 pm':'Draft · saved')+'</span><button class="btn lg pri" id="ready">'+(day.ready?'Ready ✓':'Mark ready')+'</button></div>';}
 function partHtml(p,i,wi){var lk_=shown(p),g=!p.log,lg=L(lk_),u=lg[2],first=partName(p),past=PAST[plain(first)],id=wi+'-'+i,da=' data-w="'+wi+'" data-i="'+i+'"';
  var tags=movesIn(p.text).filter(function(m){return p.removed.indexOf(m)<0;});
  return '<div class="pc"><textarea class="body"'+da+' data-f="text" spellcheck="false" placeholder="'+(i===0?'Type or paste the workout.&#10;First line is its name.&#10;An empty line starts the next part.':'Part name&#10;The workout')+'">'+esc(p.text)+'</textarea>'+
@@ -393,6 +474,7 @@ $('editcol').addEventListener('input',function(e){var t=e.target,day=DAYS[open];
 $('editcol').addEventListener('change',function(e){var t=e.target;if(t.dataset.f!=='log')return;var p=W(+t.dataset.w).parts[+t.dataset.i];p.log=t.value;p.target='';renderEditor();changed();});
 
 /* the buttons */
+$('editcol').addEventListener('mousedown',function(e){if(e.target.closest('[data-a=pick]'))e.preventDefault();});
 $('editcol').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var day=DAYS[open];
  if(b.id==='back'){if(cameIn)history.back();else go('week/'+iso(weekStart),true);return;}
  if(b.id==='dprev'){go('day/'+iso(addD(fromIso(open),-1)),true);return;}
@@ -400,15 +482,19 @@ $('editcol').addEventListener('click',function(e){var b=e.target.closest('button
  if(b.id==='ready'){if(!used(day)){toast('Write at least one part first.');return;}day.ready=!day.ready;save();renderEditor();renderList();if(day.ready)toast(day.rest?'Ready. Members see the rest day.':'Ready. Members see it the day before at 6:00 pm.');return;}
  if(b.id==='pv'){preview();return;}
  var a=b.dataset.a;if(!a)return;var wi=+b.dataset.w,it=isNaN(wi)?null:day.items[wi],i=+b.dataset.i,p=it&&it.parts&&!isNaN(i)?it.parts[i]:null;
- if(a==='addw'){day.items.push(wo());renderEditor();changed();var ns=$('editcol').querySelectorAll('.wname');ns[ns.length-1].focus();return;}
- if(a==='addl'){day.items.push(lk());renderEditor();changed();refocus('#lt'+(day.items.length-1));return;}
- if(a==='rest'){if(wouts(day).some(wUsed)&&!confirmInline(b))return;day.rest=true;day.keep=day.items;day.items=[];renderEditor();changed();return;}
+ if(a==='addw'){day.addOpen=false;day.items.push(wo());renderEditor();changed();var ns=$('editcol').querySelectorAll('.wname');ns[ns.length-1].focus();return;}
+ if(a==='addl'){day.addOpen=false;day.items.push(lk());renderEditor();changed();refocus('#lt'+(day.items.length-1));return;}
+ if(a==='rest'){if(wouts(day).some(wUsed)&&!confirmInline(b))return;day.addOpen=false;day.rest=true;day.keep=day.items;day.items=[];renderEditor();changed();return;}
  if(a==='unrest'){day.rest=false;day.items=day.keep&&day.keep.length?day.keep:[wo()];day.keep=null;renderEditor();changed();return;}
  if(a==='rmitem'){day.items.splice(wi,1);if(!wouts(day).length&&!day.items.length)day.items.push(wo());renderEditor();changed();return;}
+ if(a==='see'){SEE=b.dataset.s==='1';renderEditor();return;}
+ if(a==='wopt'){it.optOpen=!it.optOpen;renderEditor();return;}
+ if(a==='addmenu'){day.addOpen=!day.addOpen;renderEditor();return;}
+ if(a==='popen'||a==='pdone'){var op=a==='popen';day.items.forEach(function(x){(x.parts||[]).forEach(function(q){q.open=false;});});if(op)it.parts[i].open=true;renderEditor();return;}
  if(a==='pick'){var k=b.dataset.k;it.name=it.name.trim()===k?'':k;renderEditor();changed();return;}
  if(a==='up'||a==='down'){var j=a==='up'?wi-1:wi+1;if(j<0||j>=day.items.length)return;var x=day.items[wi];day.items[wi]=day.items[j];day.items[j]=x;renderEditor();changed();var bb=$('editcol').querySelector('[data-a="'+a+'"][data-w="'+j+'"]');if(bb&&!bb.disabled)bb.focus();return;}
  if(a==='tier'){var t=b.dataset.t,k=it.tiers.indexOf(t);if(k>=0)it.tiers.splice(k,1);else it.tiers=TIERS.filter(function(x){return x===t||it.tiers.indexOf(x)>=0;});renderEditor();changed();return;}
- if(a==='add'){it.parts.push(blankPart());renderEditor();changed();var all=$('editcol').querySelectorAll('textarea[data-w="'+wi+'"]');all[all.length-1].focus();return;}
+ if(a==='add'){day.addOpen=false;it.parts.push(blankPart());renderEditor();changed();var all=$('editcol').querySelectorAll('textarea[data-w="'+wi+'"]');all[all.length-1].focus();return;}
  if(a==='note'){it.noteOpen=true;renderEditor();refocus('#note'+wi);return;}
  if(a==='video'){it.videoOpen=true;renderEditor();refocus('#video'+wi);return;}
  if(!p)return;var id=wi+'-'+i;
@@ -446,8 +532,7 @@ $('editcol').addEventListener('paste',function(e){var t=e.target;if(t.dataset.f!
  var nb=blocksOf(p.text).length;p.offer=nb>1?nb:0;var pos=a+c.text.length;renderEditor();changed();refocus('textarea[data-w="'+wi+'"][data-i="'+i+'"]',pos);});
 
 /* ---------- what members see ---------- */
-function preview(){var day=DAYS[open],d=fromIso(open),ws=wouts(day).filter(wUsed),links=day.items.filter(function(x){return x.kind==='link'&&x.url.trim();});
- var h='<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div class="cap">What members see</div><h2>'+WD[d.getDay()]+', '+MO[d.getMonth()]+' '+d.getDate()+'</h2></div><button class="icon" id="pvx" aria-label="Close">×</button></div>';
+function previewInner(day){var ws=wouts(day).filter(wUsed),links=day.items.filter(function(x){return x.kind==='link'&&x.url.trim();}),h='';if(day.rest)return '<div class="restcard"><b>Rest day</b>'+(day.restNote?'<p>'+esc(day.restNote)+'</p>':'')+'</div>';if(!ws.length&&!links.length)return '<p class="hint">Nothing for members yet.</p>';
  ws.forEach(function(w){var ps=w.parts.filter(function(p){return p.text.trim();});
   h+='<section class="pvw"><div class="pvh"><b>'+esc(wTitle(w))+'</b>'+(w.tiers.length?'<span class="meta">Log as '+w.tiers.join(' · ')+'</span>':'')+'</div>'+
   ps.map(function(p,i){var ls=p.text.split('\n'),lg=L(shown(p)),u=lg[2],pl=p.links||[];
@@ -457,6 +542,8 @@ function preview(){var day=DAYS[open],d=fromIso(open),ws=wouts(day).filter(wUsed
    (lg[0]!=='not_scored'?'<div class="mf"><span>You log <b>'+lg[1]+'</b></span>'+(p.target&&u?'<span>◎ '+(u[0]==='cap'?'Cap ':'Target ')+'<b>'+esc((u[1]?u[1]+' ':'')+p.target+(u[3]?' '+u[3]:''))+'</b></span>':'')+(p.repeat?'<span>Last time: <b>7:42</b></span>':'')+'</div>':'')+'</article>';}).join('')+
   (w.video?'<p class="vids" style="margin:10px 2px 0"><a href="'+esc(w.video)+'" target="_blank" rel="noopener">▶ Video</a></p>':'')+'</section>';});
  if(links.length)h+='<section class="pvw"><div class="pvh"><b>Also today</b></div>'+links.map(function(k){return '<a class="mc pvlink" href="'+esc(k.url)+'" target="_blank" rel="noopener">↗ '+esc(k.title||k.url)+'</a>';}).join('')+'</section>';
+ return h;}
+function preview(){var day=DAYS[open],d=fromIso(open);var h='<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div class="cap">What members see</div><h2>'+WD[d.getDay()]+', '+MO[d.getMonth()]+' '+d.getDate()+'</h2></div><button class="icon" id="pvx" aria-label="Close">×</button></div>'+previewInner(day);
  $('sheet').innerHTML=h;$('scrim').hidden=false;$('sheet').hidden=false;$('pvx').onclick=closePv;}
 function closePv(){$('scrim').hidden=true;$('sheet').hidden=true;}
 $('scrim').addEventListener('click',closePv);
@@ -473,6 +560,7 @@ var listY=0;
 $('reset').addEventListener('click',function(e){e.preventDefault();localStorage.removeItem(KEY);DAYS=JSON.parse(JSON.stringify(SEED));go('week/'+iso(monday(TODAY)));route();});
 var wasWide=wide();addEventListener('resize',function(){if(wide()!==wasWide){wasWide=wide();renderEditor();}});
 document.body.classList.toggle('gridview',VIEW==='grid');[].forEach.call(document.querySelectorAll('.views button'),function(x){x.setAttribute('aria-pressed',x.dataset.v===VIEW);});
+syncEd();
 route();
 })();
 </script>
