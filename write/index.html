@@ -378,8 +378,11 @@ function cleanPaste(raw){var links=[],n={links:0,marks:0,spaces:0,bullets:0},t=S
  t=t.replace(/(\*\*|__)(.+?)\1/g,function(m,a,b){n.marks++;return b;}).replace(/`([^`]+)`/g,function(m,b){n.marks++;return b;});
  t=t.split('\n').map(function(l){var o=l;l=l.replace(/^\s*#{1,6}\s+/,'');var b=l.match(/^\s*([*•·–—-]|●|▪)\s+/);if(b){l='- '+l.slice(b[0].length);if(b[1]!=='-')n.bullets++;}
   var c=l.replace(/[ \t]{2,}/g,' ').replace(/\s+$/,'').replace(/\s+([,.;:)\]])/g,'$1');if(c!==l&&l.trim())n.spaces++;if(o!==c&&o.replace(/^\s*#{1,6}\s+/,'')!==o)n.marks++;return c;}).join('\n');
- var before=t;t=t.replace(/\n{3,}/g,'\n\n').replace(/^\s+|\s+$/g,'');if(t!==before)n.spaces++;
- var said=[];if(n.links)said.push(n.links+T(' link',' enlace')+(n.links>1?'s':'')+T(' kept as demo videos',' guardados como videos'));if(n.marks)said.push(T('formatting marks','marcas de formato'));if(n.bullets)said.push(T('bullets matched','viñetas igualadas'));if(n.spaces)said.push(T('extra spaces','espacios de más'));
+ t=t.split('\n').map(function(l){var c=l.replace(/^[ \t]+/,'');if(c!==l)n.spaces++;return c;}).join('\n');
+ var before=t;t=t.replace(/\n[ \t]*\n([ \t]*\n)+/g,'\n\n').replace(/^\s+|\s+$/g,'');if(t!==before)n.spaces++;
+ /* double-spaced text (an empty line after nearly every line, as many sites copy) closes up to single lines */
+ var bl=t.split(/\n\n/);if(bl.length>=3&&bl.filter(function(x){return x.indexOf('\n')<0;}).length/bl.length>=0.6){t=bl.join('\n');n.gaps=true;}
+ var said=[];if(n.links)said.push(n.links+T(' link',' enlace')+(n.links>1?'s':'')+T(' kept as demo videos',' guardados como videos'));if(n.marks)said.push(T('formatting marks','marcas de formato'));if(n.bullets)said.push(T('bullets matched','viñetas igualadas'));if(n.spaces)said.push(T('extra spaces','espacios de más'));if(n.gaps)said.push(T('empty lines between lines','líneas vacías entre líneas'));
  return {text:t,links:links,said:said.join(' · ')};}
 $('ed').addEventListener('paste',function(e){if(M!=='combo')return;var t=e.target;if(t.dataset.f!=='text')return;var i=+t.dataset.i,p=P[i];if(!p)return;
  var raw=(e.clipboardData||window.clipboardData).getData('text');if(!raw)return;e.preventDefault();
