@@ -54,6 +54,27 @@ input,select,textarea{font:inherit;color:inherit}
 .pill.draft{background:var(--fill);color:var(--text2)}
 .pill.write{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:0}
 .release{font-size:13px;color:var(--text3);margin:10px 4px 0}
+.progsw{margin:12px 0 0}
+.lband{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin:0 0 12px}
+.lrow{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--rowline)}
+.lrow:first-child{border-top:0}
+.lrow .lt{flex:1;min-width:0}
+.lrow .lt b{font-size:15px}
+.lrow .lt .rg{font-size:13px;color:var(--text3);margin-left:6px}
+.lrow .lt p{margin:2px 0 0;font-size:13px;color:var(--text2);line-height:1.4}
+.lrow.wk .lt b{font-weight:600}
+.lrow.none .lt{color:var(--text3);font-size:14px}
+.lfoot{padding:6px 0 8px}
+.lform{padding:10px 0 12px;display:grid;gap:10px}
+.lform label{font-size:13px;color:var(--text3);display:block;margin:0 0 4px}
+.lform input,.lform select,.lform textarea{width:100%;font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.lform textarea{min-height:64px;resize:vertical}
+.lform .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lform .kinds{display:flex;gap:6px;flex-wrap:wrap}
+.lform .acts{display:flex;gap:10px;align-items:center}
+.lform .acts .sp{flex:1}
+.lform .hint{font-size:12px;color:var(--text3);margin:0}
+
 
 /* ---------- the editor ---------- */
 .ehead{display:flex;align-items:center;gap:8px;margin:0 0 12px}
@@ -311,17 +332,19 @@ body.gridview .split:not(.editing) .editcol{display:none}
 </nav>
 <header class="ph"><div class="tile">BF</div><b>Barrio Fitness</b></header>
 <div class="page"><div class="wrap">
-  <div class="phd"><div class="t"><div class="cap">Training · Programs</div><h1>CrossFit</h1>
-    <div class="meta"><span>Group program</span><span>In the CrossFit track</span><span>Day 1 was Mon, Nov 23</span></div></div></div>
+  <div class="phd"><div class="t"><div class="cap">Training · Programs</div><h1 id="pname">CrossFit</h1>
+    <div class="meta" id="pmeta"></div>
+    <div class="views progsw" role="group" aria-label="Compare programs" id="progsw"><span class="vl">Program</span><button data-p="cf">CrossFit · Group</button><button data-p="st">Strength · Individual</button></div></div></div>
   <div class="split" id="split">
     <section class="listcol" id="listcol_click" aria-label="Days">
       <div class="views" role="group" aria-label="Compare views"><span class="vl">Compare</span><button data-v="rows">Rows</button><button data-v="rich">Detailed rows</button><button data-v="grid">Week grid</button></div>
       <div class="views" role="group" aria-label="Compare editors" id="edsw"><span class="vl">Editor</span><button data-e="simple">Simple</button><button data-e="fable">Docked</button><button data-e="full">Full</button></div>
       <div class="colhead"><div class="weeknav" style="flex:1"><button class="icon" id="wprev" aria-label="Week before">‹</button><span class="wk" id="wk"></span><button class="icon" id="wnext" aria-label="Week after">›</button></div></div>
+      <div class="lband" id="lband"></div>
       <div class="wsum" id="wsum" hidden></div>
       <div class="days" id="days"></div>
       <div class="pickday" id="pickday" hidden></div>
-      <p class="release">Each day shows to members the day before at 6:00 pm, once it’s Ready.</p>
+      <p class="release" id="release"></p>
     </section>
     <section class="editcol" id="editcol" aria-label="The day’s workout"></section>
   </div>
@@ -379,7 +402,36 @@ SEED[iso(addD(DAY1,8))]={ready:true,items:[wo('Engine day',[pt('AMRAP 16\n15 wal
 SEED[iso(addD(DAY1,9))]={ready:false,items:[wo('',[pt('Strict press\n5x5 @ 70%','load'),pt('EMOM 12\n10 kettlebell swings\n8 burpees')])]};
 SEED[iso(addD(DAY1,10))]={ready:false,items:[wo('',[pt('Back squat\n3x8 @ 65%','load','65%'),pt('Row\n2,000 m for time','time','8:00')])]};
 SEED[iso(addD(DAY1,13))]={ready:true,rest:true,restNote:'',items:[]};
-var KEY='labs:workout-days:v4';var DAYS;try{DAYS=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}if(!DAYS)DAYS=JSON.parse(JSON.stringify(SEED));
+var SEED2={};
+SEED2[iso(addD(DAY1,0))]={ready:true,items:[wo('',[pt('Back squat\n5x5 @ 70%','load'),pt('Bench press\n5x5 @ 70%','load'),pt('Accessories\n3 rounds: 12 DB rows, 15 back extensions','done')])]};
+SEED2[iso(addD(DAY1,1))]={ready:true,rest:true,restNote:'Walk 30 minutes.',items:[]};
+SEED2[iso(addD(DAY1,2))]={ready:true,items:[wo('',[pt('Deadlift\n3x5 @ 75%','load'),pt('Strict press\n5x5 @ 65%','load')])]};
+SEED2[iso(addD(DAY1,3))]={ready:true,rest:true,restNote:'',items:[]};
+SEED2[iso(addD(DAY1,4))]={ready:true,items:[wo('',[pt('Back squat\n5x5 @ 72.5%','load'),pt('Pull-ups\n5 sets, as many as you can','total_reps')])]};
+SEED2[iso(addD(DAY1,7))]={ready:true,items:[wo('',[pt('Back squat\n5x5 @ 75%','load'),pt('Bench press\n5x5 @ 72.5%','load')])]};
+SEED2[iso(addD(DAY1,8))]={ready:true,rest:true,restNote:'Walk 30 minutes.',items:[]};
+SEED2[iso(addD(DAY1,9))]={ready:false,items:[wo('',[pt('Deadlift\n3x5 @ 80%','load'),pt('Strict press\n5x5 @ 67.5%','load')])]};
+var LSEED={cf:[{kind:'phase',from:1,to:4,name:'Volume',intent:'More rounds at moderate loads. Move well before moving fast.'},{kind:'phase',from:5,to:5,name:'Deload',intent:'Same movements, half the volume.'},{kind:'week',from:2,to:2,name:'Benchmark week',intent:'Fran on Monday. Log it, we retest in week 8.'}],
+ st:[{kind:'phase',from:1,to:3,name:'Build',intent:'Add 2.5 kg a week if every rep moved well.'},{kind:'phase',from:4,to:4,name:'Deload',intent:'Drop to 60%. Bar speed, not weight.'}]};
+var PROGS={cf:{name:'CrossFit',kind:'group',key:'labs:workout-days:v4',seed:SEED},st:{name:'Strength, 12 weeks',kind:'ind',key:'labs:workout-days:ind:v1',seed:SEED2}};
+var PROG=(function(){var q=new URLSearchParams(location.search).get('prog');if(q==='cf'||q==='st')return q;try{var v=localStorage.getItem('labs:wd:prog');return v==='st'?'st':'cf';}catch(e){return 'cf';}})();
+var KEY,DAYS,LABELS;
+function loadProg(){KEY=PROGS[PROG].key;DAYS=null;try{DAYS=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}if(!DAYS)DAYS=JSON.parse(JSON.stringify(PROGS[PROG].seed));
+ LABELS=null;try{LABELS=JSON.parse(localStorage.getItem('labs:wd:labels:'+PROG)||'null');}catch(e){}if(!LABELS)LABELS=JSON.parse(JSON.stringify(LSEED[PROG]));}
+loadProg();
+function saveLabels(){try{localStorage.setItem('labs:wd:labels:'+PROG,JSON.stringify(LABELS));}catch(e){}}
+function IND(){return PROGS[PROG].kind==='ind';}
+function TK(){return IND()?'':iso(TODAY);}
+function dayNo(d){return Math.round((d-DAY1)/864e5)+1;}
+function weekNo(d){return Math.floor((dayNo(d)-1)/7)+1;}
+function ddHtml(d){return IND()?'<span class="dd"><b>Day</b><span>'+dayNo(d)+'</span></span>':'<span class="dd"><b>'+WD[d.getDay()]+'</b><span>'+d.getDate()+'</'+'span></span>';}
+function longName(d){return IND()?'Day '+dayNo(d):WD[d.getDay()]+', '+MO[d.getMonth()]+' '+d.getDate();}
+function shortName(d){return IND()?'Day '+dayNo(d):WD[d.getDay()];}
+function wkRange(a,b){return a===b?'Week '+a:'Weeks '+a+'–'+b;}
+function labelsOn(w){return LABELS.filter(function(l){return w>=l.from&&w<=l.to;}).sort(function(a,b){return a.kind===b.kind?0:a.kind==='phase'?-1:1;});}
+function phaseOf(d){var p=labelsOn(weekNo(d)).filter(function(l){return l.kind==='phase';})[0];return p?p.name:'';}
+function capFor(d){var ph=phaseOf(d);if(IND())return PROGS[PROG].name.split(',')[0]+' · Week '+weekNo(d)+(ph?' · '+ph:'');return 'CrossFit · '+(ph?ph+' · ':'')+(iso(d)===TK()?'Today · ':'')+'Day '+dayNo(d);}
+function readyLine(d){return IND()?'Ready · on each client’s Day '+dayNo(d):'Ready · clients see it '+WD[addD(d,-1).getDay()]+' at 6:00 pm';}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DAYS));}catch(e){}}
 function dayOf(s){return DAYS[s]||null;}
 function wouts(d){return d?d.items.filter(function(x){return x.kind==='workout';}):[];}
@@ -406,11 +458,11 @@ addEventListener('hashchange',route);
 
 /* ---------- the list ---------- */
 var VIEW=(function(){var q=new URLSearchParams(location.search).get('view');if(/^(rows|rich|grid)$/.test(q||''))return q;try{return localStorage.getItem('labs:wd:view')||'rows';}catch(e){return 'rows';}})();
-function setView(v){VIEW=v;try{localStorage.setItem('labs:wd:view',v);}catch(e){}document.body.classList.toggle('gridview',v==='grid');[].forEach.call(document.querySelectorAll('.views button'),function(x){x.setAttribute('aria-pressed',x.dataset.v===v);});render();}
+function setView(v){VIEW=v;try{localStorage.setItem('labs:wd:view',v);}catch(e){}document.body.classList.toggle('gridview',v==='grid');[].forEach.call(document.querySelectorAll('[aria-label="Compare views"] button'),function(x){x.setAttribute('aria-pressed',x.dataset.v===v);});render();}
 var EDMODE=(function(){var q=new URLSearchParams(location.search).get('editor');if(q==='docked')return 'fable';if(/^(simple|full|fable)$/.test(q||''))return q;try{return localStorage.getItem('labs:wd:editor')||'simple';}catch(e){return 'simple';}})(),SEE=false;
 function syncEd(){[].forEach.call(document.querySelectorAll('#edsw button'),function(x){x.setAttribute('aria-pressed',x.dataset.e===EDMODE);});}
 $('edsw').addEventListener('click',function(e){var b=e.target.closest('[data-e]');if(!b)return;EDMODE=b.dataset.e;SEE=false;try{localStorage.setItem('labs:wd:editor',EDMODE);}catch(x){}syncEd();renderEditor();});
-document.querySelector('.views').addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(b)setView(b.dataset.v);});
+document.querySelector('[aria-label="Compare views"]').addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(b)setView(b.dataset.v);});
 /* the week's facts: counts, and movements written on two or more days */
 function weekFacts(s){var n={written:0,rest:0,empty:0,ready:0},seen={};
  for(var i=0;i<7;i++){var d=addD(s,i),w=dayOf(iso(d));if(!used(w)){n.empty++;continue;}if(w.rest)n.rest++;else n.written++;if(w.ready)n.ready++;
@@ -423,29 +475,64 @@ function partLines(w,rep,max){var out=[];wouts(w).filter(wUsed).forEach(function
 function linesHtml(ls){return ls.map(function(o){if(o.div)return '<i class="ldiv"></i>';if(o.head)return '<span class="lhead">'+esc(o.head)+'</span>';if(o.link)return '<span class="lline lk">↗ '+esc(o.link)+'</span>';if(o.more)return '<span class="lmore">+'+o.more+' more</span>';
  return '<span class="lline">'+esc(o.line)+(o.rep.length?' <span class="rp" title="Also on other days this week: '+esc(o.rep.join(', '))+'">↻</span>':'')+'</span>';}).join('');}
 function renderList(){var s=weekStart,e=addD(s,6),F=weekFacts(s);if(open)gridSel=open;if(fromIso(gridSel)<s||fromIso(gridSel)>e)gridSel=iso(s>monday(TODAY)||e<TODAY?s:TODAY);
- $('wk').textContent=(iso(s)===iso(monday(TODAY))?'This week · ':'')+MO[s.getMonth()]+' '+s.getDate()+' – '+(e.getMonth()!==s.getMonth()?MO[e.getMonth()]+' ':'')+e.getDate();
+ $('wk').textContent=IND()?'Week '+weekNo(s)+' · Days '+dayNo(s)+'–'+dayNo(e):(iso(s)===iso(monday(TODAY))?'This week · ':'')+'Week '+weekNo(s)+' · '+MO[s.getMonth()]+' '+s.getDate()+' – '+(e.getMonth()!==s.getMonth()?MO[e.getMonth()]+' ':'')+e.getDate();
+ drawBand();
  $('wprev').disabled=s<=DAY1;
  var ws=$('wsum');if(VIEW==='rows'){ws.hidden=true;}else{ws.hidden=false;var rk=Object.keys(F.rep);
   ws.innerHTML='<div class="wcount">'+F.n.written+' written · '+F.n.rest+' rest · '+F.n.empty+' empty · <b>'+F.n.ready+' Ready</b></div>'+(rk.length?'<div class="wrep"><span>↻ Twice or more this week:</span> '+rk.map(function(m){return '<b>'+esc(m)+'</b> '+F.rep[m].join(', ');}).join(' · ')+'</div>':'<div class="wrep"><span>No movement repeats this week.</span></div>');}
  var h='';for(var i=0;i<7;i++){var d=addD(s,i),k=iso(d),w=dayOf(k),t=dayTitle(w),sub=daySub(w),pill=used(w)?'<span class="pill '+(w.ready?'ready">Ready':'draft">Draft')+'</span>':'<span class="pill write">Write</span>';
-  var cls='day'+(k===open?' on':'')+(k===iso(TODAY)?' today':'');
-  if(VIEW==='rows'){h+='<button class="'+cls+'" data-day="'+k+'"><span class="dd"><b>'+WD[d.getDay()]+'</b><span>'+d.getDate()+'</span></span>'+
+  var cls='day'+(k===open?' on':'')+(k===TK()?' today':'');
+  if(VIEW==='rows'){h+='<button class="'+cls+'" data-day="'+k+'">'+ddHtml(d)+''+
    '<span class="dw'+(used(w)?'':' none')+(w&&w.rest?' rest':'')+'"><b>'+(used(w)?esc(t):'Nothing written')+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+pill+'</button>';continue;}
   var body=!used(w)?'<span class="lnone">Nothing written</span>':w.rest?'<span class="lrest">Rest</span>'+(w.restNote?'<span class="lline">'+esc(w.restNote)+'</span>':''):linesHtml(partLines(w,F.rep,4));
-  if(VIEW==='rich'){h+='<button class="'+cls+' rich" data-day="'+k+'"><span class="dd"><b>'+WD[d.getDay()]+'</b><span>'+d.getDate()+'</span></span><span class="dl">'+body+'</span>'+pill+'</button>';continue;}
-  if(!wide()){var sel=k===gridSel;h+='<button class="chipday'+(sel?' sel':'')+(k===iso(TODAY)?' today':'')+'" data-pick="'+k+'" aria-pressed="'+sel+'"><b>'+WD[d.getDay()].charAt(0)+'</b><span>'+d.getDate()+'</span><i class="dot '+(!used(w)?'e':w.ready?'r':'d')+'"></i></button>';continue;}
-  h+='<button class="'+cls+' cell" data-day="'+k+'"><span class="ch"><span class="dd"><b>'+WD[d.getDay()]+'</b><span>'+d.getDate()+'</span></span>'+pill+'</span><span class="dl">'+(open?'<span class="lline">'+(used(w)?esc(t):'—')+'</span>':body)+'</span></button>';}
+  if(VIEW==='rich'){h+='<button class="'+cls+' rich" data-day="'+k+'">'+ddHtml(d)+'<span class="dl">'+body+'</span>'+pill+'</button>';continue;}
+  if(!wide()){var sel=k===gridSel;h+='<button class="chipday'+(sel?' sel':'')+(k===TK()?' today':'')+'" data-pick="'+k+'" aria-pressed="'+sel+'"><b>'+(IND()?'Day':WD[d.getDay()].charAt(0))+'</b><span>'+(IND()?dayNo(d):d.getDate())+'</span><i class="dot '+(!used(w)?'e':w.ready?'r':'d')+'"></i></button>';continue;}
+  h+='<button class="'+cls+' cell" data-day="'+k+'"><span class="ch">'+ddHtml(d)+''+pill+'</span><span class="dl">'+(open?'<span class="lline">'+(used(w)?esc(t):'—')+'</span>':body)+'</span></button>';}
  var D=$('days');D.className='days'+(VIEW==='grid'?(wide()?' grid'+(open?' compact':''):' strip'):'');D.innerHTML=h;
  var pv=$('pickday');if(VIEW==='grid'&&!wide()){var sd=fromIso(gridSel),sw=dayOf(gridSel);pv.hidden=false;
-  pv.innerHTML='<div class="pdh"><div><span class="cap">'+(gridSel===iso(TODAY)?'Today · ':'')+WD[sd.getDay()]+'</span><b>'+MO[sd.getMonth()]+' '+sd.getDate()+'</b></div>'+(used(sw)?'<span class="pill '+(sw.ready?'ready">Ready':'draft">Draft')+'</span>':'')+'</div>'+
+  pv.innerHTML='<div class="pdh"><div><span class="cap">'+(gridSel===TK()?'Today · ':'')+(IND()?'Week '+weekNo(sd):WD[sd.getDay()])+'</span><b>'+(IND()?'Day '+dayNo(sd):MO[sd.getMonth()]+' '+sd.getDate())+'</b></div>'+(used(sw)?'<span class="pill '+(sw.ready?'ready">Ready':'draft">Draft')+'</span>':'')+'</div>'+
   '<div class="dl">'+(!used(sw)?'<span class="lnone">Nothing written</span>':sw.rest?'<span class="lrest">Rest</span>'+(sw.restNote?'<span class="lline">'+esc(sw.restNote)+'</span>':''):linesHtml(partLines(sw,F.rep,8)))+'</div>'+
-  '<button class="btn lg pri" data-day="'+gridSel+'">'+(used(sw)?'Edit '+WD[sd.getDay()]:'Write '+WD[sd.getDay()])+'</button>';}else pv.hidden=true;}
+  '<button class="btn lg pri" data-day="'+gridSel+'">'+(used(sw)?'Edit ':'Write ')+shortName(sd)+'</button>';}else pv.hidden=true;}
 var gridSel=iso(TODAY);
 document.addEventListener('click',function(e){var b=e.target.closest('[data-pick]');if(!b)return;gridSel=b.dataset.pick;renderList();});
 var cameIn=false;
 $('listcol_click').addEventListener('click',function(e){var b=e.target.closest('[data-day]');if(!b)return;if(open){go('day/'+b.dataset.day,true);return;}cameIn=true;listY=window.scrollY;go('day/'+b.dataset.day);});
 $('wprev').addEventListener('click',function(){go('week/'+iso(addD(weekStart,-7)),true);});
 $('wnext').addEventListener('click',function(){go('week/'+iso(addD(weekStart,7)),true);});
+/* ---------- periodization: Phase and Week labels on a range of weeks (prod: any range of Days) ---------- */
+var LED=null;
+function weeksOpts(sel){var h='';for(var i=1;i<=12;i++)h+='<option value="'+i+'"'+(i===sel?' selected':'')+'>Week '+i+'</option>';return h;}
+function drawBand(){var b=$('lband'),w=weekNo(weekStart),ls=labelsOn(w),h='';
+ if(LED){var l=LED.ix>=0?LABELS[LED.ix]:LED.draft;
+  h='<div class="lform"><div><label>Kind</label><div class="views kinds" role="group" aria-label="Kind"><button data-l="kind" data-k="phase" aria-pressed="'+(l.kind==='phase')+'">Phase</button><button data-l="kind" data-k="week" aria-pressed="'+(l.kind==='week')+'">Week</button></div></div>'+
+   '<div><label for="lname">Name</label><input id="lname" value="'+esc(l.name)+'" placeholder="'+(l.kind==='phase'?'Volume, Strength, Peak…':'Benchmark week, Test week…')+'"></div>'+
+   '<div class="two"><div><label for="lfrom">From</label><select id="lfrom">'+weeksOpts(l.from)+'</select></div><div><label for="lto">To</label><select id="lto">'+weeksOpts(l.to)+'</select></div></div>'+
+   '<div><label for="lintent">Intent · what this stretch is for</label><textarea id="lintent" placeholder="More rounds at moderate loads.">'+esc(l.intent)+'</textarea></div>'+
+   '<p class="hint">A label sits over the days. Stretch it to add a week; nothing inside the days changes.</p>'+
+   '<div class="acts"><button class="btn pri" data-l="save">Save</button><button class="link quiet" data-l="cancel">Cancel</button><span class="sp"></span>'+(LED.ix>=0?(LED.sure?'<button class="link" style="color:var(--red)" data-l="del">Tap again to remove</button>':'<button class="link quiet" data-l="del">Remove label</button>'):'')+'</div></div>';
+  b.innerHTML=h;return;}
+ ls.forEach(function(l){var ix=LABELS.indexOf(l);h+='<div class="lrow'+(l.kind==='week'?' wk':'')+'"><div class="lt"><b>'+(l.kind==='week'?'This week: ':'')+esc(l.name)+'</b><span class="rg">'+wkRange(l.from,l.to)+'</span>'+(l.intent?'<p>'+esc(l.intent)+'</p>':'')+'</div><button class="link quiet" data-l="edit" data-ix="'+ix+'">Edit</button></div>';});
+ if(!ls.length)h+='<div class="lrow none"><div class="lt">No phase on week '+w+'.</div></div>';
+ h+='<div class="lfoot"><button class="link" data-l="add">+ Label '+(ls.some(function(l){return l.kind==='phase';})?'this week':'weeks')+'</button></div>';b.innerHTML=h;}
+function readLED(){var l=LED.ix>=0?LABELS[LED.ix]:LED.draft,n=$('lname');if(!n)return l;l.name=n.value;l.intent=$('lintent').value;l.from=+$('lfrom').value;l.to=+$('lto').value;return l;}
+$('lband').addEventListener('click',function(e){var t=e.target.closest('[data-l]');if(!t)return;e.stopPropagation();var a=t.dataset.l,w=weekNo(weekStart);
+ if(a==='edit'){LED={ix:+t.dataset.ix};drawBand();var n=$('lname');if(n)n.focus({preventScroll:true});return;}
+ if(a==='add'){var hasPh=labelsOn(w).some(function(l){return l.kind==='phase';});LED={ix:-1,draft:{kind:hasPh?'week':'phase',from:w,to:hasPh?w:w+3,name:'',intent:''}};drawBand();$('lname').focus({preventScroll:true});return;}
+ if(a==='kind'){var l=readLED();l.kind=t.dataset.k;if(l.kind==='week')l.to=l.from;drawBand();return;}
+ if(a==='cancel'){LED=null;drawBand();return;}
+ if(a==='del'){if(!LED.sure){LED.sure=1;readLED();drawBand();return;}var gone=LABELS.splice(LED.ix,1)[0];LED=null;saveLabels();drawBand();if(open)renderEditor();toast('Removed “'+esc(gone.name)+'”. <button class="link" id="undolab" style="color:inherit;text-decoration:underline">Undo</button>',true);lastLabel=gone;return;}
+ if(a==='save'){var l=readLED();l.name=l.name.trim();if(!l.name){toast('Give it a name first.');return;}if(l.to<l.from){var x=l.from;l.from=l.to;l.to=x;}if(l.kind==='week')l.to=l.from;if(LED.ix<0)LABELS.push(l);LED=null;saveLabels();drawBand();if(open)renderEditor();toast('Saved. '+wkRange(l.from,l.to)+' show “'+esc(l.name)+'”.',true);}});
+var lastLabel=null;
+$('toast').addEventListener('click',function(e){if(e.target.id!=='undolab'||!lastLabel)return;LABELS.push(lastLabel);lastLabel=null;saveLabels();drawBand();if(open)renderEditor();$('toast').hidden=true;});
+
+/* ---------- which program ---------- */
+function drawProgHead(){var g=!IND();$('pname').textContent=PROGS[PROG].name;
+ $('pmeta').innerHTML=g?'<span>Group program</span><span>In the CrossFit track</span><span>Day 1 was Mon, Nov 23</span>':'<span>Individual program</span><span>Each client starts on their own Day 1</span><span>Ana is on Day 10 · Luis on Day 3</span>';
+ $('release').textContent=g?'Each day shows to members the day before at 6:00 pm, once it’s Ready.':'Written as Day 1, Day 2…, never dates. Each client sees a day when they reach it, once it’s Ready.';
+ [].forEach.call(document.querySelectorAll('#progsw button'),function(x){x.setAttribute('aria-pressed',x.dataset.p===PROG);});}
+$('progsw').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b||b.dataset.p===PROG)return;PROG=b.dataset.p;try{localStorage.setItem('labs:wd:prog',PROG);}catch(x){}loadProg();LED=null;drawProgHead();weekStart=monday(IND()?DAY1:TODAY);gridSel=iso(weekStart);go('week/'+iso(weekStart));route();});
+drawProgHead();
+
 
 /* ---------- the editor ---------- */
 function blankPart(){return pt('',null);}
@@ -454,9 +541,9 @@ function shown(p){return p.log||guess(p);}
 function W(wi){return DAYS[open].items[wi];}
 function renderEditor(){var col=$('editcol');if(!open){col.innerHTML=wide()?'<div class="days" style="padding:40px 24px;text-align:center;color:var(--text3)">Pick a day to write its workout.</div>':'';return;}
  var d=fromIso(open),day=ensure(open),prev=addD(d,-1),next=addD(d,1),first=d<=DAY1,nW=wouts(day).length;
- var gridOpen=VIEW==='grid'&&wide();var h='<div class="ehead">'+(gridOpen?'':'<button class="btn backw" id="back">‹ Week</button>')+'<div class="etitle"><span class="cap">CrossFit · '+(iso(d)===iso(TODAY)?'Today · ':'')+'Day '+(Math.round((d-DAY1)/864e5)+1)+'</span><b>'+WD[d.getDay()]+', '+MO[d.getMonth()]+' '+d.getDate()+'</b></div>'+
-  (gridOpen?'<button class="btn" id="back">Close ×</button></div>':'<span class="dnav"><button class="btn sm" id="dprev"'+(first?' disabled':'')+'>‹ '+WD[prev.getDay()]+'</button><button class="btn sm" id="dnext">'+WD[next.getDay()]+' ›</button></span></div>');
- if(!wide()){var cap='CrossFit · '+(iso(d)===iso(TODAY)?'Today · ':'')+'Day '+(Math.round((d-DAY1)/864e5)+1);var ws=monday(d);h='<div class="phead"><button class="btn backl" id="back"><span aria-hidden="true">‹</span> Week of '+MO[ws.getMonth()]+' '+ws.getDate()+'</button><div class="dpager"><button class="icon" id="dprev" aria-label="'+WD[prev.getDay()]+', '+MO[prev.getMonth()]+' '+prev.getDate()+'"'+(first?' disabled':'')+'>‹</button><div class="etitle c"><span class="cap">'+cap+'</span><b>'+WD[d.getDay()]+', '+MO[d.getMonth()]+' '+d.getDate()+'</b></div><button class="icon" id="dnext" aria-label="'+WD[next.getDay()]+', '+MO[next.getMonth()]+' '+next.getDate()+'">›</button></div></div>';}
+ var gridOpen=VIEW==='grid'&&wide();var h='<div class="ehead">'+(gridOpen?'':'<button class="btn backw" id="back">‹ Week</button>')+'<div class="etitle"><span class="cap">'+esc(capFor(d))+'</span><b>'+longName(d)+'</b></div>'+
+  (gridOpen?'<button class="btn" id="back">Close ×</button></div>':'<span class="dnav"><button class="btn sm" id="dprev"'+(first?' disabled':'')+'>‹ '+(first&&IND()?'':shortName(prev))+'</button><button class="btn sm" id="dnext">'+shortName(next)+' ›</button></span></div>');
+ if(!wide()){var cap=capFor(d);var ws=monday(d);h='<div class="phead"><button class="btn backl" id="back"><span aria-hidden="true">‹</span> '+(IND()?'Week '+weekNo(d):'Week of '+MO[ws.getMonth()]+' '+ws.getDate())+'</button><div class="dpager"><button class="icon" id="dprev" aria-label="'+longName(prev)+'"'+(first?' disabled':'')+'>‹</button><div class="etitle c"><span class="cap">'+esc(cap)+'</span><b>'+longName(d)+'</b></div><button class="icon" id="dnext" aria-label="'+longName(next)+'">›</button></div></div>';}
  if(EDMODE==='simple'||EDMODE==='fable'){h+=simpleBody(day,d,prev);col.innerHTML=h;col.querySelectorAll('textarea.body').forEach(grow);return;}
  if(day.rest){h+='<div class="restcard"><b>Rest day</b><p>Members see a rest day, not an empty one.</p><label for="restnote">A line for members (optional)</label><input id="restnote" placeholder="Walk, stretch, sleep." value="'+esc(day.restNote||'')+'"><button class="link quiet" data-a="unrest">Not a rest day</button></div>';}
  else{
@@ -474,7 +561,7 @@ function renderEditor(){var col=$('editcol');if(!open){col.innerHTML=wide()?'<di
     (it.videoOpen||it.video?'<div class="note"><label for="video'+wi+'">Video · members see it on this workout</label><input id="video'+wi+'" data-w="'+wi+'" data-f="video" placeholder="https://" value="'+esc(it.video||'')+'"></div>':'')+'</div>';});
   h+='<div class="dayadds"><button class="btn" data-a="addw">+ Another workout</button><button class="btn" data-a="addl">+ Link</button><button class="btn" data-a="rest">Rest day</button></div>'+
    '<p class="hint">A <b>part</b> is a piece of the same session (warm-up, strength, metcon). <b>Another workout</b> is a separate session members log on its own, like a 6pm class or an optional finisher.</p>';}
- h+='<div class="ebar"><span class="st'+(day.ready?' ready':'')+'" id="st">'+(day.ready?'Ready · clients see it '+WD[prev.getDay()]+' at 6:00 pm':'Draft · saved')+'</span>'+(day.rest?'':'<button class="btn lg" id="pv">Preview</button>')+'<button class="btn lg pri" id="ready">'+(day.ready?'Ready ✓':'Mark ready')+'</button></div>';
+ h+='<div class="ebar"><span class="st'+(day.ready?' ready':'')+'" id="st">'+(day.ready?readyLine(addD(prev,1)):'Draft · saved')+'</span>'+(day.rest?'':'<button class="btn lg" id="pv">Preview</button>')+'<button class="btn lg pri" id="ready">'+(day.ready?'Ready ✓':'Mark ready')+'</button></div>';
  col.innerHTML=h;col.querySelectorAll('textarea.body').forEach(grow);}
 function moveBtns(wi,n){if(n<2)return '';return '<span class="moves"><button class="icon sm" data-a="up" data-w="'+wi+'" aria-label="Move up"'+(wi===0?' disabled':'')+'>↑</button><button class="icon sm" data-a="down" data-w="'+wi+'" aria-label="Move down"'+(wi===n-1?' disabled':'')+'>↓</button></span>';}
 /* ---------- the simple editor [2026-12-03]: the workout shows, the knobs wait until asked ---------- */
@@ -532,7 +619,7 @@ function simpleBody(day,d,prev){var h='',nW=wouts(day).length,N=day.items.length
   '<p class="hint">A part is a piece of this session. Another workout is a separate session members log on its own.</p>';
  return h+ebar(day,prev);}
 function seeSwitch(){return '<div class="views see" role="group" aria-label="Write or see"><button data-a="see" data-s="0" aria-pressed="'+!SEE+'">Write</button><button data-a="see" data-s="1" aria-pressed="'+SEE+'">Preview</button></div>';}
-function ebar(day,prev){return '<div class="ebar"><span class="st'+(day.ready?' ready':'')+'" id="st">'+(day.ready?'Ready · clients see it '+WD[prev.getDay()]+' at 6:00 pm':'Draft · saved')+'</span><button class="btn lg pri" id="ready">'+(day.ready?'Ready ✓':'Mark ready')+'</button></div>';}
+function ebar(day,prev){return '<div class="ebar"><span class="st'+(day.ready?' ready':'')+'" id="st">'+(day.ready?readyLine(addD(prev,1)):'Draft · saved')+'</span><button class="btn lg pri" id="ready">'+(day.ready?'Ready ✓':'Mark ready')+'</button></div>';}
 function partHtml(p,i,wi){var lk_=shown(p),g=!p.log,lg=L(lk_),u=lg[2],first=partName(p),past=PAST[plain(first)],id=wi+'-'+i,da=' data-w="'+wi+'" data-i="'+i+'"';
  var tags=movesIn(p.text).filter(function(m){return p.removed.indexOf(m)<0;});
  return '<div class="pc"><textarea class="body"'+da+' data-f="text" spellcheck="false" placeholder="'+(i===0?'Type or paste the workout.&#10;First line is its name.&#10;An empty line starts the next part.':'Part name&#10;The workout')+'">'+esc(p.text)+'</textarea>'+
@@ -575,7 +662,7 @@ $('editcol').addEventListener('click',function(e){var b=e.target.closest('button
  if(b.id==='back'){if(cameIn)history.back();else go('week/'+iso(weekStart),true);return;}
  if(b.id==='dprev'){go('day/'+iso(addD(fromIso(open),-1)),true);return;}
  if(b.id==='dnext'){go('day/'+iso(addD(fromIso(open),1)),true);return;}
- if(b.id==='ready'){if(!used(day)){toast('Write at least one part first.');return;}day.ready=!day.ready;save();renderEditor();renderList();if(day.ready)toast(day.rest?'Ready. Members see the rest day.':'Ready. Clients see it the day before at 6:00 pm.');return;}
+ if(b.id==='ready'){if(!used(day)){toast('Write at least one part first.');return;}day.ready=!day.ready;save();renderEditor();renderList();if(day.ready)toast(day.rest?'Ready. Members see the rest day.':(IND()?'Ready. Each client sees it on their own Day '+dayNo(fromIso(open))+'.':'Ready. Clients see it the day before at 6:00 pm.'));return;}
  if(b.id==='pv'){preview();return;}
  var a=b.dataset.a;if(!a)return;var wi=+b.dataset.w,it=isNaN(wi)?null:day.items[wi],i=+b.dataset.i,p=it&&it.parts&&!isNaN(i)?it.parts[i]:null;
  if(a==='addw'){day.addOpen=false;day.items.push(wo());renderEditor();changed();var ns=$('editcol').querySelectorAll('.wname');ns[ns.length-1].focus();return;}
@@ -727,7 +814,7 @@ function previewInner(day){var ws=wouts(day).filter(wUsed),links=day.items.filte
   (w.video?'<p class="vids" style="margin:10px 2px 0"><a href="'+esc(w.video)+'" target="_blank" rel="noopener">▶ Video</a></p>':'')+'</section>';});
  if(links.length)h+='<section class="pvw"><div class="pvh"><b>Also today</b></div>'+links.map(function(k){return '<a class="mc pvlink" href="'+esc(k.url)+'" target="_blank" rel="noopener">↗ '+esc(k.title||k.url)+'</a>';}).join('')+'</section>';
  return h;}
-function preview(){var day=DAYS[open],d=fromIso(open);var h='<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div class="cap">Preview · as clients see it</div><h2>'+WD[d.getDay()]+', '+MO[d.getMonth()]+' '+d.getDate()+'</h2></div><button class="icon" id="pvx" aria-label="Close">×</button></div>'+previewInner(day);
+function preview(){var day=DAYS[open],d=fromIso(open);var h='<div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div class="cap">Preview · as clients see it'+(phaseOf(d)?' · '+esc(phaseOf(d)):'')+'</div><h2>'+longName(d)+'</h2></div><button class="icon" id="pvx" aria-label="Close">×</button></div>'+previewInner(day);
  $('sheet').innerHTML=h;$('scrim').hidden=false;$('sheet').hidden=false;$('pvx').onclick=closePv;}
 function closePv(){$('scrim').hidden=true;$('sheet').hidden=true;}
 $('scrim').addEventListener('click',closePv);
@@ -743,9 +830,9 @@ function toast(m,html){var t=$('toast');if(html)t.innerHTML=m;else t.textContent
 function render(){if(DK)closeDock(true);$('split').classList.toggle('editing',!!open);document.body.classList.toggle('editing',!!open);renderList();renderEditor();if(!wide()){window.scrollTo(0,open?0:listY);}if(!open)cameIn=false;}
 var listY=0;
 $('toast').addEventListener('click',function(e){if(e.target.id!=='undorm'||!lastRemoved)return;var r=lastRemoved;lastRemoved=null;var day=DAYS[r.day];if(!day||!day.items[r.wi])return;var it=day.items[r.wi];if(it.parts.length===1&&!it.parts[0].text.trim())it.parts=[];it.parts.splice(r.i,0,r.part);save();if(open===r.day)renderEditor();renderList();$('toast').hidden=true;});
-$('reset').addEventListener('click',function(e){e.preventDefault();localStorage.removeItem(KEY);DAYS=JSON.parse(JSON.stringify(SEED));go('week/'+iso(monday(TODAY)));route();});
+$('reset').addEventListener('click',function(e){e.preventDefault();localStorage.removeItem(KEY);localStorage.removeItem('labs:wd:labels:'+PROG);loadProg();LED=null;go('week/'+iso(monday(TODAY)));route();});
 var wasWide=wide();addEventListener('resize',function(){if(wide()!==wasWide){wasWide=wide();renderEditor();}});
-document.body.classList.toggle('gridview',VIEW==='grid');[].forEach.call(document.querySelectorAll('.views button'),function(x){x.setAttribute('aria-pressed',x.dataset.v===VIEW);});
+document.body.classList.toggle('gridview',VIEW==='grid');[].forEach.call(document.querySelectorAll('[aria-label="Compare views"] button'),function(x){x.setAttribute('aria-pressed',x.dataset.v===VIEW);});
 syncEd();
 route();
 })();
