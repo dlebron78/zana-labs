@@ -99,6 +99,11 @@ body.src [data-src]{position:relative;outline:2px dashed var(--src);outline-offs
 body.src [data-src]::after{content:attr(data-src);position:absolute;top:-10px;right:6px;background:var(--src);color:#FFF;font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px;white-space:nowrap;z-index:2;max-width:90%;overflow:hidden;text-overflow:ellipsis}
 body.src [data-src^="Needs"]{outline-color:#C25E00}
 body.src [data-src^="Needs"]::after{background:#C25E00}
+.empty{border:1px dashed #CFCFCA;background:#FAFAF8}
+.empty .tx{color:var(--t2);font-size:15px;margin:0 0 12px}
+.slim{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.slim .tx{flex:1;min-width:220px;margin:0}
+.ghost{height:120px;border-radius:12px;background:repeating-linear-gradient(90deg,#F3F3F0 0 22px,#FAFAF8 22px 44px);display:grid;place-items:center;color:var(--t3);font-size:14px;text-align:center;padding:0 16px}
+.dim0 .n{color:#9A9A95}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#FFF;border-radius:12px;padding:14px 18px;font-weight:500;z-index:50;max-width:calc(100% - 32px)}
 </style>
 </head>
@@ -106,13 +111,14 @@ body.src [data-src^="Needs"]::after{background:#C25E00}
 <div class="proto"><b>V2</b><a href="v1/">see v1</a>
   <b>NAME</b><span class="seg" id="names"></span>
   <b>VIEW AS</b><span class="seg"><button data-view="owner" aria-pressed="true">Owner</button><button data-view="desk" aria-pressed="false">Front desk</button></span>
-  <b>DATA</b><span class="seg"><button data-srcm="0" aria-pressed="true">Hide</button><button data-srcm="1" aria-pressed="false">Show</button></span></div>
+  <b>HOW MUCH DATA</b><span class="seg"><button data-dstate="busy" aria-pressed="true">Busy</button><button data-dstate="little" aria-pressed="false">A little</button><button data-dstate="new" aria-pressed="false">Brand new</button></span>
+  <b>SOURCES</b><span class="seg"><button data-srcm="0" aria-pressed="true">Hide</button><button data-srcm="1" aria-pressed="false">Show</button></span></div>
 <div class="shell">
   <nav class="band"><div class="tile">BF</div><span>Today</span><span>Schedule</span><span>People</span><span class="on">Marketing</span><span>Money</span><span>Settings</span></nav>
   <main><div class="wrap">
     <div class="cap">Marketing</div><h1 id="title">Pipeline</h1>
     <div class="tabs"><span class="on" id="tab1">Pipeline</span><span>Business page</span></div>
-    <div class="stack">
+    <div class="stack" id="stack">
 
       <section class="card" data-src="Needs a week-by-week count · the totals exist today">
         <div class="q">a · At a glance · last 30 days</div>
@@ -196,6 +202,53 @@ body.src [data-src^="Needs"]::after{background:#C25E00}
   </div></main>
 </div>
 <script>
+const LITTLE=`
+      <section class="card">
+        <div class="q">a · At a glance · since you joined Zana, 3 weeks</div>
+        <p class="say"><b>4 leads</b> so far, and <b>1 new member</b>: Marta, from Instagram. <b>2 leads</b> haven’t heard from you yet.</p>
+        <div class="heads">
+          <div class="hn mem"><div class="l">New members</div><div class="n">1</div><div class="d" style="color:var(--t3)">First month: nothing to compare yet</div></div>
+          <div class="hn"><div class="l">New clients, all</div><div class="n">2</div><div class="d" style="color:var(--t3)">members included</div></div>
+          <div class="hn"><div class="l">Leads</div><div class="n">4</div><div class="d" style="color:var(--t3)">&nbsp;</div></div>
+        </div>
+        <div class="ghost">Your week-by-week trend shows up after 4 weeks. 1 to go.</div>
+      </section>
+      <div class="two">
+        <section class="card"><div class="q">b · Who joined</div><h2>New members</h2>
+          <ul class="ppl"><li><span class="av" style="background:#DCE6F0">MD</span><span class="w"><b>Marta Díaz<span class="tag">MEMBER</span></b><span>Unlimited · from Instagram · Nov 28</span></span></li></ul>
+          <div class="more">+ 1 new client on a drop-in</div></section>
+        <section class="card"><div class="q">c · What they signed up for</div><h2>First purchases</h2>
+          <div class="bars"><div class="bar"><span>Unlimited</span><span class="t m" style="width:50%"></span><span class="n">1</span></div><div class="bar"><span>Drop-in</span><span class="t" style="width:50%"></span><span class="n">1</span></div></div>
+          <div class="note">With 2 sales, it’s too early to call a pattern. This fills in as you sell.</div></section>
+      </div>
+      <section class="card"><div class="q">d · Where they come from</div><h2>Sources</h2>
+        <table><thead><tr><th>Source</th><th class="r">Leads</th><th class="r">Bought</th></tr></thead><tbody>
+          <tr><td>Instagram</td><td class="r">2</td><td class="r">1</td></tr><tr><td>Walk-in</td><td class="r">1</td><td class="r">1</td></tr><tr><td>Not asked</td><td class="r">1</td><td class="r">0</td></tr></tbody></table>
+        <div class="note">Rates show once a source has 5 leads. <b>1 lead has no source:</b> ask how she heard about you.</div></section>
+      <section class="card"><div class="q">e · The effort</div><h2>What the team did</h2>
+        <div class="fun"><div class="step"><div class="k">Leads</div><div class="n">4</div><div class="dr">&nbsp;</div></div><div class="step warn"><div class="k">Contacted</div><div class="n">2</div><div class="dr">2 never contacted</div></div><div class="step"><div class="k">Tried a class</div><div class="n">1</div><div class="dr">&nbsp;</div></div><div class="step"><div class="k">Bought</div><div class="n">2</div><div class="dr">1 bought without a trial</div></div></div></section>
+      <section class="card"><div class="q">f · Next step</div><h2>Reach today</h2>
+        <ul class="todo"><li><span class="av" style="background:#EDE4F2">VC</span><span class="w"><b>Valeria Cruz</b><span>Membership · Instagram · <span class="late">no reply in 4 days</span></span></span><button class="btn pri" data-toast="Opens a message to Valeria">Message</button></li>
+        <li><span class="av" style="background:#DCE6F0">JR</span><span class="w"><b>José Rivera</b><span>Membership · not asked · new yesterday</span></span><button class="btn pri" data-toast="Opens a message to José">Message</button></li></ul></section>`;
+const NEWG=`
+      <section class="card">
+        <div class="q">a · At a glance</div>
+        <p class="say">No leads yet. Your first ones come from people signing up on your page, or from someone you add at the desk.</p>
+        <div class="heads dim0">
+          <div class="hn"><div class="l">New members</div><div class="n">0</div></div>
+          <div class="hn"><div class="l">New clients, all</div><div class="n">0</div></div>
+          <div class="hn"><div class="l">Leads</div><div class="n">0</div></div>
+        </div>
+      </section>
+      <section class="card empty"><div class="q">Get your first leads</div>
+        <p class="tx">Three ways people start coming in. Each one feeds everything on this page: who joined, what they bought, where they came from.</p>
+        <ul class="todo">
+          <li><span class="w"><b>Share your page</b><span>Your link and QR code, for Instagram, WhatsApp and the front window</span></span><button class="btn pri" data-toast="Opens Business page: link and QR code">Share</button></li>
+          <li><span class="w"><b>Make a join link for a campaign</b><span>So you can tell an Instagram ad from a flyer later</span></span><button class="btn" data-toast="Opens Join links">Make a link</button></li>
+          <li><span class="w"><b>Add someone who asked at the desk</b><span>A walk-in who wants to try a class</span></span><button class="btn" data-toast="Opens Add lead">Add a lead</button></li>
+        </ul></section>
+      <section class="card empty slim"><p class="tx"><b>Who joined, what they bought, where from and the effort</b> show up here after your first sale.</p></section>`;
+let BUSY=null;
 const NAMES=['Pipeline','Leads','New members'];
 let name='Pipeline';
 const WK=[['Sep 15',3,1,0],['Sep 22',4,2,1],['Sep 29',3,1,0],['Oct 6',4,1,1],['Oct 13',4,2,1],['Oct 20',3,1,0],['Oct 27',4,1,1],['Nov 3',4,2,1],['Nov 10',5,1,0],['Nov 17',6,2,1],['Nov 24',6,1,1],['Dec 1',6,2,1]];
@@ -216,6 +269,7 @@ function names(){
 }
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 document.addEventListener('click',e=>{
+  const ds=e.target.closest('[data-dstate]'); if(ds){const st=$('#stack'); if(BUSY===null)BUSY=st.innerHTML; st.innerHTML=ds.dataset.dstate==='busy'?BUSY:ds.dataset.dstate==='little'?LITTLE:NEWG; if(ds.dataset.dstate==='busy')chart(); document.querySelectorAll('[data-dstate]').forEach(b=>b.setAttribute('aria-pressed',b===ds)); return}
   const nm=e.target.closest('[data-name]'); if(nm){name=nm.dataset.name;names();return}
   const v=e.target.closest('[data-view]'); if(v){document.body.classList.toggle('desk',v.dataset.view==='desk');document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b===v));return}
   const s=e.target.closest('[data-srcm]'); if(s){document.body.classList.toggle('src',s.dataset.srcm==='1');document.querySelectorAll('[data-srcm]').forEach(b=>b.setAttribute('aria-pressed',b===s));return}
