@@ -308,7 +308,7 @@ function tgtText(p){var k=p.log?L(p.log)[2]:null;if(!p.target||!k)return '';
 function renderCheck(){var m=P.reduce(function(a,p){return a+(parseInt(p.time,10)||0);},0);
  $('check').innerHTML='<div class="sum">'+P.length+T(' part',' parte')+(P.length===1?'':'s')+(m?' · '+m+' min':'')+'</div>'+P.map(function(p,i){var lg=p.log?L(p.log):null,t=tgtText(p);
   return '<article class="mc"><div class="mh"><span class="ix">'+String.fromCharCode(65+i)+'</span><b>'+esc(p.name||T('Untitled part','Parte sin nombre'))+'</b>'+(parseInt(p.time,10)?'<span class="mins">'+parseInt(p.time,10)+' min</span>':'')+'</div>'+
-  (p.body?'<p class="md">'+esc(p.body)+'</p>':'')+(function(){var mv=movesIn(p.name+'\n'+p.body);return mv.length?'<div class="mv"><span class="mvl">'+T('Movements','Movimientos')+'</span><span>'+mv.map(esc).join(' · ')+'</span></div>':'';})()+(p.scaled?'<div class="ms"><span>'+T('Scaled','Escalado')+'</span>'+esc(p.scaled)+'</div>':'')+
+  (p.body?'<p class="md">'+esc(p.body)+'</p>':'')+(function(){var mv=movesIn(p.name+'\n'+p.body);return mv.length?'<div class="mv"><span class="mvl">'+T('Movements','Movimientos')+'</span><span>'+mv.map(esc).join(' · ')+'</span></div>':'';})()+(p.links&&p.links.length?'<div class="mv"><span class="mvl">'+T('Videos','Videos')+'</span><span>'+p.links.map(function(k){return '<a href="'+esc(k.url)+'" target="_blank" rel="noopener">▶ '+esc(k.text)+'</a>';}).join(' · ')+'</span></div>':'')+(p.scaled?'<div class="ms"><span>'+T('Scaled','Escalado')+'</span>'+esc(p.scaled)+'</div>':'')+
   ((lg&&p.log!=='none')||t?'<div class="mf">'+(lg&&p.log!=='none'?'<span>'+T('Members log ','Registran ')+'<b>'+lg[1]+'</b></span>':'')+(t?'<span>◎ '+T('Target','Meta')+' <b>'+esc(t)+'</b></span>':'')+'</div>':'')+'</article>';}).join('');}
 
 /* ---------- 1 · Write ---------- */
@@ -359,7 +359,7 @@ function edCombo(){$('ed').innerHTML='<div class="parts">'+P.map(function(p,i){v
  (unit?'<div class="fr"><label for="t'+i+'">'+T('Target','Meta')+'</label><div class="unit">'+(unit[0]?'<span>'+unit[0]+'</span>':'')+'<input id="t'+i+'" data-i="'+i+'" data-f="target" value="'+esc(p.target)+'" placeholder="'+unit[1]+'">'+(unit[2]?'<span>'+unit[2]+'</span>':'')+'</div></div>':'')+
  (p.scaled||p.scOpen?'<div class="fr"><label for="s'+i+'">'+T('Scaled','Escalado')+'</label><input id="s'+i+'" data-i="'+i+'" data-f="scaled" value="'+esc(p.scaled)+'" placeholder="'+T('an easier version','una versión más fácil')+'"></div>':'')+
  (p.time||p.tmOpen?'<div class="fr"><label for="m'+i+'">'+T('Minutes','Minutos')+'</label><input id="m'+i+'" data-i="'+i+'" data-f="time" value="'+esc(p.time)+'" inputmode="numeric" style="width:96px"></div>':'')+
- (p.offer>1?'<div class="fr" style="grid-template-columns:1fr auto"><span style="font-size:14px;color:var(--text2)">'+T('This looks like ','Esto parece ')+p.offer+T(' parts.',' partes.')+'</span><span style="display:flex;gap:14px"><button class="link" data-add="split" data-i="'+i+'" type="button">'+T('Split into ','Dividir en ')+p.offer+'</button><button class="link" data-add="keep" data-i="'+i+'" type="button">'+T('Keep as one','Dejar en una')+'</button></span></div>':'')+'<div class="adds">'+(p.scaled||p.scOpen?'':'<button class="link" data-add="sc" data-i="'+i+'">+ '+T('Scaled','Escalado')+'</button>')+(p.time||p.tmOpen?'':'<button class="link" data-add="tm" data-i="'+i+'">+ '+T('Time','Tiempo')+'</button>')+'<button class="link rm" data-add="rm" data-i="'+i+'" type="button">'+T('Remove part','Quitar parte')+'</button></div></div>';}).join('')+
+ (p.cleanNote?'<div class="fr" style="grid-template-columns:1fr auto"><span style="font-size:14px;color:var(--text2)">'+T('Cleaned up the paste: ','Limpiamos lo pegado: ')+esc(p.cleanNote)+'</span><button class="link" data-add="undoclean" data-i="'+i+'" type="button">'+T('Undo','Deshacer')+'</button></div>':'')+(p.offer>1?'<div class="fr" style="grid-template-columns:1fr auto"><span style="font-size:14px;color:var(--text2)">'+T('This looks like ','Esto parece ')+p.offer+T(' parts.',' partes.')+'</span><span style="display:flex;gap:14px"><button class="link" data-add="split" data-i="'+i+'" type="button">'+T('Split into ','Dividir en ')+p.offer+'</button><button class="link" data-add="keep" data-i="'+i+'" type="button">'+T('Keep as one','Dejar en una')+'</button></span></div>':'')+'<div class="adds">'+(p.scaled||p.scOpen?'':'<button class="link" data-add="sc" data-i="'+i+'">+ '+T('Scaled','Escalado')+'</button>')+(p.time||p.tmOpen?'':'<button class="link" data-add="tm" data-i="'+i+'">+ '+T('Time','Tiempo')+'</button>')+'<button class="link rm" data-add="rm" data-i="'+i+'" type="button">'+T('Remove part','Quitar parte')+'</button></div></div>';}).join('')+
  '<button class="btn" data-add="part" style="justify-self:start">+ '+T('Part','Parte')+'</button></div>';
  $('ed').querySelectorAll('textarea').forEach(grow);}
 /* the guess follows the text until the coach picks for herself */
@@ -371,11 +371,29 @@ function blocksOf(text){var raw=String(text||'').split(/\n\s*\n/).map(function(x
   var cont=!prev||/^([-*•·–]|\d+[.)]|\(|or\b|and\b|then\b|rest\b|note\b|scale)/i.test(fl)||/[:,]$/.test(prevLast)||fl.length>60||/^[a-z]/.test(fl);
   if(cont&&prev)out[out.length-1]=prev+'\n\n'+b;else out.push(b);});
  return out;}
-$('ed').addEventListener('paste',function(e){if(M!=='combo')return;var t=e.target;if(t.dataset.f!=='text')return;var i=+t.dataset.i;
- setTimeout(function(){var p=P[i];if(!p)return;var n=blocksOf(t.value).length;labs.track('pasted',{blocks_seen:n});if(n>1){p.offer=n;var pos=t.selectionStart;edCombo();var nt=$('ed').querySelector('textarea[data-i="'+i+'"]');nt.focus();nt.setSelectionRange(pos,pos);}},0);});
+/* cleaning a paste [2026-12-02]: plain text only; a link becomes its words and is kept as a demo video;
+   markdown marks, odd spaces and runs of empty lines go; bullets become one kind. Always said, always undoable. */
+function cleanPaste(raw){var links=[],n={links:0,marks:0,spaces:0,bullets:0},t=String(raw||'').replace(/\r\n?/g,'\n').replace(/ /g,' ');
+ t=t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,function(m,w,u){w=w.trim();links.push({text:w,url:u});n.links++;return w;});
+ t=t.replace(/(\*\*|__)(.+?)\1/g,function(m,a,b){n.marks++;return b;}).replace(/`([^`]+)`/g,function(m,b){n.marks++;return b;});
+ t=t.split('\n').map(function(l){var o=l;l=l.replace(/^\s*#{1,6}\s+/,'');var b=l.match(/^\s*([*•·–—-]|●|▪)\s+/);if(b){l='- '+l.slice(b[0].length);if(b[1]!=='-')n.bullets++;}
+  var c=l.replace(/[ \t]{2,}/g,' ').replace(/\s+$/,'').replace(/\s+([,.;:)\]])/g,'$1');if(c!==l&&l.trim())n.spaces++;if(o!==c&&o.replace(/^\s*#{1,6}\s+/,'')!==o)n.marks++;return c;}).join('\n');
+ var before=t;t=t.replace(/\n{3,}/g,'\n\n').replace(/^\s+|\s+$/g,'');if(t!==before)n.spaces++;
+ var said=[];if(n.links)said.push(n.links+T(' link',' enlace')+(n.links>1?'s':'')+T(' kept as demo videos',' guardados como videos'));if(n.marks)said.push(T('formatting marks','marcas de formato'));if(n.bullets)said.push(T('bullets matched','viñetas igualadas'));if(n.spaces)said.push(T('extra spaces','espacios de más'));
+ return {text:t,links:links,said:said.join(' · ')};}
+$('ed').addEventListener('paste',function(e){if(M!=='combo')return;var t=e.target;if(t.dataset.f!=='text')return;var i=+t.dataset.i,p=P[i];if(!p)return;
+ var raw=(e.clipboardData||window.clipboardData).getData('text');if(!raw)return;e.preventDefault();
+ var c=cleanPaste(raw),a=t.selectionStart,b=t.selectionEnd,prev=t.value;
+ t.value=prev.slice(0,a)+c.text+prev.slice(b);var pos=a+c.text.length;
+ var ls=t.value.split('\n');p.name=ls[0]||'';p.body=ls.slice(1).join('\n').replace(/^\s+|\s+$/g,'');
+ if(c.said){p.undo={text:prev.slice(0,a)+raw+prev.slice(b),links:(p.links||[]).slice()};p.cleanNote=c.said;}else{p.cleanNote=null;p.undo=null;}
+ p.links=(p.links||[]).concat(c.links);reguess(p);var nb=blocksOf(t.value).length;p.offer=nb>1?nb:0;
+ labs.track('pasted',{blocks_seen:nb,cleaned:c.said||'',links:c.links.length});
+ edCombo();renderCheck();afterChange();var nt=$('ed').querySelector('textarea[data-i="'+i+'"]');nt.focus();nt.setSelectionRange(pos,pos);});
+function undoClean(i){var p=P[i];if(!p||!p.undo)return;var ls=p.undo.text.split('\n');p.name=ls[0]||'';p.body=ls.slice(1).join('\n').replace(/^\s+|\s+$/g,'');p.links=p.undo.links;p.undo=null;p.cleanNote=null;reguess(p);labs.track('clean_undone');draw();afterChange();}
 function splitPart(i){var p=P[i],bl=blocksOf(p.name+(p.body?'\n'+p.body:''));if(bl.length<2)return;
  var made=bl.map(function(bk){var ls=bk.split('\n');var q={name:ls[0].trim(),body:ls.slice(1).join('\n').replace(/^\s+|\s+$/g,''),log:'none',target:'',scaled:'',time:''};reguess(q);return q;});
- made[0].scaled=p.scaled;made[0].time=p.time;P.splice.apply(P,[i,1].concat(made));labs.track('split_parts',{parts:made.length});draw();afterChange();}
+ made[0].scaled=p.scaled;made[0].time=p.time;made.forEach(function(q){q.links=(p.links||[]).filter(function(k){return (q.name+'\n'+q.body).indexOf(k.text)>=0;});});P.splice.apply(P,[i,1].concat(made));labs.track('split_parts',{parts:made.length});draw();afterChange();}
 
 /* ---------- shared editing ---------- */
 function draw(){if(!ONE)$('idea').innerHTML=IDEAS[M];({write:edWrite,sentence:edSentence,stack:edStack,combo:edCombo})[M]();renderCheck();}
@@ -389,7 +407,7 @@ $('ed').addEventListener('change',function(e){var t=e.target;if(t.dataset.f!=='l
 $('ed').addEventListener('click',function(e){var b=e.target.closest('[data-add]');if(!b)return;var a=b.dataset.add;
  if(a==='part'){P.push({name:'',body:'',log:'none',target:'',scaled:'',time:''});labs.track('part_added');draw();save();var all=$('ed').querySelectorAll(M==='stack'?'.fname':'textarea');var last=all[all.length-1];if(last){last.focus();last.select&&last.select();}return;}
  if(a==='rm'){P.splice(+b.dataset.i,1);if(!P.length)P=blank();labs.track('part_removed');draw();afterChange();return;}
- if(a==='split'){splitPart(+b.dataset.i);return;}if(a==='keep'){P[+b.dataset.i].offer=0;labs.track('kept_one');draw();return;}
+ if(a==='undoclean'){undoClean(+b.dataset.i);return;}if(a==='split'){splitPart(+b.dataset.i);return;}if(a==='keep'){P[+b.dataset.i].offer=0;labs.track('kept_one');draw();return;}
  var p=P[+b.dataset.i];if(a==='sc')p.scOpen=true;if(a==='tm')p.tmOpen=true;draw();
  var f=$('ed').querySelector('[data-i="'+b.dataset.i+'"][data-f="'+(a==='sc'?'scaled':'time')+'"]');if(f)f.focus();});
 $('seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;M=b.dataset.m;labs.track('switched',{to:VN[M]});[].forEach.call($('seg').children,function(x){x.classList.toggle('on',x===b);});draw();});
