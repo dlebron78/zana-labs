@@ -359,19 +359,23 @@ function edCombo(){$('ed').innerHTML='<div class="parts">'+P.map(function(p,i){v
  (unit?'<div class="fr"><label for="t'+i+'">'+T('Target','Meta')+'</label><div class="unit">'+(unit[0]?'<span>'+unit[0]+'</span>':'')+'<input id="t'+i+'" data-i="'+i+'" data-f="target" value="'+esc(p.target)+'" placeholder="'+unit[1]+'">'+(unit[2]?'<span>'+unit[2]+'</span>':'')+'</div></div>':'')+
  (p.scaled||p.scOpen?'<div class="fr"><label for="s'+i+'">'+T('Scaled','Escalado')+'</label><input id="s'+i+'" data-i="'+i+'" data-f="scaled" value="'+esc(p.scaled)+'" placeholder="'+T('an easier version','una versión más fácil')+'"></div>':'')+
  (p.time||p.tmOpen?'<div class="fr"><label for="m'+i+'">'+T('Minutes','Minutos')+'</label><input id="m'+i+'" data-i="'+i+'" data-f="time" value="'+esc(p.time)+'" inputmode="numeric" style="width:96px"></div>':'')+
- '<div class="adds">'+(p.scaled||p.scOpen?'':'<button class="link" data-add="sc" data-i="'+i+'">+ '+T('Scaled','Escalado')+'</button>')+(p.time||p.tmOpen?'':'<button class="link" data-add="tm" data-i="'+i+'">+ '+T('Time','Tiempo')+'</button>')+'<button class="link rm" data-add="rm" data-i="'+i+'" type="button">'+T('Remove part','Quitar parte')+'</button></div></div>';}).join('')+
+ (p.offer>1?'<div class="fr" style="grid-template-columns:1fr auto"><span style="font-size:14px;color:var(--text2)">'+T('This looks like ','Esto parece ')+p.offer+T(' parts.',' partes.')+'</span><span style="display:flex;gap:14px"><button class="link" data-add="split" data-i="'+i+'" type="button">'+T('Split into ','Dividir en ')+p.offer+'</button><button class="link" data-add="keep" data-i="'+i+'" type="button">'+T('Keep as one','Dejar en una')+'</button></span></div>':'')+'<div class="adds">'+(p.scaled||p.scOpen?'':'<button class="link" data-add="sc" data-i="'+i+'">+ '+T('Scaled','Escalado')+'</button>')+(p.time||p.tmOpen?'':'<button class="link" data-add="tm" data-i="'+i+'">+ '+T('Time','Tiempo')+'</button>')+'<button class="link rm" data-add="rm" data-i="'+i+'" type="button">'+T('Remove part','Quitar parte')+'</button></div></div>';}).join('')+
  '<button class="btn" data-add="part" style="justify-self:start">+ '+T('Part','Parte')+'</button></div>';
  $('ed').querySelectorAll('textarea').forEach(grow);}
 /* the guess follows the text until the coach picks for herself */
 function reguess(p){if(p.picked)return;var g=guess(p)||'none';if(g!==p.log){p.log=g;p.target='';}p.g=g!=='none';}
-/* pasting text with empty lines makes one part per block */
-$('ed').addEventListener('paste',function(e){if(M!=='combo')return;var t=e.target;if(t.dataset.f!=='text')return;var txt=(e.clipboardData||window.clipboardData).getData('text');if(!/\n\s*\n/.test(txt))return;
- e.preventDefault();var i=+t.dataset.i,v=t.value,a=t.selectionStart,b=t.selectionEnd,whole=v.slice(0,a)+txt+v.slice(b);
- var blocks=whole.split(/\n\s*\n/).map(function(x){return x.replace(/^\s+|\s+$/g,'');}).filter(Boolean);if(!blocks.length)return;
- var made=blocks.map(function(bk){var ls=bk.split('\n');var p={name:ls[0].trim(),body:ls.slice(1).join('\n').trim(),log:'none',target:'',scaled:'',time:''};reguess(p);return p;});
- var old=P[i];if(old){made[0].scaled=old.scaled;made[0].time=old.time;}
- P.splice.apply(P,[i,1].concat(made));labs.track('pasted_parts',{parts:made.length});draw();afterChange();
- var all=$('ed').querySelectorAll('textarea');var last=all[i+made.length-1];if(last){last.focus();last.setSelectionRange(last.value.length,last.value.length);}});
+/* pasting never splits by itself: an online workout has empty lines inside one part.
+   When the pasted text looks like several parts, the part offers "Split into N parts", one tap. */
+function blocksOf(text){var raw=String(text||'').split(/\n\s*\n/).map(function(x){return x.replace(/^\s+|\s+$/g,'');}).filter(Boolean),out=[];
+ raw.forEach(function(b){var fl=b.split('\n')[0].trim(),prev=out.length?out[out.length-1]:null,prevLast=prev?prev.split('\n').pop().trim():'';
+  var cont=!prev||/^([-*•·–]|\d+[.)]|\(|or\b|and\b|then\b|rest\b|note\b|scale)/i.test(fl)||/[:,]$/.test(prevLast)||fl.length>60||/^[a-z]/.test(fl);
+  if(cont&&prev)out[out.length-1]=prev+'\n\n'+b;else out.push(b);});
+ return out;}
+$('ed').addEventListener('paste',function(e){if(M!=='combo')return;var t=e.target;if(t.dataset.f!=='text')return;var i=+t.dataset.i;
+ setTimeout(function(){var p=P[i];if(!p)return;var n=blocksOf(t.value).length;labs.track('pasted',{blocks_seen:n});if(n>1){p.offer=n;var pos=t.selectionStart;edCombo();var nt=$('ed').querySelector('textarea[data-i="'+i+'"]');nt.focus();nt.setSelectionRange(pos,pos);}},0);});
+function splitPart(i){var p=P[i],bl=blocksOf(p.name+(p.body?'\n'+p.body:''));if(bl.length<2)return;
+ var made=bl.map(function(bk){var ls=bk.split('\n');var q={name:ls[0].trim(),body:ls.slice(1).join('\n').replace(/^\s+|\s+$/g,''),log:'none',target:'',scaled:'',time:''};reguess(q);return q;});
+ made[0].scaled=p.scaled;made[0].time=p.time;P.splice.apply(P,[i,1].concat(made));labs.track('split_parts',{parts:made.length});draw();afterChange();}
 
 /* ---------- shared editing ---------- */
 function draw(){if(!ONE)$('idea').innerHTML=IDEAS[M];({write:edWrite,sentence:edSentence,stack:edStack,combo:edCombo})[M]();renderCheck();}
@@ -385,6 +389,7 @@ $('ed').addEventListener('change',function(e){var t=e.target;if(t.dataset.f!=='l
 $('ed').addEventListener('click',function(e){var b=e.target.closest('[data-add]');if(!b)return;var a=b.dataset.add;
  if(a==='part'){P.push({name:'',body:'',log:'none',target:'',scaled:'',time:''});labs.track('part_added');draw();save();var all=$('ed').querySelectorAll(M==='stack'?'.fname':'textarea');var last=all[all.length-1];if(last){last.focus();last.select&&last.select();}return;}
  if(a==='rm'){P.splice(+b.dataset.i,1);if(!P.length)P=blank();labs.track('part_removed');draw();afterChange();return;}
+ if(a==='split'){splitPart(+b.dataset.i);return;}if(a==='keep'){P[+b.dataset.i].offer=0;labs.track('kept_one');draw();return;}
  var p=P[+b.dataset.i];if(a==='sc')p.scOpen=true;if(a==='tm')p.tmOpen=true;draw();
  var f=$('ed').querySelector('[data-i="'+b.dataset.i+'"][data-f="'+(a==='sc'?'scaled':'time')+'"]');if(f)f.focus();});
 $('seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;M=b.dataset.m;labs.track('switched',{to:VN[M]});[].forEach.call($('seg').children,function(x){x.classList.toggle('on',x===b);});draw();});
