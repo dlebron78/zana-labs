@@ -190,6 +190,8 @@ body.gridview .split:not(.editing) .editcol{display:none}
 .det:hover{background:#FAFAF8}.det b{color:var(--ink);font-weight:600}.det i{font-style:normal;font-size:12px;color:var(--text3);border:1px dashed #C9C9C6;border-radius:6px;padding:0 5px;margin-left:2px}
 .addet{display:flex;gap:16px;flex-wrap:wrap;padding:6px 18px 12px}
 /* the docked version */
+.dconf{display:grid;gap:6px;padding:4px 0 2px}.dconf b{font-size:17px}.dconf span{font-size:14px;color:var(--text2)}.dcb{display:flex;gap:10px;margin-top:8px}.dcb .btn{flex:1;height:44px}.btn.dred{background:#A8261B;color:#FFF}
+.toast .tl{color:#FFF;margin-left:10px}
 .sv{transition:background .15s,color .15s}.sv:active{background:#E8E8E5}.s1 .sv{padding:3px 4px;margin:-3px -4px}
 .sent{padding:10px 18px 12px;border-top:1px solid var(--rowline);display:grid;gap:4px}
 .sent p{margin:0;font-size:15px;line-height:1.5;color:var(--text2)}
@@ -653,6 +655,7 @@ function drawDock(){if(!DK)return;var day=DAYS[open],p=day.items[DK.wi].parts[DK
  var ks=['log'].concat(lk==='time'?['cap','goal']:u?['goal']:[]).concat(lk==='time'?['scaled']:['scaled','time']),solo=DK.k==='moves';
  if(!solo&&(DK.k==='menu'||ks.indexOf(DK.k)<0)){DK.k=(lk==='time'&&!p.cap)?'cap':(u&&!p.target)?'goal':!p.scaled?'scaled':'time';}
  var k=DK.k;
+ if(DK.confirm){var nm=partName(p)||'this part';var d0=$('dock');d0.innerHTML='<div class="dgrab" aria-hidden="true"></div><div class="dconf"><b>Remove “'+esc(nm)+'”?</b><span>Its workout text and details go with it.</span><div class="dcb"><button class="btn sm" data-dk="rmkeep">Keep it</button><button class="btn sm dred" data-dk="rmyes">Remove</button></div></div>';d0.hidden=false;placeDock();var kb=d0.querySelector('[data-dk=rmkeep]');if(kb)kb.focus({preventScroll:true});return;}
  var h='<div class="dtabs" role="tablist" aria-label="Details for '+esc(partName(p)||'this part')+'">'+ks.map(function(x){var v=tabVal(x,p),on=x===k;return '<button role="tab" aria-selected="'+on+'" class="dtab'+(on?' on':'')+'" data-dk="go" data-k="'+x+'">'+tabLabel(x,p)+(v?' <em>'+esc(v)+'</em>':'')+'</button>';}).join('')+'</div>';
   if(solo)h='<div class="dtabs"><span class="dtab on">Movements</span></div>';
  h='<div class="dgrab" aria-hidden="true"></div><div class="dhead"><b>'+esc(partName(p)||'This part')+'</b><span class="dh2"><button class="link danger" data-dk="rmpart">Remove part</button><button class="link" data-dk="done">Done</button></span></div><div class="dtop">'+h+'</div>';
@@ -677,7 +680,10 @@ document.addEventListener('pointerdown',function(e){if(!DK)return;if(e.target.cl
 $('dock').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='dkin'){e.preventDefault();closeDock();}if(e.key==='Escape'){closeDock();}});
 $('dock').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!DK)return;var p=DAYS[open].items[DK.wi].parts[DK.i],a=b.dataset.dk;
  if(a==='close'||a==='done'){closeDock();return;}
- if(a==='rmpart'){var wi=DK.wi,ii=DK.i,it=DAYS[open].items[wi];closeDock(true);it.parts.splice(ii,1);if(!it.parts.length)it.parts.push(blankPart());renderEditor();changed();toast('Part removed.');return;}
+ if(a==='rmpart'){var pp=DAYS[open].items[DK.wi].parts[DK.i];if(pp.text.trim()&&!DK.confirm){DK.confirm=true;drawDock();return;}}
+ if(a==='rmkeep'){DK.confirm=false;drawDock();return;}
+ if(a==='rmpart'||a==='rmyes'){var wi=DK.wi,ii=DK.i,it=DAYS[open].items[wi],gone=it.parts[ii];closeDock(true);it.parts.splice(ii,1);if(!it.parts.length)it.parts.push(blankPart());renderEditor();changed();
+  lastRemoved={day:open,wi:wi,i:ii,part:gone};toast('Part removed. <button class="link tl" id="undorm">Undo</button>',true);return;}
  if(a==='go'||a==='next'){DK.k=b.dataset.k;drawDock();refreshSent(DK.wi,DK.i);return;}
  if(a==='log'){p.log=b.dataset.v;p.target='';changed();var keep=DK;renderEditor();DK=keep;drawDock();return;}
  if(a==='mv'){var m=b.dataset.m,j=p.removed.indexOf(m);if(j>=0)p.removed.splice(j,1);else p.removed.push(m);changed();drawDock();refreshSent(DK.wi,DK.i);return;}
@@ -726,9 +732,11 @@ addEventListener('keydown',function(e){if(e.key==='Escape')closePv();});
  var c=cleanPaste(tx),day=ensure(k);day.rest=false;var bl=blocksOf(c.text);var nw=wo('',bl.map(function(x){return pt(x,null);}));if(wouts(day).some(wUsed))day.items.push(nw);else day.items=[nw];day.ready=false;save();
  history.replaceState(null,'',location.pathname+'#day/'+k);setTimeout(function(){toast('A draft came in with the link. Check it, then mark it ready.');},300);})();
 
-function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(function(){t.hidden=true;},2600);}
+var lastRemoved=null;
+function toast(m,html){var t=$('toast');if(html)t.innerHTML=m;else t.textContent=m;t.hidden=false;clearTimeout(toast.k);toast.k=setTimeout(function(){t.hidden=true;},html?5000:2600);}
 function render(){if(DK)closeDock(true);$('split').classList.toggle('editing',!!open);document.body.classList.toggle('editing',!!open);renderList();renderEditor();if(!wide()){window.scrollTo(0,open?0:listY);}if(!open)cameIn=false;}
 var listY=0;
+$('toast').addEventListener('click',function(e){if(e.target.id!=='undorm'||!lastRemoved)return;var r=lastRemoved;lastRemoved=null;var day=DAYS[r.day];if(!day||!day.items[r.wi])return;var it=day.items[r.wi];if(it.parts.length===1&&!it.parts[0].text.trim())it.parts=[];it.parts.splice(r.i,0,r.part);save();if(open===r.day)renderEditor();renderList();$('toast').hidden=true;});
 $('reset').addEventListener('click',function(e){e.preventDefault();localStorage.removeItem(KEY);DAYS=JSON.parse(JSON.stringify(SEED));go('week/'+iso(monday(TODAY)));route();});
 var wasWide=wide();addEventListener('resize',function(){if(wide()!==wasWide){wasWide=wide();renderEditor();}});
 document.body.classList.toggle('gridview',VIEW==='grid');[].forEach.call(document.querySelectorAll('.views button'),function(x){x.setAttribute('aria-pressed',x.dataset.v===VIEW);});
