@@ -190,6 +190,7 @@ body.gridview .split:not(.editing) .editcol{display:none}
 .det:hover{background:#FAFAF8}.det b{color:var(--ink);font-weight:600}.det i{font-style:normal;font-size:12px;color:var(--text3);border:1px dashed #C9C9C6;border-radius:6px;padding:0 5px;margin-left:2px}
 .addet{display:flex;gap:16px;flex-wrap:wrap;padding:6px 18px 12px}
 /* the docked version */
+.dfield label{font-size:15px;color:var(--text2);white-space:nowrap}.dfield select{border:1px solid var(--line);border-radius:10px;padding:9px 30px 9px 12px;font-size:16px;background:var(--card)}.gsn{font-size:13px;font-style:italic;color:#9A9A96}
 .dock>*{min-width:0}
 .dtop{display:flex;align-items:center;gap:12px;min-width:0}
 .dtabs{flex:1;min-width:0;display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 85%,transparent);mask-image:linear-gradient(to right,#000 85%,transparent);padding-right:18px}.dtabs::-webkit-scrollbar{display:none}
@@ -495,7 +496,7 @@ function partHtml(p,i,wi){var lk_=shown(p),g=!p.log,lg=L(lk_),u=lg[2],first=part
  '<div class="fr"><label for="l'+id+'">Members log</label><div class="withg"><select id="l'+id+'"'+da+' data-f="log"'+(g?' class="guess"':'')+'>'+LOGS.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===lk_?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+(g&&p.text.trim()?'<span class="guessn">guessed</span>':'')+'</div></div>'+
  (u?'<div class="fr"><label for="t'+id+'">'+(u[0]==='cap'?'Time cap':'Target')+'</label><div class="unit">'+(u[1]?'<span>'+u[1]+'</span>':'')+'<input id="t'+id+'"'+da+' data-f="target" value="'+esc(p.target)+'" placeholder="'+u[2]+'">'+(u[3]?'<span>'+u[3]+'</span>':'')+'</div></div>':'')+
  (p.scaled||p.scOpen?'<div class="fr"><label for="s'+id+'">Scaled</label><input id="s'+id+'"'+da+' data-f="scaled" value="'+esc(p.scaled)+'" placeholder="an easier version"></div>':'')+
- (p.time||p.tmOpen?'<div class="fr"><label for="m'+id+'">Minutes</label><input id="m'+id+'"'+da+' data-f="time" value="'+esc(p.time)+'" inputmode="numeric" style="width:96px"></div>':'')+
+ (p.time||p.tmOpen?'<div class="fr"><label for="m'+id+'">Duration</label><input id="m'+id+'"'+da+' data-f="time" value="'+esc(p.time)+'" inputmode="numeric" style="width:96px"></div>':'')+
  (tags.length?'<div class="fr"><span class="fl">Tagged</span><div class="tags">'+tags.map(function(m){return '<span class="chip">'+esc(m)+'<button'+da+' data-a="untag" data-m="'+esc(m)+'" aria-label="Remove '+esc(m)+'">×</button></span>';}).join('')+'</div></div>':'')+
  (p.cleanNote?'<div class="say"><span>Cleaned up the paste: '+esc(p.cleanNote)+'</span><button class="link"'+da+' data-a="undoclean">Undo</button></div>':'')+
  (p.offer>1?'<div class="say"><span>This looks like '+p.offer+' parts.</span><span style="display:flex;gap:14px"><button class="link"'+da+' data-a="split">Split into '+p.offer+'</button><button class="link quiet"'+da+' data-a="keep">Keep as one</button></span></div>':'')+
@@ -583,7 +584,7 @@ function closeDock(silent){if(!DK){return;}var p=DK&&DAYS[open]&&DAYS[open].item
  if(!silent&&p){p.fresh=k;renderEditor();setTimeout(function(){p.fresh='';var el=$('editcol').querySelector('.fresh');if(el)el.classList.remove('fresh');},1100);}}
 function nextOf(k,p){var lk=shown(p),order=['goal','scaled','time'];if(!L(lk)[2])order=['scaled','time'];var j=order.indexOf(k);return j>=0&&j<order.length-1?order[j+1]:'';}
 function kName(k,p){return k==='goal'?goalLabel(shown(p)):k==='scaled'?'Scaled version':k==='time'?'Minutes in class':k==='moves'?'Movements':'What members log';}
-function tabLabel(k,p){var lk=shown(p),u=L(lk)[2];return k==='goal'?(u&&u[0]==='cap'?'Time cap':'Target'):k==='scaled'?'Scaled':k==='time'?'Minutes':k==='log'?'Members log':'Movements';}
+function tabLabel(k,p){var lk=shown(p),u=L(lk)[2];return k==='goal'?(u&&u[0]==='cap'?'Time cap':'Target'):k==='scaled'?'Scaled':k==='time'?'Duration':k==='log'?'Members log':'Movements';}
 function tabVal(k,p){var lk=shown(p);return k==='goal'?(p.target||''):k==='scaled'?(p.scaled?'✓':''):k==='time'?(parseInt(p.time,10)?parseInt(p.time,10)+' min':''):k==='log'?L(lk)[1]:'';}
 function drawDock(){if(!DK)return;var day=DAYS[open],p=day.items[DK.wi].parts[DK.i],lk=shown(p),u=L(lk)[2];
  var ks=(u?['goal']:[]).concat(['scaled','time','log','moves']);
@@ -591,15 +592,16 @@ function drawDock(){if(!DK)return;var day=DAYS[open],p=day.items[DK.wi].parts[DK
  var k=DK.k;
  var h='<div class="dtabs" role="tablist" aria-label="Details for '+esc(partName(p)||'this part')+'">'+ks.map(function(x){var v=tabVal(x,p),on=x===k;return '<button role="tab" aria-selected="'+on+'" class="dtab'+(on?' on':'')+'" data-dk="go" data-k="'+x+'">'+tabLabel(x,p)+(v?' <em>'+esc(v)+'</em>':'')+'</button>';}).join('')+'</div><button class="link dclose" data-dk="done">Done</button>';
  h='<div class="dtop">'+h+'</div>';
- if(k==='log'){h+='<div class="dwords">'+LOGS.map(function(o){return '<button data-dk="log" data-v="'+o[0]+'"'+(o[0]===lk?' class="cur"':'')+'>'+o[1]+'</button>';}).join('')+'</div>';}
+ if(k==='log'){h+='<div class="dfield"><select id="dklog" aria-label="What members log">'+LOGS.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===lk?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+(!p.log?'<span class="gsn">guessed</span>':'')+'</div>';}
  else if(k==='moves'){var all=movesIn(p.text);h+='<div class="dwords">'+(all.length?all.map(function(m){var off=p.removed.indexOf(m)>=0;return '<button data-dk="mv" data-m="'+esc(m)+'"'+(off?' class="off"':' class="cur"')+'>'+esc(m)+(off?'':' ×')+'</button>';}).join(''):'<span class="dl2">None found in the text.</span>')+'</div>';}
- else{var val=k==='goal'?p.target:k==='scaled'?p.scaled:p.time,pre=k==='goal'?(u[0]==='cap'?'under':u[1]):'',suf=k==='goal'?(u[3]||''):k==='time'?'min in class':'',ph=k==='goal'?u[2]:k==='scaled'?'an easier version, e.g. thrusters 65/45, ring rows':'12';
-  h+='<div class="dfield">'+(pre?'<span>'+pre+'</span>':'')+'<input id="dkin" value="'+esc(val||'')+'" placeholder="'+ph+'"'+(k==='time'?' inputmode="numeric"':'')+' aria-label="'+tabLabel(k,p)+'">'+(suf?'<span>'+suf+'</span>':'')+(val?'<button class="link danger" data-dk="rm">Remove</button>':'')+'</div>';}
- var d=$('dock');d.innerHTML=h;d.hidden=false;placeDock();var t=d.querySelector('.dtab.on');if(t&&t.scrollIntoView)t.scrollIntoView({block:'nearest',inline:'nearest'});var inp=$('dkin');if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}}
+ else{var val=k==='goal'?p.target:k==='scaled'?p.scaled:p.time,pre=k==='goal'?(u[0]==='cap'?'under':u[1]):k==='time'?'Takes about':'',suf=k==='goal'?(u[3]||''):k==='time'?'min':'',ph=k==='goal'?u[2]:k==='scaled'?'an easier version, e.g. thrusters 65/45, ring rows':'12';
+  h+='<div class="dfield">'+(pre?'<span>'+pre+'</span>':'')+'<input id="dkin" value="'+esc(val||'')+'" placeholder="'+ph+'"'+(k==='time'?' inputmode="numeric" style="flex:0 0 90px"':k==='goal'?' style="flex:0 0 120px"':'')+' aria-label="'+tabLabel(k,p)+'">'+(suf?'<span>'+suf+'</span>':'')+(val?'<button class="link danger" data-dk="rm">Remove</button>':'')+'</div>';}
+ var d=$('dock');d.innerHTML=h;d.hidden=false;placeDock();var t=d.querySelector('.dtab.on');if(t&&t.scrollIntoView)t.scrollIntoView({block:'nearest',inline:'nearest'});var inp=$('dkin');if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}else{var sl=$('dklog');if(sl)sl.focus();}}
 function placeDock(){var d=$('dock');if(d.hidden)return;var vv=window.visualViewport;var off=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;d.style.bottom=off+'px';}
 if(window.visualViewport){visualViewport.addEventListener('resize',placeDock);visualViewport.addEventListener('scroll',placeDock);}
 $('dock').addEventListener('input',function(e){if(e.target.id!=='dkin'||!DK)return;var p=DAYS[open].items[DK.wi].parts[DK.i],k=DK.k,v=e.target.value;if(k==='goal')p.target=v;else if(k==='scaled')p.scaled=v;else p.time=v.replace(/[^\d]/g,'');
  var keep=DK;renderEditor();DK=keep;changed();var tb=$('dock').querySelector('.dtab.on em'),v=tabVal(k,p);if(tb)tb.textContent=v;else if(v){var t=$('dock').querySelector('.dtab.on');if(t)t.insertAdjacentHTML('beforeend',' <em>'+esc(v)+'</em>');}});
+$('dock').addEventListener('change',function(e){if(e.target.id!=='dklog'||!DK)return;var p=DAYS[open].items[DK.wi].parts[DK.i];p.log=e.target.value;p.target='';changed();var keep=DK;renderEditor();DK=keep;drawDock();});
 $('dock').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='dkin'){e.preventDefault();closeDock();}if(e.key==='Escape'){closeDock();}});
 $('dock').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!DK)return;var p=DAYS[open].items[DK.wi].parts[DK.i],a=b.dataset.dk;
  if(a==='close'||a==='done'){closeDock();return;}
