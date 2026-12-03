@@ -571,10 +571,11 @@ function fablePart(p,i,wi){var first=partName(p),past=PAST[plain(first)],da=' da
  (p.offer>1?'<div class="say"><span>This looks like '+p.offer+' parts.</span><span style="display:flex;gap:14px"><button class="link"'+da+' data-a="split">Split into '+p.offer+'</button><button class="link quiet"'+da+' data-a="keep">Keep as one</button></span></div>':'');
  if(!p.text.trim())return h+'</div>';
  h+='<div class="rb">';
- h+='<div class="rl'+(fr==='log'||fr==='goal'?' fresh':'')+'">Members log <button class="v"'+da+' data-a="dk" data-k="log">'+lg[1]+'</button>'+(!p.log?' <button class="gs"'+da+' data-a="dk" data-k="log">guessed</button>':'')+
+ h+='<div class="rl'+(fr==='log'||fr==='goal'?' fresh':'')+'">Result: <button class="v"'+da+' data-a="dk" data-k="log">'+lg[1]+'</button>'+(!p.log?' <button class="gs"'+da+' data-a="dk" data-k="log">guessed</button>':'')+
   (u&&p.target?' · '+(u[0]==='cap'?'under ':(u[1]?u[1]+' ':''))+'<button class="v"'+da+' data-a="dk" data-k="goal">'+esc(p.target)+(u[3]&&u[3].indexOf(',')<0?' '+u[3]:'')+'</button>':'')+'</div>';
  if(p.scaled)h+='<div class="rl'+(fr==='scaled'?' fresh':'')+'">Scaled · <button class="v"'+da+' data-a="dk" data-k="scaled">'+esc(p.scaled)+'</button></div>';
  if(parseInt(p.time,10))h+='<div class="rl'+(fr==='time'?' fresh':'')+'">Takes about <button class="v"'+da+' data-a="dk" data-k="time">'+parseInt(p.time,10)+' min</button></div>';
+ var mv=movesIn(p.text).filter(function(m){return p.removed.indexOf(m)<0;});if(mv.length)h+='<div class="rl">Movements: <button class="v"'+da+' data-a="dk" data-k="moves">'+esc(mv.join(', '))+'</button></div>';
  var sg=suggestion(p);if(sg)h+='<div class="rl sug1"><button class="link"'+da+' data-a="dk" data-k="goal">'+sg+'</button><button class="link quiet"'+da+' data-a="sugno">Not now</button></div>';
  h+='<div class="rl"><button class="link quiet"'+da+' data-a="dk" data-k="menu">Add details</button></div></div>';
  return h+'</div>';}
@@ -584,15 +585,16 @@ function closeDock(silent){if(!DK){return;}var p=DK&&DAYS[open]&&DAYS[open].item
  if(!silent&&p){p.fresh=k;renderEditor();setTimeout(function(){p.fresh='';var el=$('editcol').querySelector('.fresh');if(el)el.classList.remove('fresh');},1100);}}
 function nextOf(k,p){var lk=shown(p),order=['goal','scaled','time'];if(!L(lk)[2])order=['scaled','time'];var j=order.indexOf(k);return j>=0&&j<order.length-1?order[j+1]:'';}
 function kName(k,p){return k==='goal'?goalLabel(shown(p)):k==='scaled'?'Scaled version':k==='time'?'Minutes in class':k==='moves'?'Movements':'What members log';}
-function tabLabel(k,p){var lk=shown(p),u=L(lk)[2];return k==='goal'?(u&&u[0]==='cap'?'Time cap':'Target'):k==='scaled'?'Scaled':k==='time'?'Duration':k==='log'?'Members log':'Movements';}
+function tabLabel(k,p){var lk=shown(p),u=L(lk)[2];return k==='goal'?(u&&u[0]==='cap'?'Time cap':'Target'):k==='scaled'?'Scaled':k==='time'?'Duration':k==='log'?'Result':'Movements';}
 function tabVal(k,p){var lk=shown(p);return k==='goal'?(p.target||''):k==='scaled'?(p.scaled?'✓':''):k==='time'?(parseInt(p.time,10)?parseInt(p.time,10)+' min':''):k==='log'?L(lk)[1]:'';}
 function drawDock(){if(!DK)return;var day=DAYS[open],p=day.items[DK.wi].parts[DK.i],lk=shown(p),u=L(lk)[2];
- var ks=(u?['goal']:[]).concat(['scaled','time','log','moves']);
- if(DK.k==='menu'||ks.indexOf(DK.k)<0){DK.k=(u&&!p.target)?'goal':!p.scaled?'scaled':!parseInt(p.time,10)?'time':'log';}
+ var ks=(u?['goal']:[]).concat(['scaled','time']),solo=DK.k==='log'||DK.k==='moves';
+ if(!solo&&(DK.k==='menu'||ks.indexOf(DK.k)<0)){DK.k=(u&&!p.target)?'goal':!p.scaled?'scaled':'time';}
  var k=DK.k;
  var h='<div class="dtabs" role="tablist" aria-label="Details for '+esc(partName(p)||'this part')+'">'+ks.map(function(x){var v=tabVal(x,p),on=x===k;return '<button role="tab" aria-selected="'+on+'" class="dtab'+(on?' on':'')+'" data-dk="go" data-k="'+x+'">'+tabLabel(x,p)+(v?' <em>'+esc(v)+'</em>':'')+'</button>';}).join('')+'</div><button class="link dclose" data-dk="done">Done</button>';
+ if(solo)h='<div class="dtabs"><span class="dtab on">'+(k==='log'?'Result':'Movements')+'</span></div><button class="link dclose" data-dk="done">Done</button>';
  h='<div class="dtop">'+h+'</div>';
- if(k==='log'){h+='<div class="dfield"><select id="dklog" aria-label="What members log">'+LOGS.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===lk?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+(!p.log?'<span class="gsn">guessed</span>':'')+'</div>';}
+ if(k==='log'){h+='<div class="dfield"><select id="dklog" aria-label="Result: what members record">'+LOGS.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===lk?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+(!p.log?'<span class="gsn">guessed</span>':'')+'</div>';}
  else if(k==='moves'){var all=movesIn(p.text);h+='<div class="dwords">'+(all.length?all.map(function(m){var off=p.removed.indexOf(m)>=0;return '<button data-dk="mv" data-m="'+esc(m)+'"'+(off?' class="off"':' class="cur"')+'>'+esc(m)+(off?'':' ×')+'</button>';}).join(''):'<span class="dl2">None found in the text.</span>')+'</div>';}
  else{var val=k==='goal'?p.target:k==='scaled'?p.scaled:p.time,pre=k==='goal'?(u[0]==='cap'?'under':u[1]):k==='time'?'Takes about':'',suf=k==='goal'?(u[3]||''):k==='time'?'min':'',ph=k==='goal'?u[2]:k==='scaled'?'an easier version, e.g. thrusters 65/45, ring rows':'12';
   h+='<div class="dfield">'+(pre?'<span>'+pre+'</span>':'')+'<input id="dkin" value="'+esc(val||'')+'" placeholder="'+ph+'"'+(k==='time'?' inputmode="numeric" style="flex:0 0 90px"':k==='goal'?' style="flex:0 0 120px"':'')+' aria-label="'+tabLabel(k,p)+'">'+(suf?'<span>'+suf+'</span>':'')+(val?'<button class="link danger" data-dk="rm">Remove</button>':'')+'</div>';}
