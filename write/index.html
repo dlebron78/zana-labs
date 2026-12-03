@@ -169,7 +169,7 @@ main{padding-bottom:64px}
   <div class="cap">Thursday, November 12 · CrossFit, all classes</div>
   <h1 id="h1">Three ways to write a workout</h1>
   <p class="task" id="task" hidden>Write Thursday’s workout the way you would for your 6 AM class. When you’re happy with it, tap <b>Mark ready</b>.</p>
-  <div class="seg" role="tablist" id="seg"><button data-m="write" class="on">One board per day</button><button data-m="sentence">One board per part</button><button data-m="stack">One field per item</button></div>
+  <div class="seg" role="tablist" id="seg"><button data-m="write" class="on">One board per day</button><button data-m="sentence">One board per part</button><button data-m="stack">One field per item</button><button data-m="combo">Type, then set</button></div>
   <p class="idea" id="idea"></p>
 </header>
 <main>
@@ -203,7 +203,8 @@ function guess(p){var t=plain(p.name+'\n'+p.body);
 var IDEAS={
  write:'You type the whole day on one board, including part names, workouts and settings, with each setting written as a labelled line (<code>log:</code>, <code>target:</code>, <code>scaled:</code>, <code>time:</code>).',
  sentence:'You type each part’s name and workout on its own board, and choose that part’s settings on a line under the board. A dashed choice is the app’s guess.',
- stack:'You fill in each part’s name, workout and settings in separate labelled fields, one field for each.'};
+ stack:'You fill in each part’s name, workout and settings in separate labelled fields, one field for each.',
+ combo:'You type or paste the workout as you write it today; an empty line starts a new part. Under each part its settings are labelled boxes, already filled with the app’s guess, which you can change.'};
 /* one day, shared by all three */
 var P=[
  {name:'Warm-up',body:'3 rounds, easy pace:\n200 m run, 10 air squats, 10 ring rows',log:'done',target:'',scaled:'',time:'10'},
@@ -211,7 +212,7 @@ var P=[
  {name:'Fran',body:'21-15-9 for time\nThrusters 95/65\nPull-ups',log:'time',target:'6:00',scaled:'65/45, banded pull-ups',time:'12'}];
 var M='write';
 /* links: ?v=day|part|field (one version, no switch)  &start=blank|filled  &t=leo */
-var Q=new URLSearchParams(location.search),VM={day:'write',part:'sentence',field:'stack'},VN={write:'day',sentence:'part',stack:'field'};
+var Q=new URLSearchParams(location.search),VM={day:'write',part:'sentence',field:'stack',combo:'combo'},VN={write:'day',sentence:'part',stack:'field',combo:'combo'};
 var FILLED=JSON.parse(JSON.stringify(P));
 var ONE=VM[(Q.get('v')||'').toLowerCase()]||null;if(ONE)M=ONE;
 var START=(Q.get('start')||(ONE?'blank':'filled')).toLowerCase();
@@ -350,14 +351,37 @@ function edStack(){$('ed').innerHTML='<div class="parts">'+P.map(function(p,i){v
  '<div class="adds">'+(p.scaled||p.scOpen?'':'<button class="link" data-add="sc" data-i="'+i+'">+ '+T('Scaled','Escalado')+'</button>')+(p.time||p.tmOpen?'':'<button class="link" data-add="tm" data-i="'+i+'">+ '+T('Time','Tiempo')+'</button>')+'<button class="link rm" data-add="rm" data-i="'+i+'" type="button">'+T('Remove part','Quitar parte')+'</button></div></div>';}).join('')+
  '<button class="btn" data-add="part" style="justify-self:start">+ '+T('Part','Parte')+'</button></div>';}
 
+
+/* ---------- 4 · Type, then set (Write to type, Stack to set; added 2026-12-02) ---------- */
+function edCombo(){$('ed').innerHTML='<div class="parts">'+P.map(function(p,i){var lk=p.log||'none',k=L(lk)?L(lk)[2]:null,unit=k==='time'?[T('under','menos de'),'6:00','']:k==='rounds'?[T('at least','al menos'),'5',T('rounds','rondas')]:k==='weight'?['','185',T('lb, kg or %','lb, kg o %')]:null;
+ return '<div class="pc"><textarea data-i="'+i+'" data-f="text" rows="3" spellcheck="false" placeholder="'+(i===0?T('Type or paste the workout.&#10;First line is its name.&#10;An empty line starts the next part.','Escribe o pega el entrenamiento.&#10;La primera línea es el nombre.&#10;Una línea vacía empieza la próxima parte.'):T('Part name&#10;The workout','Nombre de la parte&#10;El entrenamiento'))+'" aria-label="'+T('Part ','Parte ')+(i+1)+'">'+esc(p.name+(p.body?'\n'+p.body:''))+'</textarea>'+
+ '<div class="fr"><label for="l'+i+'">'+T('Members log','Registran')+'</label><div style="display:flex;align-items:center;gap:8px"><select id="l'+i+'" data-i="'+i+'" data-f="log"'+(p.g?' style="border-style:dashed;color:var(--text2)"':'')+'>'+LOGS.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===lk?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+(p.g?'<span class="guessn">'+T('guessed','sugerido')+'</span>':'')+'</div></div>'+
+ (unit?'<div class="fr"><label for="t'+i+'">'+T('Target','Meta')+'</label><div class="unit">'+(unit[0]?'<span>'+unit[0]+'</span>':'')+'<input id="t'+i+'" data-i="'+i+'" data-f="target" value="'+esc(p.target)+'" placeholder="'+unit[1]+'">'+(unit[2]?'<span>'+unit[2]+'</span>':'')+'</div></div>':'')+
+ (p.scaled||p.scOpen?'<div class="fr"><label for="s'+i+'">'+T('Scaled','Escalado')+'</label><input id="s'+i+'" data-i="'+i+'" data-f="scaled" value="'+esc(p.scaled)+'" placeholder="'+T('an easier version','una versión más fácil')+'"></div>':'')+
+ (p.time||p.tmOpen?'<div class="fr"><label for="m'+i+'">'+T('Minutes','Minutos')+'</label><input id="m'+i+'" data-i="'+i+'" data-f="time" value="'+esc(p.time)+'" inputmode="numeric" style="width:96px"></div>':'')+
+ '<div class="adds">'+(p.scaled||p.scOpen?'':'<button class="link" data-add="sc" data-i="'+i+'">+ '+T('Scaled','Escalado')+'</button>')+(p.time||p.tmOpen?'':'<button class="link" data-add="tm" data-i="'+i+'">+ '+T('Time','Tiempo')+'</button>')+'<button class="link rm" data-add="rm" data-i="'+i+'" type="button">'+T('Remove part','Quitar parte')+'</button></div></div>';}).join('')+
+ '<button class="btn" data-add="part" style="justify-self:start">+ '+T('Part','Parte')+'</button></div>';
+ $('ed').querySelectorAll('textarea').forEach(grow);}
+/* the guess follows the text until the coach picks for herself */
+function reguess(p){if(p.picked)return;var g=guess(p)||'none';if(g!==p.log){p.log=g;p.target='';}p.g=g!=='none';}
+/* pasting text with empty lines makes one part per block */
+$('ed').addEventListener('paste',function(e){if(M!=='combo')return;var t=e.target;if(t.dataset.f!=='text')return;var txt=(e.clipboardData||window.clipboardData).getData('text');if(!/\n\s*\n/.test(txt))return;
+ e.preventDefault();var i=+t.dataset.i,v=t.value,a=t.selectionStart,b=t.selectionEnd,whole=v.slice(0,a)+txt+v.slice(b);
+ var blocks=whole.split(/\n\s*\n/).map(function(x){return x.replace(/^\s+|\s+$/g,'');}).filter(Boolean);if(!blocks.length)return;
+ var made=blocks.map(function(bk){var ls=bk.split('\n');var p={name:ls[0].trim(),body:ls.slice(1).join('\n').trim(),log:'none',target:'',scaled:'',time:''};reguess(p);return p;});
+ var old=P[i];if(old){made[0].scaled=old.scaled;made[0].time=old.time;}
+ P.splice.apply(P,[i,1].concat(made));labs.track('pasted_parts',{parts:made.length});draw();afterChange();
+ var all=$('ed').querySelectorAll('textarea');var last=all[i+made.length-1];if(last){last.focus();last.setSelectionRange(last.value.length,last.value.length);}});
+
 /* ---------- shared editing ---------- */
-function draw(){if(!ONE)$('idea').innerHTML=IDEAS[M];({write:edWrite,sentence:edSentence,stack:edStack})[M]();renderCheck();}
+function draw(){if(!ONE)$('idea').innerHTML=IDEAS[M];({write:edWrite,sentence:edSentence,stack:edStack,combo:edCombo})[M]();renderCheck();}
 $('ed').addEventListener('input',function(e){var t=e.target,i=+t.dataset.i,f=t.dataset.f;if(isNaN(i)||!f||M==='write')return;var p=P[i];
  if(f==='text'){var ls=t.value.split('\n');p.name=ls[0]||'';p.body=ls.slice(1).join('\n').trim();grow(t);}
  else if(f!=='log')p[f]=t.value;
  renderCheck();afterChange();
+ if(f==='text'&&M==='combo'){var before=p.log;reguess(p);if(p.log!==before){var pos2=t.selectionStart;edCombo();var nt2=$('ed').querySelector('textarea[data-i="'+i+'"]');nt2.focus();nt2.setSelectionRange(pos2,pos2);}}
  if(f==='text'&&M==='sentence'&&!p.log){var sel=$('ed').querySelector('select[data-i="'+i+'"]'),g=guess(p);if(sel&&((sel.value||null)!==g)){var pos=t.selectionStart;edSentence();var nt=$('ed').querySelector('textarea[data-i="'+i+'"]');nt.focus();nt.setSelectionRange(pos,pos);}}});
-$('ed').addEventListener('change',function(e){var t=e.target;if(t.dataset.f!=='log')return;var p=P[+t.dataset.i];p.log=t.value||null;p.target='';draw();afterChange();});
+$('ed').addEventListener('change',function(e){var t=e.target;if(t.dataset.f!=='log')return;var p=P[+t.dataset.i];p.log=t.value||null;p.target='';if(M==='combo'){if(p.g)labs.track('guess_changed',{to:p.log});p.g=false;p.picked=true;}draw();afterChange();});
 $('ed').addEventListener('click',function(e){var b=e.target.closest('[data-add]');if(!b)return;var a=b.dataset.add;
  if(a==='part'){P.push({name:'',body:'',log:'none',target:'',scaled:'',time:''});labs.track('part_added');draw();save();var all=$('ed').querySelectorAll(M==='stack'?'.fname':'textarea');var last=all[all.length-1];if(last){last.focus();last.select&&last.select();}return;}
  if(a==='rm'){P.splice(+b.dataset.i,1);if(!P.length)P=blank();labs.track('part_removed');draw();afterChange();return;}
