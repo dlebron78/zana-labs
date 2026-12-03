@@ -175,6 +175,16 @@ body.gridview .split:not(.editing) .editcol{display:none}
 @media (max-width:760px){
   .views .vl{display:none}.views button{padding:0 10px;font-size:13px}
 }
+/* the workout is the focus */
+.item.s .pc textarea.body{font-size:17px;line-height:1.65;padding:16px 18px 12px}
+.item.s .pc{border-color:#E4E4E0}
+.item.s .sumline{background:none;padding:4px 18px 12px;border-top:0;font-size:13px;color:var(--text3)}
+.item.s .sumline em{font-weight:500;color:var(--text2)}
+.sumline b{font-weight:600}
+.optl{align-self:center;white-space:nowrap}
+.link.danger{color:#A8261B}
+.optbox .optrow{gap:16px}
+.day-links{gap:18px}
 /* the simple editor */
 .views.see{margin:0 0 14px}
 .whead{display:flex;align-items:flex-start;gap:10px}.namewrap{flex:1;min-width:0}
@@ -413,34 +423,31 @@ function simplePart(p,i,wi){var lk_=shown(p),g=!p.log,lg=L(lk_),u=lg[2],first=pa
  '<div class="fr"><label for="s'+id+'">Scaled</label><input id="s'+id+'"'+da+' data-f="scaled" value="'+esc(p.scaled)+'" placeholder="an easier version (optional)"></div>'+
  '<div class="fr"><label for="m'+id+'">Minutes</label><input id="m'+id+'"'+da+' data-f="time" value="'+esc(p.time)+'" inputmode="numeric" placeholder="optional" style="width:120px"></div>'+
  (tags.length?'<div class="fr"><span class="fl">Movements</span><div class="tags">'+tags.map(function(m){return '<span class="chip">'+esc(m)+'<button'+da+' data-a="untag" data-m="'+esc(m)+'" aria-label="Remove '+esc(m)+'">×</button></span>';}).join('')+'</div></div>':'')+
- '<div class="adds"><button class="btn sm"'+da+' data-a="pdone">Done</button><button class="link rm"'+da+' data-a="rm">Remove part</button></div>';
+ '<div class="adds"><button class="link"'+da+' data-a="pdone">Done</button><button class="link rm"'+da+' data-a="rm">Remove part</button></div>';
  return h+'</div>';}
 function simpleBody(day,d,prev){var h='',nW=wouts(day).length,N=day.items.length;
  if(SEE){h+=seeSwitch()+'<div class="seebox">'+previewInner(day)+'</div>';return h+ebar(day,prev);}
  h+=seeSwitch();
  if(day.rest){h+='<div class="restcard"><b>Rest day</b><p>Members see a rest day, not an empty one.</p><label for="restnote">A line for members (optional)</label><input id="restnote" placeholder="Walk, stretch, sleep." value="'+esc(day.restNote||'')+'"><button class="link quiet" data-a="unrest">Not a rest day</button></div>';return h+ebar(day,prev);}
  day.items.forEach(function(it,wi){
-  var moves=N>1?(wi>0?'<button class="btn sm" data-a="up" data-w="'+wi+'">Move up</button>':'')+(wi<N-1?'<button class="btn sm" data-a="down" data-w="'+wi+'">Move down</button>':''):'';
-  if(it.kind==='link'){h+='<div class="item link-item"><div class="ihead"><span class="cap">Link</span><button class="btn sm" data-a="wopt" data-w="'+wi+'">'+(it.optOpen?'Done':'Options')+'</button></div>'+
+  var moves=N>1?(wi>0?'<button class="link quiet" data-a="up" data-w="'+wi+'">Move up</button>':'')+(wi<N-1?'<button class="link quiet" data-a="down" data-w="'+wi+'">Move down</button>':''):'';
+  if(it.kind==='link'){h+='<div class="item link-item"><div class="ihead"><span class="cap">Link</span><button class="link quiet" data-a="wopt" data-w="'+wi+'">'+(it.optOpen?'Done':'Options')+'</button></div>'+
    '<div class="fr"><label for="lt'+wi+'">Title</label><input id="lt'+wi+'" data-w="'+wi+'" data-f="ltitle" value="'+esc(it.title)+'" placeholder="Toes-to-bar progressions"></div><div class="fr"><label for="lu'+wi+'">Link</label><input id="lu'+wi+'" data-w="'+wi+'" data-f="lurl" value="'+esc(it.url)+'" placeholder="https://"></div>'+
-   (it.optOpen?'<div class="optrow">'+moves+'<button class="btn sm danger" data-a="rmitem" data-w="'+wi+'">Remove link</button></div>':'')+'</div>';return;}
+   (it.optOpen?'<div class="optrow">'+moves+'<button class="link danger" data-a="rmitem" data-w="'+wi+'">Remove link</button></div>':'')+'</div>';return;}
   var multi=nW>1;
   h+='<div class="item s'+(multi?' multi':'')+'">'+(multi?'<span class="cap wcap">Workout '+(wouts(day).indexOf(it)+1)+' of '+nW+'</span>':'')+
    '<div class="whead"><div class="namewrap"><input class="wname" data-w="'+wi+'" data-f="wname" placeholder="Workout name" value="'+esc(it.name)+'">'+
    (multi?'<div class="sug">'+PICKS.map(function(k){return '<button class="pchip" data-a="pick" data-w="'+wi+'" data-k="'+k+'">'+k+'</button>';}).join('')+'</div>':'')+'</div>'+
-   '<button class="btn sm" data-a="wopt" data-w="'+wi+'" aria-expanded="'+!!it.optOpen+'">'+(it.optOpen?'Done':'Options')+'</button></div>'+
+   '<button class="link quiet optl" data-a="wopt" data-w="'+wi+'" aria-expanded="'+!!it.optOpen+'">'+(it.optOpen?'Done':'Options')+'</button></div>'+
    ((it.tiers.length||it.note||it.video)&&!it.optOpen?'<div class="wmeta">'+[it.tiers.length?'Levels: '+it.tiers.join(', '):'',it.note?'Coach note: '+esc(it.note.slice(0,48))+(it.note.length>48?'…':''):'',it.video?'▶ Video':''].filter(Boolean).join(' · ')+'</div>':'');
   if(it.optOpen){h+='<div class="optbox"><div class="ob"><span class="fl">Levels</span><div class="tiers">'+TIERS.map(function(t){var on=it.tiers.indexOf(t)>=0;return '<button class="tchip'+(on?' on':'')+'" aria-pressed="'+on+'" data-a="tier" data-w="'+wi+'" data-t="'+t+'">'+t+'</button>';}).join('')+'</div><small>'+(it.tiers.length?'Members pick their level when they log.':'None picked: logged as written.')+'</small></div>'+
    '<div class="ob"><label class="fl" for="note'+wi+'">Coach note · only staff see it</label><textarea id="note'+wi+'" data-w="'+wi+'" data-f="note" placeholder="Cues, scaling reminders, what to watch for">'+esc(it.note||'')+'</textarea></div>'+
    '<div class="ob"><label class="fl" for="video'+wi+'">Video · members see it on this workout</label><input id="video'+wi+'" data-w="'+wi+'" data-f="video" placeholder="https://" value="'+esc(it.video||'')+'"></div>'+
-   ((moves||multi)?'<div class="optrow">'+moves+(multi?'<button class="btn sm danger" data-a="rmitem" data-w="'+wi+'">Remove workout</button>':'')+'</div>':'')+'</div>';}
+   ((moves||multi)?'<div class="optrow">'+moves+(multi?'<button class="link danger" data-a="rmitem" data-w="'+wi+'">Remove workout</button>':'')+'</div>':'')+'</div>';}
   h+='<div class="parts">'+it.parts.map(function(p,i){return simplePart(p,i,wi);}).join('')+'</div></div>';});
  var lastW=-1;day.items.forEach(function(x,k){if(x.kind==='workout')lastW=k;});
- h+='<div class="addwrap"><button class="btn" data-a="addmenu" aria-expanded="'+!!day.addOpen+'">+ Add</button>'+(day.addOpen?'<div class="addmenu">'+
-  (lastW>=0?'<button data-a="add" data-w="'+lastW+'"><b>Part</b><span>A piece of the same session: warm-up, strength, metcon.</span></button>':'')+
-  '<button data-a="addw"><b>Another workout</b><span>A separate session members log on its own, like a 6pm class or an optional finisher.</span></button>'+
-  '<button data-a="addl"><b>Link</b><span>A video or a page for the day.</span></button>'+
-  '<button data-a="rest"><b>Rest day</b><span>Members see rest, not an empty day.</span></button></div>':'')+'</div>';
+ h+='<div class="under day-links">'+(lastW>=0?'<button class="link" data-a="add" data-w="'+lastW+'">+ Part</button>':'')+'<button class="link quiet" data-a="addw">+ Another workout</button><button class="link quiet" data-a="addl">+ Link</button><button class="link quiet" data-a="rest">Rest day</button></div>'+
+  '<p class="hint">A part is a piece of this session. Another workout is a separate session members log on its own.</p>';
  return h+ebar(day,prev);}
 function seeSwitch(){return '<div class="views see" role="group" aria-label="Write or see"><button data-a="see" data-s="0" aria-pressed="'+!SEE+'">Write</button><button data-a="see" data-s="1" aria-pressed="'+SEE+'">Members see</button></div>';}
 function ebar(day,prev){return '<div class="ebar"><span class="st'+(day.ready?' ready':'')+'" id="st">'+(day.ready?'Ready · members see it '+WD[prev.getDay()]+' at 6:00 pm':'Draft · saved')+'</span><button class="btn lg pri" id="ready">'+(day.ready?'Ready ✓':'Mark ready')+'</button></div>';}
