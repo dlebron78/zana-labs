@@ -429,7 +429,7 @@ function longName(d){return IND()?'Day '+dayNo(d):WD[d.getDay()]+', '+MO[d.getMo
 function shortName(d){return IND()?'Day '+dayNo(d):WD[d.getDay()];}
 function wkRange(a,b){return a===b?'Week '+a:'Weeks '+a+'–'+b;}
 function labelsOn(w){return LABELS.filter(function(l){return w>=l.from&&w<=l.to;}).sort(function(a,b){return a.kind===b.kind?0:a.kind==='phase'?-1:1;});}
-function phaseOf(d){var p=labelsOn(weekNo(d)).filter(function(l){return l.kind==='phase';})[0];return p?p.name:'';}
+function phaseOf(d){if(!SHOWLAB)return '';var p=labelsOn(weekNo(d)).filter(function(l){return l.kind==='phase';})[0];return p?p.name:'';}
 function capFor(d){var ph=phaseOf(d);if(IND())return PROGS[PROG].name.split(',')[0]+' · Week '+weekNo(d)+(ph?' · '+ph:'');return 'CrossFit · '+(ph?ph+' · ':'')+(iso(d)===TK()?'Today · ':'')+'Day '+dayNo(d);}
 function readyLine(d){return IND()?'Ready · on each client’s Day '+dayNo(d):'Ready · clients see it '+WD[addD(d,-1).getDay()]+' at 6:00 pm';}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DAYS));}catch(e){}}
@@ -502,7 +502,8 @@ $('wnext').addEventListener('click',function(){go('week/'+iso(addD(weekStart,7))
 /* ---------- periodization: Phase and Week labels on a range of weeks (prod: any range of Days) ---------- */
 var LED=null;
 function weeksOpts(sel){var h='';for(var i=1;i<=12;i++)h+='<option value="'+i+'"'+(i===sel?' selected':'')+'>Week '+i+'</option>';return h;}
-function drawBand(){var b=$('lband'),w=weekNo(weekStart),ls=labelsOn(w),h='';
+var SHOWLAB=new URLSearchParams(location.search).get('labels')==='1';
+function drawBand(){var b=$('lband');b.hidden=!SHOWLAB;if(!SHOWLAB)return;var w=weekNo(weekStart),ls=labelsOn(w),h='';
  if(LED){var l=LED.ix>=0?LABELS[LED.ix]:LED.draft;
   h='<div class="lform"><div><label>Kind</label><div class="views kinds" role="group" aria-label="Kind"><button data-l="kind" data-k="phase" aria-pressed="'+(l.kind==='phase')+'">Phase</button><button data-l="kind" data-k="week" aria-pressed="'+(l.kind==='week')+'">Week</button></div></div>'+
    '<div><label for="lname">Name</label><input id="lname" value="'+esc(l.name)+'" placeholder="'+(l.kind==='phase'?'Volume, Strength, Peak…':'Benchmark week, Test week…')+'"></div>'+
