@@ -589,11 +589,11 @@ function kName(k,p){return k==='goal'?goalLabel(shown(p)):k==='scaled'?'Scaled v
 function tabLabel(k,p){var lk=shown(p),u=L(lk)[2];return k==='cap'?'Time cap':k==='goal'?'Target':k==='scaled'?'Scaled':k==='time'?'Duration':k==='log'?'Result':'Movements';}
 function tabVal(k,p){var lk=shown(p);return k==='cap'?(p.cap||''):k==='goal'?(p.target||''):k==='scaled'?(p.scaled?'✓':''):k==='time'?(parseInt(p.time,10)?parseInt(p.time,10)+' min':''):k==='log'?L(lk)[1]:'';}
 function drawDock(){if(!DK)return;var day=DAYS[open],p=day.items[DK.wi].parts[DK.i],lk=shown(p),u=L(lk)[2];
- var ks=(lk==='time'?['cap','goal']:u?['goal']:[]).concat(['scaled','time']),solo=DK.k==='log'||DK.k==='moves';
+ var ks=['log'].concat(lk==='time'?['cap','goal']:u?['goal']:[]).concat(['scaled','time']),solo=DK.k==='moves';
  if(!solo&&(DK.k==='menu'||ks.indexOf(DK.k)<0)){DK.k=(lk==='time'&&!p.cap)?'cap':(u&&!p.target)?'goal':!p.scaled?'scaled':'time';}
  var k=DK.k;
  var h='<div class="dtabs" role="tablist" aria-label="Details for '+esc(partName(p)||'this part')+'">'+ks.map(function(x){var v=tabVal(x,p),on=x===k;return '<button role="tab" aria-selected="'+on+'" class="dtab'+(on?' on':'')+'" data-dk="go" data-k="'+x+'">'+tabLabel(x,p)+(v?' <em>'+esc(v)+'</em>':'')+'</button>';}).join('')+'</div><button class="link dclose" data-dk="done">Done</button>';
- if(solo)h='<div class="dtabs"><span class="dtab on">'+(k==='log'?'Result':'Movements')+'</span></div><button class="link dclose" data-dk="done">Done</button>';
+  if(solo)h='<div class="dtabs"><span class="dtab on">Movements</span></div><button class="link dclose" data-dk="done">Done</button>';
  h='<div class="dtop">'+h+'</div>';
  if(k==='log'){h+='<div class="dfield"><select id="dklog" aria-label="Result: what members record">'+LOGS.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===lk?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+(!p.log?'<span class="gsn">guessed</span>':'')+'</div>';}
  else if(k==='moves'){var all=movesIn(p.text);h+='<div class="dwords">'+(all.length?all.map(function(m){var off=p.removed.indexOf(m)>=0;return '<button data-dk="mv" data-m="'+esc(m)+'"'+(off?' class="off"':' class="cur"')+'>'+esc(m)+(off?'':' ×')+'</button>';}).join(''):'<span class="dl2">None found in the text.</span>')+'</div>';}
