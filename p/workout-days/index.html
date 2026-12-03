@@ -190,6 +190,14 @@ body.gridview .split:not(.editing) .editcol{display:none}
 .det:hover{background:#FAFAF8}.det b{color:var(--ink);font-weight:600}.det i{font-style:normal;font-size:12px;color:var(--text3);border:1px dashed #C9C9C6;border-radius:6px;padding:0 5px;margin-left:2px}
 .addet{display:flex;gap:16px;flex-wrap:wrap;padding:6px 18px 12px}
 /* the docked version */
+.dock>*{min-width:0}
+.dtop{display:flex;align-items:center;gap:12px;min-width:0}
+.dtabs{flex:1;min-width:0;display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 85%,transparent);mask-image:linear-gradient(to right,#000 85%,transparent);padding-right:18px}.dtabs::-webkit-scrollbar{display:none}
+.dtab{flex:none;border:0;background:none;padding:6px 0;font-size:15px;font-weight:500;color:var(--text2);white-space:nowrap;border-bottom:2px solid transparent}
+.dtab.on{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+.dtab em{font-style:normal;font-weight:600;color:#17663A;margin-left:2px}
+.dclose{flex:none;font-size:15px}
+
 .pc.pcd .rb{padding:2px 18px 12px;display:grid;gap:2px}
 .rl{font-size:14px;color:var(--text3);line-height:1.5;transition:color .6s}
 .rl .v{border:0;background:none;padding:0;font:inherit;color:var(--text2);font-weight:600;text-decoration:underline dotted #BDBDB8;text-underline-offset:3px;cursor:pointer}
@@ -575,26 +583,28 @@ function closeDock(silent){if(!DK){return;}var p=DK&&DAYS[open]&&DAYS[open].item
  if(!silent&&p){p.fresh=k;renderEditor();setTimeout(function(){p.fresh='';var el=$('editcol').querySelector('.fresh');if(el)el.classList.remove('fresh');},1100);}}
 function nextOf(k,p){var lk=shown(p),order=['goal','scaled','time'];if(!L(lk)[2])order=['scaled','time'];var j=order.indexOf(k);return j>=0&&j<order.length-1?order[j+1]:'';}
 function kName(k,p){return k==='goal'?goalLabel(shown(p)):k==='scaled'?'Scaled version':k==='time'?'Minutes in class':k==='moves'?'Movements':'What members log';}
-function drawDock(){if(!DK)return;var day=DAYS[open],p=day.items[DK.wi].parts[DK.i],k=DK.k,lk=shown(p),u=L(lk)[2],h='';
- var title='<span class="dt">'+esc(partName(p)||'This part')+'</span>';
- if(k==='menu'){var ks=(u?['goal']:[]).concat(['scaled','time','log','moves']);
-  h='<div class="drow">'+title+'<button class="link quiet" data-dk="close">Close</button></div><div class="dwords">'+ks.map(function(x){return '<button data-dk="go" data-k="'+x+'">'+kName(x,p)+'</button>';}).join('')+'</div>';}
- else if(k==='log'){h='<div class="drow">'+title+'<span class="dl2">What members log</span><button class="link quiet" data-dk="close">Done</button></div><div class="dwords">'+LOGS.map(function(o){return '<button data-dk="log" data-v="'+o[0]+'"'+(o[0]===lk?' class="cur"':'')+'>'+o[1]+'</button>';}).join('')+'</div>';}
- else if(k==='moves'){var all=movesIn(p.text);h='<div class="drow">'+title+'<span class="dl2">Movements</span><button class="link quiet" data-dk="close">Done</button></div><div class="dwords">'+(all.length?all.map(function(m){var off=p.removed.indexOf(m)>=0;return '<button data-dk="mv" data-m="'+esc(m)+'"'+(off?' class="off"':' class="cur"')+'>'+esc(m)+(off?'':' ×')+'</button>';}).join(''):'<span class="dl2">None found in the text.</span>')+'</div>';}
- else{var val=k==='goal'?p.target:k==='scaled'?p.scaled:p.time,nx=nextOf(k,p),pre=k==='goal'?(u[0]==='cap'?'under':u[1]):'',suf=k==='goal'?(u[3]||''):k==='time'?'min':'',ph=k==='goal'?u[2]:k==='scaled'?'Thrusters 65/45, ring rows':'12';
-  h='<div class="drow">'+title+'<span class="dl2">'+kName(k,p)+'</span>'+(val?'<button class="link danger" data-dk="rm">Remove</button>':'')+'</div>'+
-   '<div class="dfield">'+(pre?'<span>'+pre+'</span>':'')+'<input id="dkin" value="'+esc(val||'')+'" placeholder="'+ph+'"'+(k==='time'?' inputmode="numeric"':'')+' aria-label="'+kName(k,p)+'">'+(suf?'<span>'+suf+'</span>':'')+
-   (nx?'<button class="btn sm" data-dk="next" data-k="'+nx+'">Next: '+kName(nx,p)+'</button>':'')+'<button class="btn sm pri" data-dk="done">Done</button></div>';}
- var d=$('dock');d.innerHTML=h;d.hidden=false;placeDock();var inp=$('dkin');if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}else{var f=d.querySelector('button');if(f)f.focus();}}
+function tabLabel(k,p){var lk=shown(p),u=L(lk)[2];return k==='goal'?(u&&u[0]==='cap'?'Time cap':'Target'):k==='scaled'?'Scaled':k==='time'?'Minutes':k==='log'?'Members log':'Movements';}
+function tabVal(k,p){var lk=shown(p);return k==='goal'?(p.target||''):k==='scaled'?(p.scaled?'✓':''):k==='time'?(parseInt(p.time,10)?parseInt(p.time,10)+' min':''):k==='log'?L(lk)[1]:'';}
+function drawDock(){if(!DK)return;var day=DAYS[open],p=day.items[DK.wi].parts[DK.i],lk=shown(p),u=L(lk)[2];
+ var ks=(u?['goal']:[]).concat(['scaled','time','log','moves']);
+ if(DK.k==='menu'||ks.indexOf(DK.k)<0){DK.k=(u&&!p.target)?'goal':!p.scaled?'scaled':!parseInt(p.time,10)?'time':'log';}
+ var k=DK.k;
+ var h='<div class="dtabs" role="tablist" aria-label="Details for '+esc(partName(p)||'this part')+'">'+ks.map(function(x){var v=tabVal(x,p),on=x===k;return '<button role="tab" aria-selected="'+on+'" class="dtab'+(on?' on':'')+'" data-dk="go" data-k="'+x+'">'+tabLabel(x,p)+(v?' <em>'+esc(v)+'</em>':'')+'</button>';}).join('')+'</div><button class="link dclose" data-dk="done">Done</button>';
+ h='<div class="dtop">'+h+'</div>';
+ if(k==='log'){h+='<div class="dwords">'+LOGS.map(function(o){return '<button data-dk="log" data-v="'+o[0]+'"'+(o[0]===lk?' class="cur"':'')+'>'+o[1]+'</button>';}).join('')+'</div>';}
+ else if(k==='moves'){var all=movesIn(p.text);h+='<div class="dwords">'+(all.length?all.map(function(m){var off=p.removed.indexOf(m)>=0;return '<button data-dk="mv" data-m="'+esc(m)+'"'+(off?' class="off"':' class="cur"')+'>'+esc(m)+(off?'':' ×')+'</button>';}).join(''):'<span class="dl2">None found in the text.</span>')+'</div>';}
+ else{var val=k==='goal'?p.target:k==='scaled'?p.scaled:p.time,pre=k==='goal'?(u[0]==='cap'?'under':u[1]):'',suf=k==='goal'?(u[3]||''):k==='time'?'min in class':'',ph=k==='goal'?u[2]:k==='scaled'?'an easier version, e.g. thrusters 65/45, ring rows':'12';
+  h+='<div class="dfield">'+(pre?'<span>'+pre+'</span>':'')+'<input id="dkin" value="'+esc(val||'')+'" placeholder="'+ph+'"'+(k==='time'?' inputmode="numeric"':'')+' aria-label="'+tabLabel(k,p)+'">'+(suf?'<span>'+suf+'</span>':'')+(val?'<button class="link danger" data-dk="rm">Remove</button>':'')+'</div>';}
+ var d=$('dock');d.innerHTML=h;d.hidden=false;placeDock();var t=d.querySelector('.dtab.on');if(t&&t.scrollIntoView)t.scrollIntoView({block:'nearest',inline:'nearest'});var inp=$('dkin');if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}}
 function placeDock(){var d=$('dock');if(d.hidden)return;var vv=window.visualViewport;var off=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;d.style.bottom=off+'px';}
 if(window.visualViewport){visualViewport.addEventListener('resize',placeDock);visualViewport.addEventListener('scroll',placeDock);}
 $('dock').addEventListener('input',function(e){if(e.target.id!=='dkin'||!DK)return;var p=DAYS[open].items[DK.wi].parts[DK.i],k=DK.k,v=e.target.value;if(k==='goal')p.target=v;else if(k==='scaled')p.scaled=v;else p.time=v.replace(/[^\d]/g,'');
- var keep=DK;renderEditor();DK=keep;changed();});
+ var keep=DK;renderEditor();DK=keep;changed();var tb=$('dock').querySelector('.dtab.on em'),v=tabVal(k,p);if(tb)tb.textContent=v;else if(v){var t=$('dock').querySelector('.dtab.on');if(t)t.insertAdjacentHTML('beforeend',' <em>'+esc(v)+'</em>');}});
 $('dock').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='dkin'){e.preventDefault();closeDock();}if(e.key==='Escape'){closeDock();}});
 $('dock').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!DK)return;var p=DAYS[open].items[DK.wi].parts[DK.i],a=b.dataset.dk;
  if(a==='close'||a==='done'){closeDock();return;}
  if(a==='go'||a==='next'){DK.k=b.dataset.k;drawDock();return;}
- if(a==='log'){p.log=b.dataset.v;p.target='';changed();var k=L(p.log)[2]?'goal':'';DK.k='log';renderEditor();if(k){DK={wi:DK.wi,i:DK.i,k:'goal'};drawDock();}else closeDock();return;}
+ if(a==='log'){p.log=b.dataset.v;p.target='';changed();var keep=DK;renderEditor();DK=keep;drawDock();return;}
  if(a==='mv'){var m=b.dataset.m,j=p.removed.indexOf(m);if(j>=0)p.removed.splice(j,1);else p.removed.push(m);changed();drawDock();return;}
  if(a==='rm'){if(DK.k==='goal')p.target='';else if(DK.k==='scaled')p.scaled='';else p.time='';changed();closeDock();return;}});
 
