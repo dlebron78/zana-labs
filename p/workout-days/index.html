@@ -71,6 +71,7 @@ input,select,textarea{font:inherit;color:inherit}
 .wband .segs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.wband .segs i{height:6px;border-radius:3px;display:block}
 .wband .bl{display:flex;gap:8px;align-items:baseline;font-size:14px}.wband .bl b{font-weight:650}.wband .bl span{color:var(--text3)}.wband .bl em{font-style:normal;margin-left:auto;text-decoration:underline;text-underline-offset:3px;font-weight:600;color:var(--ink)}
 .allk{font-size:13px;margin:0 2px 10px;display:block}
+.libtop{display:flex;align-items:center;gap:12px;margin:4px 0 14px}.libtop span{font-size:14px;color:var(--text3)}
 .libf{display:flex;align-items:center;gap:10px;padding:10px 2px 0;font-size:13px;color:var(--text3)}.libf span{flex:1}
 .lvline{font-size:13px;color:var(--text2);margin:4px 0 0}
 .which{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--fill);display:grid;gap:8px}.which b{font-size:14px}.which .opts{display:flex;flex-wrap:wrap;gap:6px}
@@ -699,6 +700,7 @@ function drawPanel(){var P=$('panel'),k=PED.k,h='';
   '<div class="acts"><button class="btn lg pri" data-p="v2save" style="flex:1">Save version '+v+'</button><button class="btn lg" data-p="close">Keep editing</button></div>';}
  P.innerHTML=h;}
 function libRows(lib,q){q=plain(q);return lib.filter(function(x){return !q||plain(x.name+' '+x.sum).indexOf(q)>=0;}).map(function(x,j){return '<div class="libr"><div><b>'+esc(x.name)+(x.star?' ★':'')+'</b><small>'+esc(x.sum)+' · used '+(x.used===1?'once':x.used===2?'twice':x.used+' times')+'</small></div><button class="btn sm" data-p="libadd" data-i="'+lib.indexOf(x)+'">Add</button></div>';}).join('')||'<p style="color:var(--text3)">Nothing matches.</p>';}
+$('editcol').addEventListener('input',function(e){var lt=$('libtop');if(lt&&e.target.matches&&e.target.matches('textarea')&&e.target.value.trim())lt.remove();});
 $('panel').addEventListener('input',function(e){if(e.target.id==='libq'){$('libl').innerHTML=libRows(libGet(),e.target.value);}});
 $('panel').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b)return;var a=b.dataset.p;
  if(a==='close'){closePanel();return;}
@@ -813,6 +815,7 @@ function simplePart(p,i,wi){var lk_=shown(p),g=!p.log,lg=L(lk_),u=lg[2],first=pa
 function simpleBody(day,d,prev){var h='',nW=wouts(day).length,N=day.items.length;
  if(SEE){h+=seeSwitch()+'<p class="pvcap">As clients see it</p><div class="seebox">'+previewInner(day)+'</div>';return h+ebar(day,prev);}
  h+=seeSwitch();
+ var blank=!used(day)&&!day.rest;if(blank)h+='<div class="libtop" id="libtop"><button class="btn" data-a="libpick">From library</button><span>or write it below</span></div>';
  if(day.rest){h+='<div class="restcard"><b>Rest day</b><p>Members see a rest day, not an empty one.</p><label for="restnote">A line for members (optional)</label><input id="restnote" placeholder="Walk, stretch, sleep." value="'+esc(day.restNote||'')+'"><button class="link quiet" data-a="unrest">Not a rest day</button></div>';return h+ebar(day,prev);}
  day.items.forEach(function(it,wi){
   var moves=N>1?(wi>0?'<button class="link quiet" data-a="up" data-w="'+wi+'">Move up</button>':'')+(wi<N-1?'<button class="link quiet" data-a="down" data-w="'+wi+'">Move down</button>':''):'';
@@ -831,7 +834,7 @@ function simpleBody(day,d,prev){var h='',nW=wouts(day).length,N=day.items.length
    ((moves||multi)?'<div class="optrow">'+moves+(multi?'<button class="link danger" data-a="rmitem" data-w="'+wi+'">Remove workout</button>':'')+'</div>':'')+'</div>';}
   h+='<div class="parts">'+it.parts.map(function(p,i){return (EDMODE==='fable'?fablePart:simplePart)(p,i,wi);}).join('')+'</div>'+(wUsed(it)?'<div class="libf"><span>'+(it.fromLib?'From your library':it.saved?'In your library ✓':'On this day only')+'</span>'+(it.saved||it.fromLib?'':'<button class="link" data-a="libsave" data-w="'+wi+'">Save to library</button>')+'</div>':'')+'</div>';});
  var lastW=-1;day.items.forEach(function(x,k){if(x.kind==='workout')lastW=k;});
- h+='<div class="under day-links">'+(lastW>=0?'<button class="link" data-a="add" data-w="'+lastW+'">+ Part</button>':'')+'<button class="link" data-a="libpick">+ From library</button><button class="link quiet" data-a="addw">+ Another workout</button><button class="link quiet" data-a="addl">+ Link</button><button class="link quiet" data-a="rest">Rest day</button></div>'+
+ h+='<div class="under day-links">'+(lastW>=0?'<button class="link" data-a="add" data-w="'+lastW+'">+ Part</button>':'')+''+(blank?'':'<button class="link" data-a="libpick">+ From library</button>')+'<button class="link quiet" data-a="addw">+ Another workout</button><button class="link quiet" data-a="addl">+ Link</button><button class="link quiet" data-a="rest">Rest day</button></div>'+
   '<p class="hint">A part is a piece of this session. Another workout is a separate session members log on its own.</p>';
  return h+ebar(day,prev);}
 function seeSwitch(){return '<div class="views see" role="group" aria-label="Write or see"><button data-a="see" data-s="0" aria-pressed="'+!SEE+'">Write</button><button data-a="see" data-s="1" aria-pressed="'+SEE+'">Preview</button></div>';}
