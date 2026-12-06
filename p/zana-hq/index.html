@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Zana HQ: Invite a gym and Businesses, with Zana billing</title>
-<meta name="description" content="Prototype for PHO-138: Zana HQ as designed (DESIGN_2026-11-07_signup § 1), with Zana billing's pieces added and marked new.">
+<title>Zana HQ: Requests, Invite a gym and Businesses, with Zana billing</title>
+<meta name="description" content="Prototype for PHO-138: Zana HQ as designed (DESIGN_2026-11-07_signup § 1), with Zana billing's pieces added and marked new, and PHO-618's Requests list, marked new.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,26 +99,48 @@ body.mark .new::after{content:"NEW · Zana billing";position:absolute;top:-11px;
 .sheet .fld input,.sheet .fld select{height:44px;font-size:15px}
 .fork{margin-top:12px;padding:10px 12px;border-radius:10px;background:#FBF1DC;color:var(--amber);font-size:13px}
 .end{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+body.mark .new.rq::after{content:"NEW · Requests"}
+body.mark .nav .new{outline-offset:2px}
+body.mark .nav .new::after{content:"NEW";top:-12px;right:-8px}
+.rqt .th,.rqt .tr{grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) auto}
+.rqt .msg{display:block;font-size:14px;color:var(--t2);margin-top:4px;font-style:italic}
+.rqt .tr.done{background:#FCFCFA}
+.rqt .tr.done b{color:var(--t2)}
+.lnk{border:0;background:none;padding:0;font-size:14px;font-weight:600;color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+.prop{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--amber);background:#FBF1DC;border-radius:5px;padding:2px 5px;margin-left:6px;vertical-align:1px}
+.from{border:1px solid var(--line);background:var(--head);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:14px;color:var(--t2)}
+.from b{color:var(--ink)}
+.tr.hl{background:#EEF4FD}
+.forks{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.forks .fork{margin:0}
+@media (max-width:640px){
+ .top{flex-wrap:wrap;padding-top:22px}
+ .nav{margin-left:0;flex-wrap:wrap}
+ .nav button{white-space:nowrap}
+ .rqt .th{display:none}
+ .rqt .tr{grid-template-columns:1fr;gap:8px}
+ .rqt .tr>span:last-child{display:flex;gap:8px}
+}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#FFF;border-radius:12px;padding:14px 18px;font-weight:500;z-index:80}
 </style>
 </head>
 <body class="mark">
 <div class="proto">
   <span class="lb">START</span>
-  <span class="seg"><button data-page="invite">Invite a gym</button><button data-page="biz">Businesses</button></span>
+  <span class="seg"><button data-page="req">Requests</button><button data-page="invite">Invite a gym</button><button data-page="biz">Businesses</button></span>
   <span class="lb">MARK WHAT’S NEW</span>
   <span class="seg"><button data-mark="1">On</button><button data-mark="0">Off</button></span>
 </div>
 <div class="cap" id="cap"></div>
 <div class="stage"><div class="hq">
   <div class="top"><span class="logo">zana<small>HQ</small></span>
-    <nav class="nav"><button data-page="invite">Invite a gym</button><button data-page="biz">Businesses</button></nav></div>
+    <nav class="nav"><button data-page="req" class="new rq">Requests</button><button data-page="invite">Invite a gym</button><button data-page="biz">Businesses</button></nav></div>
   <div class="body" id="body"></div>
 </div></div>
 <div id="layer"></div>
 <div id="layer2"></div>
 <script>
-let S={page:'biz',sel:null,f:'all',m:null,opt:0};
+let S={page:'req',sel:null,f:'all',m:null,opt:0,rf:'open',pre:null,hl:null};
 const $=s=>document.querySelector(s);
 const INV=[
  ['Marta Fit',true,'Marta Rivera · marta@gmail.com','OPENED','a','today 9:12 am',''],
@@ -127,6 +149,17 @@ const INV=[
  ['Vega PT',false,'Pedro Vega · pedro@gmail.com','SENT','k','Nov 6 · expires Nov 13','Resend'],
  ['Spin PR',false,'Rosa Díaz · rosa@spin.pr','EXPIRED','k','Oct 28','Send again'],
 ];
+// PHO-618: what zana.fit's request form collects (landingWords.ts): name, email, business name,
+// phone (optional), I'd like: Start free or Book a demo, message (optional). Made-up people.
+const RQ=[
+ {id:'marea',biz:'Studio Marea',nm:'Camila Soto',em:'camila@studiomarea.com',ph:'787-555-0142',want:'start',at:'today 8:40 am',msg:'About 60 members, on paper and WhatsApp today. Spanish for the members, please.',st:'open'},
+ {id:'hierro',biz:'Hierro Strength Club',nm:'Diego Ramos',em:'diego.ramos@gmail.com',ph:'',want:'demo',at:'today 7:05 am',msg:'Could we see it on a Tuesday evening?',st:'open'},
+ {id:'ola',biz:'Ola Pilates',nm:'Inés Medina',em:'ines@olapilates.com',ph:'939-555-0187',want:'start',at:'yesterday 6:12 pm',msg:'',st:'open'},
+ {id:'test',biz:'asdf',nm:'test test',em:'asdf@asdf.com',ph:'',want:'demo',at:'Dec 2, 3:31 am',msg:'',st:'dismissed',when:'Dec 2'},
+ {id:'vega',biz:'Vega PT',nm:'Pedro Vega',em:'pedro@gmail.com',ph:'787-555-0119',want:'start',at:'Nov 6, 7:50 am',msg:'Just me and about 25 clients.',st:'invited',when:'Nov 6',inv:'Vega PT'},
+];
+const WANT={start:'START FREE',demo:'BOOK A DEMO'};
+const RF=[['open','Open'],['invited','Invited'],['dismissed','Dismissed'],['all','All']];
 const B=[
  {id:'box',nm:'Box Ponce',own:'Luis Ortiz',founding:true,plan:'Pro',cad:'monthly',st:['PAYING','g'],price:'$19.99 a month · founding',fee:'25¢',clients:'14 of 20',next:'Jan 30 · $19.99',card:'Visa 4242',
   hist:[['Dec 30','Pro · Dec 30 to Jan 29','$19.99','PAID']],agreed:'Terms v2 · Privacy v1 · Dec 23, 4:12 pm · the plan button',log:[['Nov 3','Granted the founding price','Spot 11 of 25']]},
@@ -142,16 +175,36 @@ const B=[
   hist:[['Feb 6','Third try','$19.99','DECLINED'],['Feb 2','Second try','$19.99','DECLINED'],['Jan 30','Pro','$19.99','DECLINED']],agreed:'Terms v2 · Privacy v1 · Dec 18 · the plan button',log:[]},
 ];
 const FIL=[['all','All'],['b','Trials'],['g','Paying'],['r','Retrying'],['k','Flex'],['a','Waived']];
-function invitePage(){return `<div class="two">
+function invitePage(){const r=RQ.find(x=>x.id===S.pre);return `<div class="two">
   <div><h2>Invite a gym</h2><div class="panel">
-    <div class="fld"><label>Owner’s name</label><input value="Marta Rivera"></div>
-    <div class="fld"><label>Owner’s email</label><input value="marta@gmail.com"></div>
-    <div class="fld"><label>Business name</label><input value="Marta Fit"><span class="hint">She can change it when she signs up.</span></div>
+    ${r?`<div class="from new rq"><b>Filled in from ${r.nm}’s request</b> · ${r.want==='start'?'Start free':'Book a demo'} · ${r.at}${r.ph?'<br>Phone: '+r.ph:''}${r.msg?'<br>“'+r.msg+'”':''}</div>`:''}
+    <div class="fld"><label>Owner’s name</label><input value="${r?r.nm:'Marta Rivera'}"></div>
+    <div class="fld"><label>Owner’s email</label><input value="${r?r.em:'marta@gmail.com'}"></div>
+    <div class="fld"><label>Business name</label><input value="${r?r.biz:'Marta Fit'}"><span class="hint">She can change it when she signs up.</span></div>
     <div class="chk"><i>✓</i><div><b>Founding price</b><br><span>14 of 25 spots left</span></div></div>
-    <button class="btn pri lg">Send invite</button></div></div>
+    <button class="btn pri lg"${r?' data-send':''}>Send invite</button></div></div>
   <div><h2>Invites</h2><div class="tbl"><div class="th"><span>Gym</span><span>Status</span><span></span></div>
-    ${INV.map(i=>`<div class="tr"><span><b>${i[0]}</b>${i[1]?'<span class="tag">FOUNDING</span>':''}<span class="s">${i[2]}</span></span><span><span class="stt ${i[4]}">${i[3]}</span><span class="s">${i[5]}</span></span><span>${i[6]?`<button class="btn">${i[6]}</button>`:''}</span></div>`).join('')}
+    ${INV.map(i=>`<div class="tr${S.hl===i[0]?' hl':''}" data-inv="${i[0]}"><span><b>${i[0]}</b>${i[1]?'<span class="tag">FOUNDING</span>':''}<span class="s">${i[2]}</span></span><span><span class="stt ${i[4]}">${i[3]}</span><span class="s">${i[5]}</span></span><span>${i[6]?`<button class="btn">${i[6]}</button>`:''}</span></div>`).join('')}
   </div><div class="foot">Opened = she tapped the link and is signed in; if she stops there, signing in again brings her back to the one screen. Signed up = her business exists. First sale = her first payment recorded.</div></div></div>`;}
+function reqPage(){
+  const rows=RQ.filter(r=>S.rf==='all'||r.st===S.rf), open=RQ.filter(r=>r.st==='open').length;
+  return `<div class="new rq"><h2>Requests</h2>
+  <div class="filters">${RF.map(([k,l])=>`<button class="${S.rf===k?'on':''}" data-rf="${k}">${l}${k==='open'?' · '+open:''}${k==='dismissed'?' <span class="prop">PROPOSED</span>':''}</button>`).join('')}</div>
+  <div class="tbl rqt"><div class="th"><span>Gym</span><span>Wants</span><span></span></div>
+   ${rows.length?rows.map(r=>`<div class="tr${r.st!=='open'?' done':''}"><span><b>${r.biz}</b><span class="s">${r.nm} · ${r.em}${r.ph?' · '+r.ph:''}</span>${r.msg?`<span class="msg">“${r.msg}”</span>`:''}</span>
+     <span><span class="stt ${r.want==='demo'?'b':'k'}">${WANT[r.want]}</span><span class="s">${r.at}</span></span>
+     <span>${r.st==='open'?`<button class="btn pri" data-rinv="${r.id}">Invite</button> <button class="btn" data-rdis="${r.id}">Dismiss<span class="prop">PROPOSED</span></button>`
+       :r.st==='invited'?`<span class="stt g">INVITED</span><span class="s">${r.when} · <button class="lnk" data-goinv="${r.inv}">See invite</button></span>`
+       :`<span class="stt k">DISMISSED</span><span class="s">${r.when} · <button class="lnk" data-rback="${r.id}">Bring back</button></span>`}</span></div>`).join('')
+     :'<div class="tr"><span class="s">Nothing here.</span></div>'}
+  </div>
+  <div class="foot">Every request sent from zana.fit’s form (<b>Start free</b> or <b>Book a demo</b>), newest first, with what the form collects: name, email, business name, phone and message if she gave them. <b>Invite</b> opens Invite a gym filled in from the request; once sent, the request shows Invited and links to its invite.</div>
+  <div class="forks" style="margin-top:12px">
+   <div class="fork">To rule at the PHO-618 Decide: an email to Zana on each request, or one daily roll-up.</div>
+   <div class="fork">To rule: how long a request is kept (invited, dismissed, or never answered) before it is deleted. The privacy policy gets a line either way.</div>
+   <div class="fork">To rule: Dismiss or not. Drawn here so it can be judged: it moves a spam or test request off the open list, nothing is sent to her, and it can be brought back.</div>
+  </div></div>`;
+}
 function bizPage(){
   const rows=B.filter(b=>S.f==='all'||b.st[1]===S.f);
   return `<h2>Businesses</h2>
@@ -215,13 +268,22 @@ function modal(){
 function render(){
   document.querySelectorAll('[data-page]').forEach(b=>{const on=b.dataset.page===S.page;b.setAttribute('aria-pressed',on);if(b.closest('.nav')){if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}});
   document.querySelectorAll('[data-mark]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mark==='1')===document.body.classList.contains('mark')));
-  $('#cap').innerHTML=S.page==='invite'?'<b>Zana HQ › Invite a gym.</b> As designed (DESIGN_2026-11-07_signup § 1), unchanged.':'<b>Zana HQ › Businesses.</b> Today’s one-tap plan and founding grant, plus Zana billing’s pieces, marked NEW. Tap a gym.';
-  $('#body').innerHTML=S.page==='invite'?invitePage():bizPage();
+  $('#cap').innerHTML=S.page==='req'?'<b>Zana HQ › Requests.</b> New for PHO-618: what gym owners send from zana.fit’s form, marked NEW. Tap Invite.':S.page==='invite'&&S.pre?'<b>Zana HQ › Invite a gym, from a request.</b> The form as designed, filled in from the request; only the box above it is NEW. Tap Send invite.':S.page==='invite'?'<b>Zana HQ › Invite a gym.</b> As designed (DESIGN_2026-11-07_signup § 1), unchanged.':'<b>Zana HQ › Businesses.</b> Today’s one-tap plan and founding grant, plus Zana billing’s pieces, marked NEW. Tap a gym.';
+  $('#body').innerHTML=S.page==='req'?reqPage():S.page==='invite'?invitePage():bizPage();
+  if(S.hl){const h=document.querySelector('.tr.hl');if(h)h.scrollIntoView({block:'center'})}
   $('#layer').innerHTML=side();
 }
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 document.addEventListener('click',e=>{
-  const pg=e.target.closest('[data-page]'); if(pg){S.page=pg.dataset.page;S.sel=null;render();return}
+  const pg=e.target.closest('[data-page]'); if(pg){S.page=pg.dataset.page;S.sel=null;S.pre=null;S.hl=null;render();return}
+  const ri=e.target.closest('[data-rinv]'); if(ri){S.page='invite';S.pre=ri.dataset.rinv;S.hl=null;render();scrollTo(0,0);return}
+  const rd=e.target.closest('[data-rdis]'); if(rd){const r=RQ.find(x=>x.id===rd.dataset.rdis);r.st='dismissed';r.when='today';render();toast('Dismissed · nothing sent to her');return}
+  const rb=e.target.closest('[data-rback]'); if(rb){RQ.find(x=>x.id===rb.dataset.rback).st='open';render();return}
+  const gi=e.target.closest('[data-goinv]'); if(gi){S.page='invite';S.pre=null;S.hl=gi.dataset.goinv;render();return}
+  const rf=e.target.closest('[data-rf]'); if(rf){S.rf=rf.dataset.rf;render();return}
+  if(e.target.closest('[data-send]')){const r=RQ.find(x=>x.id===S.pre);r.st='invited';r.when='today';r.inv=r.biz;
+    INV.unshift([r.biz,true,r.nm+' · '+r.em,'SENT','k','today · expires in 7 days','Resend']);
+    S.page='req';S.pre=null;render();toast('Invite sent to '+r.em);return}
   const mk=e.target.closest('[data-mark]'); if(mk){document.body.classList.toggle('mark',mk.dataset.mark==='1');render();return}
   const s2=e.target.closest('[data-stop2]');
   const o=e.target.closest('[data-opt]'); if(o){S.opt=+o.dataset.opt;modal();return}
