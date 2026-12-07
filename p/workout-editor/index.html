@@ -1166,6 +1166,10 @@
     body.v-day .phone-week-strip{position:sticky;top:56px;z-index:20;padding:8px 12px 6px;gap:4px}
     body.v-day .day-canvas{padding-top:14px}
     body.v-day .day-header{gap:10px}
+    /* one surface, edge to edge: the card meets the screen's sides, its parts keep 16 */
+    .day-inner > .workout-card, .day-inner > .rest-card{margin:0 -16px;border-left:none;border-right:none;border-radius:0}
+    .workout-card-header, .part-block, .workout-card-footer, .workout-version-bar, .coach-note-box, .preview-part{padding-left:16px;padding-right:16px}
+    .wk-list{margin:0 -16px;border-left:none;border-right:none;border-radius:0}
     .aw-head h1{font-size:28px}
   }
 
