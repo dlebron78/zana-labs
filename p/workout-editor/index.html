@@ -1240,6 +1240,12 @@
   .pe-exi{display:inline-flex;align-items:center;gap:2px}
   .pe-exx{color:var(--text-3);font-size:15px;padding:0 4px}
   .pe-hint{font-size:12px;color:var(--text-3);margin:0}
+  .menu-popover.up{bottom:calc(100% + 6px);top:auto}
+  #addToDayMenu{width:300px;max-width:calc(100vw - 32px)}
+  .add-item small{white-space:normal}
+  .add-item{align-items:flex-start;height:auto;padding:10px 14px}
+  .add-item span{display:flex;flex-direction:column;gap:2px;text-align:left;white-space:normal!important;margin:0!important}
+  .add-item b{font-weight:600;font-size:15px}.add-item small{font-size:12px;color:var(--text-3);line-height:1.35}
 </style>
 </head>
 <body>
@@ -2342,13 +2348,14 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       // Day with work
       bodyHtml = day.workouts.map(w => renderWorkoutCard(w)).join('') + `
         <div class="day-below-actions">
-          <div class="another-wrap">
-            <button type="button" class="btn-text" id="anotherWorkoutBtn" style="align-self:flex-start;margin-left:-8px;color:var(--ink);">${esc(tr.anotherWorkout)}</button>
-            <p class="helper-note">${esc(tr.anotherHelper)}</p>
-          </div>
-          <div class="day-secondary-actions">
-            <button type="button" class="btn btn-md btn-tonal" id="dayFromLib">${esc(tr.fromLibrary)}</button>
-            <button type="button" class="btn-text" id="dayLinkBtn">${esc(day.dayLink ? day.dayLink : tr.addLink)}</button>
+          ${day.dayLink ? `<button type="button" class="btn-text" id="dayLinkBtn" style="align-self:flex-start;margin-left:-8px">🔗 ${esc(day.dayLink)}</button>` : ''}
+          <div class="menu-anchor" style="align-self:flex-start">
+            <button type="button" class="btn btn-md btn-tonal" id="addToDayBtn" aria-expanded="${state.openMenu === 'addToDay'}">${esc(state.lang === 'es' ? '+ Agregar a este día' : '+ Add to this day')}</button>
+            <div class="menu-popover left up" id="addToDayMenu" style="display:${state.openMenu === 'addToDay' ? 'block' : 'none'}">
+              <button type="button" class="menu-item add-item" id="anotherWorkoutBtn"><span><b>${esc(tr.anotherWorkout.replace('+ ', ''))}</b><small>${esc(tr.anotherHelper)}</small></span></button>
+              <button type="button" class="menu-item add-item" id="dayFromLib"><span><b>${esc(tr.fromLibrary)}</b><small>${esc(state.lang === 'es' ? 'Un entrenamiento guardado, como nuevo o unido a uno de este día' : 'A saved workout, as a new one or merged into one on this day')}</small></span></button>
+              ${day.dayLink ? '' : `<button type="button" class="menu-item add-item" id="dayLinkAdd"><span><b>${esc(tr.addLink.replace('+ ', ''))}</b><small>${esc(state.lang === 'es' ? 'Un video o página para todo el día' : 'A video or web page for the whole day')}</small></span></button>`}
+            </div>
           </div>
         </div>
       `;
@@ -2768,6 +2775,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
 
     const anotherBtn = document.getElementById('anotherWorkoutBtn');
     if (anotherBtn) anotherBtn.onclick = () => {
+      state.openMenu = null;
       day.workouts.push({
         id: uid('w'), name: 'Finisher', coachNote: '', videoLink: '', savedVersion: null, loggedBySomeone: false,
         parts: [{
@@ -2781,10 +2789,14 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
 
     document.querySelectorAll('[data-reach]').forEach(b => { b.onclick = () => { state.openPanel = { type: 'reach', workoutId: b.dataset.reach }; render(); }; });
     const dayLib = document.getElementById('dayFromLib');
-    if (dayLib) dayLib.onclick = () => { state.openPanel = { type: 'library' }; render(); };
+    if (dayLib) dayLib.onclick = () => { state.openMenu = null; state.openPanel = { type: 'library' }; render(); };
 
     const dayLinkBtn = document.getElementById('dayLinkBtn');
     if (dayLinkBtn) dayLinkBtn.onclick = () => { state.openPanel = { type: 'dayLink' }; render(); };
+    const dayLinkAdd = document.getElementById('dayLinkAdd');
+    if (dayLinkAdd) dayLinkAdd.onclick = () => { state.openMenu = null; state.openPanel = { type: 'dayLink' }; render(); };
+    const addBtn = document.getElementById('addToDayBtn');
+    if (addBtn) addBtn.onclick = (e) => { e.stopPropagation(); state.openMenu = state.openMenu === 'addToDay' ? null : 'addToDay'; renderDayCanvas(); };
   }
 
   function renderSidePanel() {
