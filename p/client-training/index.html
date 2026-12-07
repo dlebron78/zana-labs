@@ -580,6 +580,7 @@
     font-weight: 600;
   }
   .status-active { background: var(--status-green-bg); color: var(--status-green); }
+  .status-hidden { background: var(--risky-bg); color: var(--risky-text); }
   .status-paused { background: var(--fill); color: var(--text-2); }
 
   .prog-meta {
@@ -815,6 +816,15 @@
   .part-name { font-size: 14px; font-weight: 600; color: var(--text-2); }
   .day-detail { gap: 8px; }
   .result-bar { justify-content: flex-start !important; }
+  .risky-line { color: var(--risky-text) !important; }
+  .link-btn { color: inherit; text-decoration: underline; font-size: inherit; font-weight: 600; }
+  .fold-btn { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); min-height: 32px; text-align: left; }
+  .res-row { gap: 6px; }
+  .res-line { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .res-asked { font-size: 15px; color: var(--text-2); min-width: 0; }
+  .res-done { font-size: 15px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .fb { background: var(--page); border-radius: var(--r-md); padding: 10px 12px; font-size: 14px; line-height: 1.45; }
+  .fb-k { display: block; font-size: 12px; font-weight: 600; color: var(--text-3); margin-bottom: 2px; }
   /* Toast with Undo */
   .toast {
     position: fixed;
@@ -972,6 +982,10 @@
       <section>
         <h2 class="section-kicker">Programs she’s on</h2>
         <div class="card" id="progsCard"></div>
+        <h2 class="section-kicker" style="margin-top:28px">Results</h2>
+        <div class="card" id="resultsCard"></div>
+        <h2 class="section-kicker" style="margin-top:28px">Coaches’ note</h2>
+        <div class="card" id="noteCard"></div>
       </section>
     </div>
   </main>
@@ -1014,10 +1028,17 @@
     panel: null, // null | { type: 'give', mode, selectedCatId, startMode, startDate } | { type: 'editDay', dayIdx }
     progs: [
       { id: 'sb', name: 'Strength Base', kind: 'Individual', state: 'active', day: 12, since: 'Nov 26', ends: 'No end', copy: false },
+      { id: 'rb', name: 'Run Base', kind: 'Individual', state: 'active', day: 3, since: 'Dec 5', ends: 'No end', copy: false, uncovered: true },
       { id: 'bc', name: 'Barbell Club', kind: 'Group', via: 'CrossFit' }
     ],
     week: 1,
-    results: { '0:sb': { val: '165 lb', level: 'Standard' }, '2:sb': { val: '205 lb', level: 'Standard' }, '3:own': { val: 'Done', level: 'Modified' } },
+    ended: [{ name: 'Mobility 20', meta: 'Individual · ended Oct 30 · reached Day 14' }],
+    endedOpen: false,
+    fbOpen: null,
+    noteOpen: false,
+    showOlder: false,
+    notes: [{ by: 'Marco', on: 'Nov 26', text: 'Left knee: keep squats to a box until she says it feels fine.' }],
+    results: { '0:sb': { val: '165 lb', level: 'Standard', by: 'Ana', feedback: 'Great depth. Add 5 lb next Monday.' }, '0:fin': { val: '9:31', level: 'Standard', by: 'Ana' }, '2:sb': { val: '205 lb', level: 'Standard', by: 'Marco' }, '3:own': { val: 'Done', level: 'Modified', by: 'Ana' }, '4:sb': { val: '85 lb', level: 'Standard', by: 'Marco' } },
     days: (function () {
       const out = [], base = new Date(2026, 10, 30); // Mon Nov 30
       const SB = [
@@ -1035,6 +1056,7 @@
         const n = i - TODAY_IDX + 12, wd = i % 7;
         if (wd === 1 || wd === 5) day.items.push({ prog: 'Strength Base', label: 'Day ' + n, sb: true, rest: true, restNote: 'Walk, stretch, sleep.', parts: [], seesAt: sees(1) });
         else if (wd !== 3 || i < 7 || i > 13) { if (wd !== 6) { const s = SB[[0, 0, 1, 1, 2, 2, 0][wd]]; day.items.push({ prog: 'Strength Base', label: 'Day ' + n, sb: true, parts: wd === 0 ? [{ ...s, id: 'sb' }, { ...FIN, id: 'fin' }] : [{ ...s, id: 'sb' }], seesAt: sees(1) }); } }
+        if ((wd === 1 || wd === 3) && i >= 8) day.items.push({ prog: 'Run Base', label: 'Day ' + (i - 4), hiddenUnpaid: true, parts: [] });
         if (wd === 3 && i >= 7 && i <= 13) day.items.push({ prog: 'Her own day', label: '', own: true, parts: [{ id: 'own', name: 'A. Knee-friendly', text: '20 min easy bike\nBox squat 3×10 to a high box\nSide plank 3×30 s each side', logType: 'done', vline: 'Logs <b>done</b>' }] });
         if (i === 3) day.items.push({ prog: 'Her own day', label: '', own: true, parts: [{ id: 'own', name: 'A. Mobility', text: '15 min hips and ankles', logType: 'done', vline: 'Logs <b>done</b>' }] });
         if ((wd === 0 || wd === 2 || wd === 4) && i <= 13) day.items.push({ prog: 'Barbell Club', label: 'through her plan', group: true, parts: [{ id: 'bc', name: 'A. Metcon', text: BC[wd / 2], logType: 'time', vline: 'Logs <b>time</b>' }], seesAt: sees(1) });
@@ -1106,7 +1128,7 @@
     const days = state.days.slice(start, start + 7);
     if (state.activeDay < start || state.activeDay >= start + 7) state.activeDay = start + (wk === TODAY_WEEK ? TODAY_IDX % 7 : 0);
     const sbPaused = state.progs.some(p => p.id === 'sb' && p.state === 'paused');
-    const live = (it, d) => !(sbPaused && it.sb && d.i > TODAY_IDX) && state.progs.some(p => p.name === it.prog) || it.own;
+    const live = (it, d) => !(sbPaused && it.sb && d.i >= TODAY_IDX) && state.progs.some(p => p.name === it.prog) || it.own;
     const items = (d) => d.items.filter(it => it.own || state.progs.some(p => p.name === it.prog));
     const logged = (d) => items(d).some(it => it.parts.some(p => state.results[`${d.i}:${p.id}`]));
     const label = wk === TODAY_WEEK ? 'This week' : wk === TODAY_WEEK + 1 ? 'Next week' : wk === TODAY_WEEK - 1 ? 'Last week' : 'Week of';
@@ -1126,7 +1148,8 @@
       body = `<div class="item"><p class="quiet-line">Nothing on this day.</p><div><button type="button" class="btn btn-sm btn-tonal" data-own-day="${d.i}">Write her a day</button></div></div>`;
     } else body = its.map(it => {
       const head = `<div class="item-head"><span class="item-src">${esc(it.prog)}${it.label ? ' · ' + esc(it.label) : ''}</span>${it.own ? `<button type="button" class="btn btn-sm btn-text" data-own-day="${d.i}">Edit her day</button>` : (it.group ? '' : `<button type="button" class="btn btn-sm btn-text" data-prog-day="${d.i}">Open in editor</button>`)}</div>`;
-      if (it.sb && sbPaused && d.i > TODAY_IDX) return `<div class="item">${head}<p class="quiet-line">Paused. Nothing new from Strength Base until you resume it.</p></div>`;
+      if (it.hiddenUnpaid) return `<div class="item">${head}<p class="quiet-line risky-line">Hidden from Ana: nothing pays for it.</p></div>`;
+      if (it.sb && sbPaused && d.i >= TODAY_IDX) return `<div class="item">${head}<p class="quiet-line">Paused from Dec 7. Nothing from Strength Base shows until you resume it.</p></div>`;
       const sees = it.seesAt ? `<p class="quiet-line">Ana sees this ${esc(it.seesAt)}.</p>` : '';
       if (it.rest) return `<div class="item">${head}${sees}<p class="part-text">Rest day. ${esc(it.restNote || '')}</p></div>`;
       const canLog = d.i <= TODAY_IDX && !it.seesAt;
@@ -1165,7 +1188,7 @@
     card.querySelectorAll('[data-save-log]').forEach(b => { b.onclick = () => {
       const key = b.dataset.saveLog, prev = state.results[key];
       const val = (document.getElementById('logValInput')?.value || '').trim() || 'Done';
-      state.results[key] = { val, level: state.logLevel }; state.loggingPartKey = null;
+      state.results[key] = { ...(prev || {}), val, level: state.logLevel, by: 'you' }; state.loggingPartKey = null;
       showToast(`Logged ${val} (${state.logLevel}) for Ana.`, () => { if (prev) state.results[key] = prev; else delete state.results[key]; });
       render(); }; });
   }
@@ -1200,9 +1223,10 @@
             <div>
               <div class="prog-name-line">
                 <span class="prog-name">${esc(p.name)}</span>
-                <span class="status-pill ${paused ? 'status-paused' : 'status-active'}">${paused ? 'Paused since ' + esc(p.pausedOn) : 'Active'}</span>
+                <span class="status-pill ${paused ? 'status-paused' : p.uncovered ? 'status-hidden' : 'status-active'}">${paused ? 'Paused from ' + esc(p.pausedOn) : p.uncovered ? 'Hidden' : 'Active'}</span>
               </div>
               <p class="prog-meta">${esc(p.kind)}${p.copy ? ' · her own copy' : ''} · Day ${p.day} · started ${esc(p.since)} · ${esc(p.ends)}</p>
+              ${p.uncovered ? `<p class="prog-meta risky-line">Hidden from Ana: nothing pays for it. <button type="button" class="link-btn" data-money>See her money</button></p>` : ''}
             </div>
           </div>
           <div style="display:flex;gap:6px">
@@ -1238,7 +1262,11 @@
           <button type="button" class="btn btn-sm btn-tonal" id="writeOwnDayBtn">Open in the editor</button>
         </div>
       </div>
+      ${state.ended.length ? `<div class="prog-row ended-fold"><button type="button" class="fold-btn" id="endedBtn">Ended · ${state.ended.length} <span>${state.endedOpen ? '▴' : '▾'}</span></button>
+        ${state.endedOpen ? state.ended.map(e => `<div><div class="prog-name" style="font-weight:500">${esc(e.name)}</div><p class="prog-meta">${esc(e.meta)}</p></div>`).join('') : ''}</div>` : ''}
     `;
+    const eb = document.getElementById('endedBtn'); if (eb) eb.onclick = () => { state.endedOpen = !state.endedOpen; render(); };
+    card.querySelectorAll('[data-money]').forEach(b => { b.onclick = () => showToast('Opens Ana’s Money page.'); });
 
     card.querySelectorAll('[data-pmenu]').forEach(b => {
       b.onclick = (e) => {
@@ -1261,7 +1289,7 @@
         if (act === 'pause') {
           p.state = 'paused'; p.pausedOn = 'Dec 7';
           state.resumeOpenId = null;
-          showToast(`${p.name} paused. Ana stops getting new days.`, () => { p.state = 'active'; });
+          showToast(`${p.name} paused from today. Ana stops seeing its days.`, () => { p.state = 'active'; });
         } else if (act === 'resume') {
           state.resumeOpenId = p.id;
           state.resumeFrom = 'left';
@@ -1277,7 +1305,9 @@
         } else if (act === 'off') {
           const idx = state.progs.indexOf(p);
           state.progs.splice(idx, 1);
-          showToast(`Ana is off ${p.name}. Her results stay.`, () => { state.progs.splice(idx, 0, p); });
+          const e = { name: p.name, meta: `${p.kind} · ended today · reached Day ${p.day}` };
+          state.ended.unshift(e);
+          showToast(`Ana is off ${p.name}. Her results stay.`, () => { state.progs.splice(idx, 0, p); state.ended = state.ended.filter(x => x !== e); });
         }
         render();
       };
@@ -1286,6 +1316,47 @@
     document.getElementById('writeOwnDayBtn').onclick = () => {
       showToast('Opens the workout editor on Ana’s own days.');
     };
+  }
+
+  function renderResultsCard() {
+    const card = document.getElementById('resultsCard');
+    const rows = Object.entries(state.results).map(([key, r]) => {
+      const [di, pid] = key.split(':'); const d = state.days[+di];
+      let it = null, part = null;
+      d.items.forEach(x => x.parts.forEach(pp => { if (pp.id === pid) { it = x; part = pp; } }));
+      return { key, r, d, it, part };
+    }).filter(x => x.part).sort((a, b) => b.d.i - a.d.i || a.key.localeCompare(b.key));
+    const shown = state.showOlder ? rows : rows.slice(0, 4);
+    const total = 22, done = 18;
+    card.innerHTML = `
+      <div class="prog-row"><div><div class="prog-name">${Math.round(done / total * 100)}%</div><p class="prog-meta">Logged ${done} of the ${total} workouts due in the last 28 days.</p></div></div>
+      ${shown.map(x => `
+        <div class="prog-row res-row">
+          <p class="prog-meta" style="margin:0">${esc(x.d.full)} · ${esc(x.it.prog)} · ${esc(x.part.name)}</p>
+          <div class="res-line"><span class="res-asked">${esc(x.part.text.split('\n')[0])}</span><span class="res-done">${esc(x.r.val)} · ${esc(x.r.level)}</span></div>
+          <p class="prog-meta" style="margin:0">Logged by ${esc(x.r.by === 'you' ? 'you' : x.r.by)}</p>
+          ${x.r.feedback ? `<div class="fb"><span class="fb-k">Feedback · Ana sees this</span>${esc(x.r.feedback)}</div>` : (state.fbOpen === x.key ? `
+            <div class="field-group"><label class="field-label" for="fbTa">Feedback for Ana</label><textarea id="fbTa" class="field-textarea" style="min-height:72px" placeholder="She sees this under her result."></textarea>
+            <div style="display:flex;gap:6px"><button type="button" class="btn btn-sm btn-main" data-fb-send="${x.key}">Send</button><button type="button" class="btn btn-sm btn-text" data-fb-cancel>Cancel</button></div></div>` : `<div><button type="button" class="btn btn-sm btn-text" style="margin-left:-10px" data-fb="${x.key}">Add feedback</button></div>`)}
+        </div>`).join('')}
+      ${rows.length > 4 ? `<div class="prog-row"><button type="button" class="fold-btn" id="olderBtn">${state.showOlder ? 'Show fewer' : 'Show older results'}</button></div>` : ''}`;
+    card.querySelectorAll('[data-fb]').forEach(b => { b.onclick = () => { state.fbOpen = b.dataset.fb; render(); document.getElementById('fbTa')?.focus(); }; });
+    card.querySelectorAll('[data-fb-cancel]').forEach(b => { b.onclick = () => { state.fbOpen = null; render(); }; });
+    card.querySelectorAll('[data-fb-send]').forEach(b => { b.onclick = () => { const t = document.getElementById('fbTa').value.trim(); if (!t) return; state.results[b.dataset.fbSend].feedback = t; state.fbOpen = null; showToast('Feedback sent. Ana sees it under her result.'); render(); }; });
+    const ob = document.getElementById('olderBtn'); if (ob) ob.onclick = () => { state.showOlder = !state.showOlder; render(); };
+  }
+
+  function renderNoteCard() {
+    const card = document.getElementById('noteCard');
+    card.innerHTML = `
+      <div class="prog-row"><p class="prog-meta" style="margin:0">Only the gym’s coaches see this. Never Ana.</p>
+      ${state.notes.map(n => `<div><p class="part-text" style="font-size:16px">${esc(n.text)}</p><p class="prog-meta">${esc(n.by)} · ${esc(n.on)}</p></div>`).join('')}
+      ${state.noteOpen ? `<div class="field-group"><textarea id="noteTa" class="field-textarea" style="min-height:72px" placeholder="Injuries, goals, anything the next coach should know."></textarea>
+        <div style="display:flex;gap:6px"><button type="button" class="btn btn-sm btn-main" id="noteSave">Save note</button><button type="button" class="btn btn-sm btn-text" id="noteCancel">Cancel</button></div></div>`
+      : `<div><button type="button" class="btn btn-sm btn-tonal" id="noteAdd">Add a note</button></div>`}</div>`;
+    const a = document.getElementById('noteAdd'); if (a) a.onclick = () => { state.noteOpen = true; render(); document.getElementById('noteTa')?.focus(); };
+    const c = document.getElementById('noteCancel'); if (c) c.onclick = () => { state.noteOpen = false; render(); };
+    const sv = document.getElementById('noteSave'); if (sv) sv.onclick = () => { const t = document.getElementById('noteTa').value.trim(); if (!t) return; const n = { by: 'You', on: 'Dec 7', text: t }; state.notes.push(n); state.noteOpen = false; showToast('Note saved for coaches.', () => { state.notes = state.notes.filter(x => x !== n); }); render(); };
   }
 
   function renderPanel() {
@@ -1429,6 +1500,8 @@
     document.getElementById('giveProgMenu').classList.toggle('open', state.openMenu === 'giveProgMenu');
     renderWeekCard();
     renderProgsCard();
+    renderResultsCard();
+    renderNoteCard();
     renderPanel();
   }
 
