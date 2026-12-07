@@ -1297,6 +1297,32 @@
   .opt.tick:has(input:checked)::before{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--ink)}
   .opt.tick:has(input:checked){border-color:var(--ink)}
   .opt b{font-size:15px}
+  .set-foot{flex-direction:row!important;align-items:center;gap:10px}
+  .set-foot .btn-main{flex:0 0 auto;min-width:180px}
+  .set-foot .btn-main:disabled{opacity:.4;cursor:default}
+  .set-ask{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%}
+  .set-ask span{flex:1;font-size:14px;font-weight:600}
+  @media (min-width:600px){
+    .side-panel{position:fixed;right:0;top:var(--head-h);height:calc(100vh - var(--head-h))}
+    .workspace.panel-open{padding-right:400px}
+    .workspace.wide-panel{padding-right:min(720px,58vw)}
+  }
+  .kf-anchor{position:relative}
+  .kf-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer;font-weight:500}
+  .kf-btn svg{color:var(--text-3);flex-shrink:0}
+  .kf-pop{position:absolute;z-index:200;top:calc(100% + 6px);left:0;background:var(--card);border:1px solid var(--card-edge);border-radius:16px;box-shadow:var(--shadow-float);padding:12px;width:300px}
+  .kf-mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.kf-mh b{font-size:15px}
+  .kf-nav{width:36px;height:36px;border-radius:10px;font-size:20px}.kf-nav:hover{background:var(--fill)}
+  .kf-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+  .kf-grid i{font-style:normal;font-size:11px;color:var(--text-3);font-weight:600;padding:4px 0}
+  .kf-d{height:36px;border-radius:10px;font:500 14px var(--font)}.kf-d:hover{background:var(--fill)}
+  .kf-d.on{background:var(--ink);color:#fff;font-weight:700}
+  .kf-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--text-2)}
+  .kf-time{width:260px}
+  .kf-wheels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .kf-wheel{height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;scrollbar-width:none;background:var(--page);border-radius:10px;padding:4px}
+  .kf-wheel button{min-height:36px;border-radius:8px;font:500 15px var(--font)}
+  .kf-wheel button.on{background:var(--ink);color:#fff;font-weight:700}
 </style>
 </head>
 <body>
@@ -2931,13 +2957,40 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
     if (addBtn) addBtn.onclick = (e) => { e.stopPropagation(); state.openMenu = state.openMenu === 'addToDay' ? null : 'addToDay'; renderDayCanvas(); };
   }
 
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    const [y, m, d] = iso.split('-').map(Number); const dt = new Date(y, m - 1, d);
+    return dt.toLocaleDateString(state.lang === 'es' ? 'es' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function fmtTime(hm) { let [h, mi] = (hm || '20:00').split(':').map(Number); const pm = h >= 12; return `${h % 12 || 12}:${String(mi).padStart(2, '0')} ${pm ? 'PM' : 'AM'}`; }
+  function datePop(iso) {
+    const es = state.lang === 'es';
+    const [y, m] = state.kfMonth.split('-').map(Number);
+    const first = new Date(y, m - 1, 1), days = new Date(y, m, 0).getDate(), lead = first.getDay();
+    const head = first.toLocaleDateString(es ? 'es' : 'en-US', { month: 'long', year: 'numeric' });
+    const wk = (es ? 'DLMMJVS' : 'SMTWTFS').split('');
+    let cells = ''; for (let i = 0; i < lead; i++) cells += '<span></span>';
+    for (let d = 1; d <= days; d++) { const v = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; cells += `<button type="button" class="kf-d ${v === iso ? 'on' : ''}" data-kf-day="${v}">${d}</button>`; }
+    return `<div class="kf-pop" role="dialog" aria-label="${es ? 'Elegir fecha' : 'Pick a date'}"><div class="kf-mh"><button type="button" class="kf-nav" data-kf-mon="-1" aria-label="${es ? 'Mes anterior' : 'Previous month'}">‹</button><b>${esc(head)}</b><button type="button" class="kf-nav" data-kf-mon="1" aria-label="${es ? 'Mes siguiente' : 'Next month'}">›</button></div>
+      <div class="kf-grid">${wk.map(w => `<i>${w}</i>`).join('')}${cells}</div>
+      <div class="kf-foot"><span>${esc(fmtDate(iso))}</span><button type="button" class="btn btn-sm btn-main" data-kf-done>${es ? 'Listo' : 'Done'}</button></div></div>`;
+  }
+  function timePop(hm) {
+    const es = state.lang === 'es';
+    let [h, mi] = (hm || '20:00').split(':').map(Number); const pm = h >= 12, h12 = h % 12 || 12;
+    const col = (part, vals, cur, fmt) => `<div class="kf-wheel">${vals.map(v => `<button type="button" class="${v === cur ? 'on' : ''}" data-kf-t="${part}:${v}">${fmt(v)}</button>`).join('')}</div>`;
+    return `<div class="kf-pop kf-time" role="dialog" aria-label="${es ? 'Elegir hora' : 'Pick a time'}">
+      <div class="kf-wheels">${col('h', [1,2,3,4,5,6,7,8,9,10,11,12], h12, v => v)}${col('m', [0,5,10,15,20,25,30,35,40,45,50,55], mi, v => String(v).padStart(2, '0'))}${col('p', ['am', 'pm'], pm ? 'pm' : 'am', v => v.toUpperCase())}</div>
+      <div class="kf-foot"><span>${es ? 'Se publica a las' : 'Releases at'} ${esc(fmtTime(hm))}</span><button type="button" class="btn btn-sm btn-main" data-kf-done>${es ? 'Listo' : 'Done'}</button></div></div>`;
+  }
   function renderSidePanel() {
     const panel = document.getElementById('sidePanel');
     const prevBody = panel.querySelector('.panel-body');
     const keepKey = state.openPanel ? JSON.stringify(state.openPanel) : '';
     const keepTop = prevBody && panel.dataset.key === keepKey ? prevBody.scrollTop : 0;
     const keepWin = window.scrollY;
-    queueMicrotask(() => { panel.dataset.key = keepKey; const b = panel.querySelector('.panel-body'); if (b && keepTop) b.scrollTop = keepTop; if (state.openPanel && isPhone()) window.scrollTo(0, keepWin); });
+    queueMicrotask(() => { panel.dataset.key = keepKey; const b = panel.querySelector('.panel-body'); if (b && keepTop) b.scrollTop = keepTop; if (state.openPanel && isPhone()) window.scrollTo(0, keepWin); panel.querySelectorAll('.kf-pop').forEach(pop => { const btn = pop.parentNode.querySelector('.kf-btn'); const r = btn.getBoundingClientRect(); const ph = pop.offsetHeight, pw = pop.offsetWidth; const below = window.innerHeight - r.bottom; pop.style.position = 'fixed'; pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pw - 8)) + 'px'; pop.style.top = (below > ph + 12 ? r.bottom + 6 : Math.max(8, r.top - ph - 6)) + 'px'; });
+      panel.querySelectorAll('.kf-wheel .on').forEach(x => { const w = x.parentNode; w.scrollTop = x.offsetTop - w.clientHeight / 2 + x.clientHeight / 2; }); });
     const backdrop = document.getElementById('panelBackdrop');
     if (!state.openPanel) {
       panel.classList.remove('open');
@@ -3238,7 +3291,11 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
         <div class="panel-body"><div class="field-group"><label class="field-label" for="vl">${esc(tr.videoLinkLabel)}</label><input type="url" id="vl" class="field-input" value="${esc(w ? w.videoLink : '')}" placeholder="${esc(tr.videoLinkPh)}" /></div></div>`;
       document.getElementById('vl').oninput = (e) => { if (w) w.videoLink = e.target.value; };
     } else if (state.openPanel.type === 'settings') {
-      const span = prog.releaseSpan, when = prog.releaseWhen;
+      const F = ['name', 'credit', 'kind', 'startDate', 'releaseSpan', 'releaseWhen', 'releaseTime', 'tracks'];
+      if (!state.setDraft || state.setDraft._id !== prog.id) { state.setDraft = JSON.parse(JSON.stringify(Object.fromEntries(F.map(k => [k, prog[k] ?? ''])))); state.setDraft._id = prog.id; }
+      const D = state.setDraft;
+      const dirty = F.some(k => JSON.stringify(D[k]) !== JSON.stringify(prog[k] ?? ''));
+      const span = D.releaseSpan, when = D.releaseWhen;
       const es = state.lang === 'es';
       const sec = (title, hint, body) => `<section class="set-sec"><div class="set-l"><h3>${esc(title)}</h3>${hint ? `<p>${esc(hint)}</p>` : ''}</div><div class="set-r">${body}</div></section>`;
       panel.innerHTML = `
@@ -3246,31 +3303,60 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
         <div class="panel-header"><h2 class="panel-title">${esc(tr.programSettings)}</h2>${closeBtn}</div>
         <div class="panel-body set-body">
           ${sec(es ? 'Lo básico' : 'Basics', es ? 'Lo que ven los miembros.' : 'What members see.', `
-            <div class="field-group"><label class="field-label" for="setName">${es ? 'Nombre' : 'Name'}</label><input id="setName" class="field-input" value="${esc(prog.name)}"></div>
-            <div class="field-group"><label class="field-label" for="setCredit">${es ? 'Crédito de autor' : 'Author credit'}</label><input id="setCredit" class="field-input" value="${esc(prog.credit || '')}" placeholder="${es ? 'Programación por …' : 'Programming by …'}"><p class="helper-note" style="margin:0">${es ? 'En blanco, los miembros ven el nombre del gimnasio.' : 'Left blank, members see the gym’s name.'}</p></div>`)}
+            <div class="field-group"><label class="field-label" for="setName">${es ? 'Nombre' : 'Name'}</label><input id="setName" class="field-input" value="${esc(D.name)}"></div>
+            <div class="field-group"><label class="field-label" for="setCredit">${es ? 'Crédito de autor' : 'Author credit'}</label><input id="setCredit" class="field-input" value="${esc(D.credit || '')}" placeholder="${es ? 'Programación por …' : 'Programming by …'}"><p class="helper-note" style="margin:0">${es ? 'En blanco, los miembros ven el nombre del gimnasio.' : 'Left blank, members see the gym’s name.'}</p></div>`)}
           ${sec(tr.whoStarts, '', `
             <div class="set-2">
-              <label class="opt"><input type="radio" name="kind" value="Group" ${prog.kind === 'Group' ? 'checked' : ''}><div><b>${esc(tr.group)}</b><span>${esc(tr.groupHint)}</span></div></label>
-              <label class="opt"><input type="radio" name="kind" value="Individual" ${prog.kind === 'Individual' ? 'checked' : ''}><div><b>${esc(tr.individual)}</b><span>${esc(tr.indivHint)}</span></div></label>
+              <label class="opt"><input type="radio" name="kind" value="Group" ${D.kind === 'Group' ? 'checked' : ''}><div><b>${esc(tr.group)}</b><span>${esc(tr.groupHint)}</span></div></label>
+              <label class="opt"><input type="radio" name="kind" value="Individual" ${D.kind === 'Individual' ? 'checked' : ''}><div><b>${esc(tr.individual)}</b><span>${esc(tr.indivHint)}</span></div></label>
             </div>
-            ${prog.kind === 'Group' ? `<div class="field-group" style="max-width:240px"><label class="field-label" for="setStart">${esc(tr.startDate)}</label><input type="date" id="setStart" class="field-input" value="${esc(prog.startDate)}" /></div>` : ''}`)}
+            ${D.kind === 'Group' ? `<div class="field-group" style="max-width:240px"><label class="field-label" for="setStart">${esc(tr.startDate)}</label><div class="kf-anchor"><button type="button" class="field-input kf-btn" id="setStartBtn">${esc(fmtDate(D.startDate))}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>${state.kfOpen === 'date' ? datePop(D.startDate) : ''}</div></div>` : ''}`)}
           ${sec(tr.release, tr.releaseHint, `
             <div class="mode-toggle" style="align-self:flex-start"><button type="button" class="mode-btn ${span === 'day' ? 'active' : ''}" data-span="day">${esc(tr.oneDay)}</button><button type="button" class="mode-btn ${span === 'week' ? 'active' : ''}" data-span="week">${esc(tr.wholeWeek)}</button></div>
             <div class="set-2">
-              <label class="opt"><input type="radio" name="when" value="before" ${when === 'before' ? 'checked' : ''}><div style="display:flex;flex-direction:column;gap:8px"><b>${esc(span === 'day' ? tr.dayBefore : tr.dayBeforeWk)}</b><input type="time" id="setRel" class="field-input" style="width:140px;height:40px" value="${esc(prog.releaseTime)}" /></div></label>
+              <label class="opt"><input type="radio" name="when" value="before" ${when === 'before' ? 'checked' : ''}><div style="display:flex;flex-direction:column;gap:8px"><b>${esc(span === 'day' ? tr.dayBefore : tr.dayBeforeWk)}</b><div class="kf-anchor"><button type="button" class="field-input kf-btn" id="setRelBtn" style="width:150px">${esc(fmtTime(D.releaseTime))}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>${state.kfOpen === 'time' ? timePop(D.releaseTime) : ''}</div></div></label>
               <label class="opt"><input type="radio" name="when" value="midnight" ${when === 'midnight' ? 'checked' : ''}><div><b>${esc(span === 'day' ? tr.midnight : tr.midnightWk)}</b></div></label>
             </div>`)}
           ${sec(tr.tracks, tr.tracksHint, `
-            <div class="set-2">${state.tracks.map(tk => `<label class="opt tick"><input type="checkbox" data-track="${esc(tk)}" ${prog.tracks.includes(tk) ? 'checked' : ''}><div><b>${esc(tk)}</b>${prog.tracks[0] === tk ? `<span>${es ? 'Casa del programa' : 'The program’s home'}</span>` : ''}</div></label>`).join('')}</div>`)}
+            <div class="set-2">${state.tracks.map(tk => `<label class="opt tick"><input type="checkbox" data-track="${esc(tk)}" ${D.tracks.includes(tk) ? 'checked' : ''}><div><b>${esc(tk)}</b>${D.tracks[0] === tk ? `<span>${es ? 'Casa del programa' : 'The program’s home'}</span>` : ''}</div></label>`).join('')}</div>`)}
+        </div>
+        <div class="panel-footer set-foot">
+          ${state.setAsk ? `<div class="set-ask"><span>${es ? 'Tienes cambios sin guardar.' : 'You have unsaved changes.'}</span><button type="button" class="btn btn-md btn-tonal" id="setKeep">${es ? 'Seguir editando' : 'Keep editing'}</button><button type="button" class="btn-text" id="setDiscard" style="color:var(--risky-text)">${es ? 'Descartar' : 'Discard'}</button></div>` : `
+          <button type="button" class="btn btn-lg btn-main" id="setSave" ${dirty ? '' : 'disabled'}>${es ? 'Guardar ajustes' : 'Save settings'}</button>
+          <button type="button" class="btn btn-md btn-text" id="setCancel">${es ? 'Cancelar' : 'Cancel'}</button>`}
         </div>`;
-      document.getElementById('setName').oninput = (e) => { prog.name = e.target.value; document.getElementById('programPickerLabel').textContent = prog.name; };
-      document.getElementById('setCredit').oninput = (e) => { prog.credit = e.target.value; };
-      panel.querySelectorAll('input[name="kind"]').forEach(r => { r.onchange = () => { prog.kind = r.value; renderSidePanel(); }; });
-      panel.querySelectorAll('[data-span]').forEach(b => { b.onclick = () => { prog.releaseSpan = b.dataset.span; renderSidePanel(); }; });
-      panel.querySelectorAll('input[name="when"]').forEach(r => { r.onchange = () => { prog.releaseWhen = r.value; }; });
-      const ss = document.getElementById('setStart'); if (ss) ss.onchange = (e) => { prog.startDate = e.target.value; };
-      document.getElementById('setRel').onchange = (e) => { prog.releaseTime = e.target.value; };
-      panel.querySelectorAll('[data-track]').forEach(c => { c.onchange = () => { const tk = c.dataset.track; prog.tracks = c.checked ? [...prog.tracks, tk] : prog.tracks.filter(x => x !== tk); renderSidePanel(); }; });
+      document.getElementById('setName').oninput = (e) => { D.name = e.target.value; refreshSave(); };
+      document.getElementById('setCredit').oninput = (e) => { D.credit = e.target.value; refreshSave(); };
+      panel.querySelectorAll('input[name="kind"]').forEach(r => { r.onchange = () => { D.kind = r.value; renderSidePanel(); }; });
+      panel.querySelectorAll('[data-span]').forEach(b => { b.onclick = () => { D.releaseSpan = b.dataset.span; renderSidePanel(); }; });
+      panel.querySelectorAll('input[name="when"]').forEach(r => { r.onchange = () => { D.releaseWhen = r.value; refreshSave(); }; });
+      const sb = document.getElementById('setStartBtn'); if (sb) sb.onclick = (e) => { e.stopPropagation(); e.preventDefault(); state.kfOpen = state.kfOpen === 'date' ? null : 'date'; state.kfMonth = (D.startDate || '2026-11-16').slice(0, 7); renderSidePanel(); };
+      panel.querySelectorAll('[data-kf-day]').forEach(b => { b.onclick = (e) => { e.stopPropagation(); D.startDate = b.dataset.kfDay; renderSidePanel(); }; });
+      panel.querySelectorAll('[data-kf-mon]').forEach(b => { b.onclick = (e) => { e.stopPropagation(); const [y, m] = state.kfMonth.split('-').map(Number); const d = new Date(y, m - 1 + (+b.dataset.kfMon), 1); state.kfMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; renderSidePanel(); }; });
+      panel.querySelectorAll('[data-kf-done]').forEach(b => { b.onclick = (e) => { e.stopPropagation(); e.preventDefault(); state.kfOpen = null; renderSidePanel(); }; });
+      panel.querySelectorAll('[data-kf-t]').forEach(b => { b.onclick = (e) => { e.stopPropagation(); e.preventDefault(); const [part, v] = b.dataset.kfT.split(':'); let [h, mi] = (D.releaseTime || '20:00').split(':').map(Number); let pm = h >= 12; let h12 = h % 12 || 12;
+        if (part === 'h') h12 = +v; if (part === 'm') mi = +v; if (part === 'p') pm = v === 'pm';
+        h = (h12 % 12) + (pm ? 12 : 0); D.releaseTime = `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`; renderSidePanel(); }; });
+      const rb = document.getElementById('setRelBtn'); if (rb) rb.onclick = (e) => { e.stopPropagation(); e.preventDefault(); state.kfOpen = state.kfOpen === 'time' ? null : 'time'; renderSidePanel(); };
+      panel.querySelectorAll('[data-track]').forEach(c => { c.onchange = () => { const tk = c.dataset.track; if (!c.checked && D.tracks.length === 1) { c.checked = true; showToast(es ? 'Un programa necesita al menos un Track' : 'A program needs at least one Track'); return; } D.tracks = c.checked ? [...D.tracks, tk] : D.tracks.filter(x => x !== tk); renderSidePanel(); }; });
+      function refreshSave() { const sv = document.getElementById('setSave'); if (sv) sv.disabled = !F.some(k => JSON.stringify(D[k]) !== JSON.stringify(prog[k] ?? '')); }
+      const sv = document.getElementById('setSave');
+      if (sv) sv.onclick = () => {
+        const before = Object.fromEntries(F.map(k => [k, JSON.parse(JSON.stringify(prog[k] ?? ''))]));
+        const changed = F.filter(k => JSON.stringify(D[k]) !== JSON.stringify(prog[k] ?? ''));
+        changed.forEach(k => { prog[k] = JSON.parse(JSON.stringify(D[k])); });
+        if (!prog.tracks.length) prog.tracks = before.tracks;
+        state.setDraft = null; state.setAsk = false; state.openPanel = null; render();
+        const msg = changed.includes('tracks') ? `${prog.name} ${es ? 'ahora en' : 'now in'} ${prog.tracks.join(es ? ' y ' : ' and ')}`
+          : changed.includes('kind') ? `${prog.name} ${es ? 'ahora es' : 'is now'} ${prog.kind === 'Group' ? tr.group : tr.individual}`
+          : changed.some(k => k.startsWith('release')) ? (es ? 'Publicación actualizada' : 'Release updated')
+          : (es ? 'Ajustes guardados' : 'Settings saved');
+        showToast(msg, () => { Object.assign(prog, before); render(); });
+      };
+      const sc = document.getElementById('setCancel'); if (sc) sc.onclick = () => { state.setDraft = null; state.openPanel = null; render(); };
+      const sk = document.getElementById('setKeep'); if (sk) sk.onclick = () => { state.setAsk = false; renderSidePanel(); };
+      const sd = document.getElementById('setDiscard'); if (sd) sd.onclick = () => { state.setAsk = false; state.setDraft = null; state.openPanel = null; render(); };
+
     } else if (state.openPanel.type === 'dayLink') {
       panel.innerHTML = `
         <div class="panel-handle"></div>
@@ -3289,7 +3375,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
     }
 
     const cb = document.getElementById('closePanelBtn');
-    if (cb) cb.onclick = () => { state.openPanel = null; render(); };
+    if (cb) cb.onclick = () => { if (state.openPanel && state.openPanel.type === 'settings' && state.setDraft) { const p = getProgram(); const D = state.setDraft; if (['name','credit','kind','startDate','releaseSpan','releaseWhen','releaseTime','tracks'].some(k => JSON.stringify(D[k]) !== JSON.stringify(p[k] ?? ''))) { state.setAsk = true; renderSidePanel(); return; } state.setDraft = null; } state.openPanel = null; render(); };
   }
 
   // Global listeners
@@ -3303,12 +3389,10 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
     state.openMenu = state.openMenu === 'programMore' ? null : 'programMore';
     renderMenus();
   };
-  document.getElementById('panelBackdrop').onclick = () => {
-    state.openPanel = null;
-    render();
-  };
+  document.getElementById('panelBackdrop').onclick = () => { if (state.openPanel && state.openPanel.type === 'settings' && state.setDraft) { const p = getProgram(); const D = state.setDraft; if (['name','credit','kind','startDate','releaseSpan','releaseWhen','releaseTime','tracks'].some(k => JSON.stringify(D[k]) !== JSON.stringify(p[k] ?? ''))) { state.setAsk = true; renderSidePanel(); return; } state.setDraft = null; } state.openPanel = null; render(); };
   document.addEventListener('click', (e) => {
     if (state.listMenu && !e.target.closest('.menu-anchor')) { state.listMenu = null; renderProgList(); }
+    if (state.kfOpen && !e.target.closest('.kf-anchor')) { state.kfOpen = null; renderSidePanel(); }
     if (state.openMenu && !e.target.closest('.menu-anchor')) {
       state.openMenu = null;
       render();
