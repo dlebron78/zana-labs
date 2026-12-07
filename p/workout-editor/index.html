@@ -1211,6 +1211,12 @@
   .rv-dot{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
   .review-box{background:var(--page);border-radius:var(--r-lg);padding:12px 14px;display:flex;flex-direction:column;gap:12px}
   .rv-item{display:flex;flex-direction:column;gap:6px}.rv-item p{margin:0;font-size:15px;line-height:1.4}
+  .part-textarea{font-size:17px;line-height:1.5;font-weight:500;min-height:30px}
+  .part-block{gap:6px;padding-top:18px;padding-bottom:14px}
+  .bench-mark{font-size:12px;font-weight:600;color:var(--text-2);padding:2px 6px;border-radius:6px}
+  .bench-mark:hover{background:var(--fill)}
+  .quiet-meta{font-size:13px;color:var(--text-3);line-height:1.4;flex:1;min-width:0}
+  .part-footer{align-items:center}
 </style>
 </head>
 <body>
@@ -1827,24 +1833,21 @@
   function autoResize(ta) {
     if (!ta) return;
     ta.style.height = 'auto';
-    ta.style.height = Math.max(52, ta.scrollHeight) + 'px';
+    ta.style.height = Math.max(30, ta.scrollHeight) + 'px';
   }
 
   function partMetaLine(part, asHtml = false) {
     const tr = t();
     if (!asHtml) {
+      const es = state.lang === 'es';
       const bits = [];
-      if (part.resultType === 'time') {
-        bits.push(tr.resultTypes.time);
-        if (part.cap) bits.push(`cap ${part.cap}`);
-        else if (part.timeMin) bits.push(`${part.timeMin} min`);
-      } else if (part.resultType && part.resultType !== 'nothing') {
-        bits.push(`logs ${tr.resultTypes[part.resultType].toLowerCase()}`);
-        if (part.timeMin) bits.push(`${part.timeMin} min`);
-      } else if (part.timeMin) {
-        bits.push(`≈ ${part.timeMin} min`);
+      const saysCapP = part.cap && new RegExp('cap\\s*' + part.cap.split(':')[0], 'i').test(part.text || '');
+      if (part.resultType && part.resultType !== 'nothing') {
+        bits.push((es ? 'Registra ' : 'Logs ') + tr.resultTypes[part.resultType].toLowerCase());
+        if (part.resultType === 'time' && part.cap && !saysCapP) bits.push(`cap ${part.cap}`);
       }
-      if (part.target) bits.push(`target ${part.target}`);
+      if (part.timeMin && !(part.resultType === 'time' && part.cap)) bits.push(`${part.resultType === 'nothing' ? '≈ ' : ''}${part.timeMin} min`);
+      if (part.target) bits.push(`${es ? 'Meta' : 'Target'}: ${part.target}`);
       const filledLevels = (part.levels || []).filter(l => l.text && l.text.trim());
       if (filledLevels.length) bits.push(filledLevels.map(l => l.name).join(', '));
       return bits.join(' · ');
@@ -2351,7 +2354,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       autoLink(p);
       const nReview = reviewItems(p).length;
       const linkedPast = p.benchmarkId ? PAST_PARTS.find(x => x.id === p.benchmarkId) : null;
-      const meta = partMetaLine(p, true);
+      const meta = '';
       const isLogged = p.resultType !== 'nothing';
       const displayName = p.customName || defaultPartName(p.text);
       const isRenaming = state.renamingPartId === p.id;
@@ -2373,14 +2376,9 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
                   ${esc(isLogged || p.customName ? displayName : tr.tapToRename)}
                 </button>
               `}
-              ${linkedPast ? `
-                <button type="button" class="chip" data-open-details="${w.id}:${p.id}">
-                  ★ ${esc(tr.benchmark)} · ${linkedPast.runs} ${esc(tr.runs)}
-                </button>
-              ` : ''}
+              ${linkedPast ? `<button type="button" class="bench-mark" data-open-details="${w.id}:${p.id}" title="${esc(tr.benchmark)}">★ ${linkedPast.runs} ${esc(tr.runs)}</button>` : ''}
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
-              ${meta ? `<span class="part-meta-summary">${meta}</span>` : ''}
               ${isReordering ? `
                 <div class="reorder-controls">
                   <button type="button" class="btn btn-sm btn-tonal" data-move-part="${w.id}:${idx}:-1" ${idx === 0 ? 'disabled' : ''}>${esc(tr.moveUp)}</button>
@@ -2393,16 +2391,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
           <textarea class="part-textarea" data-part-ta="${w.id}:${p.id}" placeholder="${esc(tr.blankPlaceholder)}">${esc(p.text)}</textarea>
 
           <div class="part-footer">
-            <div class="tagged-line">
-              ${isEditingTags ? `
-                <span>${esc(tr.tagged)}</span>
-                ${rec.tags.map(tg => `<button type="button" class="chip" data-remove-tag="${esc(tg)}">${esc(tg)} ×</button>`).join('') || `<span>${esc(tr.nothingYet)}</span>`}
-                <button type="button" class="inline-link" data-done-tags>${esc(tr.done)}</button>
-              ` : `
-                <span>${esc(tr.tagged)} ${rec.tags.length ? esc(rec.tags.join(', ')) : esc(tr.nothingYet)}</span>
-                ${rec.tags.length ? `<button type="button" class="inline-link" data-edit-tags="${p.id}">${esc(tr.edit)}</button>` : ''}
-              `}
-            </div>
+            <span class="quiet-meta">${esc(partMetaLine(p))}</span>
             <button type="button" class="btn-text det-btn" data-open-details="${w.id}:${p.id}" ${nReview ? `aria-label="${esc(tr.addDetails)}, ${esc(tr.reviewCount(nReview))}"` : ''}>${esc(tr.addDetails)}${nReview ? `<span class="rv-dot">${nReview}</span>` : ''}</button>
           </div>
         </div>
@@ -2773,6 +2762,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
           ${(() => { const rv = reviewItems(p); if (!rv.length) return ''; return `<div class="review-box"><span class="field-label">${esc(tr.toReview)}</span>${rv.map(it => it.kind === 'repeat'
             ? `<div class="rv-item"><p>${esc(tr.looksLike(it.m.name, it.m.runs))}</p><p class="helper-note" style="margin:0">${esc(tr.compareHint)}</p><div class="row2"><button type="button" class="btn btn-md btn-main" data-rv-link="${it.m.id}">${esc(tr.repeatLink)}</button><button type="button" class="btn-text" data-rv-not>${esc(tr.notSame)}</button></div></div>`
             : `<div class="rv-item"><p>${esc(tr.whichExercise(it.a.word))}</p><div class="row2">${it.a.options.map(o => `<button type="button" class="btn btn-sm btn-tonal" data-rv-amb="${esc(it.a.word)}:${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`).join('')}</div>`; })()}
+          ${(() => { const rec2 = recognizeExercises(p.text, state.removedExercises, p.picks); return `<div class="field-group"><span class="field-label">${esc(tr.tagged.replace(':', ''))}</span><div class="row2">${rec2.tags.map(tg => `<span class="chip" style="color:var(--ink)">${esc(tg)}<button type="button" class="inline-link" style="margin-left:2px" data-det-untag="${esc(tg)}" aria-label="${esc(tr.removeLevel)} ${esc(tg)}">${esc(tr.removeLevel)}</button></span>`).join('') || `<span class="helper-note">${esc(tr.nothingYet)}</span>`}</div><p class="helper-note" style="margin:0">${state.lang === 'es' ? 'Zana los encuentra en el texto. Así se arma el historial de cada ejercicio.' : 'Zana finds these in the text. They build each exercise’s history.'}</p></div>`; })()}
           <div class="field-group">
             <label class="field-label" for="detResult">${esc(tr.whatMembersLog)}</label>
             <select id="detResult" class="field-select">
@@ -2822,6 +2812,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
         </div>
       `;
 
+      panel.querySelectorAll('[data-det-untag]').forEach(b => { b.onclick = () => { state.removedExercises.add(b.dataset.detUntag); render(); }; });
       panel.querySelectorAll('[data-rv-link]').forEach(b => { b.onclick = () => { const pp = PAST_PARTS.find(x => x.id === b.dataset.rvLink); if (pp) { p.benchmarkId = pp.id; p.resultType = pp.resultType; p.overrideResult = true; render(); } }; });
       panel.querySelectorAll('[data-rv-not]').forEach(b => { b.onclick = () => { p.notSame = true; render(); showToast(tr.notSame, () => { p.notSame = false; }); }; });
       panel.querySelectorAll('[data-rv-amb]').forEach(b => { b.onclick = () => { const [word, opt] = b.dataset.rvAmb.split(':'); p.picks = p.picks || {}; p.picks[word] = opt; render(); }; });
