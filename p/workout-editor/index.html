@@ -1155,6 +1155,12 @@
   @media (max-width:599px){
     .back-link{display:inline-block}
     body.v-week .phone-pills, body.v-all .phone-week-strip{display:none!important}
+    .day-back{display:none;font-size:14px;font-weight:600;color:var(--ink);text-align:left;padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    body.v-day .page-head, body.v-day .phone-week-strip .week-nav, body.v-day .phone-week-strip .band, body.v-day .phone-week-strip .who-line, body.v-day .day-inner > .back-link{display:none!important}
+    body.v-day .day-back{display:block}
+    body.v-day .phone-week-strip{position:sticky;top:56px;z-index:20;padding:8px 12px 6px;gap:4px}
+    body.v-day .day-canvas{padding-top:14px}
+    body.v-day .day-header{gap:10px}
     .aw-head h1{font-size:28px}
   }
 
@@ -2116,6 +2122,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       </div>
       ${phaseLineHtml(prog)}
       ${whoLineHtml(prog)}
+      <button type="button" class="day-back" data-strip-back>‹ ${esc(prog.name)} · ${esc(tr.week)} ${state.activeWeek}</button>
       <div class="phone-pills">${pills}</div>
     `;
 
@@ -2125,6 +2132,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       b.onclick = () => { state.activeDayIdx = parseInt(b.dataset.pday, 10); state.view = 'day'; render(); };
     });
     strip.querySelectorAll('[data-go-all]').forEach(b => { b.onclick = () => { state.view = 'all'; render(); }; });
+    strip.querySelectorAll('[data-strip-back]').forEach(b => { b.onclick = () => { state.view = 'week'; render(); window.scrollTo(0, 0); }; });
     strip.querySelectorAll('[data-who]').forEach(b => { b.onclick = () => { state.openPanel = { type: 'who' }; render(); }; });
     const sumBtn = strip.querySelector('[data-open-week-summary]');
     if (sumBtn) sumBtn.onclick = () => { state.openPanel = { type: 'weekSummary' }; render(); };
