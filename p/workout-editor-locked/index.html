@@ -1,0 +1,3429 @@
+<!DOCTYPE html>
+<html lang="en" data-look="black">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Zana Labs · Workout editor (locked 2026-12-07)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --ink: #111111;
+    --text-2: #4a4a48;
+    --text-3: #5c5c59;
+    --card: #ffffff;
+    --fill: #f0f0ed;
+    --fill-hover: #e4e4e0;
+    --fill-press: #d8d8d3;
+    --line: #e8e8e5;
+    --risky-bg: #fde8e6;
+    --risky-text: #a8261b;
+    --disabled-bg: #ecece9;
+    --disabled-text: #9a9a96;
+    --field-label: #3a3a38;
+    --field-edge: #dadad6;
+    --status-red: #c62828;
+    --status-blue: #1e5fa8;
+    --status-green: #1e7a46;
+    --shadow-float: 0 16px 40px rgba(17, 17, 17, 0.35);
+    --dim: rgba(17, 17, 17, 0.38);
+    --r-sm: 8px;
+    --r-md: 10px;
+    --r-lg: 12px;
+    --r-xl: 14px;
+    --r-popup: 20px;
+    --r-pill: 9999px;
+  }
+
+  html[data-look="black"] {
+    --frame: #0e0e0e;
+    --frame-text: #ffffff;
+    --frame-muted: rgba(255, 255, 255, 0.68);
+    --frame-hover: rgba(255, 255, 255, 0.12);
+    --page: #f5f5f3;
+    --card-edge: #e8e8e5;
+    --card-radius: 16px;
+  }
+
+  html[data-look="light"] {
+    --frame: #ffffff;
+    --frame-text: #111111;
+    --frame-muted: #5c5c59;
+    --frame-hover: #f0f0ed;
+    --page: #f7f7f5;
+    --card-edge: #ecece9;
+    --card-radius: 18px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ink);
+    background: var(--page);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+    font-weight: 500;
+  }
+
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--ink);
+  }
+
+  /* Frame / Top bar */
+  .app-frame {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    height: 56px;
+    background: var(--frame);
+    color: var(--frame-text);
+    border-bottom: 1px solid var(--card-edge);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 12px;
+  }
+
+  html[data-look="black"] .app-frame {
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .frame-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    opacity: 0.92;
+    user-select: none;
+  }
+
+  .program-picker-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: var(--r-md);
+    color: var(--frame-text);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    max-width: 260px;
+    transition: background 120ms ease;
+  }
+
+  .program-picker-btn:hover { background: var(--frame-hover); }
+  .program-picker-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .frame-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 120ms ease;
+    flex-shrink: 0;
+  }
+
+  .app-frame .icon-btn { color: var(--frame-text); }
+  .app-frame .icon-btn:hover { background: var(--frame-hover); }
+
+  .surface-icon-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-2);
+    transition: background 120ms ease;
+  }
+  .surface-icon-btn:hover { background: var(--fill); color: var(--ink); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: var(--r-md);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.25;
+    padding: 0 16px;
+    transition: background 120ms ease, opacity 120ms ease;
+    white-space: nowrap;
+  }
+
+  .btn-lg { height: 44px; font-size: 15px; }
+  .btn-hdr { height: 40px; font-size: 14px; }
+  .btn-md { height: 36px; font-size: 14px; }
+  .btn-sm { height: 32px; font-size: 13px; padding: 0 12px; border-radius: var(--r-sm); }
+
+  .btn-main {
+    background: var(--ink);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .btn-main:hover { opacity: 0.88; }
+
+  .btn-tonal {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .btn-tonal:hover { background: var(--fill-hover); }
+  .btn-tonal:active { background: var(--fill-press); }
+
+  .btn-risky {
+    background: var(--risky-bg);
+    color: var(--risky-text);
+    font-weight: 600;
+  }
+  .btn-risky:hover { filter: brightness(0.96); }
+
+  .btn-text {
+    background: transparent;
+    color: var(--text-2);
+    padding: 0 8px;
+    min-height: 32px;
+    border-radius: var(--r-sm);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .btn-text:hover { background: var(--fill); color: var(--ink); }
+
+  .btn:disabled {
+    background: var(--disabled-bg);
+    color: var(--disabled-text);
+    cursor: not-allowed;
+  }
+
+  /* Layout Shell */
+  .workspace {
+    display: flex;
+    min-height: calc(100vh - var(--head-h));
+    max-width: 1440px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* Week Rail (Laptop >= 600px) */
+  .week-rail {
+    width: 264px;
+    flex-shrink: 0;
+    padding: 24px 16px 32px 20px;
+    border-right: 1px solid var(--line);
+    transition: width 180ms ease, padding 180ms ease;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .workspace.panel-open .week-rail {
+    width: 132px;
+    padding: 20px 10px;
+  }
+  .workspace.panel-open .week-nav .surface-icon-btn { width: 32px; height: 32px; }
+  .workspace.panel-open .week-title { font-size: 14px; white-space: nowrap; }
+
+  .week-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .workspace.panel-open .phase-line,
+  .workspace.panel-open .day-row-meta {
+    display: none;
+  }
+
+  .week-title {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .phase-line {
+    width: 100%;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--text-3);
+    padding: 6px 8px;
+    border-radius: var(--r-sm);
+    transition: background 120ms ease;
+  }
+  .phase-line:hover { background: var(--fill); color: var(--ink); }
+  .phase-line strong { color: var(--text-2); font-weight: 600; }
+  .phase-line .details-cue { text-decoration: underline; text-underline-offset: 2px; }
+
+  .day-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+  }
+
+  .day-row {
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 12px;
+    border-radius: var(--r-lg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    transition: background 120ms ease;
+  }
+  .day-row:hover { background: var(--fill); }
+  .day-row {
+    position: relative;
+  }
+  .day-row.active {
+    background: var(--fill-hover);
+    font-weight: 600;
+  }
+  .day-row.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--ink);
+  }
+  .workspace.panel-open .day-row.active::before {
+    display: none;
+  }
+
+  .workspace.panel-open .day-row {
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+  .workspace.panel-open .day-row.active {
+    background: var(--ink);
+    color: #ffffff;
+  }
+
+  .day-row-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .day-row-name {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+
+  .day-row-short {
+    display: none;
+    font-size: 13px;
+    line-height: 1.1;
+    text-align: center;
+  }
+  .workspace.panel-open .day-row-name { font-size: 14px; white-space: nowrap; }
+
+  .day-row-meta {
+    font-size: 12px;
+    color: var(--text-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 170px;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--r-pill);
+    flex-shrink: 0;
+  }
+  .status-dot.ready { background: var(--status-green); }
+  .status-dot.empty { background: transparent; }
+
+  /* Phone Week Strip (< 600px) */
+  .phone-week-strip {
+    display: none;
+    background: var(--page);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 16px;
+    gap: 8px;
+    flex-direction: column;
+  }
+
+  .phone-pills {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .phone-pill {
+    height: 44px;
+    border-radius: var(--r-pill);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 13px;
+    color: var(--text-2);
+    position: relative;
+  }
+  .phone-pill.active {
+    background: var(--ink);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .phone-pill .pill-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--status-green);
+  }
+
+  /* Main Day Canvas */
+  .day-canvas {
+    flex: 1;
+    min-width: 0;
+    padding: 28px 32px 64px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .day-inner {
+    width: 100%;
+    max-width: 700px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .day-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .day-title {
+    margin: 0;
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  .day-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mode-toggle {
+    display: inline-flex;
+    align-items: center;
+    background: var(--fill);
+    border-radius: var(--r-md);
+    padding: 4px;
+    height: 40px;
+  }
+
+  .mode-btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--r-sm);
+    font-size: 14px;
+    color: var(--text-2);
+  }
+  .mode-btn.active {
+    background: var(--card);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Banner */
+  .banner {
+    padding: 12px 16px;
+    border-radius: var(--r-lg);
+    font-size: 14px;
+    line-height: 1.45;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .banner-error { background: var(--risky-bg); color: var(--risky-text); }
+  .banner-info { background: var(--fill); color: var(--text-2); }
+
+  /* Blank Day Starters */
+  .blank-starters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Workout Card */
+  .workout-card {
+    background: var(--card);
+    border: 1px solid var(--card-edge);
+    border-radius: var(--card-radius);
+    overflow: visible;
+  }
+
+  .workout-card-header {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .workout-title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .workout-name-input {
+    border: none;
+    background: transparent;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    padding: 4px 0;
+    min-width: 140px;
+    max-width: 280px;
+    width: auto;
+  }
+  .workout-name-input::placeholder { color: var(--text-3); font-weight: 500; }
+
+  .workout-time-total {
+    font-size: 13px;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .workout-version-bar {
+    padding: 8px 20px;
+    background: var(--page);
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--text-3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .coach-note-box {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--line);
+    background: var(--page);
+  }
+  .coach-note-label {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-bottom: 4px;
+  }
+
+  /* Part Block */
+  .part-block {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .part-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-height: 24px;
+  }
+
+  .part-top-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .part-name-btn {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+    text-transform: uppercase;
+    color: var(--text-2);
+    padding: 2px 6px;
+    margin-left: -6px;
+    border-radius: var(--r-sm);
+  }
+  .part-name-btn:hover { background: var(--fill); color: var(--ink); }
+  .part-name-btn.subtle { opacity: 0.55; }
+  .part-name-btn.subtle:hover { opacity: 1; }
+
+  .part-name-input {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1px solid var(--field-edge);
+    border-radius: var(--r-sm);
+    padding: 4px 8px;
+    height: 32px;
+    background: var(--card);
+    color: var(--ink);
+  }
+
+  .quick-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--r-pill);
+    background: var(--fill);
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .chip:hover { background: var(--fill-hover); color: var(--ink); }
+
+  .part-meta-summary {
+    font-size: 13px;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: var(--r-pill);
+    background: var(--fill);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .meta-muted {
+    font-size: 13px;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .part-textarea {
+    width: 100%;
+    border: none;
+    background: transparent;
+    resize: none;
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--ink);
+    padding: 2px 0;
+    min-height: 52px;
+  }
+  .part-textarea::placeholder { color: var(--text-3); font-weight: 400; }
+
+  .repeat-offer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--page);
+    border-radius: var(--r-md);
+    font-size: 13px;
+    color: var(--text-2);
+  }
+
+  .part-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 2px;
+  }
+
+  .tagged-line {
+    font-size: 13px;
+    color: var(--text-3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    line-height: 1.35;
+  }
+
+  .inline-link {
+    font-size: 13px;
+    color: var(--text-2);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+  .inline-link:hover { background: var(--fill); color: var(--ink); }
+
+  .ambiguous-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border-radius: var(--r-sm);
+    background: var(--fill);
+    color: var(--ink);
+    font-size: 13px;
+  }
+
+  .workout-card-footer {
+    padding: 12px 20px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .reorder-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Day-level actions outside cards */
+  .day-below-actions {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 4px 4px 0;
+  }
+
+  .another-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .helper-note {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text-3);
+    margin: 0;
+  }
+
+  .day-secondary-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Rest Day Card */
+  .rest-card {
+    background: var(--card);
+    border: 1px solid var(--card-edge);
+    border-radius: var(--card-radius);
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .rest-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  /* Field */
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--field-label);
+    line-height: 1.25;
+  }
+  .field-input, .field-select {
+    height: 48px;
+    padding: 0 14px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--field-edge);
+    background: var(--card);
+    font-size: 16px;
+    color: var(--ink);
+    width: 100%;
+  }
+  .field-textarea {
+    min-height: 84px;
+    padding: 12px 14px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--field-edge);
+    background: var(--card);
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--ink);
+    width: 100%;
+    resize: vertical;
+  }
+
+  /* Dropdown Menu */
+  .menu-anchor { position: relative; }
+  .menu-popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 224px;
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--card-edge);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-float);
+    padding: 6px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .menu-popover.left { right: auto; left: 0; min-width: 280px; }
+
+  .menu-item {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--r-md);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 15px;
+    color: var(--ink);
+    text-align: left;
+  }
+  .menu-item:hover { background: var(--fill); }
+  .menu-item.risky { color: var(--risky-text); }
+  .menu-item.risky:hover { background: var(--risky-bg); }
+  .menu-sep { height: 1px; background: var(--line); margin: 4px 6px; }
+  .menu-search-wrap { padding: 4px 4px 8px; }
+
+  /* Side Panel (Laptop) / Bottom Sheet (Phone) */
+  .panel-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--dim);
+    z-index: 45;
+  }
+  .panel-backdrop.open { display: block; }
+
+  .side-panel {
+    width: 400px;
+    flex-shrink: 0;
+    background: var(--card);
+    border-left: 1px solid var(--card-edge);
+    border-radius: var(--r-popup) 0 0 var(--r-popup);
+    box-shadow: var(--shadow-float);
+    display: none;
+    flex-direction: column;
+    height: calc(100vh - var(--head-h));
+    position: sticky;
+    top: var(--head-h);
+    z-index: 50;
+  }
+  .side-panel.open { display: flex; }
+
+  .panel-header {
+    padding: 16px 16px 16px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .panel-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .panel-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--card);
+  }
+
+  /* Preview Card */
+  .choice-tile {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--card-edge);
+    background: var(--page);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+  .choice-tile:hover { background: var(--fill); }
+  .choice-tile.selected {
+    border-color: var(--ink);
+    background: var(--card);
+  }
+
+  /* Phase Group in All Weeks */
+  .phase-group {
+    border: 1px solid var(--card-edge);
+    border-radius: var(--card-radius);
+    background: var(--card);
+    overflow: hidden;
+  }
+  .phase-group-head {
+    padding: 12px 16px;
+    background: var(--page);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .phase-week-row {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 52px;
+  }
+  .phase-week-row:last-child { border-bottom: none; }
+
+  /* Confirm Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--dim);
+    z-index: 80;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .confirm-dialog {
+    width: 100%;
+    max-width: 380px;
+    background: var(--card);
+    border-radius: var(--r-popup);
+    box-shadow: var(--shadow-float);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .confirm-title { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  .confirm-desc { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text-2); }
+  .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+  /* Toast with Undo */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    background: var(--ink);
+    color: #ffffff;
+    padding: 10px 14px 10px 18px;
+    border-radius: var(--r-pill);
+    box-shadow: var(--shadow-float);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    z-index: 90;
+    transition: transform 180ms ease;
+    max-width: calc(100vw - 32px);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast-undo {
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: underline;
+    padding: 4px 8px;
+    border-radius: var(--r-sm);
+  }
+  .toast-undo:hover { background: rgba(255, 255, 255, 0.16); }
+
+  /* Member Preview */
+  .preview-part {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .preview-part:last-child { border-bottom: none; }
+  .preview-text {
+    white-space: pre-wrap;
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .level-tabs {
+    display: inline-flex;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .level-tab {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--r-pill);
+    font-size: 13px;
+    background: var(--fill);
+    color: var(--text-2);
+  }
+  .level-tab.active {
+    background: var(--ink);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  /* Breakpoint: 600px (Single breakpoint!) */
+  @media (max-width: 599px) {
+    .week-rail { display: none; }
+    .phone-week-strip { display: flex; }
+    .workspace { flex-direction: column; }
+    .day-canvas { padding: 20px 16px 80px; }
+    .day-title { font-size: 28px; }
+    .brand-mark { display: none; }
+    .program-picker-btn { font-size: 18px; padding: 0 8px; }
+
+    .side-panel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      top: auto;
+      width: 100%;
+      height: auto;
+      max-height: 86vh;
+      border-left: none;
+      border-radius: var(--r-popup) var(--r-popup) 0 0;
+    }
+    .panel-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--field-edge);
+      margin: 10px auto 0;
+    }
+  }
+
+  @media (min-width: 600px) {
+    .panel-handle { display: none; }
+    .panel-backdrop.open { display: none; }
+  }
+
+  /* ---- merged prototype additions ---- */
+  .band{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px 8px 12px;border-left:3px solid var(--ink);background:var(--card);border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:13px;color:var(--text-3);line-height:1.3}
+  .band:hover{background:var(--fill)}
+  .band b{color:var(--ink);font-weight:600;font-size:14px}
+  .band .bd{margin-left:auto;text-decoration:underline;text-underline-offset:2px;color:var(--ink);white-space:nowrap}
+  .band.none{border-left-color:var(--field-edge)}
+  .workspace.panel-open .who-line,.workspace.panel-open .band,.workspace.panel-open .rail-all,.workspace.panel-open .week-dates{display:none}
+  .toast{width:max-content;max-width:calc(100vw - 32px)}
+  .week-dates{font-size:13px;color:var(--text-3);text-align:center;margin-top:-6px}
+  .rail-all{font-size:13px;color:var(--text-2);text-decoration:underline;text-underline-offset:2px;padding:4px 8px;align-self:flex-start}
+  .wk-list{background:var(--card);border:1px solid var(--card-edge);border-radius:var(--card-radius);overflow:hidden}
+  .wk-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);min-height:64px}
+  .wk-row:last-child{border-bottom:none}.wk-row:hover{background:var(--fill)}
+  .wk-day{width:40px;flex-shrink:0}.wk-day small{display:block;font-size:11px;letter-spacing:.06em;color:var(--text-3);font-weight:600}.wk-day span{font-size:20px;font-weight:600}
+  .wk-mid{flex:1;min-width:0}.wk-mid b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wk-mid small{font-size:13px;color:var(--text-3)}
+  .tag{font-size:12px;font-weight:600;padding:3px 8px;border-radius:var(--r-sm);background:var(--fill);color:var(--text-2);white-space:nowrap}
+  .tag.ready{background:#e3f1e8;color:var(--status-green)}
+  .tag.write{background:none;text-decoration:underline;color:var(--ink)}
+  .back-link{font-size:14px;color:var(--text-2);align-self:flex-start;padding:4px 0;display:none}
+  .save-state{font-size:13px;color:var(--text-3);white-space:nowrap}
+  .aw-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .aw-kick{font-size:12px;letter-spacing:.06em;font-weight:600;color:var(--text-3);text-transform:uppercase}
+  .aw-ph{background:var(--card);border:1px solid var(--card-edge);border-radius:var(--card-radius);overflow:hidden}
+  .aw-ph-top{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);border-left:3px solid var(--ink)}
+  .aw-ph.none .aw-ph-top{border-left-color:var(--field-edge)}
+  .aw-ph-top div{flex:1;min-width:0}.aw-ph-top b{font-size:16px;font-weight:600}.aw-ph-top small{font-size:13px;color:var(--text-3);margin-left:6px}.aw-ph-top p{margin:4px 0 0;font-size:14px;color:var(--text-2);line-height:1.4}
+  .aw-wk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px}
+  .aw-wk:last-child{border-bottom:none}.aw-wk:hover{background:var(--fill)}
+  .aw-wk b{font-weight:600;width:64px;flex-shrink:0}.aw-wk .m{flex:1;color:var(--text-3)}.aw-wk .n{font-weight:600}.aw-wk.cur{background:var(--fill)}
+  .intent{border-left:3px solid var(--ink);padding:2px 0 2px 14px;display:flex;flex-direction:column;gap:4px}
+  .intent.wk{border-left-color:var(--field-edge)}
+  .intent b{font-size:17px;font-weight:600}.intent small{font-size:13px;color:var(--text-3);font-weight:500;margin-left:6px}.intent p{margin:0;font-size:15px;color:var(--text-2);line-height:1.45}
+  .opt{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--field-edge);border-radius:var(--r-md);cursor:pointer}
+  .opt input{margin-top:3px;accent-color:var(--ink);width:18px;height:18px}
+  .opt b{display:block;font-size:15px;font-weight:600}.opt span{font-size:13px;color:var(--text-3);line-height:1.4}
+  .opt:has(input:checked){border-color:var(--ink)}
+  .row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .lv-row{display:flex;align-items:center;gap:8px}
+  .lv-row .field-input{flex:1}
+  .proto-note{font-size:12px;color:var(--text-3);padding:4px 12px 8px}
+  @media (max-width:599px){
+    .back-link{display:inline-block}
+    body.v-week .phone-pills, body.v-all .phone-week-strip{display:none!important}
+    .day-back{display:none;font-size:14px;font-weight:600;color:var(--ink);text-align:left;padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    body.v-day .page-head, body.v-day .phone-week-strip .week-nav, body.v-day .phone-week-strip .band, body.v-day .phone-week-strip .who-line, body.v-day .day-inner > .back-link{display:none!important}
+    body.v-day .day-back{display:block}
+    .pill-row{display:flex;align-items:center;gap:2px}.pill-row .phone-pills{flex:1}
+    .wk-arrow{display:none;width:28px;height:44px;font-size:22px;color:var(--text-2);flex-shrink:0;border-radius:8px}
+    .wk-arrow:disabled{opacity:.3}
+    body.v-day .wk-arrow{display:block}
+    body.v-week .pill-row{display:none}
+    body.v-day .phone-week-strip{position:sticky;top:56px;z-index:20;padding:8px 12px 6px;gap:4px}
+    body.v-day .day-canvas{padding-top:14px}
+    body.v-day .day-header{gap:10px}
+    /* one surface, edge to edge: the card meets the screen's sides, its parts keep 16 */
+    .day-inner > .workout-card, .day-inner > .rest-card{margin:0 -16px;border-left:none;border-right:none;border-radius:0}
+    .workout-card-header, .part-block, .workout-card-footer, .workout-version-bar, .coach-note-box, .preview-part{padding-left:16px;padding-right:16px}
+    .wk-list{margin:0 -16px;border-left:none;border-right:none;border-radius:0}
+    .aw-head h1{font-size:28px}
+  }
+
+  /* ---- the real app shell ---- */
+  :root{--head-h:64px;--band-w:92px}
+  body{padding-left:var(--band-w)}
+  .navband{position:fixed;left:0;top:0;bottom:0;width:var(--band-w);background:var(--frame);color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:16px;z-index:40}
+  .nb-tile{width:44px;height:44px;border-radius:12px;background:#fff;color:#111;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;flex-shrink:0}
+  .nb-tile.sm{width:36px;height:36px;margin:0;font-size:13px}
+  .nb-item{width:76px;height:64px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:rgba(255,255,255,.72)}
+  .nb-item.on{background:rgba(255,255,255,.14);color:#fff;font-weight:600}
+  .nb-item.on svg{stroke-width:2.4}
+  .topbar{position:sticky;top:0;z-index:30;height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px;padding:0 24px}
+  .topbar b{display:block;font-size:15px}.topbar small{font-size:12px;color:var(--text-3)}
+  .tb-date{margin-left:auto;font-size:14px;color:var(--text-2)}
+  .tb-search{display:flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:10px;color:var(--ink)}
+  .face{width:36px;height:36px;border-radius:50%;background:var(--fill);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .face.dark{background:rgba(255,255,255,.16);color:#fff}
+  .app-frame{display:none}
+  .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 24px 14px 20px;border-bottom:1px solid var(--line);max-width:1440px}
+  .ph-kick{font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--text-3);margin:0 0 2px 0}
+  .page-head .program-picker-btn{color:var(--ink);font-size:28px;font-weight:700;letter-spacing:-.02em;height:auto;padding:2px 8px;margin-left:-8px;max-width:none}
+  .page-head .program-picker-btn:hover{background:var(--fill)}
+  .page-head .program-picker-btn span{white-space:normal}
+  .ph-meta{font-size:13px;color:var(--text-3);margin-top:2px}
+  .menu-item > span:last-child{white-space:nowrap;flex-shrink:0;margin-left:12px}
+  .menu-item > span:first-child{min-width:0}
+  #programMenu{min-width:340px}
+  @media (max-width:599px){
+    :root{--head-h:56px;--band-w:0px}
+    .navband,.topbar{display:none}
+    .app-frame{display:flex;position:sticky;top:0;height:56px;gap:10px;padding:0 12px}
+    .ph-sec{font-size:18px;font-weight:600;display:flex;align-items:center;gap:6px}
+    .page-head{padding:14px 16px 10px}
+    .page-head .program-picker-btn{font-size:24px}
+    #programMenu{min-width:0;width:calc(100vw - 32px)}
+  }
+  .det-btn{display:inline-flex;align-items:center;gap:6px}
+  .rv-dot{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  .review-box{background:var(--page);border-radius:var(--r-lg);padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+  .rv-item{display:flex;flex-direction:column;gap:6px}.rv-item p{margin:0;font-size:15px;line-height:1.4}
+  .part-textarea{font-size:17px;line-height:1.5;font-weight:500;min-height:30px}
+  .part-block{gap:6px;padding-top:18px;padding-bottom:14px}
+  .bench-mark{font-size:12px;font-weight:600;color:var(--text-2);padding:2px 6px;border-radius:6px}
+  .bench-mark:hover{background:var(--fill)}
+  .quiet-meta{font-size:13px;color:var(--text-3);line-height:1.4;flex:1;min-width:0}
+  .part-footer{align-items:center}
+  .part-textarea:focus-visible{box-shadow:none}
+  .part-block.on{background:#fcfcfb;box-shadow:inset 3px 0 0 var(--ink)}
+  .pe-sum{font-size:13px;color:var(--text-3);line-height:1.5}
+  .pe-sum b{color:var(--ink);font-weight:600}
+  .pe-sum .sep{margin:0 7px;color:#c4c4c0}
+  .rv-tag{display:inline-flex;align-items:center;gap:6px;margin-left:10px;color:var(--ink);font-weight:600;white-space:nowrap}
+  .pe-review{display:flex;flex-direction:column;gap:8px;background:var(--page);border-radius:12px;padding:10px 12px}
+  .pe-review .rv{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.4}
+  .rv-acts{display:flex;gap:6px;flex-wrap:wrap}
+  .rv-btn{height:32px;padding:0 12px;border-radius:8px;border:none;background:#fff;font:500 13px var(--font);cursor:pointer;color:var(--ink)}
+  .rv-btn.main{background:var(--ink);color:#fff;font-weight:600}
+  .pe-boxes{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .pe-bx{display:flex;flex-direction:column;gap:4px;flex:1;min-width:110px}
+  .pe-bx label{font-size:12px;color:var(--text-3)}
+  .pe-bx input,.pe-bx select{height:40px;border:1px solid var(--field-edge);border-radius:10px;padding:0 10px;font:500 15px var(--font);background:#fff;color:var(--ink);width:100%}
+  .pe-bx.guess input,.pe-bx.guess select{border-style:dashed}
+  .pe-bx input:disabled{background:var(--page);color:var(--text-3)}
+  .pe-bx.small{flex:0 0 96px;min-width:96px}
+  .pe-det{height:40px;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+  .pe-ex{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--text-2)}
+  .pe-exopen{font-size:13px;color:var(--text-2);text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+  .pe-exi{display:inline-flex;align-items:center;gap:2px}
+  .pe-exx{color:var(--text-3);font-size:15px;padding:0 4px}
+  .pe-hint{font-size:12px;color:var(--text-3);margin:0}
+  .menu-popover.up{bottom:calc(100% + 6px);top:auto}
+  #addToDayMenu{width:300px;max-width:calc(100vw - 32px)}
+  .add-item small{white-space:normal}
+  .add-item > span{flex-shrink:1!important;min-width:0}
+  .add-item{align-items:flex-start;height:auto;padding:10px 14px}
+  .add-item span{display:flex;flex-direction:column;gap:2px;text-align:left;white-space:normal!important;margin:0!important}
+  .add-item b{font-weight:600;font-size:15px}.add-item small{font-size:12px;color:var(--text-3);line-height:1.35}
+  .plist{display:none}
+  body.pg-list .plist{display:block}
+  body.pg-list .page-head, body.pg-list .phone-week-strip, body.pg-list .workspace{display:none!important}
+  .pl-head{padding:18px 24px 0;border-bottom:1px solid var(--line);background:var(--page)}
+  .pl-tabs{display:flex;gap:4px;margin-top:6px}
+  .pl-tabs button{height:44px;padding:0 14px;font:500 15px var(--font);color:var(--text-2);border-bottom:2px solid transparent}
+  .pl-tabs button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+  .pl-body{max-width:860px;padding:20px 24px 80px}
+  .pl-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .pl-top h1{font-size:28px;margin:0;letter-spacing:-.02em}
+  .pl-list{background:var(--card);border:1px solid var(--card-edge);border-radius:var(--card-radius)}
+  .pl-row{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 0;border-bottom:1px solid var(--line)}
+  .pl-row:last-child{border-bottom:none}
+  .pl-open{flex:1;min-width:0;text-align:left;padding:12px 16px;display:flex;flex-direction:column;gap:3px}
+  .pl-open b{font-size:16px;font-weight:600}.pl-open small{font-size:13px;color:var(--text-3)}
+  .pl-open:hover b{text-decoration:underline;text-underline-offset:3px}
+  .pl-row.arch b{color:var(--text-2)}
+  .pl-new{background:var(--card);border:1px solid var(--ink);border-radius:var(--card-radius);padding:16px;display:flex;flex-direction:column;gap:14px;margin-bottom:16px}
+  .pl-archt{margin:18px 0 8px;font-size:14px;color:var(--text-2);text-decoration:underline;text-underline-offset:3px}
+  .kick-back{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;padding:0}
+  .kick-back:hover{color:var(--ink)}
+  @media (max-width:599px){
+    .pl-head{padding:14px 16px 0}.pl-body{padding:16px 0 80px}
+    .pl-top{padding:0 16px}.pl-new{margin:0 0 16px;border-radius:0;border-left:none;border-right:none}
+    .pl-list{border-radius:0;border-left:none;border-right:none}
+    .pl-archt,.plist .helper-note{margin-left:16px;margin-right:16px}
+  }
+  .side-panel.wide{width:min(720px,58vw)}
+  .workspace.wide-panel .day-canvas{opacity:.35;pointer-events:none}
+  .set-body{gap:0!important;padding-top:4px!important}
+  .set-sec{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:22px 0;border-bottom:1px solid var(--line)}
+  .set-sec:last-child{border-bottom:none}
+  .set-l h3{margin:0 0 6px;font-size:16px;font-weight:600}
+  .set-l p{margin:0;font-size:13px;color:var(--text-3);line-height:1.45}
+  .set-r{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .set-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:899px){.set-sec{grid-template-columns:1fr;gap:12px}}
+  @media (max-width:599px){.set-2{grid-template-columns:1fr}.side-panel.wide{width:auto}}
+  /* the design system's choices: a card that says it's chosen (one of a few, with a line each),
+     a tick box for several. No browser radio dots or checkboxes. */
+  .opt{position:relative;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;gap:0;transition:border-color .12s,background .12s}
+  .opt input[type="radio"],.opt input[type="checkbox"]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+  .opt:hover{border-color:var(--field-edge)}
+  .opt:has(input[type="radio"]:checked){border:2px solid var(--ink);padding:11px 13px;background:#fafaf8}
+  .opt:has(input:focus-visible){box-shadow:0 0 0 3px rgba(17,17,17,.18)}
+  .opt.tick{align-items:center;gap:10px;min-height:48px}
+  .opt.tick::before{content:'';flex-shrink:0;width:20px;height:20px;border-radius:6px;border:2px solid var(--field-edge);background:var(--card);box-sizing:border-box}
+  .opt.tick:has(input:checked)::before{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--ink)}
+  .opt.tick:has(input:checked){border-color:var(--ink)}
+  .opt b{font-size:15px}
+  .set-foot{flex-direction:row!important;align-items:center;gap:10px}
+  .set-foot .btn-main{flex:0 0 auto;min-width:180px}
+  .set-foot .btn-main:disabled{opacity:.4;cursor:default}
+  .set-ask{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%}
+  .set-ask span{flex:1;font-size:14px;font-weight:600}
+  @media (min-width:600px){
+    .side-panel{position:fixed;right:0;top:var(--head-h);height:calc(100vh - var(--head-h))}
+    .workspace.panel-open{padding-right:400px}
+    .workspace.wide-panel{padding-right:min(720px,58vw)}
+  }
+  .kf-anchor{position:relative}
+  .kf-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer;font-weight:500}
+  .kf-btn svg{color:var(--text-3);flex-shrink:0}
+  .kf-pop{position:absolute;z-index:200;top:calc(100% + 6px);left:0;background:var(--card);border:1px solid var(--card-edge);border-radius:16px;box-shadow:var(--shadow-float);padding:12px;width:300px}
+  .kf-mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.kf-mh b{font-size:15px}
+  .kf-nav{width:36px;height:36px;border-radius:10px;font-size:20px}.kf-nav:hover{background:var(--fill)}
+  .kf-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+  .kf-grid i{font-style:normal;font-size:11px;color:var(--text-3);font-weight:600;padding:4px 0}
+  .kf-d{height:36px;border-radius:10px;font:500 14px var(--font)}.kf-d:hover{background:var(--fill)}
+  .kf-d.on{background:var(--ink);color:#fff;font-weight:700}
+  .kf-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--text-2)}
+  .kf-time{width:260px}
+  .kf-wheels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .kf-wheel{height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;scrollbar-width:none;background:var(--page);border-radius:10px;padding:4px}
+  .kf-wheel button{min-height:36px;border-radius:8px;font:500 15px var(--font)}
+  .kf-wheel button.on{background:var(--ink);color:#fff;font-weight:700}
+  .set-hint{margin:0;font-size:13px;color:var(--text-3);line-height:1.45;min-height:2.9em}
+  .rel-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+  .kf-btn:disabled{color:var(--text-3);background:var(--page);cursor:default}
+  .tk-list{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+  .tk-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line);cursor:pointer}
+  .tk-row:last-child{border-bottom:none}.tk-row:hover{background:var(--page)}
+  .tk-row input{position:absolute;opacity:0;pointer-events:none}
+  .tk-box{width:20px;height:20px;border-radius:6px;border:2px solid var(--field-edge);box-sizing:border-box;flex-shrink:0}
+  .tk-row:has(input:checked) .tk-box{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--ink)}
+  .tk-row:has(input:focus-visible){box-shadow:inset 0 0 0 2px var(--ink)}
+  .tk-name{flex:1;font-size:15px;font-weight:500}
+  .tk-home{width:56px;text-align:right;font-size:12px;font-weight:600;color:var(--text-3)}
+</style>
+</head>
+<body>
+
+<aside class="navband" aria-label="Sections"><span class="nb-tile">BF</span><span class="nb-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Today</span></span><span class="nb-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Schedule</span></span><span class="nb-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 2 5 5"/></svg><span>People</span></span><span class="nb-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg><span>Marketing</span></span><span class="nb-item on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg><span>Training</span></span><span class="nb-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span>Money</span></span><span class="nb-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></span></aside>
+<header class="topbar"><div><b>Barrio Fitness</b><small>Owner</small></div><span class="tb-date">Sunday, December 6, 2026</span><span class="tb-search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="face">DL</span></header>
+<header class="app-frame"><span class="nb-tile sm">BF</span><span class="ph-sec">Training <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span><span class="tb-search" style="color:#fff;margin-left:auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="face dark">DL</span></header>
+<div class="page-head">
+  <div class="ph-left">
+    <div class="ph-kick" id="programKick">Training · Programs</div>
+    <div class="menu-anchor">
+      <button type="button" class="program-picker-btn" id="programPickerBtn" aria-expanded="false">
+        <span id="programPickerLabel">Barbell Club</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="menu-popover left" id="programMenu" style="display:none;"></div>
+    </div>
+    <div class="ph-meta" id="programMeta"></div>
+  </div>
+  <div class="menu-anchor">
+    <button type="button" class="surface-icon-btn" id="programMoreBtn" aria-label="Program menu" aria-expanded="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+    </button>
+    <div class="menu-popover" id="programMoreMenu" style="display:none;"></div>
+  </div>
+</div>
+
+<section class="plist" id="progList"></section>
+<div class="phone-week-strip" id="phoneWeekStrip"></div>
+
+<main class="workspace" id="workspace">
+  <aside class="week-rail" id="weekRail" aria-label="Week days"></aside>
+  <section class="day-canvas">
+    <div class="day-inner" id="dayInner"></div>
+  </section>
+  <div class="panel-backdrop" id="panelBackdrop"></div>
+  <aside class="side-panel" id="sidePanel" aria-label="Side panel"></aside>
+</main>
+
+<div class="modal-backdrop" id="confirmModal">
+  <div class="confirm-dialog" role="dialog" aria-modal="true">
+    <h2 class="confirm-title" id="confirmTitle"></h2>
+    <p class="confirm-desc" id="confirmDesc"></p>
+    <div class="confirm-actions">
+      <button type="button" class="btn btn-md btn-tonal" id="confirmCancel"></button>
+      <button type="button" class="btn btn-md btn-risky" id="confirmOk"></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastText"></span>
+  <button type="button" class="toast-undo" id="toastUndo" style="display:none;"></button>
+</div>
+
+<script>
+(function () {
+  const I18N = {
+    en: {
+      write: 'Write', preview: 'Preview', markReady: 'Mark ready', ready: 'Ready',
+      fromLibrary: 'From library', restDay: 'Rest day', switchToWorkout: 'Switch to workout',
+      blankPlaceholder: 'Write or paste the whole day. Blank lines are fine.',
+      newPart: '+ New part', anotherWorkout: '+ Another workout',
+      anotherHelper: 'Logged on its own, like an optional finisher',
+      addLink: '+ Link', addDetails: 'Details', tagged: 'Exercises:', nothingYet: 'nothing yet',
+      edit: 'edit', done: 'Done', week: 'Week', details: 'Details',
+      weekOf: (w, t) => `week ${w} of ${t}`,
+      editInAllWeeks: 'Edit in All weeks', allWeeks: 'All weeks',
+      programSettings: 'Program settings', copyForOne: 'Copy for one person',
+      lookBlack: 'Look: Black (default)', lookLight: 'Look: Light',
+      langToggle: 'Idioma: Español',
+      coachNote: 'Coach note', coachNoteHint: 'Members never see this',
+      videoLink: '+ Video link', saveToLibrary: 'Save to library',
+      reorderParts: 'Reorder parts', removeWorkout: 'Remove workout',
+      whatMembersLog: 'What members log', timeCap: 'Time cap', target: 'Target',
+      levels: 'Levels', addLevel: '+ Add a level', removePart: 'Remove part',
+      modifiedHelper: 'An easier version of this part. Members pick their level when they log, and each level is ranked on its own.',
+      searchPrograms: 'Search programs...', searchLibrary: 'Search library...',
+      newWorkoutForDay: 'New workout for the day', mergeInto: (n) => `Merge into "${n}"`,
+      restPlaceholder: 'Walk, stretch, sleep.',
+      keepIt: 'Keep it', remove: 'Remove', undo: 'Undo',
+      removePartQ: (n) => `Remove "${n}"?`,
+      removePartDesc: 'This part has typed text. You can undo right after.',
+      repeatOffer: (n) => `Written before as "${n}"`,
+      repeatLink: 'Compare', notSame: 'Not the same', toReview: 'To review', looksLike: (n, r) => `Looks like "${n}", written ${r} times before. Compare results?`, compareHint: 'Its results join one history and one leaderboard.', reviewCount: (n) => `${n} to review`, unlink: 'Unlink', benchmark: 'Benchmark', runs: 'runs',
+      pickOne: 'Pick one', whichExercise: (w) => `Which ${w}?`,
+      inAll: (m) => `≈ ${m} min in all`, tapToRename: 'Tap to rename',
+      workoutNamePh: 'e.g. Tuesday Class',
+      resultTypes: {
+        nothing: 'Nothing', time: 'Time', rounds_reps: 'Rounds + reps',
+        total_reps: 'Total reps', weight: 'Weight', distance: 'Distance',
+        calories: 'Calories', done: 'Done / not done'
+      },
+      savedToLib: 'Saved to library', copiedForOne: 'Created an individual copy of the program',
+      restLabel: 'Rest', addPhase: '+ Add phase', noPhases: 'No phases yet.',
+      weekNameLabel: 'Week name', weekNamePh: 'e.g. Deload week',
+      repeatSearchPh: 'Search past parts, e.g. burner', repeatPastPart: 'Repeat a past part',
+      dayLinkLabel: 'Day link', dayLinkPh: 'https://...',
+      versionsNobody: 'Nobody has logged it yet, so changes replace it as it is.',
+      versionsLogged: (v) => `People have logged this. Your changes make version ${v + 1}; their results stay on version ${v}.`,
+      saved: 'Saved', saving: 'Saving…', backWeek: (w) => `‹ Week ${w}`, nothingWritten: 'Nothing written',
+      tagReady: 'Ready', tagDraft: 'Draft', tagWrite: 'Write', tagRest: 'Rest',
+      noPhaseOn: (w) => `No phase on week ${w}`, phasesAll: 'Phases · All weeks', allWeeksLink: 'All weeks ›',
+      thisWeek: 'This week:', editPhase: 'Edit', newPhase: 'New phase', phaseName: 'Name', phaseIntent: 'What it is for',
+      phaseIntentPh: 'e.g. More rounds at moderate loads.', fromWeek: 'From', toWeek: 'To', removePhase: 'Remove phase',
+      savePhase: 'Save phase', weekIntent: 'This week’s note', weekIntentPh: 'e.g. Fran on Monday, we retest in week 8.',
+      noPhase: 'No phase', addPhase: '+ Add a phase', written: (n, r) => `${n} written · ${r} Ready`, nothingYetW: 'Nothing written',
+      moveUp: 'Move up', moveDown: 'Move down', unlinkHistory: 'Stop counting as a repeat', benchmarkNote: (n) => `Repeats an earlier part. Its results join ${n} past runs on one leaderboard.`,
+      gymLevels: 'Your gym’s levels', gymLevelsHint: 'Set once for the whole gym. Every part picks from these, so each level ranks on its own leaderboard.',
+      editGymLevels: 'Edit the gym’s levels', addLevelPick: (n) => `+ ${n}`, removeLevel: 'Remove', newLevelPh: 'e.g. Foundations', addGymLevel: '+ Add a level',
+      mergeIntoQ: 'Or add its parts to a workout already on this day',
+      whoStarts: 'Who starts when', group: 'Group', groupHint: 'Everyone on the same day, from the start date. Someone who joins in week 6 starts at week 6.',
+      individual: 'Individual', indivHint: 'Each person starts at Day 1 on their own start date.',
+      startDate: 'Start date', release: 'Release', oneDay: 'One day at a time', wholeWeek: 'The whole week',
+      dayBefore: 'The day before, at', midnight: 'Midnight, the day of', dayBeforeWk: 'The day before the week, at', midnightWk: 'Midnight, the Monday of the week',
+      releaseHint: 'Only days marked Ready are released. Staff always see every day.',
+      tracks: 'Tracks', tracksHint: 'Members whose plan covers a ticked Track see this program. The first one ticked is its home.',
+      nameHere: 'The program’s name and author credit are on the Programs screen.', protoMenu: 'Prototype only',
+      videoLinkLabel: 'Video link', videoLinkPh: 'https://youtube.com/…',
+      grpPrograms: 'Programs', grpPeople: 'People', individualTag: 'Individual', groupTag: 'Group',
+      personNote: (n) => `Only ${n} sees this, as soon as it is written. No release time, no Ready.`,
+      personSub: 'Their own days', written1: 'Written', whoReaches: 'Who it reaches',
+      reachKeeps: (v, n) => `Keep version ${v}: the ${n} people who logged it`, reachGets: (v) => `Get version ${v} from today`,
+      reachProgram: (p, tk) => `Everyone who sees ${p} (${tk} track)`, reachNote: 'Their results stay with what they did. Leaderboards keep the two versions apart.',
+      mergedNew: (n) => n ? `Made a new workout with both. The ${n} people who logged the old one keep it.` : 'Made a new workout with both.',
+      dayWord: 'Day', daysRange: (a, b) => `Days ${a}–${b}`,
+      onIt: (n) => `${n} people on it`, ownCopies: (n) => `${n} own copies`, seeWho: 'See who',
+      whoTitle: 'Who has this program', onItHead: 'On it, as written', onItHint: 'They get every change you make here.',
+      copiesHead: 'Own copies', copiesHint: 'Made from this program, then changed for one person. Changes here don’t reach them.',
+      openCopy: 'Open', fromOn: (d) => `copied ${d}`, editReach: (a, b) => `Changes here reach the ${a} people on it. ${b} own copies won’t change.`
+    },
+    es: {
+      write: 'Escribir', preview: 'Vista previa', markReady: 'Marcar listo', ready: 'Listo',
+      fromLibrary: 'De la biblioteca', restDay: 'Día de descanso', switchToWorkout: 'Cambiar a entrenamiento',
+      blankPlaceholder: 'Escribe o pega el día completo. Las líneas en blanco están bien.',
+      newPart: '+ Nueva parte', anotherWorkout: '+ Otro entrenamiento',
+      anotherHelper: 'Se registra aparte, como un finisher opcional',
+      addLink: '+ Enlace', addDetails: 'Detalles', tagged: 'Ejercicios:', nothingYet: 'nada aún',
+      edit: 'editar', done: 'Listo', week: 'Semana', details: 'Detalles',
+      weekOf: (w, t) => `semana ${w} de ${t}`,
+      editInAllWeeks: 'Editar en Todas las semanas', allWeeks: 'Todas las semanas',
+      programSettings: 'Configuración del programa', copyForOne: 'Copiar para una persona',
+      lookBlack: 'Aspecto: Negro (predeterminado)', lookLight: 'Aspecto: Claro',
+      langToggle: 'Language: English',
+      coachNote: 'Nota del entrenador', coachNoteHint: 'Los miembros nunca ven esto',
+      videoLink: '+ Enlace de video', saveToLibrary: 'Guardar en biblioteca',
+      reorderParts: 'Reordenar partes', removeWorkout: 'Eliminar entrenamiento',
+      whatMembersLog: 'Qué registran los miembros', timeCap: 'Límite de tiempo', target: 'Meta',
+      levels: 'Niveles', addLevel: '+ Agregar un nivel', removePart: 'Eliminar parte',
+      modifiedHelper: 'Una versión más accesible de esta parte. Los miembros eligen su nivel al registrar, y cada nivel se clasifica aparte.',
+      searchPrograms: 'Buscar programas...', searchLibrary: 'Buscar en biblioteca...',
+      newWorkoutForDay: 'Nuevo entrenamiento del día', mergeInto: (n) => `Combinar en "${n}"`,
+      restPlaceholder: 'Caminar, estirar, dormir.',
+      keepIt: 'Conservar', remove: 'Eliminar', undo: 'Deshacer',
+      removePartQ: (n) => `¿Eliminar "${n}"?`,
+      removePartDesc: 'Esta parte tiene texto escrito. Puedes deshacer justo después.',
+      repeatOffer: (n) => `Escrito antes como "${n}"`,
+      repeatLink: 'Comparar', notSame: 'No es lo mismo', toReview: 'Para revisar', looksLike: (n, r) => `Parece "${n}", escrito ${r} veces antes. ¿Comparar resultados?`, compareHint: 'Sus resultados se unen en un solo historial y una tabla.', reviewCount: (n) => `${n} para revisar`, unlink: 'Desvincular', benchmark: 'Referencia', runs: 'veces',
+      pickOne: 'Elige uno', whichExercise: (w) => `¿Cuál ${w}?`,
+      inAll: (m) => `≈ ${m} min en total`, tapToRename: 'Toca para renombrar',
+      workoutNamePh: 'ej. Clase del martes',
+      resultTypes: {
+        nothing: 'Nada', time: 'Tiempo', rounds_reps: 'Rondas + reps',
+        total_reps: 'Reps totales', weight: 'Peso', distance: 'Distancia',
+        calories: 'Calorías', done: 'Hecho / no hecho'
+      },
+      savedToLib: 'Guardado en la biblioteca', copiedForOne: 'Copia individual creada',
+      restLabel: 'Descanso', addPhase: '+ Agregar fase', noPhases: 'Sin fases aún.',
+      weekNameLabel: 'Nombre de la semana', weekNamePh: 'ej. Semana de descarga',
+      repeatSearchPh: 'Buscar partes pasadas, ej. burner', repeatPastPart: 'Repetir una parte anterior',
+      dayLinkLabel: 'Enlace del día', dayLinkPh: 'https://...',
+      versionsNobody: 'Nadie lo ha registrado aún; los cambios lo reemplazan tal cual.',
+      versionsLogged: (v) => `Ya lo registraron. Tus cambios crean la versión ${v + 1}; sus resultados quedan en la versión ${v}.`,
+      saved: 'Guardado', saving: 'Guardando…', backWeek: (w) => `‹ Semana ${w}`, nothingWritten: 'Nada escrito',
+      tagReady: 'Listo', tagDraft: 'Borrador', tagWrite: 'Escribir', tagRest: 'Descanso',
+      noPhaseOn: (w) => `Sin fase en la semana ${w}`, phasesAll: 'Fases · Todas las semanas', allWeeksLink: 'Todas las semanas ›',
+      thisWeek: 'Esta semana:', editPhase: 'Editar', newPhase: 'Nueva fase', phaseName: 'Nombre', phaseIntent: 'Para qué es',
+      phaseIntentPh: 'ej. Más rondas a cargas moderadas.', fromWeek: 'Desde', toWeek: 'Hasta', removePhase: 'Eliminar fase',
+      savePhase: 'Guardar fase', weekIntent: 'Nota de esta semana', weekIntentPh: 'ej. Fran el lunes, repetimos en la semana 8.',
+      noPhase: 'Sin fase', addPhase: '+ Agregar una fase', written: (n, r) => `${n} escritos · ${r} listos`, nothingYetW: 'Nada escrito',
+      moveUp: 'Subir', moveDown: 'Bajar', unlinkHistory: 'Dejar de contar como repetición', benchmarkNote: (n) => `Repite una parte anterior. Sus resultados se unen a ${n} veces previas en una tabla.`,
+      gymLevels: 'Los niveles de tu gimnasio', gymLevelsHint: 'Se definen una vez para todo el gimnasio. Cada parte elige de estos, y cada nivel tiene su propia tabla.',
+      editGymLevels: 'Editar los niveles del gimnasio', addLevelPick: (n) => `+ ${n}`, removeLevel: 'Quitar', newLevelPh: 'ej. Fundamentos', addGymLevel: '+ Agregar un nivel',
+      mergeIntoQ: 'O agrega sus partes a un entrenamiento que ya está en este día',
+      whoStarts: 'Quién empieza cuándo', group: 'Grupo', groupHint: 'Todos en el mismo día, desde la fecha de inicio. Quien entra en la semana 6 empieza en la semana 6.',
+      individual: 'Individual', indivHint: 'Cada persona empieza en el Día 1 en su propia fecha.',
+      startDate: 'Fecha de inicio', release: 'Publicación', oneDay: 'Un día a la vez', wholeWeek: 'Toda la semana',
+      dayBefore: 'El día antes, a las', midnight: 'Medianoche, el mismo día', dayBeforeWk: 'El día antes de la semana, a las', midnightWk: 'Medianoche, el lunes de la semana',
+      releaseHint: 'Solo se publican los días marcados como listos. El personal siempre ve todos los días.',
+      tracks: 'Tracks', tracksHint: 'Los miembros cuyo plan cubre un Track marcado ven este programa. El primero marcado es su casa.',
+      nameHere: 'El nombre del programa y el crédito de autor están en la pantalla de Programas.', protoMenu: 'Solo prototipo',
+      videoLinkLabel: 'Enlace de video', videoLinkPh: 'https://youtube.com/…',
+      grpPrograms: 'Programas', grpPeople: 'Personas', individualTag: 'Individual', groupTag: 'Grupo',
+      personNote: (n) => `Solo ${n} lo ve, en cuanto se escribe. Sin hora de publicación, sin Listo.`,
+      personSub: 'Sus propios días', written1: 'Escrito', whoReaches: 'A quién llega',
+      reachKeeps: (v, n) => `Se quedan con la versión ${v}: las ${n} personas que lo registraron`, reachGets: (v) => `Reciben la versión ${v} desde hoy`,
+      reachProgram: (p, tk) => `Todos los que ven ${p} (track ${tk})`, reachNote: 'Sus resultados se quedan con lo que hicieron. Las tablas separan las dos versiones.',
+      mergedNew: (n) => n ? `Se creó un entrenamiento nuevo con ambos. Las ${n} personas que registraron el anterior lo conservan.` : 'Se creó un entrenamiento nuevo con ambos.',
+      dayWord: 'Día', daysRange: (a, b) => `Días ${a}–${b}`,
+      onIt: (n) => `${n} personas en él`, ownCopies: (n) => `${n} copias propias`, seeWho: 'Ver quién',
+      whoTitle: 'Quién tiene este programa', onItHead: 'En él, tal cual', onItHint: 'Reciben cada cambio que hagas aquí.',
+      copiesHead: 'Copias propias', copiesHint: 'Hechas de este programa y cambiadas para una persona. Tus cambios aquí no les llegan.',
+      openCopy: 'Abrir', fromOn: (d) => `copiado ${d}`, editReach: (a, b) => `Los cambios aquí llegan a las ${a} personas en él. ${b} copias propias no cambian.`
+    }
+  };
+
+  const QUICK_NAMES = ['Warm-up', 'Strength', 'Skill', 'Metcon', 'Accessory', 'Core', 'Cool-down'];
+
+  const PAST_PARTS = [
+    { id: 'pp-fran', name: 'Fran', runs: 4, resultType: 'time', timeMin: 10, cap: '10:00', text: '21-15-9\nThrusters (95/65 lb)\nPull-ups' },
+    { id: 'pp-burner', name: 'Barrio Burner', runs: 3, resultType: 'rounds_reps', timeMin: 12, cap: '', text: 'AMRAP 12\n10 Wall balls\n10 Box jumps\n200m run' },
+    { id: 'pp-bs', name: 'Back Squat 5x5', runs: 6, resultType: 'weight', timeMin: 18, cap: '', text: 'Back squat 5x5 @ 75%\nRest 2:30 between sets' }
+  ];
+
+  // Exercise dictionary (longest match wins; capitals rule for short everyday words)
+  const EXERCISES = [
+    { name: 'Back squat', aliases: ['back squat', 'sentadilla trasera', 'bs'] },
+    { name: 'Box squat', aliases: ['box squat'] },
+    { name: 'Romanian deadlift', aliases: ['romanian deadlift', 'rdl'] },
+    { name: 'Front squat', aliases: ['front squat', 'sentadilla frontal', 'fs'] },
+    { name: 'Air squat', aliases: ['air squat', 'sentadilla libre', 'as'] },
+    { name: 'Power clean', aliases: ['power clean', 'cargada de potencia'] },
+    { name: 'Clean', aliases: ['clean', 'cargada'] },
+    { name: 'Thruster', aliases: ['thruster', 'thrusters'] },
+    { name: 'Scap pull-up', aliases: ['scap pull-up', 'scap pull-ups'] },
+    { name: 'Pull-up', aliases: ['pull-up', 'pull-ups', 'dominadas', 'pu'] },
+    { name: 'Toes-to-bar', aliases: ['toes-to-bar', 'toes to bar', 't2b'] },
+    { name: 'Wall ball', aliases: ['wall ball', 'wall balls'] },
+    { name: 'Box jump', aliases: ['box jump', 'box jumps'] },
+    { name: 'Ring row', aliases: ['ring row', 'ring rows'] },
+    { name: 'Bench press', aliases: ['bench press', 'press de banca'] },
+    { name: 'Deadlift', aliases: ['deadlift', 'peso muerto', 'dl'] },
+    { name: 'Kettlebell swing', aliases: ['kettlebell swing', 'kb swing'] },
+    { name: 'Row', aliases: ['row', 'remo'] }
+  ];
+  const SHORT_CAPS = new Set(['as', 'be', 'su', 'bs', 'fs', 'pu', 'dl']);
+  const AMBIGUOUS = {
+    squat: ['Back squat', 'Front squat', 'Air squat'],
+    squats: ['Back squat', 'Front squat', 'Air squat'],
+    sentadillas: ['Back squat', 'Front squat', 'Air squat']
+  };
+
+  function recognizeExercises(text, removedSet, picksMap) {
+    const found = [];
+    const ambiguous = [];
+    const lines = text.split('\n');
+    const cleanAll = text.toLowerCase().replace(/[.,;:!?()]/g, ' ');
+
+    // Sort aliases longest first
+    const flat = [];
+    EXERCISES.forEach(ex => ex.aliases.forEach(a => flat.push({ name: ex.name, alias: a })));
+    flat.sort((a, b) => b.alias.length - a.alias.length);
+
+    let consumed = cleanAll;
+    flat.forEach(({ name, alias }) => {
+      if (removedSet && removedSet.has(name)) return;
+      if (SHORT_CAPS.has(alias)) {
+        // Must appear in uppercase; on an all-caps line only beside a number
+        const re = new RegExp(`\\b${alias.toUpperCase()}\\b`);
+        const matchedLine = lines.find(l => {
+          if (!re.test(l)) return false;
+          const isAllCaps = l === l.toUpperCase() && /[A-Z]/.test(l);
+          return isAllCaps ? /\d/.test(l) : true;
+        });
+        if (matchedLine && !found.includes(name)) found.push(name);
+      } else {
+        const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`\\b${escaped}s?\\b`, 'i');
+        if (re.test(consumed)) {
+          if (!found.includes(name)) found.push(name);
+          consumed = consumed.replace(new RegExp(`\\b${escaped}s?\\b`, 'gi'), ' ');
+        }
+      }
+    });
+
+    // Check ambiguous bare words if not already picked or covered
+    Object.keys(AMBIGUOUS).forEach(word => {
+      const re = new RegExp(`\\b${word}\\b`, 'i');
+      if (re.test(consumed)) {
+        const picked = picksMap && picksMap[word];
+        if (picked) {
+          if (!removedSet?.has(picked) && !found.includes(picked)) found.push(picked);
+        } else {
+          ambiguous.push({ word, options: AMBIGUOUS[word] });
+        }
+      }
+    });
+
+    return { tags: found, ambiguous };
+  }
+
+  function inferResultAndTime(text) {
+    const t = text || '';
+    let resultType = 'nothing';
+    if (/\bamrap\b/i.test(t)) resultType = 'rounds_reps';
+    else if (/\bfor time\b|\bcap\s+\d+/i.test(t)) resultType = 'time';
+    else if (/\b1rm\b|\b\d+x\d+\b|\d+-\d+-\d+|@\s*\d+%/i.test(t)) resultType = 'weight';
+    else if (/\bemom\b|\btabata\b|\bdeath by\b/i.test(t)) resultType = 'nothing';
+
+    let timeMin = null;
+    let cap = '';
+    const capM = t.match(/\bcap\s+(\d+)(?::(\d{2}))?/i);
+    const amrapM = t.match(/\bamrap\s+(\d+)/i);
+    const emomM = t.match(/\bemom\s+(\d+)/i);
+    const everyM = t.match(/every\s+(\d+):(\d{2})\s*x\s*(\d+)/i);
+    const inMinM = t.match(/\bin\s+(\d+)\s*min\b/i);
+    const startMinM = t.match(/(?:^|\n)\s*(\d+)\s*min\b/i);
+
+    if (capM) { timeMin = parseInt(capM[1], 10); cap = `${capM[1]}:${capM[2] || '00'}`; }
+    else if (amrapM) timeMin = parseInt(amrapM[1], 10);
+    else if (emomM) timeMin = parseInt(emomM[1], 10);
+    else if (everyM) timeMin = Math.round((parseInt(everyM[1], 10) + parseInt(everyM[2], 10) / 60) * parseInt(everyM[3], 10));
+    else if (/\btabata\b/i.test(t)) timeMin = 4;
+    else if (inMinM) timeMin = parseInt(inMinM[1], 10);
+    else if (startMinM) timeMin = parseInt(startMinM[1], 10);
+
+    return { resultType, timeMin, cap };
+  }
+
+  function defaultPartName(text) {
+    const first = (text || '').split('\n').map(s => s.trim()).find(Boolean) || '';
+    return first
+      .replace(/^note:\s*/i, '')
+      .replace(/,?\s*cap\s+\d+(?::\d{2})?$/i, '')
+      .slice(0, 36) || 'Part';
+  }
+
+  const norm = (x) => (x || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  function autoLink(part) {
+    if (part.benchmarkId || part.notSame) return;
+    const exact = PAST_PARTS.find(pp => norm(pp.text) === norm(part.text) && part.text.trim());
+    if (exact) { part.benchmarkId = exact.id; part.autoLinked = true; }
+  }
+  function reviewItems(part) {
+    const items = [];
+    const m = findRepeatMatch(part); if (m) items.push({ kind: 'repeat', m });
+    recognizeExercises(part.text, state.removedExercises, part.picks).ambiguous.forEach(a => items.push({ kind: 'amb', a }));
+    return items;
+  }
+  function findRepeatMatch(part) {
+    if (part.benchmarkId || part.notSame) return null;
+    const firstLine = (part.text || '').split('\n')[0].trim();
+    if (!firstLine) return null;
+    return PAST_PARTS.find(pp => {
+      const escaped = pp.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`\\b${escaped}\\b`, 'i').test(firstLine);
+    }) || null;
+  }
+
+  // Initial State
+  let uidCounter = 100;
+  const uid = (p) => `${p}-${++uidCounter}`;
+
+  const state = {
+    lang: 'en',
+    look: 'black',
+    mode: 'write', // write | preview
+    activeProgramId: 'prog-1',
+    activeWeek: 3,
+    activeDayIdx: 2, // Wed 2
+    openPanel: null, // null | { type: 'details', workoutId, partId } | { type: 'library' } | { type: 'allWeeks' } | { type: 'settings' } | { type: 'weekSummary' }
+    openMenu: null, // null | 'program' | 'programMore' | 'workout-<id>'
+    renamingPartId: null,
+    editingTagsPartId: null,
+    reorderingWorkoutId: null,
+    previewLevels: {}, // partId -> levelIdx
+    removedExercises: new Set(),
+    programSearch: '',
+    librarySearch: '',
+    selectedLibraryId: 'lib-1',
+    repeatSearch: '',
+    undoStack: null,
+    page: 'list', listMenu: null, newProg: null, showArchived: false,
+    view: 'week', // phone: week | day ; all widths: all
+    gymLevels: ['Standard', 'Modified'],
+    tracks: ['CrossFit', 'Conditioning', 'Beginners', 'Open gym'],
+    phaseDraft: null,
+    programs: [
+      {
+        id: 'prog-1',
+        name: 'Barbell Club',
+        kind: 'Group',
+        startDate: '2026-11-16',
+        tracks: ['CrossFit'],
+        releaseSpan: 'day', releaseWhen: 'before',
+        releaseTime: '20:00',
+        totalWeeks: 8,
+        phases: [
+          { id: 'ph-1', name: 'Volume', startWeek: 1, endWeek: 4, intent: 'More rounds at moderate loads. Move well before moving fast.' },
+          { id: 'ph-2', name: 'Deload', startWeek: 5, endWeek: 5, intent: 'Same movements, half the volume.' }
+        ],
+        weekNames: { 3: 'Benchmark week' },
+        weekIntents: { 3: 'Fran on Wednesday. Log it, we retest in week 8.' }
+      },
+      {
+        id: 'prog-2',
+        name: 'Daily Conditioning',
+        kind: 'Group',
+        startDate: '2026-11-02',
+        tracks: ['Conditioning'], releaseSpan: 'week', releaseWhen: 'before', weekIntents: {},
+        releaseTime: '19:00',
+        totalWeeks: 8,
+        phases: [],
+        weekNames: {}
+      },
+      {
+        id: 'prog-3',
+        name: 'Foundations · 4 weeks',
+        kind: 'Group',
+        startDate: '2026-11-30',
+        tracks: ['Beginners'], releaseSpan: 'day', releaseWhen: 'midnight', weekIntents: {},
+        releaseTime: '20:00',
+        totalWeeks: 4,
+        phases: [{ id: 'ph-f1', name: 'Base', startWeek: 1, endWeek: 4, intent: 'Learn the movements. No clock yet.' }],
+        weekNames: {}
+      },
+      {
+        id: 'prog-4', name: 'Strength Base · 6 weeks', kind: 'Individual', startDate: '', tracks: ['CrossFit'],
+        onIt: [['Ana Rivera', 17], ['Kim Reyes', 9], ['Jason Vega', 23], ['Paola Cruz', 3], ['Sofía Marín', 30], ['Carlos Díaz', 12], ['Mía Torres', 1], ['Andrés Ruiz', 40]],
+        copies: [['Luis’s program', 'Luis Ortiz', 'Nov 12', 'per-luis'], ['María · knee block', 'María López', 'Nov 20', 'per-ana'], ['Gabriel’s 8 weeks', 'Gabriel Soto', 'Oct 30', null], ['Elena · travel version', 'Elena Vidal', 'Nov 2', null], ['Rafa’s program', 'Rafael Cruz', 'Nov 28', null]],
+        releaseSpan: 'day', releaseWhen: 'midnight', releaseTime: '20:00', totalWeeks: 6,
+        phases: [{ id: 'ph-s1', name: 'Base', startWeek: 1, endWeek: 3, intent: 'Find working weights. Leave two reps in the tank.' }, { id: 'ph-s2', name: 'Build', startWeek: 4, endWeek: 6, intent: 'Add 2.5 kg a week if every rep moved well.' }],
+        weekNames: {}, weekIntents: {}
+      },
+      { id: 'prog-old', name: 'Summer Shred · 6 weeks', kind: 'Group', archived: true, startDate: '2026-06-01', tracks: ['CrossFit'], releaseSpan: 'day', releaseWhen: 'before', releaseTime: '20:00', totalWeeks: 6, phases: [], weekNames: {}, weekIntents: {} },
+      { id: 'per-ana', name: 'Ana Rivera', kind: 'Person', totalWeeks: 12, phases: [], weekNames: {}, weekIntents: {}, tracks: [] },
+      { id: 'per-luis', name: 'Luis Ortiz', kind: 'Person', totalWeeks: 12, phases: [], weekNames: {}, weekIntents: {}, tracks: [] }
+    ],
+    library: [
+      {
+        id: 'lib-1',
+        name: 'Strength',
+        parts: [
+          {
+            customName: 'Back Squat',
+            text: 'Back squat 5x5 @ 75%\nRest 2:30 between sets',
+            resultType: 'weight', timeMin: 18, cap: '', target: 'RPE 7–8',
+            levels: [
+              { name: 'Standard', text: 'Barbell back squat @ 75%' },
+              { name: 'Modified', text: 'Goblet squat 5x8, moderate DB' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'lib-2',
+        name: 'Barrio Burner',
+        parts: [
+          {
+            customName: 'Warm-up',
+            text: '8 min easy jog + hip mobility',
+            resultType: 'nothing', timeMin: 8, cap: '', target: '',
+            levels: []
+          },
+          {
+            customName: 'Barrio Burner',
+            text: 'AMRAP 12\n10 Wall balls\n10 Box jumps\n200m run',
+            resultType: 'rounds_reps', timeMin: 12, cap: '', target: '5+ rounds',
+            levels: [
+              { name: 'Standard', text: '20/14 lb wall ball, 24/20" box' },
+              { name: 'Modified', text: '14/10 lb wall ball, step-ups' }
+            ]
+          }
+        ]
+      }
+    ],
+    days: {
+      'prog-1:3:0': {
+        label: 'Monday, Nov 30', short: 'Mon 30', pill: 'M', isRest: false, restNote: '', ready: true, dayLink: '',
+        workouts: [{
+          id: 'w-mon', name: 'Monday Strength', coachNote: '', videoLink: '', savedVersion: 1, loggedBySomeone: false,
+          parts: [
+            { id: 'p-m1', customName: 'Back Squat', text: 'Back squat 5x5 @ 75%\nRest 2:30 between sets', resultType: 'weight', overrideResult: true, timeMin: 18, cap: '', target: 'Smooth reps', levels: [], link: '', benchmarkId: null, picks: {} }
+          ]
+        }]
+      },
+      'prog-1:3:1': {
+        label: 'Tuesday, Dec 1', short: 'Tue 1', pill: 'T', isRest: false, restNote: '', ready: true, dayLink: '',
+        workouts: [{
+          id: 'w-tue', name: 'Intervals', coachNote: '', videoLink: '', savedVersion: null, loggedBySomeone: false,
+          parts: [
+            { id: 'p-t1', customName: 'Engine', text: 'Every 4:00 x 4\n500m row\n12 kettlebell swings\n10 squats', resultType: 'nothing', overrideResult: false, timeMin: 16, cap: '', target: 'Under 2:45 each round', levels: [], link: '', benchmarkId: null, picks: {} }
+          ]
+        }]
+      },
+      'prog-1:3:2': {
+        label: 'Wednesday, Dec 2', short: 'Wed 2', pill: 'W', isRest: false, restNote: '', ready: false, dayLink: '',
+        workouts: [{
+          id: 'w-wed', name: 'Wednesday Class', coachNote: '', videoLink: '', savedVersion: 1, loggedBySomeone: true,
+          loggedBy: ['Luis Ortiz', 'Kim Reyes', 'Paola Cruz', 'Jason Vega', 'María López', 'Ana Rivera'],
+          parts: [
+            {
+              id: 'p-w1', customName: 'Warm-up',
+              text: '3 rounds: 200m jog, 10 air squats, 10 scap pull-ups',
+              resultType: 'nothing', overrideResult: true, timeMin: 10, cap: '', target: '',
+              levels: [], link: '', benchmarkId: null, picks: {}
+            },
+            {
+              id: 'p-w2', customName: 'Fran',
+              text: 'For time, cap 15:00\n21-15-9 Thrusters (95/65 lb) and Pull-ups',
+              resultType: 'time', overrideResult: true, timeMin: 15, cap: '15:00', target: 'under 12:00',
+              levels: [
+                { name: 'Standard', text: '95/65 lb, chest-to-bar' },
+                { name: 'Modified', text: 'ring rows, 45/35 lb' }
+              ],
+              link: '', benchmarkId: 'pp-fran', picks: {}
+            }
+          ]
+        }]
+      },
+      'per-ana:3:3': {
+        label: 'Thursday, Dec 3', short: 'Thu 3', pill: 'T', isRest: false, restNote: '', ready: true, dayLink: '',
+        workouts: [{ id: 'w-ana', name: 'Ana · knee-friendly', coachNote: 'Left knee sore on Tuesday. No deep flexion.', videoLink: '', savedVersion: null, loggedBySomeone: false,
+          parts: [{ id: 'p-a1', customName: 'Strength', text: 'Box squat to 16" box 4x6\nRomanian deadlift 3x8', resultType: 'weight', overrideResult: true, timeMin: 20, cap: '', target: '', levels: [], link: '', benchmarkId: null, picks: {} },
+                  { id: 'p-a2', customName: 'Conditioning', text: '10 min bike, easy to moderate', resultType: 'nothing', overrideResult: true, timeMin: 10, cap: '', target: '', levels: [], link: '', benchmarkId: null, picks: {} }] }]
+      },
+      'prog-4:1:0': { label: 'Day 1', short: 'Day 1', pill: '1', isRest: false, restNote: '', ready: true, dayLink: '',
+        workouts: [{ id: 'w-s1', name: 'Day 1 · Lower', coachNote: '', videoLink: '', savedVersion: 1, loggedBySomeone: true, loggedBy: ['Ana Rivera', 'Kim Reyes', 'Jason Vega'],
+          parts: [{ id: 'p-s1', customName: 'Back Squat', text: 'Back squat 5x5 @ 70%\nRest 2:30 between sets', resultType: 'weight', overrideResult: true, timeMin: 18, cap: '', target: 'Smooth reps', levels: [], link: '', benchmarkId: null, picks: {} },
+                  { id: 'p-s2', customName: 'Accessory', text: 'Walking lunges 3x10 each side\nPlank 3x40s', resultType: 'nothing', overrideResult: true, timeMin: 12, cap: '', target: '', levels: [], link: '', benchmarkId: null, picks: {} }] }] },
+      'prog-4:1:1': { label: 'Day 2', short: 'Day 2', pill: '2', isRest: true, restNote: 'Walk 30 minutes.', ready: true, dayLink: '', workouts: [] },
+      'prog-4:1:2': { label: 'Day 3', short: 'Day 3', pill: '3', isRest: false, restNote: '', ready: false, dayLink: '',
+        workouts: [{ id: 'w-s3', name: 'Day 3 · Upper', coachNote: '', videoLink: '', savedVersion: null, loggedBySomeone: false,
+          parts: [{ id: 'p-s3', customName: 'Press', text: 'Strict press 5x5 @ 70%', resultType: 'weight', overrideResult: true, timeMin: 15, cap: '', target: '', levels: [], link: '', benchmarkId: null, picks: {} }] }] },
+      'prog-1:3:3': {
+        label: 'Thursday, Dec 3', short: 'Thu 3', pill: 'T', isRest: true, restNote: 'Walk, stretch, sleep.', ready: true, dayLink: '',
+        workouts: []
+      },
+      'prog-1:3:4': {
+        label: 'Friday, Dec 4', short: 'Fri 4', pill: 'F', isRest: false, restNote: '', ready: false, dayLink: '',
+        workouts: []
+      },
+      'prog-1:3:5': {
+        label: 'Saturday, Dec 5', short: 'Sat 5', pill: 'S', isRest: false, restNote: '', ready: false, dayLink: '',
+        workouts: []
+      },
+      'prog-1:3:6': {
+        label: 'Sunday, Dec 6', short: 'Sun 6', pill: 'S', isRest: true, restNote: 'Rest and recover.', ready: true, dayLink: '',
+        workouts: []
+      }
+    }
+  };
+
+  const t = () => I18N[state.lang];
+  const getProgram = () => state.programs.find(p => p.id === state.activeProgramId) || state.programs[0];
+
+  const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const DAY_SHORTS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const DAY_PILLS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+  function dayKey(week, idx) {
+    return `${state.activeProgramId}:${week}:${idx}`;
+  }
+
+  function getDay(week = state.activeWeek, idx = state.activeDayIdx) {
+    const k = dayKey(week, idx);
+    if (!state.days[k]) {
+      const baseDate = new Date(2026, 10, 16 + (week - 1) * 7 + idx);
+      const mon = baseDate.toLocaleString('en-US', { month: 'short' });
+      const d = baseDate.getDate();
+      const indiv = getProgram().kind === 'Individual', n = (week - 1) * 7 + idx + 1;
+      state.days[k] = {
+        label: indiv ? `${t().dayWord} ${n}` : `${DAY_NAMES[idx]}, ${mon} ${d}`,
+        short: indiv ? `${t().dayWord} ${n}` : `${DAY_SHORTS[idx]} ${d}`,
+        pill: indiv ? String(n) : DAY_PILLS[idx],
+        isRest: false, restNote: '', ready: false, dayLink: '',
+        workouts: []
+      };
+    }
+    return state.days[k];
+  }
+
+  function getPhaseForWeek(prog, week) {
+    return prog.phases.find(ph => week >= ph.startWeek && week <= ph.endWeek) || null;
+  }
+
+  function showToast(message, undoFn) {
+    const el = document.getElementById('toast');
+    const txt = document.getElementById('toastText');
+    const btn = document.getElementById('toastUndo');
+    txt.textContent = message;
+    if (undoFn) {
+      btn.style.display = 'inline-block';
+      btn.textContent = t().undo;
+      btn.onclick = () => {
+        undoFn();
+        el.classList.remove('show');
+        render();
+      };
+    } else {
+      btn.style.display = 'none';
+      btn.onclick = null;
+    }
+    el.classList.add('show');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => el.classList.remove('show'), 4500);
+  }
+
+  function openConfirm(title, desc, okLabel, onOk) {
+    const modal = document.getElementById('confirmModal');
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmDesc').textContent = desc;
+    document.getElementById('confirmCancel').textContent = t().keepIt;
+    document.getElementById('confirmOk').textContent = okLabel;
+    modal.classList.add('open');
+    document.getElementById('confirmCancel').onclick = () => modal.classList.remove('open');
+    document.getElementById('confirmOk').onclick = () => {
+      modal.classList.remove('open');
+      onOk();
+    };
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function autoResize(ta) {
+    if (!ta) return;
+    ta.style.height = 'auto';
+    ta.style.height = Math.max(30, ta.scrollHeight) + 'px';
+  }
+
+  function partMetaLine(part, asHtml = false) {
+    const tr = t();
+    if (!asHtml) {
+      const es = state.lang === 'es';
+      const bits = [];
+      const saysCapP = part.cap && new RegExp('cap\\s*' + part.cap.split(':')[0], 'i').test(part.text || '');
+      if (part.resultType && part.resultType !== 'nothing') {
+        bits.push((es ? 'Registra ' : 'Logs ') + tr.resultTypes[part.resultType].toLowerCase());
+        if (part.resultType === 'time' && part.cap && !saysCapP) bits.push(`cap ${part.cap}`);
+      }
+      if (part.timeMin && !(part.resultType === 'time' && part.cap)) bits.push(`${part.resultType === 'nothing' ? '≈ ' : ''}${part.timeMin} min`);
+      if (part.target) bits.push(`${es ? 'Meta' : 'Target'}: ${part.target}`);
+      const filledLevels = (part.levels || []).filter(l => l.text && l.text.trim());
+      if (filledLevels.length) bits.push(filledLevels.map(l => l.name).join(', '));
+      return bits.join(' · ');
+    }
+    const chips = [];
+    const saysCap = part.cap && new RegExp('cap\\s*' + part.cap.split(':')[0], 'i').test(part.text || '');
+    if (part.resultType === 'time') {
+      if (!saysCap) 
+chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.timeMin ? `${part.timeMin} min` : tr.resultTypes.time))}</span>`);
+    } else if (part.resultType && part.resultType !== 'nothing') {
+      const lbl = (state.lang === 'es' ? 'Registra ' : 'Logs ') + tr.resultTypes[part.resultType].toLowerCase() + (part.timeMin ? ` · ${part.timeMin} min` : '');
+      chips.push(`<span class="meta-pill">${esc(lbl)}</span>`);
+    } else if (part.timeMin) {
+      chips.push(`<span class="meta-muted">≈ ${part.timeMin} min</span>`);
+    }
+    if (part.target) chips.push(`<span class="meta-pill">target ${esc(part.target)}</span>`);
+    const filledLevels = (part.levels || []).filter(l => l.text && l.text.trim());
+    if (filledLevels.length) chips.push(`<span class="meta-muted">${esc(filledLevels.map(l => l.name).join(' · '))}</span>`);
+    return chips.join('');
+  }
+
+  function summaryHtml(part) {
+    const tr = t(), es = state.lang === 'es', it = [];
+    const saysCap = part.cap && new RegExp('cap\\s*' + part.cap.split(':')[0], 'i').test(part.text || '');
+    if (part.resultType && part.resultType !== 'nothing') it.push([es ? 'Registra' : 'Logs', tr.resultTypes[part.resultType].toLowerCase()]);
+    if (part.resultType === 'time' && part.cap && !saysCap) it.push(['', 'cap ' + part.cap]);
+    if (part.target) it.push([es ? 'Meta' : 'Target', part.target]);
+    if (part.timeMin) it.push(['', (part.resultType === 'nothing' ? '≈ ' : '') + part.timeMin + ' min']);
+    const lv = (part.levels || []).filter(l => l.text && l.text.trim()); if (lv.length) it.push(['', lv.map(l => l.name).join(', ')]);
+    return it.map(x => (x[0] ? esc(x[0]) + ' ' : '') + '<b>' + esc(x[1]) + '</b>').join('<span class="sep">·</span>');
+  }
+  function workoutTotalMinutes(w) {
+    if (!w.parts.length || w.parts.some(p => !(parseInt(p.timeMin, 10) > 0))) return 0;
+    return w.parts.reduce((acc, p) => acc + (parseInt(p.timeMin, 10) || 0), 0);
+  }
+
+  function ensureWorkoutOnDay(day) {
+    if (!day.workouts.length) {
+      day.workouts.push({
+        id: uid('w'),
+        name: day.label.split(',')[0] + ' Class',
+        coachNote: '', videoLink: '', savedVersion: null, loggedBySomeone: false,
+        parts: [{
+          id: uid('p'), customName: '', text: '',
+          resultType: 'nothing', overrideResult: false, timeMin: null, cap: '', target: '',
+          levels: [], link: '', benchmarkId: null, picks: {}
+        }]
+      });
+    }
+    return day.workouts[0];
+  }
+
+  function syncPartInference(part) {
+    const inf = inferResultAndTime(part.text);
+    if (!part.overrideResult) part.resultType = inf.resultType;
+    if (inf.timeMin && !part.timeMin) part.timeMin = inf.timeMin;
+    if (inf.cap && !part.cap) part.cap = inf.cap;
+  }
+
+  function splitOnPaste(workout, partIdx, text, selStart, selEnd) {
+    const pasted = text.replace(/\r\n/g, '\n');
+    const blocks = pasted.split(/\n\s*\n+/).map(b => b.trim()).filter(Boolean);
+    if (blocks.length <= 1) return false;
+
+    const current = workout.parts[partIdx];
+    const before = current.text.slice(0, selStart).trim();
+    const after = current.text.slice(selEnd).trim();
+    blocks[0] = before ? `${before}\n${blocks[0]}` : blocks[0];
+    blocks[blocks.length - 1] = after ? `${blocks[blocks.length - 1]}\n${after}` : blocks[blocks.length - 1];
+
+    const newParts = blocks.map((b, i) => {
+      const inf = inferResultAndTime(b);
+      return {
+        id: i === 0 ? current.id : uid('p'),
+        customName: '',
+        text: b,
+        resultType: inf.resultType,
+        overrideResult: false,
+        timeMin: inf.timeMin,
+        cap: inf.cap,
+        target: '',
+        levels: [],
+        link: '',
+        benchmarkId: null,
+        picks: {}
+      };
+    });
+    workout.parts.splice(partIdx, 1, ...newParts);
+    return true;
+  }
+
+  // Rendering
+  function render() {
+    document.documentElement.dataset.look = state.look;
+    const prog = getProgram();
+    const tr = t();
+    const ws = document.getElementById('workspace');
+    ws.classList.toggle('panel-open', Boolean(state.openPanel));
+    if (!isPhone() && state.view === 'week') state.view = 'day';
+    document.body.className = 'v-' + state.view;
+    if (state.page === 'list') { document.body.classList.add('pg-list'); renderProgList(); return; }
+
+    document.getElementById('programPickerLabel').textContent = prog.name;
+    const tr0 = t();
+    const kick = document.getElementById('programKick');
+    kick.innerHTML = prog.kind === 'Person' ? esc(state.lang === 'es' ? 'Entrenamiento · Personas' : 'Training · People') : `<button type="button" class="kick-back" id="backToList">‹ ${esc(state.lang === 'es' ? 'Programas' : 'Programs')}</button>`;
+    const btl = document.getElementById('backToList'); if (btl) btl.onclick = () => { state.page = 'list'; state.openPanel = null; render(); window.scrollTo(0, 0); };
+    document.body.classList.toggle('pg-list', state.page === 'list');
+    renderProgList();
+    document.getElementById('programMeta').textContent = prog.kind === 'Person' ? tr0.personSub
+      : `${prog.kind === 'Individual' ? tr0.individualTag : tr0.groupTag} program · ${(prog.tracks || []).length ? 'In the ' + prog.tracks[0] + ' track' : ''}`;
+    renderMenus();
+    renderWeekRail();
+    renderPhoneStrip();
+    renderDayCanvas();
+    renderSidePanel();
+  }
+
+  function renderProgList() {
+    const el = document.getElementById('progList');
+    if (state.page !== 'list') { el.innerHTML = ''; return; }
+    const es = state.lang === 'es', tr = t();
+    const progs = state.programs.filter(p => p.kind !== 'Person');
+    const live = progs.filter(p => !p.archived), arch = progs.filter(p => p.archived);
+    const meta = (p) => {
+      const bits = [p.kind === 'Individual' ? tr.individualTag : tr.groupTag];
+      if ((p.tracks || []).length) bits.push(`${p.tracks[0]} track`);
+      bits.push(`${p.totalWeeks} ${es ? 'semanas' : 'weeks'}`);
+      if (p.onIt) bits.push(tr.onIt(p.onIt.length));
+      if (p.copies) bits.push(tr.ownCopies(p.copies.length));
+      return bits.join(' · ');
+    };
+    const row = (p) => `
+      <div class="pl-row ${p.archived ? 'arch' : ''}">
+        <button type="button" class="pl-open" data-pl-open="${p.id}"><b>${esc(p.name)}</b><small>${esc(meta(p))}</small></button>
+        <div class="menu-anchor">
+          <button type="button" class="surface-icon-btn" data-pl-menu="${p.id}" aria-label="${esc(p.name)} menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+          ${state.listMenu === p.id ? `<div class="menu-popover" style="display:flex;flex-direction:column">
+            ${p.archived ? `<button type="button" class="menu-item" data-pl-act="unarchive:${p.id}">${es ? 'Restaurar' : 'Put back'}</button>` : `
+            <button type="button" class="menu-item" data-pl-act="settings:${p.id}">${es ? 'Editar ajustes' : 'Edit settings'}</button>
+            <button type="button" class="menu-item" data-pl-act="copy:${p.id}">${esc(tr.copyForOne)}</button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-item" data-pl-act="archive:${p.id}" style="color:var(--risky-text)">${es ? 'Archivar' : 'Archive'}</button>`}
+          </div>` : ''}
+        </div>
+      </div>`;
+    const np = state.newProg;
+    el.innerHTML = `
+      <div class="pl-head">
+        <div class="ph-kick">${es ? 'Entrenamiento' : 'Training'}</div>
+        <div class="pl-tabs"><button class="on">${es ? 'Programas' : 'Programs'}</button><button>${es ? 'Entrenamientos' : 'Workouts'}</button><button>${es ? 'Ejercicios' : 'Exercises'}</button></div>
+      </div>
+      <div class="pl-body">
+        <div class="pl-top"><h1>${es ? 'Programas' : 'Programs'}</h1>${np ? '' : `<button type="button" class="btn btn-md btn-main" id="plNew">${es ? '+ Nuevo programa' : '+ New program'}</button>`}</div>
+        ${np ? `<div class="pl-new">
+          <div class="field-group"><label class="field-label" for="npName">${es ? 'Nombre' : 'Name'}</label><input id="npName" class="field-input" value="${esc(np.name)}" placeholder="${es ? 'ej. Fuerza 8 semanas' : 'e.g. Strength · 8 weeks'}"></div>
+          <div class="field-group"><span class="field-label">${esc(tr.whoStarts)}</span>
+            <label class="opt"><input type="radio" name="npKind" value="Group" ${np.kind === 'Group' ? 'checked' : ''}><div><b>${esc(tr.group)}</b><span>${esc(tr.groupHint)}</span></div></label>
+            <label class="opt"><input type="radio" name="npKind" value="Individual" ${np.kind === 'Individual' ? 'checked' : ''}><div><b>${esc(tr.individual)}</b><span>${esc(tr.indivHint)}</span></div></label></div>
+          <div class="field-group"><label class="field-label" for="npTrack">${esc(tr.tracks)}</label><select id="npTrack" class="field-select">${state.tracks.map(tk => `<option ${np.track === tk ? 'selected' : ''}>${esc(tk)}</option>`).join('')}</select><p class="helper-note" style="margin:0">${es ? 'Los miembros cuyo plan cubre este Track lo ven. Puedes marcar más en Ajustes.' : 'Members whose plan covers this Track see it. You can tick more in settings.'}</p></div>
+          <div class="row2"><button type="button" class="btn btn-md btn-main" id="npCreate">${es ? 'Crear y escribir' : 'Create and start writing'}</button><button type="button" class="btn-text" id="npCancel">${es ? 'Cancelar' : 'Cancel'}</button></div>
+        </div>` : ''}
+        <div class="pl-list">${live.map(row).join('')}</div>
+        ${arch.length ? `<button type="button" class="pl-archt" id="plArch">${es ? 'Archivados' : 'Archived'} · ${arch.length} ${state.showArchived ? '▴' : '▾'}</button>${state.showArchived ? `<div class="pl-list">${arch.map(row).join('')}</div>` : ''}` : ''}
+        <p class="helper-note" style="margin-top:20px">${es ? 'Los días propios de un cliente están en Personas › su nombre › Entrenamiento.' : 'A client’s own days are under People › their name › Training.'}</p>
+      </div>`;
+    const open = (id, panel) => { state.activeProgramId = id; const k = getProgram().kind; state.activeWeek = k === 'Individual' ? 1 : 3; state.activeDayIdx = k === 'Individual' ? 0 : 3; state.view = isPhone() ? 'week' : 'day'; state.page = 'editor'; state.listMenu = null; state.openPanel = panel || null; render(); window.scrollTo(0, 0); };
+    el.querySelectorAll('[data-pl-open]').forEach(b => { b.onclick = () => open(b.dataset.plOpen); });
+    el.querySelectorAll('[data-pl-menu]').forEach(b => { b.onclick = (e) => { e.stopPropagation(); state.listMenu = state.listMenu === b.dataset.plMenu ? null : b.dataset.plMenu; renderProgList(); }; });
+    el.querySelectorAll('[data-pl-act]').forEach(b => { b.onclick = (e) => {
+      e.stopPropagation(); const [act, id] = b.dataset.plAct.split(':'); const p = state.programs.find(x => x.id === id); state.listMenu = null;
+      if (act === 'settings') return open(id, { type: 'settings' });
+      if (act === 'archive') { p.archived = true; renderProgList(); showToast((es ? 'Archivado: ' : 'Archived: ') + p.name, () => { p.archived = false; renderProgList(); }); return; }
+      if (act === 'unarchive') { p.archived = false; renderProgList(); return; }
+      if (act === 'copy') { const c = JSON.parse(JSON.stringify(p)); c.id = uid('prog'); c.name = p.name + ' · 1:1'; c.kind = 'Individual'; delete c.onIt; delete c.copies; state.programs.push(c); renderProgList(); showToast(tr.copiedForOne, () => { state.programs = state.programs.filter(x => x.id !== c.id); renderProgList(); }); }
+    }; });
+    const nb = document.getElementById('plNew'); if (nb) nb.onclick = () => { state.newProg = { name: '', kind: 'Group', track: state.tracks[0] }; renderProgList(); document.getElementById('npName').focus(); };
+    if (np) {
+      document.getElementById('npName').oninput = (e) => { np.name = e.target.value; };
+      el.querySelectorAll('input[name="npKind"]').forEach(r => { r.onchange = () => { np.kind = r.value; }; });
+      document.getElementById('npTrack').onchange = (e) => { np.track = e.target.value; };
+      document.getElementById('npCancel').onclick = () => { state.newProg = null; renderProgList(); };
+      document.getElementById('npCreate').onclick = () => {
+        const id = uid('prog');
+        state.programs.unshift({ id, name: np.name.trim() || (es ? 'Programa nuevo' : 'New program'), credit: '', kind: np.kind, startDate: '2026-12-07', tracks: [np.track || state.tracks[0]], releaseSpan: 'day', releaseWhen: 'before', releaseTime: '20:00', totalWeeks: 4, phases: [], weekNames: {}, weekIntents: {} });
+        state.newProg = null; open(id, { type: 'settings' });
+      };
+    }
+    const pa = document.getElementById('plArch'); if (pa) pa.onclick = () => { state.showArchived = !state.showArchived; renderProgList(); };
+  }
+
+  function renderMenus() {
+    const tr = t();
+    const progMenu = document.getElementById('programMenu');
+    if (state.openMenu === 'program') {
+      const q = state.programSearch.toLowerCase();
+      const filtered = state.programs.filter(p => p.name.toLowerCase().includes(q));
+      progMenu.style.display = 'flex';
+      progMenu.innerHTML = `
+        <div class="menu-search-wrap">
+          <input type="text" class="field-input" id="progSearchInput" style="height:40px;font-size:14px;" placeholder="${esc(tr.searchPrograms)}" value="${esc(state.programSearch)}" />
+        </div>
+        ${[[tr.grpPrograms, filtered.filter(p => p.kind !== 'Person')], [tr.grpPeople, filtered.filter(p => p.kind === 'Person')]].filter(g => g[1].length).map(([lab, list]) => `
+          <div class="proto-note" style="padding-top:8px">${esc(lab)}</div>
+          ${list.map(p => `
+          <button type="button" class="menu-item" data-pick-prog="${p.id}">
+            <span>${esc(p.name)}</span>
+            <span style="font-size:12px;color:var(--text-3);">${p.id === state.activeProgramId ? '●' : p.kind === 'Person' ? esc(tr.personSub) : `${esc(p.kind === 'Individual' ? tr.individualTag : tr.groupTag)} · ${p.totalWeeks}w`}</span>
+          </button>`).join('')}
+        `).join('')}
+      `;
+      const inp = document.getElementById('progSearchInput');
+      if (inp) {
+        inp.focus();
+        inp.setSelectionRange(inp.value.length, inp.value.length);
+        inp.oninput = (e) => { state.programSearch = e.target.value; renderMenus(); };
+      }
+      progMenu.querySelectorAll('[data-pick-prog]').forEach(b => {
+        b.onclick = () => {
+          state.activeProgramId = b.dataset.pickProg;
+          const k2 = getProgram().kind;
+          state.activeWeek = k2 === 'Individual' ? 1 : 3;
+          state.activeDayIdx = k2 === 'Individual' ? 0 : 3;
+          state.view = isPhone() ? 'week' : 'day';
+          state.programSearch = '';
+          state.openMenu = null;
+          state.openPanel = null;
+          render();
+        };
+      });
+    } else {
+      progMenu.style.display = 'none';
+    }
+
+    const moreMenu = document.getElementById('programMoreMenu');
+    if (state.openMenu === 'programMore') {
+      moreMenu.style.display = 'flex';
+      const isPer = getProgram().kind === 'Person';
+      moreMenu.innerHTML = `
+        ${isPer ? '' : `<button type="button" class="menu-item" id="actSettings">${esc(tr.programSettings)}</button>
+        <button type="button" class="menu-item" id="actAllWeeks">${esc(tr.allWeeks)}</button>
+        <button type="button" class="menu-item" id="actCopyOne">${esc(tr.copyForOne)}</button>
+        <div class="menu-sep"></div>`}
+        <div class="proto-note">${esc(tr.protoMenu)}</div>
+        <button type="button" class="menu-item" id="actLook">${esc(state.look === 'black' ? tr.lookBlack : tr.lookLight)}</button>
+        <button type="button" class="menu-item" id="actLang">${esc(tr.langToggle)}</button>
+      `;
+      if (!isPer) {
+      document.getElementById('actSettings').onclick = () => { state.openMenu = null; state.openPanel = { type: 'settings' }; render(); };
+      document.getElementById('actAllWeeks').onclick = () => { state.openMenu = null; state.openPanel = null; state.view = 'all'; render(); };
+      document.getElementById('actCopyOne').onclick = () => {
+        state.openMenu = null;
+        const p = getProgram();
+        const copyId = uid('prog');
+        state.programs.push({ ...JSON.parse(JSON.stringify(p)), id: copyId, name: `${p.name} · 1:1`, kind: 'Individual' });
+        showToast(tr.copiedForOne, () => { state.programs = state.programs.filter(x => x.id !== copyId); });
+        render();
+      };
+      }
+      document.getElementById('actLook').onclick = () => { state.look = state.look === 'black' ? 'light' : 'black'; state.openMenu = null; render(); };
+      document.getElementById('actLang').onclick = () => { state.lang = state.lang === 'en' ? 'es' : 'en'; state.openMenu = null; render(); };
+    } else {
+      moreMenu.style.display = 'none';
+    }
+  }
+
+  const isPhone = () => window.matchMedia('(max-width: 599px)').matches;
+  function weekRange(week) {
+    if (getProgram().kind === 'Individual') return t().daysRange((week - 1) * 7 + 1, week * 7);
+    const a = new Date(2026, 10, 16 + (week - 1) * 7), b = new Date(2026, 10, 22 + (week - 1) * 7);
+    const loc = state.lang === 'es' ? 'es' : 'en-US';
+    const m = (d) => d.toLocaleString(loc, { month: 'short' });
+    return `${m(a)} ${a.getDate()} – ${m(b) === m(a) ? '' : m(b) + ' '}${b.getDate()}`;
+  }
+  function weekStats(week) {
+    let n = 0, r = 0;
+    for (let i = 0; i < 7; i++) { const d = getDay(week, i); if (d.isRest || d.workouts.length) { n++; if (d.ready) r++; } }
+    return { n, r };
+  }
+  function markSaved() {
+    const el = document.getElementById('saveState'); if (!el) return;
+    el.textContent = t().saving; clearTimeout(markSaved._t);
+    markSaved._t = setTimeout(() => { const e2 = document.getElementById('saveState'); if (e2) e2.textContent = t().saved; }, 600);
+  }
+  function whoLineHtml(prog) {
+    if (!prog.onIt && !prog.copies) return '';
+    const tr = t(), a = (prog.onIt || []).length, b = (prog.copies || []).length;
+    return `<button type="button" class="band none who-line" data-who style="border-left-color:transparent;background:none;padding-left:0"><span>${esc(tr.onIt(a))} · ${esc(tr.ownCopies(b))}</span><span class="bd">${esc(tr.seeWho)}</span></button>`;
+  }
+  function phaseLineHtml(prog) {
+    const tr = t();
+    if (prog.kind === 'Person') return `<div class="band none" style="cursor:default"><span><b>${esc(prog.name)}</b> · ${esc(tr.personSub)}</span></div>`;
+    const ph = getPhaseForWeek(prog, state.activeWeek);
+    const wName = prog.weekNames[state.activeWeek];
+    if (!ph) {
+      return `<button type="button" class="band none" data-go-all><span>${esc(prog.phases.length ? tr.noPhaseOn(state.activeWeek) : tr.phasesAll)}</span><span class="bd">${esc(tr.allWeeksLink)}</span></button>`;
+    }
+    const bits = [`<b>${esc(ph.name)}</b>`, esc(tr.weekOf(state.activeWeek - ph.startWeek + 1, ph.endWeek - ph.startWeek + 1))];
+    if (wName) bits.push(esc(wName));
+    return `<button type="button" class="band" data-open-week-summary><span>${bits.join(' · ')}</span><span class="bd">${esc(tr.details)}</span></button>`;
+  }
+
+  function dayPreviewText(d) {
+    if (d.isRest) return t().restLabel;
+    if (!d.workouts.length) return '';
+    const names = d.workouts.flatMap(w => w.parts.map(p => p.customName || defaultPartName(p.text))).filter(Boolean);
+    return names.slice(0, 2).join(' · ');
+  }
+
+  function renderWeekRail() {
+    const prog = getProgram();
+    const tr = t();
+    const rail = document.getElementById('weekRail');
+    const daysHtml = [0, 1, 2, 3, 4, 5, 6].map(idx => {
+      const d = getDay(state.activeWeek, idx);
+      const isActive = idx === state.activeDayIdx;
+      const meta = dayPreviewText(d);
+      const num = d.short.split(' ')[1];
+      return `
+        <button type="button" class="day-row ${isActive ? 'active' : ''}" data-day-idx="${idx}">
+          <div class="day-row-left">
+            <span class="day-row-name">${esc(d.short)}</span>
+            ${meta ? `<span class="day-row-meta">${esc(meta)}</span>` : ''}
+          </div>
+          <span class="day-row-short">${esc(getProgram().kind === 'Individual' ? t().dayWord : DAY_SHORTS[idx])}<br/>${esc(num)}</span>
+          <span class="status-dot ${d.ready ? 'ready' : 'empty'}" title="${d.ready ? esc(tr.ready) : ''}"></span>
+        </button>
+      `;
+    }).join('');
+
+    rail.innerHTML = `
+      <div class="week-nav week-nav-full">
+        <button type="button" class="surface-icon-btn" id="prevWeekBtn" ${state.activeWeek <= 1 ? 'disabled' : ''} aria-label="Previous week">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span class="week-title">${esc(tr.week)} ${state.activeWeek}</span>
+        <button type="button" class="surface-icon-btn" id="nextWeekBtn" ${state.activeWeek >= prog.totalWeeks ? 'disabled' : ''} aria-label="Next week">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="week-dates week-nav-full">${esc(weekRange(state.activeWeek))}</div>
+      ${phaseLineHtml(prog)}
+      ${whoLineHtml(prog)}
+      <div class="day-list">${daysHtml}</div>
+      ${prog.kind === 'Person' ? '' : `<button type="button" class="rail-all week-nav-full" data-go-all>${esc(t().allWeeks)} ›</button>`}
+    `;
+
+    const prev = document.getElementById('prevWeekBtn');
+    const next = document.getElementById('nextWeekBtn');
+    if (prev) prev.onclick = () => { if (state.activeWeek > 1) { state.activeWeek--; render(); } };
+    if (next) next.onclick = () => { if (state.activeWeek < prog.totalWeeks) { state.activeWeek++; render(); } };
+    rail.querySelectorAll('[data-who]').forEach(b => { b.onclick = () => { state.openPanel = { type: 'who' }; render(); }; });
+    rail.querySelectorAll('[data-go-all]').forEach(b => { b.onclick = () => { state.view = 'all'; state.openPanel = null; render(); }; });
+    rail.querySelectorAll('[data-day-idx]').forEach(b => {
+      b.onclick = () => {
+        state.activeDayIdx = parseInt(b.dataset.dayIdx, 10); state.view = 'day';
+        if (state.openPanel?.type === 'details') state.openPanel = null;
+        render();
+      };
+    });
+    const sumBtn = rail.querySelector('[data-open-week-summary]');
+    if (sumBtn) sumBtn.onclick = () => { state.openPanel = { type: 'weekSummary' }; render(); };
+  }
+
+  function renderPhoneStrip() {
+    const prog = getProgram();
+    const tr = t();
+    const strip = document.getElementById('phoneWeekStrip');
+    const pills = [0, 1, 2, 3, 4, 5, 6].map(idx => {
+      const d = getDay(state.activeWeek, idx);
+      const isActive = idx === state.activeDayIdx;
+      return `
+        <button type="button" class="phone-pill ${isActive ? 'active' : ''}" data-pday="${idx}">
+          <span>${esc(d.pill)}</span>
+          ${d.ready ? '<span class="pill-dot"></span>' : ''}
+        </button>
+      `;
+    }).join('');
+
+    strip.innerHTML = `
+      <div class="week-nav">
+        <button type="button" class="surface-icon-btn" id="pPrevWeek" ${state.activeWeek <= 1 ? 'disabled' : ''} aria-label="Previous week">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span class="week-title">${esc(tr.week)} ${state.activeWeek} · ${esc(weekRange(state.activeWeek))}</span>
+        <button type="button" class="surface-icon-btn" id="pNextWeek" ${state.activeWeek >= prog.totalWeeks ? 'disabled' : ''} aria-label="Next week">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      ${phaseLineHtml(prog)}
+      ${whoLineHtml(prog)}
+      <button type="button" class="day-back" data-strip-back>‹ ${esc(prog.name)} · ${esc(tr.week)} ${state.activeWeek}</button>
+      <div class="pill-row"><button type="button" class="wk-arrow" data-wk-step="-1" ${state.activeWeek <= 1 ? 'disabled' : ''} aria-label="${esc(tr.week)} ${state.activeWeek - 1}">‹</button><div class="phone-pills">${pills}</div><button type="button" class="wk-arrow" data-wk-step="1" ${state.activeWeek >= prog.totalWeeks ? 'disabled' : ''} aria-label="${esc(tr.week)} ${state.activeWeek + 1}">›</button></div>
+    `;
+
+    document.getElementById('pPrevWeek').onclick = () => { if (state.activeWeek > 1) { state.activeWeek--; render(); } };
+    document.getElementById('pNextWeek').onclick = () => { if (state.activeWeek < prog.totalWeeks) { state.activeWeek++; render(); } };
+    strip.querySelectorAll('[data-pday]').forEach(b => {
+      b.onclick = () => { state.activeDayIdx = parseInt(b.dataset.pday, 10); state.view = 'day'; render(); };
+    });
+    strip.querySelectorAll('[data-go-all]').forEach(b => { b.onclick = () => { state.view = 'all'; render(); }; });
+    strip.querySelectorAll('[data-wk-step]').forEach(b => { b.onclick = () => { const n = state.activeWeek + parseInt(b.dataset.wkStep, 10); if (n >= 1 && n <= prog.totalWeeks) { state.activeWeek = n; render(); } }; });
+    strip.querySelectorAll('[data-strip-back]').forEach(b => { b.onclick = () => { state.view = 'week'; render(); window.scrollTo(0, 0); }; });
+    strip.querySelectorAll('[data-who]').forEach(b => { b.onclick = () => { state.openPanel = { type: 'who' }; render(); }; });
+    const sumBtn = strip.querySelector('[data-open-week-summary]');
+    if (sumBtn) sumBtn.onclick = () => { state.openPanel = { type: 'weekSummary' }; render(); };
+  }
+
+  function renderWeekList() {
+    const tr = t();
+    const wrap = document.getElementById('dayInner');
+    const rows = [0, 1, 2, 3, 4, 5, 6].map(idx => {
+      const d = getDay(state.activeWeek, idx);
+      const empty = !d.isRest && !d.workouts.length;
+      const names = d.isRest ? tr.restLabel : (dayPreviewText(d) || tr.nothingWritten);
+      const sub = d.isRest ? (d.restNote || '') : d.workouts.length ? (d.workouts.length > 1 ? `${d.workouts.length} workouts` : `${d.workouts[0].parts.length} part${d.workouts[0].parts.length === 1 ? '' : 's'}`) : '';
+      const per = getProgram().kind === 'Person', indiv = getProgram().kind === 'Individual';
+      const tag = empty ? `<span class="tag write">${esc(tr.tagWrite)}</span>` : per ? `<span class="tag ready">${esc(tr.written1)}</span>` : d.ready ? `<span class="tag ready">${esc(tr.tagReady)}</span>` : `<span class="tag">${esc(tr.tagDraft)}</span>`;
+      const dn = indiv ? tr.dayWord.toUpperCase() : DAY_SHORTS[idx].toUpperCase();
+      return `<button type="button" class="wk-row" data-wk-day="${idx}">
+        <div class="wk-day"><small>${esc(dn)}</small><span>${esc(d.short.split(' ')[1])}</span></div>
+        <div class="wk-mid"><b style="${empty ? 'color:var(--text-3);font-weight:500' : ''}">${esc(names)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>${tag}</button>`;
+    }).join('');
+    wrap.innerHTML = `<div class="wk-list">${rows}</div>`;
+    wrap.querySelectorAll('[data-wk-day]').forEach(b => { b.onclick = () => { state.activeDayIdx = parseInt(b.dataset.wkDay, 10); state.view = 'day'; render(); window.scrollTo(0, 0); }; });
+  }
+
+  function renderAllWeeks() {
+    const tr = t();
+    const prog = getProgram();
+    const wrap = document.getElementById('dayInner');
+    const groups = [];
+    let w = 1;
+    const sorted = [...prog.phases].sort((a, b) => a.startWeek - b.startWeek);
+    while (w <= prog.totalWeeks) {
+      const ph = sorted.find(p => w >= p.startWeek && w <= p.endWeek);
+      if (ph) { groups.push({ ph, from: ph.startWeek, to: ph.endWeek }); w = ph.endWeek + 1; }
+      else { const next = sorted.find(p => p.startWeek > w); const to = next ? next.startWeek - 1 : prog.totalWeeks; groups.push({ ph: null, from: w, to }); w = to + 1; }
+    }
+    const rng = (a, b) => a === b ? `${tr.week} ${a}` : `${tr.week}s ${a}–${b}`;
+    const html = groups.map(g => {
+      const weeks = []; for (let k = g.from; k <= g.to; k++) weeks.push(k);
+      const top = g.ph
+        ? `<div class="aw-ph-top"><div><b>${esc(g.ph.name)}</b><small>${esc(rng(g.from, g.to))}</small>${g.ph.intent ? `<p>${esc(g.ph.intent)}</p>` : ''}</div><button type="button" class="btn btn-md btn-tonal" data-edit-ph="${g.ph.id}">${esc(tr.editPhase)}</button></div>`
+        : `<div class="aw-ph-top"><div><b style="color:var(--text-2)">${esc(tr.noPhase)}</b><small>${esc(rng(g.from, g.to))}</small></div><button type="button" class="btn btn-md btn-tonal" data-new-ph="${g.from}:${g.to}">${esc(tr.addPhase)}</button></div>`;
+      const rows = weeks.map(k => {
+        const st = weekStats(k);
+        const meta = `${weekRange(k)} · ${st.n ? tr.written(st.n, st.r) : tr.nothingYetW}`;
+        return `<button type="button" class="aw-wk ${k === state.activeWeek ? 'cur' : ''}" data-jump-week="${k}"><b>${esc(tr.week)} ${k}</b><span class="m">${esc(meta)}</span>${prog.weekNames[k] ? `<span class="n">${esc(prog.weekNames[k])}</span>` : ''}<span>›</span></button>`;
+      }).join('');
+      return `<div class="aw-ph ${g.ph ? '' : 'none'}">${top}${rows}</div>`;
+    }).join('');
+    wrap.innerHTML = `
+      <button type="button" class="back-link" style="display:inline-block" data-back-week>${esc(tr.backWeek(state.activeWeek))}</button>
+      <div class="aw-head"><div><div class="aw-kick">${esc(prog.name)} · ${prog.totalWeeks} ${esc(tr.week.toLowerCase())}s</div><h1 class="day-title">${esc(tr.allWeeks)}</h1></div>
+      <button type="button" class="btn btn-md btn-tonal" data-new-ph="">${esc(tr.addPhase)}</button></div>
+      ${html}`;
+    wrap.querySelector('[data-back-week]').onclick = () => { state.view = isPhone() ? 'week' : 'day'; render(); };
+    wrap.querySelectorAll('[data-jump-week]').forEach(b => { b.onclick = () => { state.activeWeek = parseInt(b.dataset.jumpWeek, 10); state.view = isPhone() ? 'week' : 'day'; render(); window.scrollTo(0, 0); }; });
+    wrap.querySelectorAll('[data-edit-ph]').forEach(b => { b.onclick = () => { const ph = prog.phases.find(x => x.id === b.dataset.editPh); state.phaseDraft = { ...ph }; state.openPanel = { type: 'phaseEdit' }; render(); }; });
+    wrap.querySelectorAll('[data-new-ph]').forEach(b => { b.onclick = () => {
+      let from, to;
+      if (b.dataset.newPh) { [from, to] = b.dataset.newPh.split(':').map(Number); }
+      else { const last = prog.phases.reduce((m, p) => Math.max(m, p.endWeek), 0); from = Math.min(prog.totalWeeks, last + 1); to = prog.totalWeeks; }
+      state.phaseDraft = { id: null, name: '', intent: '', startWeek: from, endWeek: to }; state.openPanel = { type: 'phaseEdit' }; render(); }; });
+  }
+
+  function renderDayCanvas() {
+    if (state.view === 'all') { renderAllWeeks(); return; }
+    if (state.view === 'week' && isPhone()) { renderWeekList(); return; }
+    const tr = t();
+    const day = getDay();
+    const wrap = document.getElementById('dayInner');
+    const panelBlocksBlack = Boolean(state.openPanel && state.openPanel.type === 'library');
+    const markBtnClass = day.ready || panelBlocksBlack ? 'btn btn-hdr btn-tonal' : 'btn btn-hdr btn-main';
+
+    let bodyHtml = '';
+
+    if (day.isRest) {
+      bodyHtml = `
+        <div class="rest-card">
+          <div class="rest-header">
+            <span class="chip" style="font-size:13px;height:32px;padding:0 12px;color:var(--ink);font-weight:600;">${esc(tr.restDay)}</span>
+            <button type="button" class="btn-text" id="switchToWorkoutBtn">${esc(tr.switchToWorkout)}</button>
+          </div>
+          ${state.mode === 'write' ? `
+            <div class="field-group">
+              <label class="field-label" for="restNoteInput">${esc(tr.restDay)}</label>
+              <input type="text" id="restNoteInput" class="field-input" placeholder="${esc(tr.restPlaceholder)}" value="${esc(day.restNote)}" />
+            </div>
+          ` : `<p class="preview-text">${esc(day.restNote || tr.restPlaceholder)}</p>`}
+        </div>
+      `;
+    } else if (state.mode === 'preview') {
+      if (!day.workouts.length) {
+        bodyHtml = `<div class="rest-card"><p class="helper-note">${esc(tr.blankPlaceholder)}</p></div>`;
+      } else {
+        bodyHtml = day.workouts.map(w => {
+          const total = workoutTotalMinutes(w);
+          return `
+            <div class="workout-card">
+              <div class="workout-card-header">
+                <div class="workout-title-wrap">
+                  <span style="font-size:18px;font-weight:600;">${esc(w.name || tr.workoutNamePh)}</span>
+                  ${total ? `<span class="workout-time-total">${esc(tr.inAll(total))}</span>` : ''}
+                </div>
+              </div>
+              ${w.parts.filter(p => p.text.trim()).map(p => {
+                const filledLevels = (p.levels || []).filter(l => l.text && l.text.trim());
+                const selIdx = state.previewLevels[p.id] || 0;
+                const meta = partMetaLine({ ...p, levels: [] });
+                const title = p.customName || defaultPartName(p.text);
+                return `
+                  <div class="preview-part">
+                    <div class="part-top-row">
+                      ${p.resultType !== 'nothing' || p.customName ? `<span class="part-name-btn" style="pointer-events:none;">${esc(title)}</span>` : ''}
+                      ${meta ? `<span class="part-meta-summary">${meta}</span>` : ''}
+                    </div>
+                    <p class="preview-text">${esc(p.text)}</p>
+                    ${filledLevels.length ? `
+                      <div class="level-tabs">
+                        ${filledLevels.map((lv, i) => `<button type="button" class="level-tab ${i === selIdx ? 'active' : ''}" data-prev-lvl="${p.id}:${i}">${esc(lv.name)}</button>`).join('')}
+                      </div>
+                      <p class="helper-note" style="color:var(--ink);margin-top:4px;">${esc(filledLevels[selIdx]?.text || '')}</p>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }).join('');
+      }
+    } else if (!day.workouts.length) {
+      // Blank Day: starters at top + borderless ready-to-write card
+      bodyHtml = `
+        <div class="blank-starters">
+          <button type="button" class="btn btn-md btn-tonal" id="blankFromLib">${esc(tr.fromLibrary)}</button>
+          <button type="button" class="btn-text" id="blankRestDay">${esc(tr.restDay)}</button>
+        </div>
+        <div class="workout-card">
+          <div class="part-block" style="border-bottom:none;">
+            <textarea id="blankDayTextarea" class="part-textarea" style="min-height:140px;" placeholder="${esc(tr.blankPlaceholder)}"></textarea>
+          </div>
+        </div>
+      `;
+    } else {
+      // Day with work
+      bodyHtml = day.workouts.map(w => renderWorkoutCard(w)).join('') + `
+        <div class="day-below-actions">
+          ${day.dayLink ? `<button type="button" class="btn-text" id="dayLinkBtn" style="align-self:flex-start;margin-left:-8px">🔗 ${esc(day.dayLink)}</button>` : ''}
+          <div class="menu-anchor" style="align-self:flex-start">
+            <button type="button" class="btn btn-md btn-tonal" id="addToDayBtn" aria-expanded="${state.openMenu === 'addToDay'}">${esc(state.lang === 'es' ? '+ Agregar a este día' : '+ Add to this day')}</button>
+            <div class="menu-popover left up" id="addToDayMenu" style="display:${state.openMenu === 'addToDay' ? 'block' : 'none'}">
+              <button type="button" class="menu-item add-item" id="anotherWorkoutBtn"><span><b>${esc(tr.anotherWorkout.replace('+ ', ''))}</b><small>${esc(tr.anotherHelper)}</small></span></button>
+              <button type="button" class="menu-item add-item" id="dayFromLib"><span><b>${esc(tr.fromLibrary)}</b><small>${esc(state.lang === 'es' ? 'Un entrenamiento guardado, como nuevo o unido a uno de este día' : 'A saved workout, as a new one or merged into one on this day')}</small></span></button>
+              ${day.dayLink ? '' : `<button type="button" class="menu-item add-item" id="dayLinkAdd"><span><b>${esc(tr.addLink.replace('+ ', ''))}</b><small>${esc(state.lang === 'es' ? 'Un video o página para todo el día' : 'A video or web page for the whole day')}</small></span></button>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    wrap.innerHTML = `
+      <button type="button" class="back-link" data-back-week>${esc(tr.backWeek(state.activeWeek))}</button>
+      <div class="day-header">
+        <div><h1 class="day-title">${esc(day.label)}</h1>${state.mode === 'write' && (day.workouts.length || day.isRest) ? `<span class="save-state" id="saveState">${esc(tr.saved)}</span>` : ''}</div>
+        <div class="day-header-actions">
+          <div class="mode-toggle" role="tablist">
+            <button type="button" class="mode-btn ${state.mode === 'write' ? 'active' : ''}" id="modeWrite">${esc(tr.write)}</button>
+            <button type="button" class="mode-btn ${state.mode === 'preview' ? 'active' : ''}" id="modePreview">${esc(tr.preview)}</button>
+          </div>
+          ${getProgram().kind === 'Person' ? '' : `<button type="button" class="${markBtnClass}" id="markReadyBtn">
+            ${day.ready ? `<span class="status-dot ready"></span> ${esc(tr.ready)}` : esc(tr.markReady)}
+          </button>`}
+        </div>
+      </div>
+      ${getProgram().onIt && state.mode === 'write' ? `<p class="helper-note" style="margin:-8px 0 0">${esc(tr.editReach(getProgram().onIt.length, (getProgram().copies || []).length))}</p>` : ''}
+      ${getProgram().kind === 'Person' ? `<p class="helper-note" style="margin:-8px 0 0">${esc(tr.personNote(getProgram().name.split(' ')[0]))}</p>` : ''}
+      ${bodyHtml}
+    `;
+
+    bindDayEvents(day);
+  }
+
+  function renderWorkoutCard(w) {
+    const tr = t();
+    const total = workoutTotalMinutes(w);
+    const isReordering = state.reorderingWorkoutId === w.id;
+    const isMenuOpen = state.openMenu === `workout-${w.id}`;
+
+    const partsHtml = w.parts.map((p, idx) => {
+      const rec = recognizeExercises(p.text, state.removedExercises, p.picks);
+      autoLink(p);
+      const nReview = reviewItems(p).length;
+      const isOn = state.focusPartId === p.id;
+      const linkedPast = p.benchmarkId ? PAST_PARTS.find(x => x.id === p.benchmarkId) : null;
+      const meta = '';
+      const isLogged = p.resultType !== 'nothing';
+      const displayName = p.customName || defaultPartName(p.text);
+      const isRenaming = state.renamingPartId === p.id;
+      const isEditingTags = state.editingTagsPartId === p.id;
+
+      return `
+        <div class="part-block ${isOn ? 'on' : ''}" data-part-id="${p.id}" data-focus-part="${p.id}">
+          <div class="part-top-row">
+            <div class="part-top-left">
+              ${isRenaming ? `
+                <div>
+                  <input type="text" class="part-name-input" data-rename-input="${w.id}:${p.id}" value="${esc(p.customName)}" placeholder="${esc(defaultPartName(p.text))}" />
+                  <div class="quick-names">
+                    ${QUICK_NAMES.map(qn => `<button type="button" class="chip" data-qname="${w.id}:${p.id}:${esc(qn)}">${esc(qn)}</button>`).join('')}
+                  </div>
+                </div>
+              ` : `
+                <button type="button" class="part-name-btn ${!isLogged && !p.customName ? 'subtle' : ''}" data-start-rename="${p.id}" title="${esc(tr.tapToRename)}">
+                  ${esc(isLogged || p.customName ? displayName : tr.tapToRename)}
+                </button>
+              `}
+              ${linkedPast ? `<button type="button" class="bench-mark" data-open-details="${w.id}:${p.id}" title="${esc(tr.benchmark)}">★ ${linkedPast.runs} ${esc(tr.runs)}</button>` : ''}
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              ${isReordering ? `
+                <div class="reorder-controls">
+                  <button type="button" class="btn btn-sm btn-tonal" data-move-part="${w.id}:${idx}:-1" ${idx === 0 ? 'disabled' : ''}>${esc(tr.moveUp)}</button>
+                  <button type="button" class="btn btn-sm btn-tonal" data-move-part="${w.id}:${idx}:1" ${idx === w.parts.length - 1 ? 'disabled' : ''}>${esc(tr.moveDown)}</button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <textarea class="part-textarea" data-part-ta="${w.id}:${p.id}" placeholder="${esc(tr.blankPlaceholder)}">${esc(p.text)}</textarea>
+          ${isOn ? (() => {
+            const rv = reviewItems(p);
+            const g = !p.overrideResult, gt = !p.timeSet;
+            const tags = recognizeExercises(p.text, state.removedExercises, p.picks).tags;
+            const es = state.lang === 'es';
+            return `
+            ${rv.length ? `<div class="pe-review">${rv.map(it => it.kind === 'repeat'
+              ? `<div class="rv"><span>${esc(es ? 'Parece' : 'Looks like')} <b>${esc(it.m.name)}</b>, ${esc(es ? `escrito ${it.m.runs} veces antes.` : `written ${it.m.runs} times before.`)}</span><span class="rv-acts"><button type="button" class="rv-btn main" data-pe-link="${w.id}:${p.id}:${it.m.id}">${esc(es ? 'Comparar resultados' : 'Compare results')}</button><button type="button" class="rv-btn" data-not-same="${w.id}:${p.id}">${esc(tr.notSame)}</button></span></div>`
+              : `<div class="rv"><span>${esc(tr.whichExercise(it.a.word))}</span><span class="rv-acts">${it.a.options.map(o => `<button type="button" class="rv-btn" data-pick-amb="${w.id}:${p.id}:${esc(it.a.word)}:${esc(o)}">${esc(o)}</button>`).join('')}</span></div>`).join('')}</div>` : ''}
+            <div class="pe-boxes">
+              <div class="pe-bx ${g ? 'guess' : ''}"><label>${esc(es ? 'Qué registran' : 'Members log')}</label><select data-pe-log="${w.id}:${p.id}">${Object.entries(tr.resultTypes).map(([k, v]) => `<option value="${k}" ${p.resultType === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
+              <div class="pe-bx"><label>${esc(tr.target)}</label><input data-pe-target="${w.id}:${p.id}" value="${esc(p.resultType === 'nothing' ? '' : p.target)}" ${p.resultType === 'nothing' ? `disabled placeholder="${esc(state.lang === 'es' ? 'Nada que registrar' : 'Nothing to log')}"` : `placeholder="${p.resultType === 'time' ? 'under 12:00' : p.resultType === 'weight' ? 'RPE 7–8' : '5+ rounds'}"`}></div>
+              <div class="pe-bx small ${gt && p.timeMin ? 'guess' : ''}"><label>${esc(es ? 'Tiempo (min)' : 'Time (min)')}</label><input data-pe-time="${w.id}:${p.id}" value="${esc(p.timeMin || '')}" inputmode="numeric"></div>
+              <button type="button" class="btn-text pe-det" data-open-details="${w.id}:${p.id}">${esc(tr.addDetails)}</button>
+            </div>
+            ${tags.length ? `<div class="pe-ex"><button type="button" class="pe-exopen" data-exopen="${p.id}" aria-expanded="${!!p.exOpen}">${esc(es ? 'Ejercicios' : 'Exercises')} · ${tags.length} ${p.exOpen ? '▴' : '▾'}</button>${p.exOpen ? tags.map(tg => `<span class="pe-exi">${esc(tg)}<button type="button" class="pe-exx" data-remove-tag="${esc(tg)}" aria-label="${esc(tr.removeLevel)} ${esc(tg)}">×</button></span>`).join('') : ''}</div>` : ''}
+            ${(g || (gt && p.timeMin)) ? `<p class="pe-hint">${esc(es ? 'Las casillas punteadas son lo que Zana adivinó de tu texto. Cámbialas si están mal.' : 'Dashed boxes are Zana’s guess from your text. Change them if they’re wrong.')}</p>` : ''}`;
+          })() : `<div class="pe-sum">${summaryHtml(p)}${nReview ? `<span class="rv-tag"><span class="rv-dot">${nReview}</span>${esc(state.lang === 'es' ? 'para revisar' : 'to review')}</span>` : ''}</div>`}
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <article class="workout-card" data-workout-id="${w.id}">
+        <div class="workout-card-header">
+          <div class="workout-title-wrap">
+            <input type="text" class="workout-name-input" data-wname="${w.id}" value="${esc(w.name)}" placeholder="${esc(tr.workoutNamePh)}" />
+            ${total ? `<span class="workout-time-total">${esc(tr.inAll(total))}</span>` : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:4px;">
+            ${isReordering ? `<button type="button" class="btn btn-sm btn-tonal" data-done-reorder>${esc(tr.done)}</button>` : ''}
+            <div class="menu-anchor">
+              <button type="button" class="surface-icon-btn" data-wmenu-btn="${w.id}" aria-label="Workout options">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+              </button>
+              ${isMenuOpen ? `
+                <div class="menu-popover">
+                  <button type="button" class="menu-item" data-wopt="note:${w.id}">${esc(tr.coachNote)}</button>
+                  <button type="button" class="menu-item" data-wopt="video:${w.id}">${esc(w.videoLink ? tr.videoLinkLabel : tr.videoLink)}</button>
+                  <button type="button" class="menu-item" data-wopt="saveLib:${w.id}">${esc(tr.saveToLibrary)}</button>
+                  <button type="button" class="menu-item" data-wopt="reorder:${w.id}">${esc(tr.reorderParts)}</button>
+                  <div class="menu-sep"></div>
+                  <button type="button" class="menu-item risky" data-wopt="remove:${w.id}">${esc(tr.removeWorkout)}</button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+        ${w.savedVersion && w.loggedBySomeone ? `
+          <div class="workout-version-bar">
+            <span>${esc(w.loggedBySomeone ? tr.versionsLogged(w.savedVersion) : tr.versionsNobody)}</span>
+            ${w.loggedBySomeone ? `<button type="button" class="inline-link" data-reach="${w.id}" style="white-space:nowrap">${esc(tr.whoReaches)}</button>` : ''}
+          </div>
+        ` : ''}
+        ${w.showCoachNote || w.coachNote ? `
+          <div class="coach-note-box">
+            <div class="coach-note-label">${esc(tr.coachNote)} · ${esc(tr.coachNoteHint)}</div>
+            <input type="text" class="field-input" style="height:40px;font-size:14px;" data-cnote="${w.id}" value="${esc(w.coachNote)}" placeholder="${esc(tr.coachNoteHint)}" />
+          </div>
+        ` : ''}
+        ${partsHtml}
+        <div class="workout-card-footer">
+          <button type="button" class="btn btn-md btn-tonal" data-new-part="${w.id}">${esc(tr.newPart)}</button>
+        </div>
+      </article>
+    `;
+  }
+
+  function bindDayEvents(day) {
+    const tr = t();
+    const bw = document.querySelector('[data-back-week]'); if (bw) bw.onclick = () => { state.view = 'week'; render(); window.scrollTo(0, 0); };
+    document.getElementById('dayInner').oninput = markSaved;
+    document.getElementById('modeWrite').onclick = () => { state.mode = 'write'; render(); };
+    document.getElementById('modePreview').onclick = () => { state.mode = 'preview'; state.openPanel = null; render(); };
+    if (document.getElementById('markReadyBtn')) document.getElementById('markReadyBtn').onclick = () => {
+      day.ready = !day.ready;
+      showToast(day.ready ? tr.ready : tr.markReady);
+      render();
+    };
+
+    const sw = document.getElementById('switchToWorkoutBtn');
+    if (sw) sw.onclick = () => { day.isRest = false; render(); };
+
+    const rn = document.getElementById('restNoteInput');
+    if (rn) rn.oninput = (e) => { day.restNote = e.target.value; };
+
+    const blankLib = document.getElementById('blankFromLib');
+    if (blankLib) blankLib.onclick = () => { state.openPanel = { type: 'library' }; render(); };
+    const blankRest = document.getElementById('blankRestDay');
+    if (blankRest) blankRest.onclick = () => {
+      day.isRest = true;
+      showToast(tr.restDay, () => { day.isRest = false; });
+      render();
+    };
+
+    const blankTa = document.getElementById('blankDayTextarea');
+    if (blankTa) {
+      blankTa.onpaste = (e) => {
+        const clip = (e.clipboardData || window.clipboardData).getData('text');
+        const blocks = clip.replace(/\r\n/g, '\n').split(/\n\s*\n+/).map(b => b.trim()).filter(Boolean);
+        if (blocks.length >= 1) {
+          e.preventDefault();
+          const w = ensureWorkoutOnDay(day);
+          w.parts = blocks.map(b => {
+            const inf = inferResultAndTime(b);
+            return {
+              id: uid('p'), customName: '', text: b,
+              resultType: inf.resultType, overrideResult: false,
+              timeMin: inf.timeMin, cap: inf.cap, target: '',
+              levels: [], link: '', benchmarkId: null, picks: {}
+            };
+          });
+          render();
+        }
+      };
+      blankTa.oninput = (e) => {
+        if (!e.target.value.trim()) return;
+        const w = ensureWorkoutOnDay(day);
+        w.parts[0].text = e.target.value;
+        syncPartInference(w.parts[0]);
+        render();
+        const firstTa = document.querySelector(`[data-part-ta="${w.id}:${w.parts[0].id}"]`);
+        if (firstTa) { firstTa.focus(); firstTa.setSelectionRange(firstTa.value.length, firstTa.value.length); }
+      };
+    }
+
+    // Preview level tabs
+    document.querySelectorAll('[data-prev-lvl]').forEach(b => {
+      b.onclick = () => {
+        const [pid, idx] = b.dataset.prevLvl.split(':');
+        state.previewLevels[pid] = parseInt(idx, 10);
+        render();
+      };
+    });
+
+    // Workout & Part controls
+    document.querySelectorAll('[data-wname]').forEach(inp => {
+      inp.oninput = (e) => {
+        const w = day.workouts.find(x => x.id === inp.dataset.wname);
+        if (w) w.name = e.target.value;
+      };
+    });
+
+    document.querySelectorAll('[data-cnote]').forEach(inp => {
+      inp.oninput = (e) => {
+        const w = day.workouts.find(x => x.id === inp.dataset.cnote);
+        if (w) w.coachNote = e.target.value;
+      };
+    });
+
+    document.querySelectorAll('[data-wmenu-btn]').forEach(b => {
+      b.onclick = (e) => {
+        e.stopPropagation();
+        const key = `workout-${b.dataset.wmenuBtn}`;
+        state.openMenu = state.openMenu === key ? null : key;
+        render();
+      };
+    });
+
+    document.querySelectorAll('[data-wopt]').forEach(b => {
+      b.onclick = () => {
+        const [action, wid] = b.dataset.wopt.split(':');
+        const w = day.workouts.find(x => x.id === wid);
+        state.openMenu = null;
+        if (!w) return;
+        if (action === 'note') { w.showCoachNote = !w.showCoachNote; }
+        else if (action === 'video') { state.openPanel = { type: 'video', workoutId: wid }; }
+        else if (action === 'saveLib') {
+          state.library.unshift({
+            id: uid('lib'),
+            name: w.name || 'Saved workout',
+            parts: JSON.parse(JSON.stringify(w.parts))
+          });
+          showToast(tr.savedToLib);
+        } else if (action === 'reorder') {
+          state.reorderingWorkoutId = wid;
+        } else if (action === 'remove') {
+          const snap = JSON.parse(JSON.stringify(day.workouts));
+          day.workouts = day.workouts.filter(x => x.id !== wid);
+          showToast(tr.removeWorkout, () => { day.workouts = snap; });
+        }
+        render();
+      };
+    });
+
+    const doneReorder = document.querySelector('[data-done-reorder]');
+    if (doneReorder) doneReorder.onclick = () => { state.reorderingWorkoutId = null; render(); };
+
+    document.querySelectorAll('[data-move-part]').forEach(b => {
+      b.onclick = () => {
+        const [wid, idxStr, dirStr] = b.dataset.movePart.split(':');
+        const w = day.workouts.find(x => x.id === wid);
+        const i = parseInt(idxStr, 10);
+        const j = i + parseInt(dirStr, 10);
+        if (!w || j < 0 || j >= w.parts.length) return;
+        const [moved] = w.parts.splice(i, 1);
+        w.parts.splice(j, 0, moved);
+        render();
+      };
+    });
+
+    document.querySelectorAll('[data-part-ta]').forEach(ta => {
+      autoResize(ta);
+      const [wid, pid] = ta.dataset.partTa.split(':');
+      const w = day.workouts.find(x => x.id === wid);
+      const pIdx = w ? w.parts.findIndex(x => x.id === pid) : -1;
+      const p = pIdx >= 0 ? w.parts[pIdx] : null;
+      if (!p) return;
+
+      ta.oninput = (e) => {
+        p.text = e.target.value;
+        autoResize(ta);
+      };
+      ta.onfocus = () => { if (state.focusPartId !== p.id) { state.focusPartId = p.id; const pos = ta.selectionStart; renderDayCanvas(); const t2 = document.querySelector(`[data-part-ta="${wid}:${pid}"]`); if (t2) { t2.focus(); t2.setSelectionRange(pos, pos); } } };
+      ta.onblur = () => {
+        syncPartInference(p);
+        render();
+      };
+      ta.onpaste = (e) => {
+        const clip = (e.clipboardData || window.clipboardData).getData('text');
+        if (splitOnPaste(w, pIdx, clip, ta.selectionStart, ta.selectionEnd)) {
+          e.preventDefault();
+          render();
+        }
+      };
+    });
+
+    document.querySelectorAll('[data-start-rename]').forEach(b => {
+      b.onclick = () => {
+        state.renamingPartId = b.dataset.startRename;
+        render();
+        const inp = document.querySelector(`[data-rename-input$=":${state.renamingPartId}"]`);
+        if (inp) inp.focus();
+      };
+    });
+
+    document.querySelectorAll('[data-rename-input]').forEach(inp => {
+      const [wid, pid] = inp.dataset.renameInput.split(':');
+      const w = day.workouts.find(x => x.id === wid);
+      const p = w?.parts.find(x => x.id === pid);
+      inp.oninput = (e) => { if (p) p.customName = e.target.value; };
+      inp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === 'Escape') { state.renamingPartId = null; render(); } };
+      inp.onblur = () => { setTimeout(() => { if (state.renamingPartId === pid) { state.renamingPartId = null; render(); } }, 180); };
+    });
+
+    document.querySelectorAll('[data-qname]').forEach(b => {
+      b.onmousedown = (e) => {
+        e.preventDefault();
+        const [wid, pid, qn] = b.dataset.qname.split(':');
+        const w = day.workouts.find(x => x.id === wid);
+        const p = w?.parts.find(x => x.id === pid);
+        if (p) p.customName = qn;
+        state.renamingPartId = null;
+        render();
+      };
+    });
+
+    document.querySelectorAll('[data-edit-tags]').forEach(b => {
+      b.onclick = () => { state.editingTagsPartId = b.dataset.editTags; render(); };
+    });
+    document.querySelectorAll('[data-done-tags]').forEach(b => {
+      b.onclick = () => { state.editingTagsPartId = null; render(); };
+    });
+    document.querySelectorAll('[data-remove-tag]').forEach(b => {
+      b.onclick = () => { state.removedExercises.add(b.dataset.removeTag); render(); };
+    });
+    document.querySelectorAll('[data-pick-amb]').forEach(b => {
+      b.onclick = () => {
+        const [wid, pid, word, opt] = b.dataset.pickAmb.split(':');
+        const p = day.workouts.find(x => x.id === wid)?.parts.find(x => x.id === pid);
+        if (p) { p.picks = p.picks || {}; p.picks[word] = opt; render(); }
+      };
+    });
+
+    document.querySelectorAll('[data-link-repeat]').forEach(b => {
+      b.onclick = () => {
+        const [wid, pid, ppid] = b.dataset.linkRepeat.split(':');
+        const p = day.workouts.find(x => x.id === wid)?.parts.find(x => x.id === pid);
+        const pp = PAST_PARTS.find(x => x.id === ppid);
+        if (p && pp) {
+          p.benchmarkId = pp.id;
+          if (p.text.trim().split('\n').length === 1) p.text = pp.text;
+          p.resultType = pp.resultType;
+          p.overrideResult = true;
+          p.timeMin = pp.timeMin;
+          p.cap = pp.cap;
+          render();
+        }
+      };
+    });
+
+    const di = document.getElementById('dayInner');
+    di.onclick = (e) => {
+      const blk = e.target.closest('[data-focus-part]'); if (!blk) return;
+      const pid = blk.dataset.focusPart; if (state.focusPartId === pid) return;
+      if (e.target.closest('button,select,input,a')) return;
+      state.focusPartId = pid; renderDayCanvas();
+      const ta = document.querySelector(`[data-focus-part="${pid}"] textarea`); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+    };
+    document.querySelectorAll('[data-pe-log]').forEach(sel => { sel.onchange = () => { const [wid, pid] = sel.dataset.peLog.split(':'); const p = day.workouts.find(x => x.id === wid)?.parts.find(x => x.id === pid); if (p) { p.resultType = sel.value; p.overrideResult = true; if (sel.value === 'nothing') p.target = ''; renderDayCanvas(); markSaved(); } }; });
+    document.querySelectorAll('[data-pe-target]').forEach(inp => { inp.oninput = () => { const [wid, pid] = inp.dataset.peTarget.split(':'); const p = day.workouts.find(x => x.id === wid)?.parts.find(x => x.id === pid); if (p) p.target = inp.value; }; });
+    document.querySelectorAll('[data-pe-time]').forEach(inp => { inp.oninput = () => { const [wid, pid] = inp.dataset.peTime.split(':'); const p = day.workouts.find(x => x.id === wid)?.parts.find(x => x.id === pid); if (p) { p.timeMin = parseInt(inp.value, 10) || null; p.timeSet = true; inp.parentNode.classList.remove('guess'); } }; });
+    document.querySelectorAll('[data-exopen]').forEach(b => { b.onclick = () => { const p = day.workouts.flatMap(x => x.parts).find(x => x.id === b.dataset.exopen); if (p) { p.exOpen = !p.exOpen; renderDayCanvas(); } }; });
+    document.querySelectorAll('[data-pe-link]').forEach(b => { b.onclick = () => { const [wid, pid, ppid] = b.dataset.peLink.split(':'); const p = day.workouts.find(x => x.id === wid)?.parts.find(x => x.id === pid); const pp = PAST_PARTS.find(x => x.id === ppid); if (p && pp) { p.benchmarkId = pp.id; renderDayCanvas(); } }; });
+    document.querySelectorAll('[data-not-same]').forEach(b => {
+      b.onclick = () => {
+        const [wid, pid] = b.dataset.notSame.split(':');
+        const p = day.workouts.find(x => x.id === wid)?.parts.find(x => x.id === pid);
+        if (p) { p.notSame = true; render(); showToast(tr.notSame, () => { p.notSame = false; }); }
+      };
+    });
+    document.querySelectorAll('[data-unlink-bench]').forEach(b => {
+      b.onclick = () => {
+        const [wid, pid] = b.dataset.unlinkBench.split(':');
+        const p = day.workouts.find(x => x.id === wid)?.parts.find(x => x.id === pid);
+        if (p) { p.benchmarkId = null; render(); }
+      };
+    });
+
+    document.querySelectorAll('[data-open-details]').forEach(b => {
+      b.onclick = () => {
+        const [workoutId, partId] = b.dataset.openDetails.split(':');
+        state.openPanel = { type: 'details', workoutId, partId };
+        render();
+      };
+    });
+
+    document.querySelectorAll('[data-new-part]').forEach(b => {
+      b.onclick = () => {
+        const w = day.workouts.find(x => x.id === b.dataset.newPart);
+        if (!w) return;
+        const np = {
+          id: uid('p'), customName: '', text: '',
+          resultType: 'nothing', overrideResult: false, timeMin: null, cap: '', target: '',
+          levels: [], link: '', benchmarkId: null, picks: {}
+        };
+        w.parts.push(np);
+        render();
+        const ta = document.querySelector(`[data-part-ta="${w.id}:${np.id}"]`);
+        if (ta) ta.focus();
+      };
+    });
+
+    const anotherBtn = document.getElementById('anotherWorkoutBtn');
+    if (anotherBtn) anotherBtn.onclick = () => {
+      state.openMenu = null;
+      day.workouts.push({
+        id: uid('w'), name: 'Finisher', coachNote: '', videoLink: '', savedVersion: null, loggedBySomeone: false,
+        parts: [{
+          id: uid('p'), customName: '', text: '',
+          resultType: 'nothing', overrideResult: false, timeMin: null, cap: '', target: '',
+          levels: [], link: '', benchmarkId: null, picks: {}
+        }]
+      });
+      render();
+    };
+
+    document.querySelectorAll('[data-reach]').forEach(b => { b.onclick = () => { state.openPanel = { type: 'reach', workoutId: b.dataset.reach }; render(); }; });
+    const dayLib = document.getElementById('dayFromLib');
+    if (dayLib) dayLib.onclick = () => { state.openMenu = null; state.openPanel = { type: 'library' }; render(); };
+
+    const dayLinkBtn = document.getElementById('dayLinkBtn');
+    if (dayLinkBtn) dayLinkBtn.onclick = () => { state.openPanel = { type: 'dayLink' }; render(); };
+    const dayLinkAdd = document.getElementById('dayLinkAdd');
+    if (dayLinkAdd) dayLinkAdd.onclick = () => { state.openMenu = null; state.openPanel = { type: 'dayLink' }; render(); };
+    const addBtn = document.getElementById('addToDayBtn');
+    if (addBtn) addBtn.onclick = (e) => { e.stopPropagation(); state.openMenu = state.openMenu === 'addToDay' ? null : 'addToDay'; renderDayCanvas(); };
+  }
+
+  function relSentence(D) {
+    const es = state.lang === 'es', t2 = fmtTime(D.releaseTime);
+    if (D.releaseSpan === 'day') return D.releaseWhen === 'before' ? (es ? `Ej.: el miércoles se publica el martes a las ${t2}.` : `E.g. Wednesday comes out Tuesday at ${t2}.`) : (es ? 'Ej.: el miércoles se publica el miércoles a medianoche.' : 'E.g. Wednesday comes out at midnight Wednesday.');
+    return D.releaseWhen === 'before' ? (es ? `Ej.: toda la semana se publica el domingo a las ${t2}.` : `E.g. the whole week comes out Sunday at ${t2}.`) : (es ? 'Ej.: toda la semana se publica el lunes a medianoche.' : 'E.g. the whole week comes out at midnight Monday.');
+  }
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    const [y, m, d] = iso.split('-').map(Number); const dt = new Date(y, m - 1, d);
+    return dt.toLocaleDateString(state.lang === 'es' ? 'es' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function fmtTime(hm) { let [h, mi] = (hm || '20:00').split(':').map(Number); const pm = h >= 12; return `${h % 12 || 12}:${String(mi).padStart(2, '0')} ${pm ? 'PM' : 'AM'}`; }
+  function datePop(iso) {
+    const es = state.lang === 'es';
+    const [y, m] = state.kfMonth.split('-').map(Number);
+    const first = new Date(y, m - 1, 1), days = new Date(y, m, 0).getDate(), lead = first.getDay();
+    const head = first.toLocaleDateString(es ? 'es' : 'en-US', { month: 'long', year: 'numeric' });
+    const wk = (es ? 'DLMMJVS' : 'SMTWTFS').split('');
+    let cells = ''; for (let i = 0; i < lead; i++) cells += '<span></span>';
+    for (let d = 1; d <= days; d++) { const v = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; cells += `<button type="button" class="kf-d ${v === iso ? 'on' : ''}" data-kf-day="${v}">${d}</button>`; }
+    return `<div class="kf-pop" role="dialog" aria-label="${es ? 'Elegir fecha' : 'Pick a date'}"><div class="kf-mh"><button type="button" class="kf-nav" data-kf-mon="-1" aria-label="${es ? 'Mes anterior' : 'Previous month'}">‹</button><b>${esc(head)}</b><button type="button" class="kf-nav" data-kf-mon="1" aria-label="${es ? 'Mes siguiente' : 'Next month'}">›</button></div>
+      <div class="kf-grid">${wk.map(w => `<i>${w}</i>`).join('')}${cells}</div>
+      <div class="kf-foot"><span>${esc(fmtDate(iso))}</span><button type="button" class="btn btn-sm btn-main" data-kf-done>${es ? 'Listo' : 'Done'}</button></div></div>`;
+  }
+  function timePop(hm) {
+    const es = state.lang === 'es';
+    let [h, mi] = (hm || '20:00').split(':').map(Number); const pm = h >= 12, h12 = h % 12 || 12;
+    const col = (part, vals, cur, fmt) => `<div class="kf-wheel">${vals.map(v => `<button type="button" class="${v === cur ? 'on' : ''}" data-kf-t="${part}:${v}">${fmt(v)}</button>`).join('')}</div>`;
+    return `<div class="kf-pop kf-time" role="dialog" aria-label="${es ? 'Elegir hora' : 'Pick a time'}">
+      <div class="kf-wheels">${col('h', [1,2,3,4,5,6,7,8,9,10,11,12], h12, v => v)}${col('m', [0,5,10,15,20,25,30,35,40,45,50,55], mi, v => String(v).padStart(2, '0'))}${col('p', ['am', 'pm'], pm ? 'pm' : 'am', v => v.toUpperCase())}</div>
+      <div class="kf-foot"><span>${es ? 'Se publica a las' : 'Releases at'} ${esc(fmtTime(hm))}</span><button type="button" class="btn btn-sm btn-main" data-kf-done>${es ? 'Listo' : 'Done'}</button></div></div>`;
+  }
+  function renderSidePanel() {
+    const panel = document.getElementById('sidePanel');
+    const prevBody = panel.querySelector('.panel-body');
+    const keepKey = state.openPanel ? JSON.stringify(state.openPanel) : '';
+    const keepTop = prevBody && panel.dataset.key === keepKey ? prevBody.scrollTop : 0;
+    const keepWin = window.scrollY;
+    queueMicrotask(() => { panel.dataset.key = keepKey; const b = panel.querySelector('.panel-body'); if (b && keepTop) b.scrollTop = keepTop; if (state.openPanel && isPhone()) window.scrollTo(0, keepWin); panel.querySelectorAll('.kf-pop').forEach(pop => { const btn = pop.parentNode.querySelector('.kf-btn'); const r = btn.getBoundingClientRect(); const ph = pop.offsetHeight, pw = pop.offsetWidth; const below = window.innerHeight - r.bottom; pop.style.position = 'fixed'; pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pw - 8)) + 'px'; pop.style.top = (below > ph + 12 ? r.bottom + 6 : Math.max(8, r.top - ph - 6)) + 'px'; });
+      panel.querySelectorAll('.kf-wheel .on').forEach(x => { const w = x.parentNode; w.scrollTop = x.offsetTop - w.clientHeight / 2 + x.clientHeight / 2; }); });
+    const backdrop = document.getElementById('panelBackdrop');
+    if (!state.openPanel) {
+      panel.classList.remove('open');
+      document.getElementById('workspace').classList.remove('wide-panel');
+      backdrop.classList.remove('open');
+      panel.innerHTML = '';
+      return;
+    }
+
+    panel.classList.add('open');
+    panel.classList.toggle('wide', state.openPanel.type === 'settings');
+    document.getElementById('workspace').classList.toggle('wide-panel', state.openPanel.type === 'settings');
+    backdrop.classList.add('open');
+    const tr = t();
+    const day = getDay();
+    const prog = getProgram();
+    const closeBtn = `<button type="button" class="surface-icon-btn" id="closePanelBtn" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
+
+    if (state.openPanel.type === 'details') {
+      const w = day.workouts.find(x => x.id === state.openPanel.workoutId);
+      const p = w?.parts.find(x => x.id === state.openPanel.partId);
+      if (!p) { state.openPanel = null; render(); return; }
+      if (!p.levels.length) p.levels = state.gymLevels.slice(0, 2).map(n => ({ name: n, text: '' }));
+      p.levels = p.levels.filter(l => state.gymLevels.includes(l.name));
+      const unused = state.gymLevels.filter(n => !p.levels.some(l => l.name === n));
+      const linkedPast = p.benchmarkId ? PAST_PARTS.find(x => x.id === p.benchmarkId) : null;
+
+      panel.innerHTML = `
+        <div class="panel-handle"></div>
+        <div class="panel-header">
+          <h2 class="panel-title">${esc(tr.details)} · ${esc(p.customName || defaultPartName(p.text))}</h2>
+          ${closeBtn}
+        </div>
+        <div class="panel-body">
+          ${p.resultType === 'time' ? `
+            <div class="field-group">
+              <label class="field-label" for="detCap">${esc(tr.timeCap)}</label>
+              <input type="text" id="detCap" class="field-input" value="${esc(p.cap)}" placeholder="15:00" />
+            </div>
+          ` : ''}
+          <div class="field-group">
+            <span class="field-label">${esc(tr.levels)}</span>
+            ${p.levels.map((lv, i) => `
+              <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">
+                <div class="lv-row"><b style="font-size:14px;flex:1">${esc(lv.name)}</b>${i > 0 ? `<button type="button" class="btn-text" data-lv-drop="${i}">${esc(tr.removeLevel)}</button>` : ''}</div>
+                <textarea class="field-textarea" style="min-height:64px;" data-lv-text="${i}" placeholder="${i === 0 ? '95/65 lb, chest-to-bar' : 'ring rows, 45/35 lb'}">${esc(lv.text)}</textarea>
+                ${lv.name === state.gymLevels[1] ? `<p class="helper-note">${esc(tr.modifiedHelper)}</p>` : ''}
+              </div>
+            `).join('')}
+            <div class="row2">${unused.map(n => `<button type="button" class="btn btn-sm btn-tonal" data-lv-add="${esc(n)}">${esc(tr.addLevelPick(n))}</button>`).join('')}
+            <button type="button" class="btn-text" id="gymLevelsBtn">${esc(tr.editGymLevels)}</button></div>
+          </div>
+          ${linkedPast ? `<div class="field-group"><span class="field-label">★ ${esc(tr.benchmark)}</span><p class="helper-note" style="margin:0">${esc(tr.benchmarkNote(linkedPast.runs))}</p><button type="button" class="btn-text" id="unlinkBench" style="align-self:flex-start;margin-left:-8px">${esc(tr.unlinkHistory)}</button></div>` : ''}
+          <div class="field-group">
+            <label class="field-label" for="detRepeat">${esc(tr.repeatPastPart)}</label>
+            <input type="text" id="detRepeat" class="field-input" placeholder="${esc(tr.repeatSearchPh)}" value="${esc(state.repeatSearch)}" />
+            ${state.repeatSearch.trim() ? PAST_PARTS.filter(pp => pp.name.toLowerCase().includes(state.repeatSearch.toLowerCase())).map(pp => `
+              <button type="button" class="choice-tile" data-pick-repeat="${pp.id}">
+                <strong>${esc(pp.name)}</strong>
+                <span class="helper-note">${esc(pp.text.replace(/\n/g, ' · '))}</span>
+              </button>
+            `).join('') : ''}
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="detLink">${esc(tr.addLink)}</label>
+            <input type="url" id="detLink" class="field-input" value="${esc(p.link)}" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="panel-footer">
+          <button type="button" class="btn btn-lg btn-risky" id="removePartBtn">${esc(tr.removePart)}</button>
+        </div>
+      `;
+
+      panel.querySelectorAll('[data-det-untag]').forEach(b => { b.onclick = () => { state.removedExercises.add(b.dataset.detUntag); render(); }; });
+      panel.querySelectorAll('[data-rv-link]').forEach(b => { b.onclick = () => { const pp = PAST_PARTS.find(x => x.id === b.dataset.rvLink); if (pp) { p.benchmarkId = pp.id; p.resultType = pp.resultType; p.overrideResult = true; render(); } }; });
+      panel.querySelectorAll('[data-rv-not]').forEach(b => { b.onclick = () => { p.notSame = true; render(); showToast(tr.notSame, () => { p.notSame = false; }); }; });
+      panel.querySelectorAll('[data-rv-amb]').forEach(b => { b.onclick = () => { const [word, opt] = b.dataset.rvAmb.split(':'); p.picks = p.picks || {}; p.picks[word] = opt; render(); }; });
+
+      const capEl = document.getElementById('detCap');
+      if (capEl) capEl.oninput = (e) => { p.cap = e.target.value; renderDayCanvas(); };
+
+      document.getElementById('detLink').oninput = (e) => { p.link = e.target.value; };
+      document.getElementById('detRepeat').oninput = (e) => { state.repeatSearch = e.target.value; renderSidePanel(); document.getElementById('detRepeat')?.focus(); };
+      panel.querySelectorAll('[data-pick-repeat]').forEach(b => {
+        b.onclick = () => {
+          const pp = PAST_PARTS.find(x => x.id === b.dataset.pickRepeat);
+          if (pp) { p.benchmarkId = pp.id; p.resultType = pp.resultType; p.overrideResult = true; state.repeatSearch = ''; render(); }
+        };
+      });
+      panel.querySelectorAll('[data-lv-drop]').forEach(b => { b.onclick = () => { p.levels.splice(parseInt(b.dataset.lvDrop, 10), 1); render(); }; });
+      panel.querySelectorAll('[data-lv-add]').forEach(b => { b.onclick = () => { p.levels.push({ name: b.dataset.lvAdd, text: '' }); p.levels.sort((a, c) => state.gymLevels.indexOf(a.name) - state.gymLevels.indexOf(c.name)); renderSidePanel(); }; });
+      document.getElementById('gymLevelsBtn').onclick = () => { state.openPanel = { type: 'gymLevels', back: { ...state.openPanel } }; render(); };
+      const ub = document.getElementById('unlinkBench'); if (ub) ub.onclick = () => { const was = p.benchmarkId; p.benchmarkId = null; p.notSame = true; render(); showToast(tr.unlinkHistory, () => { p.benchmarkId = was; }); };
+      panel.querySelectorAll('[data-lv-text]').forEach(ta => {
+        ta.oninput = (e) => { p.levels[parseInt(ta.dataset.lvText, 10)].text = e.target.value; renderDayCanvas(); };
+      });
+
+      document.getElementById('removePartBtn').onclick = () => {
+        const doRemove = () => {
+          const snap = JSON.parse(JSON.stringify(w.parts));
+          w.parts = w.parts.filter(x => x.id !== p.id);
+          if (!w.parts.length) day.workouts = day.workouts.filter(x => x.id !== w.id);
+          state.openPanel = null;
+          showToast(tr.removePart, () => {
+            if (!day.workouts.find(x => x.id === w.id)) day.workouts.push(w);
+            w.parts = snap;
+          });
+          render();
+        };
+        if (p.text.trim()) {
+          openConfirm(tr.removePartQ(p.customName || defaultPartName(p.text)), tr.removePartDesc, tr.remove, doRemove);
+        } else {
+          doRemove();
+        }
+      };
+    } else if (state.openPanel.type === 'library') {
+      const q = state.librarySearch.toLowerCase();
+      const items = state.library.filter(it => it.name.toLowerCase().includes(q));
+      const sel = items.find(it => it.id === state.selectedLibraryId) || items[0] || null;
+      const existingW = day.workouts[0] || null;
+
+      panel.innerHTML = `
+        <div class="panel-handle"></div>
+        <div class="panel-header">
+          <h2 class="panel-title">${esc(tr.fromLibrary)}</h2>
+          ${closeBtn}
+        </div>
+        <div class="panel-body">
+          <input type="text" id="libSearch" class="field-input" placeholder="${esc(tr.searchLibrary)}" value="${esc(state.librarySearch)}" />
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${items.map(it => `
+              <button type="button" class="choice-tile ${sel && sel.id === it.id ? 'selected' : ''}" data-sel-lib="${it.id}">
+                <strong style="font-size:15px;">${esc(it.name)}</strong>
+                <span class="helper-note">${it.parts.map(p => p.customName || defaultPartName(p.text)).join(' · ')}</span>
+              </button>
+            `).join('')}
+          </div>
+          ${sel ? `
+            <div class="workout-card" style="padding:14px 16px;display:flex;flex-direction:column;gap:12px;">
+              ${sel.parts.map(p => `
+                <div>
+                  <div style="font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-2);">${esc(p.customName || defaultPartName(p.text))}</div>
+                  <p class="preview-text" style="font-size:14px;margin-top:4px;">${esc(p.text)}</p>
+                  <div class="helper-note" style="margin-top:4px;">${esc(partMetaLine(p))}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+        ${sel ? `
+          <div class="panel-footer">
+            <button type="button" class="btn btn-lg btn-main" id="libAddNew">${esc(tr.newWorkoutForDay)}</button>
+            ${day.workouts.length ? `<p class="helper-note" style="margin:4px 0 0;text-align:center">${esc(tr.mergeIntoQ)}</p>${day.workouts.map(xw => `<button type="button" class="btn btn-md btn-text" data-lib-merge="${xw.id}">${esc(tr.mergeInto(xw.name || tr.workoutNamePh))}</button>`).join('')}` : ''}
+          </div>
+        ` : ''}
+      `;
+
+      const inp = document.getElementById('libSearch');
+      inp.oninput = (e) => { state.librarySearch = e.target.value; renderSidePanel(); document.getElementById('libSearch')?.focus(); };
+      panel.querySelectorAll('[data-sel-lib]').forEach(b => {
+        b.onclick = () => { state.selectedLibraryId = b.dataset.selLib; renderSidePanel(); };
+      });
+      const addNew = document.getElementById('libAddNew');
+      if (addNew && sel) addNew.onclick = () => {
+        day.isRest = false;
+        day.workouts.push({
+          id: uid('w'), name: sel.name, coachNote: '', videoLink: '', savedVersion: null, loggedBySomeone: false,
+          parts: sel.parts.map(p => ({ ...JSON.parse(JSON.stringify(p)), id: uid('p'), overrideResult: true, benchmarkId: null, picks: {} }))
+        });
+        state.openPanel = null;
+        render();
+      };
+      panel.querySelectorAll('[data-lib-merge]').forEach(mb => { mb.onclick = () => {
+        const target = day.workouts.find(x => x.id === mb.dataset.libMerge); if (!target || !sel) return;
+        const added = sel.parts.map(p => ({ ...JSON.parse(JSON.stringify(p)), id: uid('p'), overrideResult: true, benchmarkId: null, picks: {} }));
+        const mine = target.parts.map(p => ({ ...JSON.parse(JSON.stringify(p)), id: uid('p') }));
+        const nw = { id: uid('w'), name: target.name, coachNote: target.coachNote, videoLink: target.videoLink, savedVersion: null, loggedBySomeone: false, parts: [...mine, ...added] };
+        const at = day.workouts.indexOf(target), before = day.workouts.slice();
+        day.workouts.splice(at, 1, nw);
+        state.openPanel = null;
+        render();
+        showToast(tr.mergedNew(target.loggedBySomeone ? (target.loggedBy || []).length : 0), () => { day.workouts = before; });
+      }; });
+    } else if (state.openPanel.type === 'weekSummary') {
+      const ph = getPhaseForWeek(prog, state.activeWeek);
+      panel.innerHTML = `
+        <div class="panel-handle"></div>
+        <div class="panel-header">
+          <h2 class="panel-title">${esc(tr.week)} ${state.activeWeek} · ${esc(weekRange(state.activeWeek))}</h2>
+          ${closeBtn}
+        </div>
+        <div class="panel-body">
+          ${ph ? `<div class="intent"><b>${esc(ph.name)}<small>${esc(ph.startWeek === ph.endWeek ? `${tr.week} ${ph.startWeek}` : `${tr.week}s ${ph.startWeek}–${ph.endWeek}`)}</small></b>${ph.intent ? `<p>${esc(ph.intent)}</p>` : ''}</div>` : `<p class="helper-note">${esc(tr.noPhaseOn(state.activeWeek))}</p>`}
+          <div class="intent wk">
+            <div class="field-group"><label class="field-label" for="weekNameInput">${esc(tr.weekNameLabel)}</label>
+            <input type="text" id="weekNameInput" class="field-input" value="${esc(prog.weekNames[state.activeWeek] || '')}" placeholder="${esc(tr.weekNamePh)}" /></div>
+            <div class="field-group"><label class="field-label" for="weekIntentInput">${esc(tr.weekIntent)}</label>
+            <textarea id="weekIntentInput" class="field-textarea" style="min-height:64px" placeholder="${esc(tr.weekIntentPh)}">${esc((prog.weekIntents || {})[state.activeWeek] || '')}</textarea></div>
+          </div>
+        </div>
+        <div class="panel-footer">
+          <button type="button" class="btn btn-lg btn-tonal" id="goAllWeeks">${esc(tr.editInAllWeeks)}</button>
+        </div>
+      `;
+      document.getElementById('weekNameInput').oninput = (e) => { prog.weekNames[state.activeWeek] = e.target.value; renderWeekRail(); renderPhoneStrip(); };
+      document.getElementById('weekIntentInput').oninput = (e) => { prog.weekIntents = prog.weekIntents || {}; prog.weekIntents[state.activeWeek] = e.target.value; };
+      document.getElementById('goAllWeeks').onclick = () => { state.openPanel = null; state.view = 'all'; render(); window.scrollTo(0, 0); };
+    } else if (state.openPanel.type === 'phaseEdit') {
+      const d = state.phaseDraft;
+      const opts = (sel) => Array.from({ length: prog.totalWeeks }, (_, i) => i + 1).map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(tr.week)} ${k} · ${esc(weekRange(k).split(' – ')[0])}</option>`).join('');
+      panel.innerHTML = `
+        <div class="panel-handle"></div>
+        <div class="panel-header"><h2 class="panel-title">${esc(d.id ? tr.editPhase + ' · ' + d.name : tr.newPhase)}</h2>${closeBtn}</div>
+        <div class="panel-body">
+          <div class="field-group"><label class="field-label" for="phName">${esc(tr.phaseName)}</label><input id="phName" class="field-input" value="${esc(d.name)}" placeholder="Volume, Strength, Peak…" /></div>
+          <div class="field-group"><label class="field-label" for="phIntent">${esc(tr.phaseIntent)}</label><textarea id="phIntent" class="field-textarea" style="min-height:72px" placeholder="${esc(tr.phaseIntentPh)}">${esc(d.intent || '')}</textarea></div>
+          <div class="row2" style="flex-wrap:nowrap">
+            <div class="field-group" style="flex:1"><label class="field-label" for="phFrom">${esc(tr.fromWeek)}</label><select id="phFrom" class="field-select">${opts(d.startWeek)}</select></div>
+            <div class="field-group" style="flex:1"><label class="field-label" for="phTo">${esc(tr.toWeek)}</label><select id="phTo" class="field-select">${opts(d.endWeek)}</select></div>
+          </div>
+          <p class="helper-note">${state.lang === 'es' ? 'Si se estira hasta la siguiente fase, esa fase se corre hacia adelante sin perder semanas.' : 'Stretch it into the next phase and that phase moves along, keeping its length.'}</p>
+        </div>
+        <div class="panel-footer">
+          <button type="button" class="btn btn-lg btn-main" id="phSave">${esc(tr.savePhase)}</button>
+          ${d.id ? `<button type="button" class="btn btn-md btn-text" id="phDel" style="color:var(--risky-text)">${esc(tr.removePhase)}</button>` : ''}
+        </div>`;
+      document.getElementById('phName').oninput = (e) => { d.name = e.target.value; };
+      document.getElementById('phIntent').oninput = (e) => { d.intent = e.target.value; };
+      document.getElementById('phFrom').onchange = (e) => { d.startWeek = +e.target.value; if (d.endWeek < d.startWeek) d.endWeek = d.startWeek; renderSidePanel(); };
+      document.getElementById('phTo').onchange = (e) => { d.endWeek = Math.max(d.startWeek, +e.target.value); renderSidePanel(); };
+      document.getElementById('phSave').onclick = () => {
+        const snap = JSON.parse(JSON.stringify(prog.phases));
+        let list = prog.phases.filter(p => p.id !== d.id);
+        const me = { id: d.id || uid('ph'), name: d.name || 'Phase', intent: d.intent, startWeek: d.startWeek, endWeek: d.endWeek };
+        list.push(me); list.sort((a, b) => a.startWeek - b.startWeek || (a.id === me.id ? -1 : 1));
+        // phases never overlap: a later one is pushed along, keeping its length
+        for (let k = 1; k < list.length; k++) {
+          const prev = list[k - 1], cur = list[k], len = cur.endWeek - cur.startWeek;
+          if (cur.startWeek <= prev.endWeek) { cur.startWeek = prev.endWeek + 1; cur.endWeek = cur.startWeek + len; }
+        }
+        list = list.filter(p => p.startWeek <= prog.totalWeeks).map(p => ({ ...p, endWeek: Math.min(p.endWeek, prog.totalWeeks) }));
+        prog.phases = list; state.openPanel = null; render();
+        showToast(state.lang === 'es' ? 'Fase guardada' : 'Phase saved', () => { prog.phases = snap; });
+      };
+      const del = document.getElementById('phDel');
+      if (del) del.onclick = () => { const snap = JSON.parse(JSON.stringify(prog.phases)); prog.phases = prog.phases.filter(p => p.id !== d.id); state.openPanel = null; render(); showToast(tr.removePhase, () => { prog.phases = snap; }); };
+    } else if (state.openPanel.type === 'gymLevels') {
+      panel.innerHTML = `
+        <div class="panel-handle"></div>
+        <div class="panel-header"><h2 class="panel-title">${esc(tr.gymLevels)}</h2>${closeBtn}</div>
+        <div class="panel-body">
+          <p class="helper-note" style="margin:0">${esc(tr.gymLevelsHint)}</p>
+          ${state.gymLevels.map((n, i) => `<div class="lv-row"><input class="field-input" data-gl="${i}" value="${esc(n)}" />${i > 0 ? `<button type="button" class="btn-text" data-gl-drop="${i}">${esc(tr.removeLevel)}</button>` : ''}</div>${i === 1 ? `<p class="helper-note" style="margin:-4px 0 0">${esc(tr.modifiedHelper)}</p>` : ''}`).join('')}
+          <button type="button" class="btn btn-md btn-tonal" id="glAdd" style="align-self:flex-start">${esc(tr.addGymLevel)}</button>
+        </div>
+        <div class="panel-footer"><button type="button" class="btn btn-lg btn-main" id="glDone">${esc(tr.done)}</button></div>`;
+      panel.querySelectorAll('[data-gl]').forEach(inp => { inp.onchange = (e) => {
+        const i = +inp.dataset.gl, old = state.gymLevels[i], nw = e.target.value.trim() || old;
+        state.gymLevels[i] = nw;
+        Object.values(state.days).forEach(dd => dd.workouts.forEach(ww => ww.parts.forEach(pp => (pp.levels || []).forEach(l => { if (l.name === old) l.name = nw; }))));
+        renderDayCanvas(); }; });
+      panel.querySelectorAll('[data-gl-drop]').forEach(b => { b.onclick = () => { state.gymLevels.splice(+b.dataset.glDrop, 1); renderSidePanel(); }; });
+      document.getElementById('glAdd').onclick = () => { state.gymLevels.push(state.lang === 'es' ? 'Nuevo nivel' : 'New level'); renderSidePanel(); panel.querySelector(`[data-gl="${state.gymLevels.length - 1}"]`)?.select(); };
+      const back = state.openPanel.back;
+      document.getElementById('glDone').onclick = () => { state.openPanel = back || null; render(); };
+    } else if (state.openPanel.type === 'who') {
+      const on = prog.onIt || [], cp = prog.copies || [];
+      panel.innerHTML = `
+        <div class="panel-handle"></div>
+        <div class="panel-header"><h2 class="panel-title">${esc(tr.whoTitle)}</h2>${closeBtn}</div>
+        <div class="panel-body">
+          <div class="field-group"><span class="field-label">${esc(tr.onItHead)} · ${on.length}</span><p class="helper-note" style="margin:0">${esc(tr.onItHint)}</p>
+            <div class="wk-list">${on.map(([n, d]) => `<div class="aw-wk" style="cursor:default"><b style="width:auto;flex:1">${esc(n)}</b><span class="m" style="flex:none">${esc(tr.dayWord)} ${d}</span></div>`).join('')}</div></div>
+          <div class="field-group"><span class="field-label">${esc(tr.copiesHead)} · ${cp.length}</span><p class="helper-note" style="margin:0">${esc(tr.copiesHint)}</p>
+            <div class="wk-list">${cp.map(([pn, who, when, id]) => `<div class="aw-wk" style="cursor:default"><div style="flex:1;min-width:0"><b style="width:auto;display:block">${esc(pn)}</b><span class="m">${esc(who)} · ${esc(tr.fromOn(when))}</span></div>${id ? `<button type="button" class="btn btn-sm btn-tonal" data-open-copy="${id}">${esc(tr.openCopy)}</button>` : ''}</div>`).join('')}</div></div>
+        </div>`;
+      panel.querySelectorAll('[data-open-copy]').forEach(b => { b.onclick = () => { state.activeProgramId = b.dataset.openCopy; state.activeWeek = 3; state.activeDayIdx = 3; state.openPanel = null; state.view = isPhone() ? 'week' : 'day'; render(); }; });
+    } else if (state.openPanel.type === 'reach') {
+      const w = day.workouts.find(x => x.id === state.openPanel.workoutId);
+      const logged = (w && w.loggedBy) || [];
+      const v = (w && w.savedVersion) || 1;
+      panel.innerHTML = `
+        <div class="panel-handle"></div>
+        <div class="panel-header"><h2 class="panel-title">${esc(tr.whoReaches)} · ${esc(w ? w.name : '')}</h2>${closeBtn}</div>
+        <div class="panel-body">
+          <div class="field-group"><span class="field-label">${esc(tr.reachGets(v + 1))}</span>
+            <div class="choice-tile" style="cursor:default"><strong>${esc(prog.onIt ? tr.onIt(prog.onIt.length) : tr.reachProgram(prog.name, (prog.tracks || [])[0] || '—'))}</strong>${prog.onIt ? `<span class="helper-note">${esc(prog.onIt.filter(x => !logged.includes(x[0])).map(x => x[0]).join(', '))}</span>` : ''}</div></div>
+          ${prog.copies ? `<p class="helper-note" style="margin:0">${esc(tr.ownCopies(prog.copies.length))}: ${esc(state.lang === 'es' ? 'no cambian' : 'won’t change')}</p>` : ''}
+          <div class="field-group"><span class="field-label">${esc(tr.reachKeeps(v, logged.length))}</span>
+            <div class="choice-tile" style="cursor:default"><span class="helper-note" style="color:var(--ink)">${esc(logged.join(', '))}</span></div></div>
+          <p class="helper-note" style="margin:0">${esc(tr.reachNote)}</p>
+        </div>`;
+    } else if (state.openPanel.type === 'video') {
+      const w = day.workouts.find(x => x.id === state.openPanel.workoutId);
+      panel.innerHTML = `
+        <div class="panel-handle"></div>
+        <div class="panel-header"><h2 class="panel-title">${esc(tr.videoLinkLabel)}</h2>${closeBtn}</div>
+        <div class="panel-body"><div class="field-group"><label class="field-label" for="vl">${esc(tr.videoLinkLabel)}</label><input type="url" id="vl" class="field-input" value="${esc(w ? w.videoLink : '')}" placeholder="${esc(tr.videoLinkPh)}" /></div></div>`;
+      document.getElementById('vl').oninput = (e) => { if (w) w.videoLink = e.target.value; };
+    } else if (state.openPanel.type === 'settings') {
+      const F = ['name', 'credit', 'kind', 'startDate', 'releaseSpan', 'releaseWhen', 'releaseTime', 'tracks'];
+      if (!state.setDraft || state.setDraft._id !== prog.id) { state.setDraft = JSON.parse(JSON.stringify(Object.fromEntries(F.map(k => [k, prog[k] ?? ''])))); state.setDraft._id = prog.id; }
+      const D = state.setDraft;
+      const dirty = F.some(k => JSON.stringify(D[k]) !== JSON.stringify(prog[k] ?? ''));
+      const span = D.releaseSpan, when = D.releaseWhen;
+      const es = state.lang === 'es';
+      const sec = (title, hint, body) => `<section class="set-sec"><div class="set-l"><h3>${esc(title)}</h3>${hint ? `<p>${esc(hint)}</p>` : ''}</div><div class="set-r">${body}</div></section>`;
+      panel.innerHTML = `
+        <div class="panel-handle"></div>
+        <div class="panel-header"><h2 class="panel-title">${esc(tr.programSettings)}</h2>${closeBtn}</div>
+        <div class="panel-body set-body">
+          ${sec(es ? 'Lo básico' : 'Basics', es ? 'Lo que ven los miembros.' : 'What members see.', `
+            <div class="field-group"><label class="field-label" for="setName">${es ? 'Nombre' : 'Name'}</label><input id="setName" class="field-input" value="${esc(D.name)}"></div>
+            <div class="field-group"><label class="field-label" for="setCredit">${es ? 'Crédito de autor' : 'Author credit'}</label><input id="setCredit" class="field-input" value="${esc(D.credit || '')}" placeholder="${es ? 'Programación por …' : 'Programming by …'}"><p class="helper-note" style="margin:0">${es ? 'En blanco, los miembros ven el nombre del gimnasio.' : 'Left blank, members see the gym’s name.'}</p></div>`)}
+          ${sec(tr.whoStarts, '', `
+            <div class="mode-toggle" style="align-self:flex-start"><button type="button" class="mode-btn ${D.kind === 'Group' ? 'active' : ''}" data-kind="Group">${esc(tr.group)}</button><button type="button" class="mode-btn ${D.kind === 'Individual' ? 'active' : ''}" data-kind="Individual">${esc(tr.individual)}</button></div>
+            <p class="set-hint">${esc(D.kind === 'Group' ? tr.groupHint : tr.indivHint)}</p>
+            <div class="field-group" style="max-width:260px"><label class="field-label">${esc(tr.startDate)}</label><div class="kf-anchor"><button type="button" class="field-input kf-btn" id="setStartBtn" ${D.kind === 'Group' ? '' : 'disabled'}>${esc(D.kind === 'Group' ? fmtDate(D.startDate) : (es ? 'La fecha de cada persona' : 'Each person’s own date'))}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>${state.kfOpen === 'date' && D.kind === 'Group' ? datePop(D.startDate) : ''}</div></div>`)}
+          ${sec(tr.release, tr.releaseHint, `
+            <div class="mode-toggle" style="align-self:flex-start"><button type="button" class="mode-btn ${span === 'day' ? 'active' : ''}" data-span="day">${esc(tr.oneDay)}</button><button type="button" class="mode-btn ${span === 'week' ? 'active' : ''}" data-span="week">${esc(tr.wholeWeek)}</button></div>
+            <div class="rel-row">
+              <div class="field-group" style="flex:1;min-width:200px"><label class="field-label">${es ? 'Cuándo' : 'When'}</label>
+                <div class="menu-anchor"><button type="button" class="field-input kf-btn" id="whenBtn">${esc(when === 'before' ? (es ? 'El día antes' : 'The day before') : (es ? 'A medianoche' : 'At midnight'))}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+                ${state.kfOpen === 'when' ? `<div class="menu-popover left" style="display:flex;flex-direction:column;min-width:100%">
+                  <button type="button" class="menu-item" data-when="before">${es ? 'El día antes' : 'The day before'}</button>
+                  <button type="button" class="menu-item" data-when="midnight">${es ? 'A medianoche' : 'At midnight'}</button></div>` : ''}</div></div>
+              <div class="field-group" style="width:160px"><label class="field-label">${es ? 'Hora' : 'Time'}</label><div class="kf-anchor"><button type="button" class="field-input kf-btn" id="setRelBtn" ${when === 'before' ? '' : 'disabled'}>${esc(when === 'before' ? fmtTime(D.releaseTime) : '12:00 AM')}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>${state.kfOpen === 'time' && when === 'before' ? timePop(D.releaseTime) : ''}</div></div>
+            </div>
+            <p class="set-hint">${esc(relSentence(D))}</p>`)}
+          ${sec(tr.tracks, tr.tracksHint, `
+            <div class="tk-list">${state.tracks.map(tk => `<label class="tk-row"><input type="checkbox" data-track="${esc(tk)}" ${D.tracks.includes(tk) ? 'checked' : ''}><span class="tk-box"></span><span class="tk-name">${esc(tk)}</span><span class="tk-home">${D.tracks[0] === tk ? (es ? 'Casa' : 'Home') : ''}</span></label>`).join('')}</div>`)}
+        </div>
+        <div class="panel-footer set-foot">
+          ${state.setAsk ? `<div class="set-ask"><span>${es ? 'Tienes cambios sin guardar.' : 'You have unsaved changes.'}</span><button type="button" class="btn btn-md btn-tonal" id="setKeep">${es ? 'Seguir editando' : 'Keep editing'}</button><button type="button" class="btn-text" id="setDiscard" style="color:var(--risky-text)">${es ? 'Descartar' : 'Discard'}</button></div>` : `
+          <button type="button" class="btn btn-lg btn-main" id="setSave" ${dirty ? '' : 'disabled'}>${es ? 'Guardar ajustes' : 'Save settings'}</button>
+          <button type="button" class="btn btn-md btn-text" id="setCancel">${es ? 'Cancelar' : 'Cancel'}</button>`}
+        </div>`;
+      document.getElementById('setName').oninput = (e) => { D.name = e.target.value; refreshSave(); };
+      document.getElementById('setCredit').oninput = (e) => { D.credit = e.target.value; refreshSave(); };
+      panel.querySelectorAll('[data-kind]').forEach(b => { b.onclick = () => { D.kind = b.dataset.kind; renderSidePanel(); }; });
+      const wb = document.getElementById('whenBtn'); if (wb) wb.onclick = (e) => { e.stopPropagation(); state.kfOpen = state.kfOpen === 'when' ? null : 'when'; renderSidePanel(); };
+      panel.querySelectorAll('[data-when]').forEach(b => { b.onclick = (e) => { e.stopPropagation(); D.releaseWhen = b.dataset.when; state.kfOpen = null; renderSidePanel(); }; });
+      panel.querySelectorAll('[data-span]').forEach(b => { b.onclick = () => { D.releaseSpan = b.dataset.span; renderSidePanel(); }; });
+
+      const sb = document.getElementById('setStartBtn'); if (sb) sb.onclick = (e) => { e.stopPropagation(); e.preventDefault(); state.kfOpen = state.kfOpen === 'date' ? null : 'date'; state.kfMonth = (D.startDate || '2026-11-16').slice(0, 7); renderSidePanel(); };
+      panel.querySelectorAll('[data-kf-day]').forEach(b => { b.onclick = (e) => { e.stopPropagation(); D.startDate = b.dataset.kfDay; renderSidePanel(); }; });
+      panel.querySelectorAll('[data-kf-mon]').forEach(b => { b.onclick = (e) => { e.stopPropagation(); const [y, m] = state.kfMonth.split('-').map(Number); const d = new Date(y, m - 1 + (+b.dataset.kfMon), 1); state.kfMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; renderSidePanel(); }; });
+      panel.querySelectorAll('[data-kf-done]').forEach(b => { b.onclick = (e) => { e.stopPropagation(); e.preventDefault(); state.kfOpen = null; renderSidePanel(); }; });
+      panel.querySelectorAll('[data-kf-t]').forEach(b => { b.onclick = (e) => { e.stopPropagation(); e.preventDefault(); const [part, v] = b.dataset.kfT.split(':'); let [h, mi] = (D.releaseTime || '20:00').split(':').map(Number); let pm = h >= 12; let h12 = h % 12 || 12;
+        if (part === 'h') h12 = +v; if (part === 'm') mi = +v; if (part === 'p') pm = v === 'pm';
+        h = (h12 % 12) + (pm ? 12 : 0); D.releaseTime = `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`; renderSidePanel(); }; });
+      const rb = document.getElementById('setRelBtn'); if (rb) rb.onclick = (e) => { e.stopPropagation(); e.preventDefault(); state.kfOpen = state.kfOpen === 'time' ? null : 'time'; renderSidePanel(); };
+      panel.querySelectorAll('[data-track]').forEach(c => { c.onchange = () => { const tk = c.dataset.track; if (!c.checked && D.tracks.length === 1) { c.checked = true; showToast(es ? 'Un programa necesita al menos un Track' : 'A program needs at least one Track'); return; } D.tracks = c.checked ? [...D.tracks, tk] : D.tracks.filter(x => x !== tk); renderSidePanel(); }; });
+      function refreshSave() { const sv = document.getElementById('setSave'); if (sv) sv.disabled = !F.some(k => JSON.stringify(D[k]) !== JSON.stringify(prog[k] ?? '')); }
+      const sv = document.getElementById('setSave');
+      if (sv) sv.onclick = () => {
+        const before = Object.fromEntries(F.map(k => [k, JSON.parse(JSON.stringify(prog[k] ?? ''))]));
+        const changed = F.filter(k => JSON.stringify(D[k]) !== JSON.stringify(prog[k] ?? ''));
+        changed.forEach(k => { prog[k] = JSON.parse(JSON.stringify(D[k])); });
+        if (!prog.tracks.length) prog.tracks = before.tracks;
+        state.setDraft = null; state.setAsk = false; state.openPanel = null; render();
+        const msg = changed.includes('tracks') ? `${prog.name} ${es ? 'ahora en' : 'now in'} ${prog.tracks.join(es ? ' y ' : ' and ')}`
+          : changed.includes('kind') ? `${prog.name} ${es ? 'ahora es' : 'is now'} ${prog.kind === 'Group' ? tr.group : tr.individual}`
+          : changed.some(k => k.startsWith('release')) ? (es ? 'Publicación actualizada' : 'Release updated')
+          : (es ? 'Ajustes guardados' : 'Settings saved');
+        showToast(msg, () => { Object.assign(prog, before); render(); });
+      };
+      const sc = document.getElementById('setCancel'); if (sc) sc.onclick = () => { state.setDraft = null; state.openPanel = null; render(); };
+      const sk = document.getElementById('setKeep'); if (sk) sk.onclick = () => { state.setAsk = false; renderSidePanel(); };
+      const sd = document.getElementById('setDiscard'); if (sd) sd.onclick = () => { state.setAsk = false; state.setDraft = null; state.openPanel = null; render(); };
+
+    } else if (state.openPanel.type === 'dayLink') {
+      panel.innerHTML = `
+        <div class="panel-handle"></div>
+        <div class="panel-header">
+          <h2 class="panel-title">${esc(tr.dayLinkLabel)}</h2>
+          ${closeBtn}
+        </div>
+        <div class="panel-body">
+          <div class="field-group">
+            <label class="field-label" for="dayLinkInp">${esc(tr.dayLinkLabel)}</label>
+            <input type="url" id="dayLinkInp" class="field-input" placeholder="${esc(tr.dayLinkPh)}" value="${esc(day.dayLink)}" />
+          </div>
+        </div>
+      `;
+      document.getElementById('dayLinkInp').oninput = (e) => { day.dayLink = e.target.value; renderDayCanvas(); };
+    }
+
+    const cb = document.getElementById('closePanelBtn');
+    if (cb) cb.onclick = () => { if (state.openPanel && state.openPanel.type === 'settings' && state.setDraft) { const p = getProgram(); const D = state.setDraft; if (['name','credit','kind','startDate','releaseSpan','releaseWhen','releaseTime','tracks'].some(k => JSON.stringify(D[k]) !== JSON.stringify(p[k] ?? ''))) { state.setAsk = true; renderSidePanel(); return; } state.setDraft = null; } state.openPanel = null; render(); };
+  }
+
+  // Global listeners
+  document.getElementById('programPickerBtn').onclick = (e) => {
+    e.stopPropagation();
+    state.openMenu = state.openMenu === 'program' ? null : 'program';
+    renderMenus();
+  };
+  document.getElementById('programMoreBtn').onclick = (e) => {
+    e.stopPropagation();
+    state.openMenu = state.openMenu === 'programMore' ? null : 'programMore';
+    renderMenus();
+  };
+  document.getElementById('panelBackdrop').onclick = () => { if (state.openPanel && state.openPanel.type === 'settings' && state.setDraft) { const p = getProgram(); const D = state.setDraft; if (['name','credit','kind','startDate','releaseSpan','releaseWhen','releaseTime','tracks'].some(k => JSON.stringify(D[k]) !== JSON.stringify(p[k] ?? ''))) { state.setAsk = true; renderSidePanel(); return; } state.setDraft = null; } state.openPanel = null; render(); };
+  document.addEventListener('click', (e) => {
+    if (state.listMenu && !e.target.closest('.menu-anchor')) { state.listMenu = null; renderProgList(); }
+    if (state.kfOpen && !e.target.closest('.kf-anchor') && !e.target.closest('.menu-anchor')) { state.kfOpen = null; renderSidePanel(); }
+    if (state.openMenu && !e.target.closest('.menu-anchor')) {
+      state.openMenu = null;
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
