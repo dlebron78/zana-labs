@@ -1217,6 +1217,29 @@
   .bench-mark:hover{background:var(--fill)}
   .quiet-meta{font-size:13px;color:var(--text-3);line-height:1.4;flex:1;min-width:0}
   .part-footer{align-items:center}
+  .part-textarea:focus-visible{box-shadow:none}
+  .part-block.on{background:#fcfcfb;box-shadow:inset 3px 0 0 var(--ink)}
+  .pe-sum{font-size:13px;color:var(--text-3);line-height:1.5}
+  .pe-sum b{color:var(--ink);font-weight:600}
+  .pe-sum .sep{margin:0 7px;color:#c4c4c0}
+  .rv-tag{display:inline-flex;align-items:center;gap:6px;margin-left:10px;color:var(--ink);font-weight:600;white-space:nowrap}
+  .pe-review{display:flex;flex-direction:column;gap:8px;background:var(--page);border-radius:12px;padding:10px 12px}
+  .pe-review .rv{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.4}
+  .rv-acts{display:flex;gap:6px;flex-wrap:wrap}
+  .rv-btn{height:32px;padding:0 12px;border-radius:8px;border:none;background:#fff;font:500 13px var(--font);cursor:pointer;color:var(--ink)}
+  .rv-btn.main{background:var(--ink);color:#fff;font-weight:600}
+  .pe-boxes{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .pe-bx{display:flex;flex-direction:column;gap:4px;flex:1;min-width:110px}
+  .pe-bx label{font-size:12px;color:var(--text-3)}
+  .pe-bx input,.pe-bx select{height:40px;border:1px solid var(--field-edge);border-radius:10px;padding:0 10px;font:500 15px var(--font);background:#fff;color:var(--ink);width:100%}
+  .pe-bx.guess input,.pe-bx.guess select{border-style:dashed}
+  .pe-bx.small{flex:0 0 96px;min-width:96px}
+  .pe-det{height:40px;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+  .pe-ex{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--text-2)}
+  .pe-exopen{font-size:13px;color:var(--text-2);text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+  .pe-exi{display:inline-flex;align-items:center;gap:2px}
+  .pe-exx{color:var(--text-3);font-size:15px;padding:0 4px}
+  .pe-hint{font-size:12px;color:var(--text-3);margin:0}
 </style>
 </head>
 <body>
@@ -1869,6 +1892,16 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
     return chips.join('');
   }
 
+  function summaryHtml(part) {
+    const tr = t(), es = state.lang === 'es', it = [];
+    const saysCap = part.cap && new RegExp('cap\\s*' + part.cap.split(':')[0], 'i').test(part.text || '');
+    if (part.resultType && part.resultType !== 'nothing') it.push([es ? 'Registra' : 'Logs', tr.resultTypes[part.resultType].toLowerCase()]);
+    if (part.resultType === 'time' && part.cap && !saysCap) it.push(['', 'cap ' + part.cap]);
+    if (part.target) it.push([es ? 'Meta' : 'Target', part.target]);
+    if (part.timeMin) it.push(['', (part.resultType === 'nothing' ? '≈ ' : '') + part.timeMin + ' min']);
+    const lv = (part.levels || []).filter(l => l.text && l.text.trim()); if (lv.length) it.push(['', lv.map(l => l.name).join(', ')]);
+    return it.map(x => (x[0] ? esc(x[0]) + ' ' : '') + '<b>' + esc(x[1]) + '</b>').join('<span class="sep">·</span>');
+  }
   function workoutTotalMinutes(w) {
     if (!w.parts.length || w.parts.some(p => !(parseInt(p.timeMin, 10) > 0))) return 0;
     return w.parts.reduce((acc, p) => acc + (parseInt(p.timeMin, 10) || 0), 0);
@@ -2353,6 +2386,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       const rec = recognizeExercises(p.text, state.removedExercises, p.picks);
       autoLink(p);
       const nReview = reviewItems(p).length;
+      const isOn = state.focusPartId === p.id;
       const linkedPast = p.benchmarkId ? PAST_PARTS.find(x => x.id === p.benchmarkId) : null;
       const meta = '';
       const isLogged = p.resultType !== 'nothing';
@@ -2361,7 +2395,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       const isEditingTags = state.editingTagsPartId === p.id;
 
       return `
-        <div class="part-block" data-part-id="${p.id}">
+        <div class="part-block ${isOn ? 'on' : ''}" data-part-id="${p.id}" data-focus-part="${p.id}">
           <div class="part-top-row">
             <div class="part-top-left">
               ${isRenaming ? `
@@ -2389,11 +2423,24 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
           </div>
 
           <textarea class="part-textarea" data-part-ta="${w.id}:${p.id}" placeholder="${esc(tr.blankPlaceholder)}">${esc(p.text)}</textarea>
-
-          <div class="part-footer">
-            <span class="quiet-meta">${esc(partMetaLine(p))}</span>
-            <button type="button" class="btn-text det-btn" data-open-details="${w.id}:${p.id}" ${nReview ? `aria-label="${esc(tr.addDetails)}, ${esc(tr.reviewCount(nReview))}"` : ''}>${esc(tr.addDetails)}${nReview ? `<span class="rv-dot">${nReview}</span>` : ''}</button>
-          </div>
+          ${isOn ? (() => {
+            const rv = reviewItems(p);
+            const g = !p.overrideResult, gt = !p.timeSet;
+            const tags = recognizeExercises(p.text, state.removedExercises, p.picks).tags;
+            const es = state.lang === 'es';
+            return `
+            ${rv.length ? `<div class="pe-review">${rv.map(it => it.kind === 'repeat'
+              ? `<div class="rv"><span>${esc(es ? 'Parece' : 'Looks like')} <b>${esc(it.m.name)}</b>, ${esc(es ? `escrito ${it.m.runs} veces antes.` : `written ${it.m.runs} times before.`)}</span><span class="rv-acts"><button type="button" class="rv-btn main" data-pe-link="${w.id}:${p.id}:${it.m.id}">${esc(es ? 'Comparar resultados' : 'Compare results')}</button><button type="button" class="rv-btn" data-not-same="${w.id}:${p.id}">${esc(tr.notSame)}</button></span></div>`
+              : `<div class="rv"><span>${esc(tr.whichExercise(it.a.word))}</span><span class="rv-acts">${it.a.options.map(o => `<button type="button" class="rv-btn" data-pick-amb="${w.id}:${p.id}:${esc(it.a.word)}:${esc(o)}">${esc(o)}</button>`).join('')}</span></div>`).join('')}</div>` : ''}
+            <div class="pe-boxes">
+              <div class="pe-bx ${g ? 'guess' : ''}"><label>${esc(es ? 'Qué registran' : 'Members log')}</label><select data-pe-log="${w.id}:${p.id}">${Object.entries(tr.resultTypes).map(([k, v]) => `<option value="${k}" ${p.resultType === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
+              ${p.resultType !== 'nothing' ? `<div class="pe-bx"><label>${esc(tr.target)}</label><input data-pe-target="${w.id}:${p.id}" value="${esc(p.target)}" placeholder="${p.resultType === 'time' ? 'under 12:00' : p.resultType === 'weight' ? 'RPE 7–8' : '5+ rounds'}"></div>` : ''}
+              <div class="pe-bx small ${gt && p.timeMin ? 'guess' : ''}"><label>${esc(es ? 'Tiempo (min)' : 'Time (min)')}</label><input data-pe-time="${w.id}:${p.id}" value="${esc(p.timeMin || '')}" inputmode="numeric"></div>
+              <button type="button" class="btn-text pe-det" data-open-details="${w.id}:${p.id}">${esc(tr.addDetails)}</button>
+            </div>
+            ${tags.length ? `<div class="pe-ex"><button type="button" class="pe-exopen" data-exopen="${p.id}" aria-expanded="${!!p.exOpen}">${esc(es ? 'Ejercicios' : 'Exercises')} · ${tags.length} ${p.exOpen ? '▴' : '▾'}</button>${p.exOpen ? tags.map(tg => `<span class="pe-exi">${esc(tg)}<button type="button" class="pe-exx" data-remove-tag="${esc(tg)}" aria-label="${esc(tr.removeLevel)} ${esc(tg)}">×</button></span>`).join('') : ''}</div>` : ''}
+            ${(g || (gt && p.timeMin)) ? `<p class="pe-hint">${esc(es ? 'Las casillas punteadas son lo que Zana adivinó de tu texto. Cámbialas si están mal.' : 'Dashed boxes are Zana’s guess from your text. Change them if they’re wrong.')}</p>` : ''}`;
+          })() : `<div class="pe-sum">${summaryHtml(p)}${nReview ? `<span class="rv-tag"><span class="rv-dot">${nReview}</span>${esc(state.lang === 'es' ? 'para revisar' : 'to review')}</span>` : ''}</div>`}
         </div>
       `;
     }).join('');
@@ -2589,6 +2636,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
         p.text = e.target.value;
         autoResize(ta);
       };
+      ta.onfocus = () => { if (state.focusPartId !== p.id) { state.focusPartId = p.id; const pos = ta.selectionStart; renderDayCanvas(); const t2 = document.querySelector(`[data-part-ta="${wid}:${pid}"]`); if (t2) { t2.focus(); t2.setSelectionRange(pos, pos); } } };
       ta.onblur = () => {
         syncPartInference(p);
         render();
@@ -2666,6 +2714,19 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       };
     });
 
+    const di = document.getElementById('dayInner');
+    di.onclick = (e) => {
+      const blk = e.target.closest('[data-focus-part]'); if (!blk) return;
+      const pid = blk.dataset.focusPart; if (state.focusPartId === pid) return;
+      if (e.target.closest('button,select,input,a')) return;
+      state.focusPartId = pid; renderDayCanvas();
+      const ta = document.querySelector(`[data-focus-part="${pid}"] textarea`); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+    };
+    document.querySelectorAll('[data-pe-log]').forEach(sel => { sel.onchange = () => { const [wid, pid] = sel.dataset.peLog.split(':'); const p = day.workouts.find(x => x.id === wid)?.parts.find(x => x.id === pid); if (p) { p.resultType = sel.value; p.overrideResult = true; if (sel.value === 'nothing') p.target = ''; renderDayCanvas(); markSaved(); } }; });
+    document.querySelectorAll('[data-pe-target]').forEach(inp => { inp.oninput = () => { const [wid, pid] = inp.dataset.peTarget.split(':'); const p = day.workouts.find(x => x.id === wid)?.parts.find(x => x.id === pid); if (p) p.target = inp.value; }; });
+    document.querySelectorAll('[data-pe-time]').forEach(inp => { inp.oninput = () => { const [wid, pid] = inp.dataset.peTime.split(':'); const p = day.workouts.find(x => x.id === wid)?.parts.find(x => x.id === pid); if (p) { p.timeMin = parseInt(inp.value, 10) || null; p.timeSet = true; inp.parentNode.classList.remove('guess'); } }; });
+    document.querySelectorAll('[data-exopen]').forEach(b => { b.onclick = () => { const p = day.workouts.flatMap(x => x.parts).find(x => x.id === b.dataset.exopen); if (p) { p.exOpen = !p.exOpen; renderDayCanvas(); } }; });
+    document.querySelectorAll('[data-pe-link]').forEach(b => { b.onclick = () => { const [wid, pid, ppid] = b.dataset.peLink.split(':'); const p = day.workouts.find(x => x.id === wid)?.parts.find(x => x.id === pid); const pp = PAST_PARTS.find(x => x.id === ppid); if (p && pp) { p.benchmarkId = pp.id; renderDayCanvas(); } }; });
     document.querySelectorAll('[data-not-same]').forEach(b => {
       b.onclick = () => {
         const [wid, pid] = b.dataset.notSame.split(':');
@@ -2759,26 +2820,12 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
           ${closeBtn}
         </div>
         <div class="panel-body">
-          ${(() => { const rv = reviewItems(p); if (!rv.length) return ''; return `<div class="review-box"><span class="field-label">${esc(tr.toReview)}</span>${rv.map(it => it.kind === 'repeat'
-            ? `<div class="rv-item"><p>${esc(tr.looksLike(it.m.name, it.m.runs))}</p><p class="helper-note" style="margin:0">${esc(tr.compareHint)}</p><div class="row2"><button type="button" class="btn btn-md btn-main" data-rv-link="${it.m.id}">${esc(tr.repeatLink)}</button><button type="button" class="btn-text" data-rv-not>${esc(tr.notSame)}</button></div></div>`
-            : `<div class="rv-item"><p>${esc(tr.whichExercise(it.a.word))}</p><div class="row2">${it.a.options.map(o => `<button type="button" class="btn btn-sm btn-tonal" data-rv-amb="${esc(it.a.word)}:${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`).join('')}</div>`; })()}
-          ${(() => { const rec2 = recognizeExercises(p.text, state.removedExercises, p.picks); return `<div class="field-group"><span class="field-label">${esc(tr.tagged.replace(':', ''))}</span><div class="row2">${rec2.tags.map(tg => `<span class="chip" style="color:var(--ink)">${esc(tg)}<button type="button" class="inline-link" style="margin-left:2px" data-det-untag="${esc(tg)}" aria-label="${esc(tr.removeLevel)} ${esc(tg)}">${esc(tr.removeLevel)}</button></span>`).join('') || `<span class="helper-note">${esc(tr.nothingYet)}</span>`}</div><p class="helper-note" style="margin:0">${state.lang === 'es' ? 'Zana los encuentra en el texto. Así se arma el historial de cada ejercicio.' : 'Zana finds these in the text. They build each exercise’s history.'}</p></div>`; })()}
-          <div class="field-group">
-            <label class="field-label" for="detResult">${esc(tr.whatMembersLog)}</label>
-            <select id="detResult" class="field-select">
-              ${Object.entries(tr.resultTypes).map(([k, v]) => `<option value="${k}" ${p.resultType === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}
-            </select>
-          </div>
           ${p.resultType === 'time' ? `
             <div class="field-group">
               <label class="field-label" for="detCap">${esc(tr.timeCap)}</label>
               <input type="text" id="detCap" class="field-input" value="${esc(p.cap)}" placeholder="15:00" />
             </div>
           ` : ''}
-          <div class="field-group">
-            <label class="field-label" for="detTarget">${esc(tr.target)}</label>
-            <input type="text" id="detTarget" class="field-input" value="${esc(p.target)}" placeholder="under 12:00" />
-          </div>
           <div class="field-group">
             <span class="field-label">${esc(tr.levels)}</span>
             ${p.levels.map((lv, i) => `
@@ -2816,10 +2863,10 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       panel.querySelectorAll('[data-rv-link]').forEach(b => { b.onclick = () => { const pp = PAST_PARTS.find(x => x.id === b.dataset.rvLink); if (pp) { p.benchmarkId = pp.id; p.resultType = pp.resultType; p.overrideResult = true; render(); } }; });
       panel.querySelectorAll('[data-rv-not]').forEach(b => { b.onclick = () => { p.notSame = true; render(); showToast(tr.notSame, () => { p.notSame = false; }); }; });
       panel.querySelectorAll('[data-rv-amb]').forEach(b => { b.onclick = () => { const [word, opt] = b.dataset.rvAmb.split(':'); p.picks = p.picks || {}; p.picks[word] = opt; render(); }; });
-      document.getElementById('detResult').onchange = (e) => { p.resultType = e.target.value; p.overrideResult = true; render(); };
+
       const capEl = document.getElementById('detCap');
       if (capEl) capEl.oninput = (e) => { p.cap = e.target.value; renderDayCanvas(); };
-      document.getElementById('detTarget').oninput = (e) => { p.target = e.target.value; renderDayCanvas(); };
+
       document.getElementById('detLink').oninput = (e) => { p.link = e.target.value; };
       document.getElementById('detRepeat').oninput = (e) => { state.repeatSearch = e.target.value; renderSidePanel(); document.getElementById('detRepeat')?.focus(); };
       panel.querySelectorAll('[data-pick-repeat]').forEach(b => {
