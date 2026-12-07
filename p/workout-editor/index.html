@@ -1274,6 +1274,17 @@
     .pl-list{border-radius:0;border-left:none;border-right:none}
     .pl-archt,.plist .helper-note{margin-left:16px;margin-right:16px}
   }
+  .side-panel.wide{width:min(720px,58vw)}
+  .workspace.wide-panel .day-canvas{opacity:.35;pointer-events:none}
+  .set-body{gap:0!important;padding-top:4px!important}
+  .set-sec{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:22px 0;border-bottom:1px solid var(--line)}
+  .set-sec:last-child{border-bottom:none}
+  .set-l h3{margin:0 0 6px;font-size:16px;font-weight:600}
+  .set-l p{margin:0;font-size:13px;color:var(--text-3);line-height:1.45}
+  .set-r{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .set-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:899px){.set-sec{grid-template-columns:1fr;gap:12px}}
+  @media (max-width:599px){.set-2{grid-template-columns:1fr}.side-panel.wide{width:auto}}
 </style>
 </head>
 <body>
@@ -2913,12 +2924,15 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
     const backdrop = document.getElementById('panelBackdrop');
     if (!state.openPanel) {
       panel.classList.remove('open');
+      document.getElementById('workspace').classList.remove('wide-panel');
       backdrop.classList.remove('open');
       panel.innerHTML = '';
       return;
     }
 
     panel.classList.add('open');
+    panel.classList.toggle('wide', state.openPanel.type === 'settings');
+    document.getElementById('workspace').classList.toggle('wide-panel', state.openPanel.type === 'settings');
     backdrop.classList.add('open');
     const tr = t();
     const day = getDay();
@@ -3208,27 +3222,29 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       document.getElementById('vl').oninput = (e) => { if (w) w.videoLink = e.target.value; };
     } else if (state.openPanel.type === 'settings') {
       const span = prog.releaseSpan, when = prog.releaseWhen;
+      const es = state.lang === 'es';
+      const sec = (title, hint, body) => `<section class="set-sec"><div class="set-l"><h3>${esc(title)}</h3>${hint ? `<p>${esc(hint)}</p>` : ''}</div><div class="set-r">${body}</div></section>`;
       panel.innerHTML = `
         <div class="panel-handle"></div>
         <div class="panel-header"><h2 class="panel-title">${esc(tr.programSettings)}</h2>${closeBtn}</div>
-        <div class="panel-body">
-          <div class="field-group"><label class="field-label" for="setName">${state.lang === 'es' ? 'Nombre' : 'Name'}</label><input id="setName" class="field-input" value="${esc(prog.name)}"></div>
-          <div class="field-group"><label class="field-label" for="setCredit">${state.lang === 'es' ? 'Crédito de autor' : 'Author credit'}</label><input id="setCredit" class="field-input" value="${esc(prog.credit || '')}" placeholder="${state.lang === 'es' ? 'Programación por …' : 'Programming by …'}"><p class="helper-note" style="margin:0">${state.lang === 'es' ? 'En blanco, los miembros ven el nombre del gimnasio.' : 'Left blank, members see the gym’s name.'}</p></div>
-          <div class="field-group"><span class="field-label">${esc(tr.whoStarts)}</span>
-            <label class="opt"><input type="radio" name="kind" value="Group" ${prog.kind === 'Group' ? 'checked' : ''}><div><b>${esc(tr.group)}</b><span>${esc(tr.groupHint)}</span></div></label>
-            <label class="opt"><input type="radio" name="kind" value="Individual" ${prog.kind === 'Individual' ? 'checked' : ''}><div><b>${esc(tr.individual)}</b><span>${esc(tr.indivHint)}</span></div></label>
-          </div>
-          ${prog.kind === 'Group' ? `<div class="field-group"><label class="field-label" for="setStart">${esc(tr.startDate)}</label><input type="date" id="setStart" class="field-input" value="${esc(prog.startDate)}" /></div>` : ''}
-          <div class="field-group"><span class="field-label">${esc(tr.release)}</span>
+        <div class="panel-body set-body">
+          ${sec(es ? 'Lo básico' : 'Basics', es ? 'Lo que ven los miembros.' : 'What members see.', `
+            <div class="field-group"><label class="field-label" for="setName">${es ? 'Nombre' : 'Name'}</label><input id="setName" class="field-input" value="${esc(prog.name)}"></div>
+            <div class="field-group"><label class="field-label" for="setCredit">${es ? 'Crédito de autor' : 'Author credit'}</label><input id="setCredit" class="field-input" value="${esc(prog.credit || '')}" placeholder="${es ? 'Programación por …' : 'Programming by …'}"><p class="helper-note" style="margin:0">${es ? 'En blanco, los miembros ven el nombre del gimnasio.' : 'Left blank, members see the gym’s name.'}</p></div>`)}
+          ${sec(tr.whoStarts, '', `
+            <div class="set-2">
+              <label class="opt"><input type="radio" name="kind" value="Group" ${prog.kind === 'Group' ? 'checked' : ''}><div><b>${esc(tr.group)}</b><span>${esc(tr.groupHint)}</span></div></label>
+              <label class="opt"><input type="radio" name="kind" value="Individual" ${prog.kind === 'Individual' ? 'checked' : ''}><div><b>${esc(tr.individual)}</b><span>${esc(tr.indivHint)}</span></div></label>
+            </div>
+            ${prog.kind === 'Group' ? `<div class="field-group" style="max-width:240px"><label class="field-label" for="setStart">${esc(tr.startDate)}</label><input type="date" id="setStart" class="field-input" value="${esc(prog.startDate)}" /></div>` : ''}`)}
+          ${sec(tr.release, tr.releaseHint, `
             <div class="mode-toggle" style="align-self:flex-start"><button type="button" class="mode-btn ${span === 'day' ? 'active' : ''}" data-span="day">${esc(tr.oneDay)}</button><button type="button" class="mode-btn ${span === 'week' ? 'active' : ''}" data-span="week">${esc(tr.wholeWeek)}</button></div>
-            <label class="opt"><input type="radio" name="when" value="before" ${when === 'before' ? 'checked' : ''}><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b>${esc(span === 'day' ? tr.dayBefore : tr.dayBeforeWk)}</b><input type="time" id="setRel" class="field-input" style="width:130px;height:40px" value="${esc(prog.releaseTime)}" /></div></label>
-            <label class="opt"><input type="radio" name="when" value="midnight" ${when === 'midnight' ? 'checked' : ''}><div><b>${esc(span === 'day' ? tr.midnight : tr.midnightWk)}</b></div></label>
-            <p class="helper-note" style="margin:0">${esc(tr.releaseHint)}</p>
-          </div>
-          <div class="field-group"><span class="field-label">${esc(tr.tracks)}</span>
-            ${state.tracks.map(tk => `<label class="opt"><input type="checkbox" data-track="${esc(tk)}" ${prog.tracks.includes(tk) ? 'checked' : ''}><div><b>${esc(tk)}</b>${prog.tracks[0] === tk ? `<span>${state.lang === 'es' ? 'Casa del programa' : 'The program’s home'}</span>` : ''}</div></label>`).join('')}
-            <p class="helper-note" style="margin:0">${esc(tr.tracksHint)}</p>
-          </div>
+            <div class="set-2">
+              <label class="opt"><input type="radio" name="when" value="before" ${when === 'before' ? 'checked' : ''}><div style="display:flex;flex-direction:column;gap:8px"><b>${esc(span === 'day' ? tr.dayBefore : tr.dayBeforeWk)}</b><input type="time" id="setRel" class="field-input" style="width:140px;height:40px" value="${esc(prog.releaseTime)}" /></div></label>
+              <label class="opt"><input type="radio" name="when" value="midnight" ${when === 'midnight' ? 'checked' : ''}><div><b>${esc(span === 'day' ? tr.midnight : tr.midnightWk)}</b></div></label>
+            </div>`)}
+          ${sec(tr.tracks, tr.tracksHint, `
+            <div class="set-2">${state.tracks.map(tk => `<label class="opt"><input type="checkbox" data-track="${esc(tk)}" ${prog.tracks.includes(tk) ? 'checked' : ''}><div><b>${esc(tk)}</b>${prog.tracks[0] === tk ? `<span>${es ? 'Casa del programa' : 'The program’s home'}</span>` : ''}</div></label>`).join('')}</div>`)}
         </div>`;
       document.getElementById('setName').oninput = (e) => { prog.name = e.target.value; document.getElementById('programPickerLabel').textContent = prog.name; };
       document.getElementById('setCredit').oninput = (e) => { prog.credit = e.target.value; };
