@@ -1270,7 +1270,7 @@
       blankPlaceholder: 'Write or paste the whole day. Blank lines are fine.',
       newPart: '+ New part', anotherWorkout: '+ Another workout',
       anotherHelper: 'Logged on its own, like an optional finisher',
-      addLink: '+ Link', addDetails: 'Add details', tagged: 'Tagged:', nothingYet: 'nothing yet',
+      addLink: '+ Link', addDetails: 'Details', tagged: 'Exercises:', nothingYet: 'nothing yet',
       edit: 'edit', done: 'Done', week: 'Week', details: 'Details',
       weekOf: (w, t) => `week ${w} of ${t}`,
       editInAllWeeks: 'Edit in All weeks', allWeeks: 'All weeks',
@@ -1289,8 +1289,8 @@
       keepIt: 'Keep it', remove: 'Remove', undo: 'Undo',
       removePartQ: (n) => `Remove "${n}"?`,
       removePartDesc: 'This part has typed text. You can undo right after.',
-      repeatOffer: (n) => `Written before in "${n}" · repeat to compare`,
-      repeatLink: 'Link', unlink: 'Unlink', benchmark: 'Benchmark', runs: 'runs',
+      repeatOffer: (n) => `Written before as "${n}"`,
+      repeatLink: 'Compare', notSame: 'Not the same', unlink: 'Unlink', benchmark: 'Benchmark', runs: 'runs',
       pickOne: 'Pick one', whichExercise: (w) => `Which ${w}?`,
       inAll: (m) => `≈ ${m} min in all`, tapToRename: 'Tap to rename',
       workoutNamePh: 'e.g. Tuesday Class',
@@ -1343,7 +1343,7 @@
       blankPlaceholder: 'Escribe o pega el día completo. Las líneas en blanco están bien.',
       newPart: '+ Nueva parte', anotherWorkout: '+ Otro entrenamiento',
       anotherHelper: 'Se registra aparte, como un finisher opcional',
-      addLink: '+ Enlace', addDetails: 'Agregar detalles', tagged: 'Etiquetado:', nothingYet: 'nada aún',
+      addLink: '+ Enlace', addDetails: 'Detalles', tagged: 'Ejercicios:', nothingYet: 'nada aún',
       edit: 'editar', done: 'Listo', week: 'Semana', details: 'Detalles',
       weekOf: (w, t) => `semana ${w} de ${t}`,
       editInAllWeeks: 'Editar en Todas las semanas', allWeeks: 'Todas las semanas',
@@ -1362,8 +1362,8 @@
       keepIt: 'Conservar', remove: 'Eliminar', undo: 'Deshacer',
       removePartQ: (n) => `¿Eliminar "${n}"?`,
       removePartDesc: 'Esta parte tiene texto escrito. Puedes deshacer justo después.',
-      repeatOffer: (n) => `Escrito antes en "${n}" · repetir para comparar`,
-      repeatLink: 'Vincular', unlink: 'Desvincular', benchmark: 'Referencia', runs: 'veces',
+      repeatOffer: (n) => `Escrito antes como "${n}"`,
+      repeatLink: 'Comparar', notSame: 'No es lo mismo', unlink: 'Desvincular', benchmark: 'Referencia', runs: 'veces',
       pickOne: 'Elige uno', whichExercise: (w) => `¿Cuál ${w}?`,
       inAll: (m) => `≈ ${m} min en total`, tapToRename: 'Toca para renombrar',
       workoutNamePh: 'ej. Clase del martes',
@@ -1534,7 +1534,7 @@
   }
 
   function findRepeatMatch(part) {
-    if (part.benchmarkId) return null;
+    if (part.benchmarkId || part.notSame) return null;
     const firstLine = (part.text || '').split('\n')[0].trim();
     if (!firstLine) return null;
     return PAST_PARTS.find(pp => {
@@ -1839,7 +1839,7 @@
       if (!saysCap) 
 chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.timeMin ? `${part.timeMin} min` : tr.resultTypes.time))}</span>`);
     } else if (part.resultType && part.resultType !== 'nothing') {
-      const lbl = tr.resultTypes[part.resultType].toLowerCase() + (part.timeMin ? ` · ${part.timeMin} min` : '');
+      const lbl = (state.lang === 'es' ? 'Registra ' : 'Logs ') + tr.resultTypes[part.resultType].toLowerCase() + (part.timeMin ? ` · ${part.timeMin} min` : '');
       chips.push(`<span class="meta-pill">${esc(lbl)}</span>`);
     } else if (part.timeMin) {
       chips.push(`<span class="meta-muted">≈ ${part.timeMin} min</span>`);
@@ -1851,6 +1851,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
   }
 
   function workoutTotalMinutes(w) {
+    if (!w.parts.length || w.parts.some(p => !(parseInt(p.timeMin, 10) > 0))) return 0;
     return w.parts.reduce((acc, p) => acc + (parseInt(p.timeMin, 10) || 0), 0);
   }
 
@@ -2375,7 +2376,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
           ${repeatMatch ? `
             <div class="repeat-offer">
               <span>↺ ${esc(tr.repeatOffer(repeatMatch.name))}</span>
-              <button type="button" class="btn btn-sm btn-tonal" data-link-repeat="${w.id}:${p.id}:${repeatMatch.id}">${esc(tr.repeatLink)}</button>
+              <span style="display:flex;gap:4px;flex-shrink:0"><button type="button" class="btn-text" data-not-same="${w.id}:${p.id}">${esc(tr.notSame)}</button><button type="button" class="btn btn-sm btn-tonal" data-link-repeat="${w.id}:${p.id}:${repeatMatch.id}">${esc(tr.repeatLink)}</button></span>
             </div>
           ` : ''}
 
@@ -2430,7 +2431,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
             </div>
           </div>
         </div>
-        ${w.savedVersion ? `
+        ${w.savedVersion && w.loggedBySomeone ? `
           <div class="workout-version-bar">
             <span>${esc(w.loggedBySomeone ? tr.versionsLogged(w.savedVersion) : tr.versionsNobody)}</span>
             ${w.loggedBySomeone ? `<button type="button" class="inline-link" data-reach="${w.id}" style="white-space:nowrap">${esc(tr.whoReaches)}</button>` : ''}
@@ -2672,6 +2673,13 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       };
     });
 
+    document.querySelectorAll('[data-not-same]').forEach(b => {
+      b.onclick = () => {
+        const [wid, pid] = b.dataset.notSame.split(':');
+        const p = day.workouts.find(x => x.id === wid)?.parts.find(x => x.id === pid);
+        if (p) { p.notSame = true; render(); showToast(tr.notSame, () => { p.notSame = false; }); }
+      };
+    });
     document.querySelectorAll('[data-unlink-bench]').forEach(b => {
       b.onclick = () => {
         const [wid, pid] = b.dataset.unlinkBench.split(':');
