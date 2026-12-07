@@ -1123,6 +1123,7 @@
   .band .bd{margin-left:auto;text-decoration:underline;text-underline-offset:2px;color:var(--ink);white-space:nowrap}
   .band.none{border-left-color:var(--field-edge)}
   .workspace.panel-open .band,.workspace.panel-open .rail-all,.workspace.panel-open .week-dates{display:none}
+  .toast{width:max-content;max-width:calc(100vw - 32px)}
   .week-dates{font-size:13px;color:var(--text-3);text-align:center;margin-top:-6px}
   .rail-all{font-size:13px;color:var(--text-2);text-decoration:underline;text-underline-offset:2px;padding:4px 8px;align-self:flex-start}
   .wk-list{background:var(--card);border:1px solid var(--card-edge);border-radius:var(--card-radius);overflow:hidden}
@@ -1275,7 +1276,14 @@
       releaseHint: 'Only days marked Ready are released. Staff always see every day.',
       tracks: 'Tracks', tracksHint: 'Members whose plan covers a ticked Track see this program. The first one ticked is its home.',
       nameHere: 'The program’s name and author credit are on the Programs screen.', protoMenu: 'Prototype only',
-      videoLinkLabel: 'Video link', videoLinkPh: 'https://youtube.com/…'
+      videoLinkLabel: 'Video link', videoLinkPh: 'https://youtube.com/…',
+      grpPrograms: 'Programs', grpPeople: 'People', individualTag: 'Individual', groupTag: 'Group',
+      personNote: (n) => `Only ${n} sees this, as soon as it is written. No release time, no Ready.`,
+      personSub: 'Their own days', written1: 'Written', whoReaches: 'Who it reaches',
+      reachKeeps: (v, n) => `Keep version ${v}: the ${n} people who logged it`, reachGets: (v) => `Get version ${v} from today`,
+      reachProgram: (p, tk) => `Everyone who sees ${p} (${tk} track)`, reachNote: 'Their results stay with what they did. Leaderboards keep the two versions apart.',
+      mergedNew: (n) => n ? `Made a new workout with both. The ${n} people who logged the old one keep it.` : 'Made a new workout with both.',
+      dayWord: 'Day', daysRange: (a, b) => `Days ${a}–${b}`
     },
     es: {
       write: 'Escribir', preview: 'Vista previa', markReady: 'Marcar listo', ready: 'Listo',
@@ -1337,7 +1345,14 @@
       releaseHint: 'Solo se publican los días marcados como listos. El personal siempre ve todos los días.',
       tracks: 'Tracks', tracksHint: 'Los miembros cuyo plan cubre un Track marcado ven este programa. El primero marcado es su casa.',
       nameHere: 'El nombre del programa y el crédito de autor están en la pantalla de Programas.', protoMenu: 'Solo prototipo',
-      videoLinkLabel: 'Enlace de video', videoLinkPh: 'https://youtube.com/…'
+      videoLinkLabel: 'Enlace de video', videoLinkPh: 'https://youtube.com/…',
+      grpPrograms: 'Programas', grpPeople: 'Personas', individualTag: 'Individual', groupTag: 'Grupo',
+      personNote: (n) => `Solo ${n} lo ve, en cuanto se escribe. Sin hora de publicación, sin Listo.`,
+      personSub: 'Sus propios días', written1: 'Escrito', whoReaches: 'A quién llega',
+      reachKeeps: (v, n) => `Se quedan con la versión ${v}: las ${n} personas que lo registraron`, reachGets: (v) => `Reciben la versión ${v} desde hoy`,
+      reachProgram: (p, tk) => `Todos los que ven ${p} (track ${tk})`, reachNote: 'Sus resultados se quedan con lo que hicieron. Las tablas separan las dos versiones.',
+      mergedNew: (n) => n ? `Se creó un entrenamiento nuevo con ambos. Las ${n} personas que registraron el anterior lo conservan.` : 'Se creó un entrenamiento nuevo con ambos.',
+      dayWord: 'Día', daysRange: (a, b) => `Días ${a}–${b}`
     }
   };
 
@@ -1352,6 +1367,8 @@
   // Exercise dictionary (longest match wins; capitals rule for short everyday words)
   const EXERCISES = [
     { name: 'Back squat', aliases: ['back squat', 'sentadilla trasera', 'bs'] },
+    { name: 'Box squat', aliases: ['box squat'] },
+    { name: 'Romanian deadlift', aliases: ['romanian deadlift', 'rdl'] },
     { name: 'Front squat', aliases: ['front squat', 'sentadilla frontal', 'fs'] },
     { name: 'Air squat', aliases: ['air squat', 'sentadilla libre', 'as'] },
     { name: 'Power clean', aliases: ['power clean', 'cargada de potencia'] },
@@ -1535,7 +1552,15 @@
         totalWeeks: 4,
         phases: [{ id: 'ph-f1', name: 'Base', startWeek: 1, endWeek: 4, intent: 'Learn the movements. No clock yet.' }],
         weekNames: {}
-      }
+      },
+      {
+        id: 'prog-4', name: 'Strength Base · 6 weeks', kind: 'Individual', startDate: '', tracks: ['CrossFit'],
+        releaseSpan: 'day', releaseWhen: 'midnight', releaseTime: '20:00', totalWeeks: 6,
+        phases: [{ id: 'ph-s1', name: 'Base', startWeek: 1, endWeek: 3, intent: 'Find working weights. Leave two reps in the tank.' }, { id: 'ph-s2', name: 'Build', startWeek: 4, endWeek: 6, intent: 'Add 2.5 kg a week if every rep moved well.' }],
+        weekNames: {}, weekIntents: {}
+      },
+      { id: 'per-ana', name: 'Ana Rivera', kind: 'Person', totalWeeks: 12, phases: [], weekNames: {}, weekIntents: {}, tracks: [] },
+      { id: 'per-luis', name: 'Luis Ortiz', kind: 'Person', totalWeeks: 12, phases: [], weekNames: {}, weekIntents: {}, tracks: [] }
     ],
     library: [
       {
@@ -1598,6 +1623,7 @@
         label: 'Wednesday, Dec 2', short: 'Wed 2', pill: 'W', isRest: false, restNote: '', ready: false, dayLink: '',
         workouts: [{
           id: 'w-wed', name: 'Wednesday Class', coachNote: '', videoLink: '', savedVersion: 1, loggedBySomeone: true,
+          loggedBy: ['Luis Ortiz', 'Kim Reyes', 'Paola Cruz', 'Jason Vega', 'María López', 'Ana Rivera'],
           parts: [
             {
               id: 'p-w1', customName: 'Warm-up',
@@ -1617,6 +1643,12 @@
             }
           ]
         }]
+      },
+      'per-ana:3:3': {
+        label: 'Thursday, Dec 3', short: 'Thu 3', pill: 'T', isRest: false, restNote: '', ready: true, dayLink: '',
+        workouts: [{ id: 'w-ana', name: 'Ana · knee-friendly', coachNote: 'Left knee sore on Tuesday. No deep flexion.', videoLink: '', savedVersion: null, loggedBySomeone: false,
+          parts: [{ id: 'p-a1', customName: 'Strength', text: 'Box squat to 16" box 4x6\nRomanian deadlift 3x8', resultType: 'weight', overrideResult: true, timeMin: 20, cap: '', target: '', levels: [], link: '', benchmarkId: null, picks: {} },
+                  { id: 'p-a2', customName: 'Conditioning', text: '10 min bike, easy to moderate', resultType: 'nothing', overrideResult: true, timeMin: 10, cap: '', target: '', levels: [], link: '', benchmarkId: null, picks: {} }] }]
       },
       'prog-1:3:3': {
         label: 'Thursday, Dec 3', short: 'Thu 3', pill: 'T', isRest: true, restNote: 'Walk, stretch, sleep.', ready: true, dayLink: '',
@@ -1654,10 +1686,11 @@
       const baseDate = new Date(2026, 10, 16 + (week - 1) * 7 + idx);
       const mon = baseDate.toLocaleString('en-US', { month: 'short' });
       const d = baseDate.getDate();
+      const indiv = getProgram().kind === 'Individual', n = (week - 1) * 7 + idx + 1;
       state.days[k] = {
-        label: `${DAY_NAMES[idx]}, ${mon} ${d}`,
-        short: `${DAY_SHORTS[idx]} ${d}`,
-        pill: DAY_PILLS[idx],
+        label: indiv ? `${t().dayWord} ${n}` : `${DAY_NAMES[idx]}, ${mon} ${d}`,
+        short: indiv ? `${t().dayWord} ${n}` : `${DAY_SHORTS[idx]} ${d}`,
+        pill: indiv ? String(n) : DAY_PILLS[idx],
         isRest: false, restNote: '', ready: false, dayLink: '',
         workouts: []
       };
@@ -1839,11 +1872,13 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
         <div class="menu-search-wrap">
           <input type="text" class="field-input" id="progSearchInput" style="height:40px;font-size:14px;" placeholder="${esc(tr.searchPrograms)}" value="${esc(state.programSearch)}" />
         </div>
-        ${filtered.map(p => `
+        ${[[tr.grpPrograms, filtered.filter(p => p.kind !== 'Person')], [tr.grpPeople, filtered.filter(p => p.kind === 'Person')]].filter(g => g[1].length).map(([lab, list]) => `
+          <div class="proto-note" style="padding-top:8px">${esc(lab)}</div>
+          ${list.map(p => `
           <button type="button" class="menu-item" data-pick-prog="${p.id}">
             <span>${esc(p.name)}</span>
-            <span style="font-size:12px;color:var(--text-3);">${p.id === state.activeProgramId ? '●' : `${p.totalWeeks}w`}</span>
-          </button>
+            <span style="font-size:12px;color:var(--text-3);">${p.id === state.activeProgramId ? '●' : p.kind === 'Person' ? esc(tr.personSub) : `${esc(p.kind === 'Individual' ? tr.individualTag : tr.groupTag)} · ${p.totalWeeks}w`}</span>
+          </button>`).join('')}
         `).join('')}
       `;
       const inp = document.getElementById('progSearchInput');
@@ -1855,8 +1890,11 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       progMenu.querySelectorAll('[data-pick-prog]').forEach(b => {
         b.onclick = () => {
           state.activeProgramId = b.dataset.pickProg;
-          state.activeWeek = 1;
-          state.activeDayIdx = 0;
+          const k2 = getProgram().kind;
+          state.activeWeek = k2 === 'Individual' ? 1 : 3;
+          state.activeDayIdx = k2 === 'Individual' ? 0 : 3;
+          state.view = isPhone() ? 'week' : 'day';
+          state.programSearch = '';
           state.openMenu = null;
           state.openPanel = null;
           render();
@@ -1869,15 +1907,17 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
     const moreMenu = document.getElementById('programMoreMenu');
     if (state.openMenu === 'programMore') {
       moreMenu.style.display = 'flex';
+      const isPer = getProgram().kind === 'Person';
       moreMenu.innerHTML = `
-        <button type="button" class="menu-item" id="actSettings">${esc(tr.programSettings)}</button>
+        ${isPer ? '' : `<button type="button" class="menu-item" id="actSettings">${esc(tr.programSettings)}</button>
         <button type="button" class="menu-item" id="actAllWeeks">${esc(tr.allWeeks)}</button>
         <button type="button" class="menu-item" id="actCopyOne">${esc(tr.copyForOne)}</button>
-        <div class="menu-sep"></div>
+        <div class="menu-sep"></div>`}
         <div class="proto-note">${esc(tr.protoMenu)}</div>
         <button type="button" class="menu-item" id="actLook">${esc(state.look === 'black' ? tr.lookBlack : tr.lookLight)}</button>
         <button type="button" class="menu-item" id="actLang">${esc(tr.langToggle)}</button>
       `;
+      if (!isPer) {
       document.getElementById('actSettings').onclick = () => { state.openMenu = null; state.openPanel = { type: 'settings' }; render(); };
       document.getElementById('actAllWeeks').onclick = () => { state.openMenu = null; state.openPanel = null; state.view = 'all'; render(); };
       document.getElementById('actCopyOne').onclick = () => {
@@ -1888,6 +1928,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
         showToast(tr.copiedForOne, () => { state.programs = state.programs.filter(x => x.id !== copyId); });
         render();
       };
+      }
       document.getElementById('actLook').onclick = () => { state.look = state.look === 'black' ? 'light' : 'black'; state.openMenu = null; render(); };
       document.getElementById('actLang').onclick = () => { state.lang = state.lang === 'en' ? 'es' : 'en'; state.openMenu = null; render(); };
     } else {
@@ -1897,6 +1938,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
 
   const isPhone = () => window.matchMedia('(max-width: 599px)').matches;
   function weekRange(week) {
+    if (getProgram().kind === 'Individual') return t().daysRange((week - 1) * 7 + 1, week * 7);
     const a = new Date(2026, 10, 16 + (week - 1) * 7), b = new Date(2026, 10, 22 + (week - 1) * 7);
     const loc = state.lang === 'es' ? 'es' : 'en-US';
     const m = (d) => d.toLocaleString(loc, { month: 'short' });
@@ -1914,6 +1956,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
   }
   function phaseLineHtml(prog) {
     const tr = t();
+    if (prog.kind === 'Person') return `<div class="band none" style="cursor:default"><span><b>${esc(prog.name)}</b> · ${esc(tr.personSub)}</span></div>`;
     const ph = getPhaseForWeek(prog, state.activeWeek);
     const wName = prog.weekNames[state.activeWeek];
     if (!ph) {
@@ -1946,7 +1989,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
             <span class="day-row-name">${esc(d.short)}</span>
             ${meta ? `<span class="day-row-meta">${esc(meta)}</span>` : ''}
           </div>
-          <span class="day-row-short">${esc(d.pill)}<br/>${esc(num)}</span>
+          <span class="day-row-short">${esc(d.pill)}${d.pill === num ? '' : '<br/>' + esc(num)}</span>
           <span class="status-dot ${d.ready ? 'ready' : 'empty'}" title="${d.ready ? esc(tr.ready) : ''}"></span>
         </button>
       `;
@@ -1965,7 +2008,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       <div class="week-dates week-nav-full">${esc(weekRange(state.activeWeek))}</div>
       ${phaseLineHtml(prog)}
       <div class="day-list">${daysHtml}</div>
-      <button type="button" class="rail-all week-nav-full" data-go-all>${esc(t().allWeeks)} ›</button>
+      ${prog.kind === 'Person' ? '' : `<button type="button" class="rail-all week-nav-full" data-go-all>${esc(t().allWeeks)} ›</button>`}
     `;
 
     const prev = document.getElementById('prevWeekBtn');
@@ -2031,8 +2074,9 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       const empty = !d.isRest && !d.workouts.length;
       const names = d.isRest ? tr.restLabel : (dayPreviewText(d) || tr.nothingWritten);
       const sub = d.isRest ? (d.restNote || '') : d.workouts.length ? (d.workouts.length > 1 ? `${d.workouts.length} workouts` : `${d.workouts[0].parts.length} part${d.workouts[0].parts.length === 1 ? '' : 's'}`) : '';
-      const tag = empty ? `<span class="tag write">${esc(tr.tagWrite)}</span>` : d.ready ? `<span class="tag ready">${esc(tr.tagReady)}</span>` : `<span class="tag">${esc(tr.tagDraft)}</span>`;
-      const dn = DAY_SHORTS[idx].toUpperCase();
+      const per = getProgram().kind === 'Person', indiv = getProgram().kind === 'Individual';
+      const tag = empty ? `<span class="tag write">${esc(tr.tagWrite)}</span>` : per ? `<span class="tag ready">${esc(tr.written1)}</span>` : d.ready ? `<span class="tag ready">${esc(tr.tagReady)}</span>` : `<span class="tag">${esc(tr.tagDraft)}</span>`;
+      const dn = indiv ? tr.dayWord.toUpperCase() : DAY_SHORTS[idx].toUpperCase();
       return `<button type="button" class="wk-row" data-wk-day="${idx}">
         <div class="wk-day"><small>${esc(dn)}</small><span>${esc(d.short.split(' ')[1])}</span></div>
         <div class="wk-mid"><b style="${empty ? 'color:var(--text-3);font-weight:500' : ''}">${esc(names)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>${tag}</button>`;
@@ -2184,11 +2228,12 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
             <button type="button" class="mode-btn ${state.mode === 'write' ? 'active' : ''}" id="modeWrite">${esc(tr.write)}</button>
             <button type="button" class="mode-btn ${state.mode === 'preview' ? 'active' : ''}" id="modePreview">${esc(tr.preview)}</button>
           </div>
-          <button type="button" class="${markBtnClass}" id="markReadyBtn">
+          ${getProgram().kind === 'Person' ? '' : `<button type="button" class="${markBtnClass}" id="markReadyBtn">
             ${day.ready ? `<span class="status-dot ready"></span> ${esc(tr.ready)}` : esc(tr.markReady)}
-          </button>
+          </button>`}
         </div>
       </div>
+      ${getProgram().kind === 'Person' ? `<p class="helper-note" style="margin:-8px 0 0">${esc(tr.personNote(getProgram().name.split(' ')[0]))}</p>` : ''}
       ${bodyHtml}
     `;
 
@@ -2305,6 +2350,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
         ${w.savedVersion ? `
           <div class="workout-version-bar">
             <span>${esc(w.loggedBySomeone ? tr.versionsLogged(w.savedVersion) : tr.versionsNobody)}</span>
+            ${w.loggedBySomeone ? `<button type="button" class="inline-link" data-reach="${w.id}" style="white-space:nowrap">${esc(tr.whoReaches)}</button>` : ''}
           </div>
         ` : ''}
         ${w.showCoachNote || w.coachNote ? `
@@ -2327,7 +2373,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
     document.getElementById('dayInner').oninput = markSaved;
     document.getElementById('modeWrite').onclick = () => { state.mode = 'write'; render(); };
     document.getElementById('modePreview').onclick = () => { state.mode = 'preview'; state.openPanel = null; render(); };
-    document.getElementById('markReadyBtn').onclick = () => {
+    if (document.getElementById('markReadyBtn')) document.getElementById('markReadyBtn').onclick = () => {
       day.ready = !day.ready;
       showToast(day.ready ? tr.ready : tr.markReady);
       render();
@@ -2588,6 +2634,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       render();
     };
 
+    document.querySelectorAll('[data-reach]').forEach(b => { b.onclick = () => { state.openPanel = { type: 'reach', workoutId: b.dataset.reach }; render(); }; });
     const dayLib = document.getElementById('dayFromLib');
     if (dayLib) dayLib.onclick = () => { state.openPanel = { type: 'library' }; render(); };
 
@@ -2775,9 +2822,13 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       panel.querySelectorAll('[data-lib-merge]').forEach(mb => { mb.onclick = () => {
         const target = day.workouts.find(x => x.id === mb.dataset.libMerge); if (!target || !sel) return;
         const added = sel.parts.map(p => ({ ...JSON.parse(JSON.stringify(p)), id: uid('p'), overrideResult: true, benchmarkId: null, picks: {} }));
-        target.parts.push(...added);
+        const mine = target.parts.map(p => ({ ...JSON.parse(JSON.stringify(p)), id: uid('p') }));
+        const nw = { id: uid('w'), name: target.name, coachNote: target.coachNote, videoLink: target.videoLink, savedVersion: null, loggedBySomeone: false, parts: [...mine, ...added] };
+        const at = day.workouts.indexOf(target), before = day.workouts.slice();
+        day.workouts.splice(at, 1, nw);
         state.openPanel = null;
         render();
+        showToast(tr.mergedNew(target.loggedBySomeone ? (target.loggedBy || []).length : 0), () => { day.workouts = before; });
       }; });
     } else if (state.openPanel.type === 'weekSummary') {
       const ph = getPhaseForWeek(prog, state.activeWeek);
@@ -2861,6 +2912,20 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       document.getElementById('glAdd').onclick = () => { state.gymLevels.push(state.lang === 'es' ? 'Nuevo nivel' : 'New level'); renderSidePanel(); panel.querySelector(`[data-gl="${state.gymLevels.length - 1}"]`)?.select(); };
       const back = state.openPanel.back;
       document.getElementById('glDone').onclick = () => { state.openPanel = back || null; render(); };
+    } else if (state.openPanel.type === 'reach') {
+      const w = day.workouts.find(x => x.id === state.openPanel.workoutId);
+      const logged = (w && w.loggedBy) || [];
+      const v = (w && w.savedVersion) || 1;
+      panel.innerHTML = `
+        <div class="panel-handle"></div>
+        <div class="panel-header"><h2 class="panel-title">${esc(tr.whoReaches)} · ${esc(w ? w.name : '')}</h2>${closeBtn}</div>
+        <div class="panel-body">
+          <div class="field-group"><span class="field-label">${esc(tr.reachGets(v + 1))}</span>
+            <div class="choice-tile" style="cursor:default"><strong>${esc(tr.reachProgram(prog.name, (prog.tracks || [])[0] || '—'))}</strong></div></div>
+          <div class="field-group"><span class="field-label">${esc(tr.reachKeeps(v, logged.length))}</span>
+            <div class="choice-tile" style="cursor:default"><span class="helper-note" style="color:var(--ink)">${esc(logged.join(', '))}</span></div></div>
+          <p class="helper-note" style="margin:0">${esc(tr.reachNote)}</p>
+        </div>`;
     } else if (state.openPanel.type === 'video') {
       const w = day.workouts.find(x => x.id === state.openPanel.workoutId);
       panel.innerHTML = `
