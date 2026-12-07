@@ -1118,7 +1118,7 @@
   .band b{color:var(--ink);font-weight:600;font-size:14px}
   .band .bd{margin-left:auto;text-decoration:underline;text-underline-offset:2px;color:var(--ink);white-space:nowrap}
   .band.none{border-left-color:var(--field-edge)}
-  .workspace.panel-open .band,.workspace.panel-open .rail-all,.workspace.panel-open .week-dates{display:none}
+  .workspace.panel-open .who-line,.workspace.panel-open .band,.workspace.panel-open .rail-all,.workspace.panel-open .week-dates{display:none}
   .toast{width:max-content;max-width:calc(100vw - 32px)}
   .week-dates{font-size:13px;color:var(--text-3);text-align:center;margin-top:-6px}
   .rail-all{font-size:13px;color:var(--text-2);text-decoration:underline;text-underline-offset:2px;padding:4px 8px;align-self:flex-start}
@@ -1279,7 +1279,11 @@
       reachKeeps: (v, n) => `Keep version ${v}: the ${n} people who logged it`, reachGets: (v) => `Get version ${v} from today`,
       reachProgram: (p, tk) => `Everyone who sees ${p} (${tk} track)`, reachNote: 'Their results stay with what they did. Leaderboards keep the two versions apart.',
       mergedNew: (n) => n ? `Made a new workout with both. The ${n} people who logged the old one keep it.` : 'Made a new workout with both.',
-      dayWord: 'Day', daysRange: (a, b) => `Days ${a}–${b}`
+      dayWord: 'Day', daysRange: (a, b) => `Days ${a}–${b}`,
+      onIt: (n) => `${n} people on it`, ownCopies: (n) => `${n} own copies`, seeWho: 'See who',
+      whoTitle: 'Who has this program', onItHead: 'On it, as written', onItHint: 'They get every change you make here.',
+      copiesHead: 'Own copies', copiesHint: 'Made from this program, then changed for one person. Changes here don’t reach them.',
+      openCopy: 'Open', fromOn: (d) => `copied ${d}`, editReach: (a, b) => `Changes here reach the ${a} people on it. ${b} own copies won’t change.`
     },
     es: {
       write: 'Escribir', preview: 'Vista previa', markReady: 'Marcar listo', ready: 'Listo',
@@ -1348,7 +1352,11 @@
       reachKeeps: (v, n) => `Se quedan con la versión ${v}: las ${n} personas que lo registraron`, reachGets: (v) => `Reciben la versión ${v} desde hoy`,
       reachProgram: (p, tk) => `Todos los que ven ${p} (track ${tk})`, reachNote: 'Sus resultados se quedan con lo que hicieron. Las tablas separan las dos versiones.',
       mergedNew: (n) => n ? `Se creó un entrenamiento nuevo con ambos. Las ${n} personas que registraron el anterior lo conservan.` : 'Se creó un entrenamiento nuevo con ambos.',
-      dayWord: 'Día', daysRange: (a, b) => `Días ${a}–${b}`
+      dayWord: 'Día', daysRange: (a, b) => `Días ${a}–${b}`,
+      onIt: (n) => `${n} personas en él`, ownCopies: (n) => `${n} copias propias`, seeWho: 'Ver quién',
+      whoTitle: 'Quién tiene este programa', onItHead: 'En él, tal cual', onItHint: 'Reciben cada cambio que hagas aquí.',
+      copiesHead: 'Copias propias', copiesHint: 'Hechas de este programa y cambiadas para una persona. Tus cambios aquí no les llegan.',
+      openCopy: 'Abrir', fromOn: (d) => `copiado ${d}`, editReach: (a, b) => `Los cambios aquí llegan a las ${a} personas en él. ${b} copias propias no cambian.`
     }
   };
 
@@ -1551,6 +1559,8 @@
       },
       {
         id: 'prog-4', name: 'Strength Base · 6 weeks', kind: 'Individual', startDate: '', tracks: ['CrossFit'],
+        onIt: [['Ana Rivera', 17], ['Kim Reyes', 9], ['Jason Vega', 23], ['Paola Cruz', 3], ['Sofía Marín', 30], ['Carlos Díaz', 12], ['Mía Torres', 1], ['Andrés Ruiz', 40]],
+        copies: [['Luis’s program', 'Luis Ortiz', 'Nov 12', 'per-luis'], ['María · knee block', 'María López', 'Nov 20', 'per-ana'], ['Gabriel’s 8 weeks', 'Gabriel Soto', 'Oct 30', null], ['Elena · travel version', 'Elena Vidal', 'Nov 2', null], ['Rafa’s program', 'Rafael Cruz', 'Nov 28', null]],
         releaseSpan: 'day', releaseWhen: 'midnight', releaseTime: '20:00', totalWeeks: 6,
         phases: [{ id: 'ph-s1', name: 'Base', startWeek: 1, endWeek: 3, intent: 'Find working weights. Leave two reps in the tank.' }, { id: 'ph-s2', name: 'Build', startWeek: 4, endWeek: 6, intent: 'Add 2.5 kg a week if every rep moved well.' }],
         weekNames: {}, weekIntents: {}
@@ -1646,6 +1656,14 @@
           parts: [{ id: 'p-a1', customName: 'Strength', text: 'Box squat to 16" box 4x6\nRomanian deadlift 3x8', resultType: 'weight', overrideResult: true, timeMin: 20, cap: '', target: '', levels: [], link: '', benchmarkId: null, picks: {} },
                   { id: 'p-a2', customName: 'Conditioning', text: '10 min bike, easy to moderate', resultType: 'nothing', overrideResult: true, timeMin: 10, cap: '', target: '', levels: [], link: '', benchmarkId: null, picks: {} }] }]
       },
+      'prog-4:1:0': { label: 'Day 1', short: 'Day 1', pill: '1', isRest: false, restNote: '', ready: true, dayLink: '',
+        workouts: [{ id: 'w-s1', name: 'Day 1 · Lower', coachNote: '', videoLink: '', savedVersion: 1, loggedBySomeone: true, loggedBy: ['Ana Rivera', 'Kim Reyes', 'Jason Vega'],
+          parts: [{ id: 'p-s1', customName: 'Back Squat', text: 'Back squat 5x5 @ 70%\nRest 2:30 between sets', resultType: 'weight', overrideResult: true, timeMin: 18, cap: '', target: 'Smooth reps', levels: [], link: '', benchmarkId: null, picks: {} },
+                  { id: 'p-s2', customName: 'Accessory', text: 'Walking lunges 3x10 each side\nPlank 3x40s', resultType: 'nothing', overrideResult: true, timeMin: 12, cap: '', target: '', levels: [], link: '', benchmarkId: null, picks: {} }] }] },
+      'prog-4:1:1': { label: 'Day 2', short: 'Day 2', pill: '2', isRest: true, restNote: 'Walk 30 minutes.', ready: true, dayLink: '', workouts: [] },
+      'prog-4:1:2': { label: 'Day 3', short: 'Day 3', pill: '3', isRest: false, restNote: '', ready: false, dayLink: '',
+        workouts: [{ id: 'w-s3', name: 'Day 3 · Upper', coachNote: '', videoLink: '', savedVersion: null, loggedBySomeone: false,
+          parts: [{ id: 'p-s3', customName: 'Press', text: 'Strict press 5x5 @ 70%', resultType: 'weight', overrideResult: true, timeMin: 15, cap: '', target: '', levels: [], link: '', benchmarkId: null, picks: {} }] }] },
       'prog-1:3:3': {
         label: 'Thursday, Dec 3', short: 'Thu 3', pill: 'T', isRest: true, restNote: 'Walk, stretch, sleep.', ready: true, dayLink: '',
         workouts: []
@@ -1950,6 +1968,11 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
     el.textContent = t().saving; clearTimeout(markSaved._t);
     markSaved._t = setTimeout(() => { const e2 = document.getElementById('saveState'); if (e2) e2.textContent = t().saved; }, 600);
   }
+  function whoLineHtml(prog) {
+    if (!prog.onIt && !prog.copies) return '';
+    const tr = t(), a = (prog.onIt || []).length, b = (prog.copies || []).length;
+    return `<button type="button" class="band none who-line" data-who style="border-left-color:transparent;background:none;padding-left:0"><span>${esc(tr.onIt(a))} · ${esc(tr.ownCopies(b))}</span><span class="bd">${esc(tr.seeWho)}</span></button>`;
+  }
   function phaseLineHtml(prog) {
     const tr = t();
     if (prog.kind === 'Person') return `<div class="band none" style="cursor:default"><span><b>${esc(prog.name)}</b> · ${esc(tr.personSub)}</span></div>`;
@@ -2003,6 +2026,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       </div>
       <div class="week-dates week-nav-full">${esc(weekRange(state.activeWeek))}</div>
       ${phaseLineHtml(prog)}
+      ${whoLineHtml(prog)}
       <div class="day-list">${daysHtml}</div>
       ${prog.kind === 'Person' ? '' : `<button type="button" class="rail-all week-nav-full" data-go-all>${esc(t().allWeeks)} ›</button>`}
     `;
@@ -2011,6 +2035,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
     const next = document.getElementById('nextWeekBtn');
     if (prev) prev.onclick = () => { if (state.activeWeek > 1) { state.activeWeek--; render(); } };
     if (next) next.onclick = () => { if (state.activeWeek < prog.totalWeeks) { state.activeWeek++; render(); } };
+    rail.querySelectorAll('[data-who]').forEach(b => { b.onclick = () => { state.openPanel = { type: 'who' }; render(); }; });
     rail.querySelectorAll('[data-go-all]').forEach(b => { b.onclick = () => { state.view = 'all'; state.openPanel = null; render(); }; });
     rail.querySelectorAll('[data-day-idx]').forEach(b => {
       b.onclick = () => {
@@ -2049,6 +2074,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
         </button>
       </div>
       ${phaseLineHtml(prog)}
+      ${whoLineHtml(prog)}
       <div class="phone-pills">${pills}</div>
     `;
 
@@ -2058,6 +2084,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       b.onclick = () => { state.activeDayIdx = parseInt(b.dataset.pday, 10); state.view = 'day'; render(); };
     });
     strip.querySelectorAll('[data-go-all]').forEach(b => { b.onclick = () => { state.view = 'all'; render(); }; });
+    strip.querySelectorAll('[data-who]').forEach(b => { b.onclick = () => { state.openPanel = { type: 'who' }; render(); }; });
     const sumBtn = strip.querySelector('[data-open-week-summary]');
     if (sumBtn) sumBtn.onclick = () => { state.openPanel = { type: 'weekSummary' }; render(); };
   }
@@ -2229,6 +2256,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
           </button>`}
         </div>
       </div>
+      ${getProgram().onIt && state.mode === 'write' ? `<p class="helper-note" style="margin:-8px 0 0">${esc(tr.editReach(getProgram().onIt.length, (getProgram().copies || []).length))}</p>` : ''}
       ${getProgram().kind === 'Person' ? `<p class="helper-note" style="margin:-8px 0 0">${esc(tr.personNote(getProgram().name.split(' ')[0]))}</p>` : ''}
       ${bodyHtml}
     `;
@@ -2908,6 +2936,18 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       document.getElementById('glAdd').onclick = () => { state.gymLevels.push(state.lang === 'es' ? 'Nuevo nivel' : 'New level'); renderSidePanel(); panel.querySelector(`[data-gl="${state.gymLevels.length - 1}"]`)?.select(); };
       const back = state.openPanel.back;
       document.getElementById('glDone').onclick = () => { state.openPanel = back || null; render(); };
+    } else if (state.openPanel.type === 'who') {
+      const on = prog.onIt || [], cp = prog.copies || [];
+      panel.innerHTML = `
+        <div class="panel-handle"></div>
+        <div class="panel-header"><h2 class="panel-title">${esc(tr.whoTitle)}</h2>${closeBtn}</div>
+        <div class="panel-body">
+          <div class="field-group"><span class="field-label">${esc(tr.onItHead)} · ${on.length}</span><p class="helper-note" style="margin:0">${esc(tr.onItHint)}</p>
+            <div class="wk-list">${on.map(([n, d]) => `<div class="aw-wk" style="cursor:default"><b style="width:auto;flex:1">${esc(n)}</b><span class="m" style="flex:none">${esc(tr.dayWord)} ${d}</span></div>`).join('')}</div></div>
+          <div class="field-group"><span class="field-label">${esc(tr.copiesHead)} · ${cp.length}</span><p class="helper-note" style="margin:0">${esc(tr.copiesHint)}</p>
+            <div class="wk-list">${cp.map(([pn, who, when, id]) => `<div class="aw-wk" style="cursor:default"><div style="flex:1;min-width:0"><b style="width:auto;display:block">${esc(pn)}</b><span class="m">${esc(who)} · ${esc(tr.fromOn(when))}</span></div>${id ? `<button type="button" class="btn btn-sm btn-tonal" data-open-copy="${id}">${esc(tr.openCopy)}</button>` : ''}</div>`).join('')}</div></div>
+        </div>`;
+      panel.querySelectorAll('[data-open-copy]').forEach(b => { b.onclick = () => { state.activeProgramId = b.dataset.openCopy; state.activeWeek = 3; state.activeDayIdx = 3; state.openPanel = null; state.view = isPhone() ? 'week' : 'day'; render(); }; });
     } else if (state.openPanel.type === 'reach') {
       const w = day.workouts.find(x => x.id === state.openPanel.workoutId);
       const logged = (w && w.loggedBy) || [];
