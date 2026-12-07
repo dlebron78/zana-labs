@@ -254,10 +254,11 @@
   }
 
   .workspace.panel-open .week-rail {
-    width: 68px;
-    padding: 20px 8px;
-    align-items: center;
+    width: 132px;
+    padding: 20px 10px;
   }
+  .workspace.panel-open .week-nav .surface-icon-btn { width: 32px; height: 32px; }
+  .workspace.panel-open .week-title { font-size: 14px; white-space: nowrap; }
 
   .week-nav {
     display: flex;
@@ -266,7 +267,6 @@
     gap: 4px;
   }
 
-  .workspace.panel-open .week-nav-full,
   .workspace.panel-open .phase-line,
   .workspace.panel-open .day-row-meta {
     display: none;
@@ -335,11 +335,8 @@
   }
 
   .workspace.panel-open .day-row {
-    width: 48px;
-    min-height: 48px;
-    padding: 0;
-    justify-content: center;
-    border-radius: var(--r-lg);
+    min-height: 44px;
+    padding: 6px 10px;
   }
   .workspace.panel-open .day-row.active {
     background: var(--ink);
@@ -364,8 +361,7 @@
     line-height: 1.1;
     text-align: center;
   }
-  .workspace.panel-open .day-row-left { display: none; }
-  .workspace.panel-open .day-row-short { display: block; }
+  .workspace.panel-open .day-row-name { font-size: 14px; white-space: nowrap; }
 
   .day-row-meta {
     font-size: 12px;
