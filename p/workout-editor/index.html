@@ -1207,6 +1207,10 @@
     .page-head .program-picker-btn{font-size:24px}
     #programMenu{min-width:0;width:calc(100vw - 32px)}
   }
+  .det-btn{display:inline-flex;align-items:center;gap:6px}
+  .rv-dot{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  .review-box{background:var(--page);border-radius:var(--r-lg);padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+  .rv-item{display:flex;flex-direction:column;gap:6px}.rv-item p{margin:0;font-size:15px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -1290,7 +1294,7 @@
       removePartQ: (n) => `Remove "${n}"?`,
       removePartDesc: 'This part has typed text. You can undo right after.',
       repeatOffer: (n) => `Written before as "${n}"`,
-      repeatLink: 'Compare', notSame: 'Not the same', unlink: 'Unlink', benchmark: 'Benchmark', runs: 'runs',
+      repeatLink: 'Compare', notSame: 'Not the same', toReview: 'To review', looksLike: (n, r) => `Looks like "${n}", written ${r} times before. Compare results?`, compareHint: 'Its results join one history and one leaderboard.', reviewCount: (n) => `${n} to review`, unlink: 'Unlink', benchmark: 'Benchmark', runs: 'runs',
       pickOne: 'Pick one', whichExercise: (w) => `Which ${w}?`,
       inAll: (m) => `≈ ${m} min in all`, tapToRename: 'Tap to rename',
       workoutNamePh: 'e.g. Tuesday Class',
@@ -1363,7 +1367,7 @@
       removePartQ: (n) => `¿Eliminar "${n}"?`,
       removePartDesc: 'Esta parte tiene texto escrito. Puedes deshacer justo después.',
       repeatOffer: (n) => `Escrito antes como "${n}"`,
-      repeatLink: 'Comparar', notSame: 'No es lo mismo', unlink: 'Desvincular', benchmark: 'Referencia', runs: 'veces',
+      repeatLink: 'Comparar', notSame: 'No es lo mismo', toReview: 'Para revisar', looksLike: (n, r) => `Parece "${n}", escrito ${r} veces antes. ¿Comparar resultados?`, compareHint: 'Sus resultados se unen en un solo historial y una tabla.', reviewCount: (n) => `${n} para revisar`, unlink: 'Desvincular', benchmark: 'Referencia', runs: 'veces',
       pickOne: 'Elige uno', whichExercise: (w) => `¿Cuál ${w}?`,
       inAll: (m) => `≈ ${m} min en total`, tapToRename: 'Toca para renombrar',
       workoutNamePh: 'ej. Clase del martes',
@@ -1533,6 +1537,18 @@
       .slice(0, 36) || 'Part';
   }
 
+  const norm = (x) => (x || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  function autoLink(part) {
+    if (part.benchmarkId || part.notSame) return;
+    const exact = PAST_PARTS.find(pp => norm(pp.text) === norm(part.text) && part.text.trim());
+    if (exact) { part.benchmarkId = exact.id; part.autoLinked = true; }
+  }
+  function reviewItems(part) {
+    const items = [];
+    const m = findRepeatMatch(part); if (m) items.push({ kind: 'repeat', m });
+    recognizeExercises(part.text, state.removedExercises, part.picks).ambiguous.forEach(a => items.push({ kind: 'amb', a }));
+    return items;
+  }
   function findRepeatMatch(part) {
     if (part.benchmarkId || part.notSame) return null;
     const firstLine = (part.text || '').split('\n')[0].trim();
@@ -1673,7 +1689,7 @@
         workouts: [{
           id: 'w-tue', name: 'Intervals', coachNote: '', videoLink: '', savedVersion: null, loggedBySomeone: false,
           parts: [
-            { id: 'p-t1', customName: 'Engine', text: 'Every 4:00 x 4\n500m row\n12 kettlebell swings', resultType: 'nothing', overrideResult: false, timeMin: 16, cap: '', target: 'Under 2:45 each round', levels: [], link: '', benchmarkId: null, picks: {} }
+            { id: 'p-t1', customName: 'Engine', text: 'Every 4:00 x 4\n500m row\n12 kettlebell swings\n10 squats', resultType: 'nothing', overrideResult: false, timeMin: 16, cap: '', target: 'Under 2:45 each round', levels: [], link: '', benchmarkId: null, picks: {} }
           ]
         }]
       },
@@ -2332,7 +2348,8 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
 
     const partsHtml = w.parts.map((p, idx) => {
       const rec = recognizeExercises(p.text, state.removedExercises, p.picks);
-      const repeatMatch = findRepeatMatch(p);
+      autoLink(p);
+      const nReview = reviewItems(p).length;
       const linkedPast = p.benchmarkId ? PAST_PARTS.find(x => x.id === p.benchmarkId) : null;
       const meta = partMetaLine(p, true);
       const isLogged = p.resultType !== 'nothing';
@@ -2373,13 +2390,6 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
             </div>
           </div>
 
-          ${repeatMatch ? `
-            <div class="repeat-offer">
-              <span>↺ ${esc(tr.repeatOffer(repeatMatch.name))}</span>
-              <span style="display:flex;gap:4px;flex-shrink:0"><button type="button" class="btn-text" data-not-same="${w.id}:${p.id}">${esc(tr.notSame)}</button><button type="button" class="btn btn-sm btn-tonal" data-link-repeat="${w.id}:${p.id}:${repeatMatch.id}">${esc(tr.repeatLink)}</button></span>
-            </div>
-          ` : ''}
-
           <textarea class="part-textarea" data-part-ta="${w.id}:${p.id}" placeholder="${esc(tr.blankPlaceholder)}">${esc(p.text)}</textarea>
 
           <div class="part-footer">
@@ -2391,15 +2401,9 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
               ` : `
                 <span>${esc(tr.tagged)} ${rec.tags.length ? esc(rec.tags.join(', ')) : esc(tr.nothingYet)}</span>
                 ${rec.tags.length ? `<button type="button" class="inline-link" data-edit-tags="${p.id}">${esc(tr.edit)}</button>` : ''}
-                ${rec.ambiguous.map(amb => `
-                  <span class="ambiguous-pill">
-                    ${esc(tr.whichExercise(amb.word))}
-                    ${amb.options.map(opt => `<button type="button" class="inline-link" data-pick-amb="${w.id}:${p.id}:${esc(amb.word)}:${esc(opt)}">${esc(opt)}</button>`).join('')}
-                  </span>
-                `).join('')}
               `}
             </div>
-            <button type="button" class="btn-text" data-open-details="${w.id}:${p.id}">${esc(tr.addDetails)}</button>
+            <button type="button" class="btn-text det-btn" data-open-details="${w.id}:${p.id}" ${nReview ? `aria-label="${esc(tr.addDetails)}, ${esc(tr.reviewCount(nReview))}"` : ''}>${esc(tr.addDetails)}${nReview ? `<span class="rv-dot">${nReview}</span>` : ''}</button>
           </div>
         </div>
       `;
@@ -2766,6 +2770,9 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
           ${closeBtn}
         </div>
         <div class="panel-body">
+          ${(() => { const rv = reviewItems(p); if (!rv.length) return ''; return `<div class="review-box"><span class="field-label">${esc(tr.toReview)}</span>${rv.map(it => it.kind === 'repeat'
+            ? `<div class="rv-item"><p>${esc(tr.looksLike(it.m.name, it.m.runs))}</p><p class="helper-note" style="margin:0">${esc(tr.compareHint)}</p><div class="row2"><button type="button" class="btn btn-md btn-main" data-rv-link="${it.m.id}">${esc(tr.repeatLink)}</button><button type="button" class="btn-text" data-rv-not>${esc(tr.notSame)}</button></div></div>`
+            : `<div class="rv-item"><p>${esc(tr.whichExercise(it.a.word))}</p><div class="row2">${it.a.options.map(o => `<button type="button" class="btn btn-sm btn-tonal" data-rv-amb="${esc(it.a.word)}:${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`).join('')}</div>`; })()}
           <div class="field-group">
             <label class="field-label" for="detResult">${esc(tr.whatMembersLog)}</label>
             <select id="detResult" class="field-select">
@@ -2815,6 +2822,9 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
         </div>
       `;
 
+      panel.querySelectorAll('[data-rv-link]').forEach(b => { b.onclick = () => { const pp = PAST_PARTS.find(x => x.id === b.dataset.rvLink); if (pp) { p.benchmarkId = pp.id; p.resultType = pp.resultType; p.overrideResult = true; render(); } }; });
+      panel.querySelectorAll('[data-rv-not]').forEach(b => { b.onclick = () => { p.notSame = true; render(); showToast(tr.notSame, () => { p.notSame = false; }); }; });
+      panel.querySelectorAll('[data-rv-amb]').forEach(b => { b.onclick = () => { const [word, opt] = b.dataset.rvAmb.split(':'); p.picks = p.picks || {}; p.picks[word] = opt; render(); }; });
       document.getElementById('detResult').onchange = (e) => { p.resultType = e.target.value; p.overrideResult = true; render(); };
       const capEl = document.getElementById('detCap');
       if (capEl) capEl.oninput = (e) => { p.cap = e.target.value; renderDayCanvas(); };
@@ -2830,7 +2840,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
       panel.querySelectorAll('[data-lv-drop]').forEach(b => { b.onclick = () => { p.levels.splice(parseInt(b.dataset.lvDrop, 10), 1); render(); }; });
       panel.querySelectorAll('[data-lv-add]').forEach(b => { b.onclick = () => { p.levels.push({ name: b.dataset.lvAdd, text: '' }); p.levels.sort((a, c) => state.gymLevels.indexOf(a.name) - state.gymLevels.indexOf(c.name)); renderSidePanel(); }; });
       document.getElementById('gymLevelsBtn').onclick = () => { state.openPanel = { type: 'gymLevels', back: { ...state.openPanel } }; render(); };
-      const ub = document.getElementById('unlinkBench'); if (ub) ub.onclick = () => { const was = p.benchmarkId; p.benchmarkId = null; render(); showToast(tr.unlinkHistory, () => { p.benchmarkId = was; }); };
+      const ub = document.getElementById('unlinkBench'); if (ub) ub.onclick = () => { const was = p.benchmarkId; p.benchmarkId = null; p.notSame = true; render(); showToast(tr.unlinkHistory, () => { p.benchmarkId = was; }); };
       panel.querySelectorAll('[data-lv-text]').forEach(ta => {
         ta.oninput = (e) => { p.levels[parseInt(ta.dataset.lvText, 10)].text = e.target.value; renderDayCanvas(); };
       });
