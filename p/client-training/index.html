@@ -789,6 +789,31 @@
   .field-input.kf-btn { height: 48px; padding: 0 14px; }
   .log-row { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
   .log-row .field-group { gap: 6px; }
+
+  .wk-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 4px; }
+  .wk-label { font-size: 14px; color: var(--text-3); } .wk-label b { color: var(--ink); font-weight: 600; }
+  .wk-arrow { width: 40px; height: 40px; border-radius: var(--r-md); font-size: 22px; color: var(--text-2); }
+  .wk-arrow:hover { background: var(--fill); } .wk-arrow:disabled { opacity: .3; cursor: default; background: none; }
+  .dpills { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 4px 12px 14px; border-bottom: 1px solid var(--line); }
+  .dpill { height: 64px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .dpill:hover { background: var(--fill); }
+  .dpill-dow { font-size: 12px; color: var(--text-3); }
+  .dpill-num { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .dpill-dot { width: 5px; height: 5px; border-radius: 50%; }
+  .dpill-dot.logged { background: var(--status-green); }
+  .dpill.quiet .dpill-num { color: var(--text-3); font-weight: 500; }
+  .dpill.today { box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .dpill.on { background: var(--ink); color: #fff; box-shadow: none; }
+  .dpill.on .dpill-dow, .dpill.on .dpill-num { color: #fff; } .dpill.on .dpill-dot.logged { background: #7fd3a3; }
+  .item { padding: 16px 0 4px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+  .day-detail-title + .item { border-top: 0; padding-top: 4px; }
+  .item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
+  .item-src { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+  .quiet-line { margin: 0; font-size: 14px; color: var(--text-3); }
+  .part { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; }
+  .part-name { font-size: 14px; font-weight: 600; color: var(--text-2); }
+  .day-detail { gap: 8px; }
+  .result-bar { justify-content: flex-start !important; }
   /* Toast with Undo */
   .toast {
     position: fixed;
@@ -939,9 +964,8 @@
 
     <div class="content-grid">
       <section>
-        <h2 class="section-kicker">Her week, as she sees it</h2>
+        <h2 class="section-kicker">Her days</h2>
         <div class="card" id="weekCard"></div>
-        <p class="note-below">Only days she can already see are here. Barbell Club’s Tuesday comes out tonight at 8:00 PM.</p>
       </section>
 
       <section>
@@ -974,10 +998,11 @@
     over: 'She starts again from Day 1 today.'
   };
 
+  const TODAY_IDX = 7, TODAY_WEEK = 1, WEEKS = 4;
   const state = {
     look: 'black',
     viewport: 'desktop',
-    activeDay: 0,
+    activeDay: 7,
     openMenu: null,
     resumeOpenId: null,
     resumeFrom: 'left',
@@ -990,34 +1015,32 @@
       { id: 'sb', name: 'Strength Base', kind: 'Individual', state: 'active', day: 12, since: 'Nov 26', ends: 'No end', copy: false },
       { id: 'bc', name: 'Barbell Club', kind: 'Group', via: 'CrossFit' }
     ],
-    days: [
-      {
-        dow: 'Mon', num: '7', full: 'Monday, Dec 7', today: true, src: 'Strength Base · Day 12', fromSB: true,
-        parts: [
-          { id: 'p1', name: 'A. Strength', text: 'Back Squat 5×5 @ 75%', logType: 'weight', vline: 'Logs <b>weight</b>', result: null },
-          { id: 'p2', name: 'B. Finisher', text: '3 rounds\n12 KB swings\n10 box step-ups\n200 m row', logType: 'time', vline: 'Logs <b>time</b> · Target <b>under 9:00</b> · <b>12 min</b>', result: null }
-        ],
-        also: { src: 'Barbell Club · Mon', text: '5 rounds “Cindy” (5 pull-ups, 10 push-ups, 15 air squats)' }
-      },
-      {
-        dow: 'Tue', num: '8', full: 'Tuesday, Dec 8', src: 'Strength Base · Day 13', fromSB: true,
-        isRest: true, restNote: 'Walk, stretch, sleep.', parts: []
-      },
-      {
-        dow: 'Wed', num: '9', full: 'Wednesday, Dec 9', src: 'Strength Base · Day 14', fromSB: true,
-        parts: [{ id: 'p3', name: 'A. Strength', text: 'Deadlift 5×3 @ 80%', logType: 'weight', vline: 'Logs <b>weight</b>', result: null }]
-      },
-      {
-        dow: 'Thu', num: '10', full: 'Thursday, Dec 10', src: 'Her own day · written by Marco', ownDay: true,
-        parts: [{ id: 'p4', name: 'A. Knee-friendly', text: '20 min easy bike\nBox squat 3×10 to a high box\nSide plank 3×30 s each side', logType: 'done', vline: 'Logs <b>done</b>', result: null }]
-      },
-      {
-        dow: 'Fri', num: '11', full: 'Friday, Dec 11', src: 'Strength Base · Day 16', fromSB: true,
-        parts: [{ id: 'p5', name: 'A. Strength', text: 'Press 5×5', logType: 'weight', vline: 'Logs <b>weight</b>', result: null }]
-      },
-      { dow: 'Sat', num: '12', full: 'Saturday, Dec 12', empty: true, parts: [] },
-      { dow: 'Sun', num: '13', full: 'Sunday, Dec 13', empty: true, parts: [] }
-    ]
+    week: 1,
+    results: { '0:sb': { val: '165 lb', level: 'Standard' }, '2:sb': { val: '205 lb', level: 'Standard' }, '3:own': { val: 'Done', level: 'Modified' } },
+    days: (function () {
+      const out = [], base = new Date(2026, 10, 30); // Mon Nov 30
+      const SB = [
+        { name: 'A. Strength', text: 'Back Squat 5×5 @ 75%', logType: 'weight', vline: 'Logs <b>weight</b>' },
+        { name: 'A. Strength', text: 'Deadlift 5×3 @ 80%', logType: 'weight', vline: 'Logs <b>weight</b>' },
+        { name: 'A. Strength', text: 'Press 5×5', logType: 'weight', vline: 'Logs <b>weight</b>' }
+      ];
+      const FIN = { name: 'B. Finisher', text: '3 rounds\n12 KB swings\n10 box step-ups\n200 m row', logType: 'time', vline: 'Logs <b>time</b> · Target <b>under 9:00</b> · <b>12 min</b>' };
+      const BC = ['5 rounds “Cindy”: 5 pull-ups, 10 push-ups, 15 air squats', '21-15-9 thrusters and burpees', 'EMOM 12: 3 power cleans'];
+      for (let i = 0; i < 28; i++) {
+        const dt = new Date(base); dt.setDate(base.getDate() + i);
+        const dow = dt.toLocaleDateString('en-US', { weekday: 'short' }), mon = dt.toLocaleDateString('en-US', { month: 'short' });
+        const day = { i, dow, mon, num: String(dt.getDate()), full: dt.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }), items: [] };
+        const sees = (lag) => i <= TODAY_IDX ? null : i === TODAY_IDX + 1 ? 'tonight at 8:00 PM' : (() => { const p = new Date(dt); p.setDate(dt.getDate() - lag); return p.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ' at 8:00 PM'; })();
+        const n = i - TODAY_IDX + 12, wd = i % 7;
+        if (wd === 1 || wd === 5) day.items.push({ prog: 'Strength Base', label: 'Day ' + n, sb: true, rest: true, restNote: 'Walk, stretch, sleep.', parts: [], seesAt: sees(1) });
+        else if (wd !== 3 || i < 7 || i > 13) { if (wd !== 6) { const s = SB[[0, 0, 1, 1, 2, 2, 0][wd]]; day.items.push({ prog: 'Strength Base', label: 'Day ' + n, sb: true, parts: wd === 0 ? [{ ...s, id: 'sb' }, { ...FIN, id: 'fin' }] : [{ ...s, id: 'sb' }], seesAt: sees(1) }); } }
+        if (wd === 3 && i >= 7 && i <= 13) day.items.push({ prog: 'Her own day', label: '', own: true, parts: [{ id: 'own', name: 'A. Knee-friendly', text: '20 min easy bike\nBox squat 3×10 to a high box\nSide plank 3×30 s each side', logType: 'done', vline: 'Logs <b>done</b>' }] });
+        if (i === 3) day.items.push({ prog: 'Her own day', label: '', own: true, parts: [{ id: 'own', name: 'A. Mobility', text: '15 min hips and ankles', logType: 'done', vline: 'Logs <b>done</b>' }] });
+        if ((wd === 0 || wd === 2 || wd === 4) && i <= 13) day.items.push({ prog: 'Barbell Club', label: 'through her plan', group: true, parts: [{ id: 'bc', name: 'A. Metcon', text: BC[wd / 2], logType: 'time', vline: 'Logs <b>time</b>' }], seesAt: sees(1) });
+        out.push(day);
+      }
+      return out;
+    })()
   };
 
   const REACH = 'From Strength Base. To change it only for Ana, write her own day.';
@@ -1078,157 +1101,77 @@
 
   function renderWeekCard() {
     const card = document.getElementById('weekCard');
+    const wk = state.week, start = wk * 7;
+    const days = state.days.slice(start, start + 7);
+    if (state.activeDay < start || state.activeDay >= start + 7) state.activeDay = start + (wk === TODAY_WEEK ? TODAY_IDX % 7 : 0);
     const sbPaused = state.progs.some(p => p.id === 'sb' && p.state === 'paused');
+    const live = (it, d) => !(sbPaused && it.sb && d.i > TODAY_IDX) && state.progs.some(p => p.name === it.prog) || it.own;
+    const items = (d) => d.items.filter(it => it.own || state.progs.some(p => p.name === it.prog));
+    const logged = (d) => items(d).some(it => it.parts.some(p => state.results[`${d.i}:${p.id}`]));
+    const label = wk === TODAY_WEEK ? 'This week' : wk === TODAY_WEEK + 1 ? 'Next week' : wk === TODAY_WEEK - 1 ? 'Last week' : 'Week of';
+    const range = `${days[0].mon} ${days[0].num} – ${days[6].mon === days[0].mon ? '' : days[6].mon + ' '}${days[6].num}`;
 
-    const stripHtml = state.days.map((d, i) => {
-      const isPausedDay = sbPaused && d.fromSB && !d.today;
-      const isQuiet = d.empty || d.isRest || isPausedDay;
-      const hasLogged = d.parts.some(p => p.result);
-      return `
-        <button type="button" class="day-box ${i === state.activeDay ? 'active' : ''} ${isQuiet ? 'quiet-day' : ''}" data-pick-day="${i}">
-          <span class="today-word">${d.today ? 'Today' : ''}</span>
-          <span class="day-box-dow">${esc(d.dow)}</span>
-          <span class="day-box-num">${esc(d.num)}</span>
-          ${hasLogged ? '<span class="day-box-dot logged" title="Logged"></span>' : ''}
-        </button>
-      `;
-    }).join('');
+    const pills = days.map(d => `
+      <button type="button" class="dpill ${d.i === state.activeDay ? 'on' : ''} ${d.i === TODAY_IDX ? 'today' : ''} ${items(d).length ? '' : 'quiet'}" data-pick-day="${d.i}" aria-label="${esc(d.full)}">
+        <span class="dpill-dow">${esc(d.dow)}</span>
+        <span class="dpill-num">${esc(d.num)}</span>
+        <span class="dpill-dot ${logged(d) ? 'logged' : ''}"></span>
+      </button>`).join('');
 
     const d = state.days[state.activeDay];
-    const isPausedDay = sbPaused && d.fromSB && !d.today;
-    let bodyHtml = '';
+    const its = items(d);
+    let body = '';
+    if (!its.length) {
+      body = `<div class="item"><p class="quiet-line">Nothing on this day.</p><div><button type="button" class="btn btn-sm btn-tonal" data-own-day="${d.i}">Write her a day</button></div></div>`;
+    } else body = its.map(it => {
+      const head = `<div class="item-head"><span class="item-src">${esc(it.prog)}${it.label ? ' · ' + esc(it.label) : ''}</span>${it.own ? `<button type="button" class="btn btn-sm btn-text" data-own-day="${d.i}">Edit her day</button>` : (it.group ? '' : `<button type="button" class="btn btn-sm btn-text" data-prog-day="${d.i}">Open in editor</button>`)}</div>`;
+      if (it.sb && sbPaused && d.i > TODAY_IDX) return `<div class="item">${head}<p class="quiet-line">Paused. Nothing new from Strength Base until you resume it.</p></div>`;
+      const sees = it.seesAt ? `<p class="quiet-line">Ana sees this ${esc(it.seesAt)}.</p>` : '';
+      if (it.rest) return `<div class="item">${head}${sees}<p class="part-text">Rest day. ${esc(it.restNote || '')}</p></div>`;
+      const canLog = d.i <= TODAY_IDX && !it.seesAt;
+      return `<div class="item">${head}${sees}${it.parts.map(p => {
+        const key = `${d.i}:${p.id}`, r = state.results[key], isLogging = state.loggingPartKey === key;
+        const ph = p.logType === 'weight' ? 'e.g. 185 lb' : 'e.g. 8:42';
+        return `<div class="part">
+          <span class="part-name">${esc(p.name)}</span>
+          <p class="part-text">${esc(p.text)}</p>
+          <div class="vline">${p.vline}</div>
+          ${canLog ? (isLogging ? `
+            <div class="log-inline-form log-row">
+              ${p.logType === 'done' ? '' : `<div class="field-group"><label class="field-label" for="logValInput">${p.logType === 'weight' ? 'Weight' : 'Time'}</label><input type="text" class="field-input" id="logValInput" style="height:40px;width:130px;font-size:15px;" placeholder="${ph}" value="${esc(r?.val || '')}" /></div>`}
+              <div class="field-group"><span class="field-label">Level</span><div class="seg">${['Standard', 'Modified'].map(l => `<button type="button" class="${state.logLevel === l ? 'on' : ''}" data-lvl="${l}">${l}</button>`).join('')}</div></div>
+              <div style="display:flex;gap:6px"><button type="button" class="btn btn-md btn-main" data-save-log="${key}">Save</button><button type="button" class="btn btn-md btn-text" data-cancel-log>Cancel</button></div>
+            </div>` : (r ? `<div class="result-bar"><span class="logged-badge">✓ ${esc(r.val)} · ${esc(r.level)}</span><button type="button" class="btn btn-sm btn-text" data-start-log="${key}">Change</button></div>` : `<div><button type="button" class="btn btn-sm btn-tonal" data-start-log="${key}">Log her result</button></div>`)) : ''}
+        </div>`; }).join('')}</div>`;
+    }).join('');
 
-    if (isPausedDay) {
-      bodyHtml = `
-        <div class="day-detail">
-          <div class="day-detail-head">
-            <div>
-              <h3 class="day-detail-title">${esc(d.full)}</h3>
-              <p class="day-detail-src">Strength Base is paused</p>
-            </div>
-          </div>
-          <p class="hint">Ana won’t see new Strength Base days until you resume it.</p>
-        </div>
-      `;
-    } else if (d.empty) {
-      bodyHtml = `
-        <div class="day-detail">
-          <div class="day-detail-head">
-            <div>
-              <h3 class="day-detail-title">${esc(d.full)}</h3>
-              <p class="day-detail-src">Nothing written yet</p>
-            </div>
-            <button type="button" class="btn btn-sm btn-tonal" data-own-day="${state.activeDay}">Write on this day</button>
-          </div>
-        </div>
-      `;
-    } else if (d.isRest) {
-      bodyHtml = `
-        <div class="day-detail">
-          <div class="day-detail-head">
-            <div>
-              <h3 class="day-detail-title">${esc(d.full)}</h3>
-              <p class="day-detail-src">${esc(d.src)} · Rest day</p>
-            </div>
-            <button type="button" class="btn btn-sm btn-text" data-prog-day="${state.activeDay}">Open in Strength Base</button>
-          </div>
-          <p class="part-text">${esc(d.restNote || 'Rest day')}</p>
-          <p class="reach-line">${REACH}</p>
-        </div>
-      `;
-    } else {
-      const partsHtml = d.parts.map(p => {
-        const key = `${state.activeDay}:${p.id}`;
-        const isLogging = state.loggingPartKey === key;
-        const placeholder = p.logType === 'weight' ? 'e.g. 185 lb' : (p.logType === 'time' ? 'e.g. 8:42' : 'Done');
-        return `
-          <div class="part-item">
-            <div class="part-head">
-              <span class="part-kicker">${esc(p.name)}</span>
-            </div>
-            <p class="part-text">${esc(p.text)}</p>
-            <div class="vline">${p.vline || ''}</div>
-            ${d.today ? `
-              <div class="result-bar">
-                ${p.result ? `
-                  <span class="logged-badge">✓ ${esc(p.result.val)} · ${esc(p.result.level)}</span>
-                  <button type="button" class="btn btn-sm btn-text" data-start-log="${key}">Change</button>
-                ` : (!isLogging ? `
-                  <button type="button" class="btn btn-sm btn-tonal" data-start-log="${key}">Log her result</button>
-                ` : '')}
-              </div>
-              ${isLogging ? `
-                <div class="log-inline-form log-row">
-                  ${p.logType === 'done' ? '' : `<div class="field-group"><label class="field-label" for="logValInput">${p.logType === 'weight' ? 'Weight' : 'Time'}</label><input type="text" class="field-input" id="logValInput" style="height:40px;width:130px;font-size:15px;" placeholder="${esc(placeholder)}" value="${esc(p.result?.val || '')}" /></div>`}
-                  <div class="field-group"><span class="field-label">Level</span><div class="seg" id="logLvlSeg">${['Standard','Modified'].map(l => `<button type="button" class="${(state.logLevel) === l ? 'on' : ''}" data-lvl="${l}">${l}</button>`).join('')}</div></div>
-                  <div style="display:flex;gap:6px"><button type="button" class="btn btn-md btn-main" data-save-log="${key}">Save</button>
-                  <button type="button" class="btn btn-md btn-text" data-cancel-log>Cancel</button></div>
-                </div>
-              ` : ''}
-            ` : ''}
-          </div>
-        `;
-      }).join('');
+    card.innerHTML = `
+      <div class="wk-head">
+        <button type="button" class="wk-arrow" data-wk="-1" ${wk <= 0 ? 'disabled' : ''} aria-label="Previous week">‹</button>
+        <span class="wk-label"><b>${label}</b> · ${esc(range)}</span>
+        <button type="button" class="wk-arrow" data-wk="1" ${wk >= WEEKS - 1 ? 'disabled' : ''} aria-label="Next week">›</button>
+      </div>
+      <div class="dpills">${pills}</div>
+      <div class="day-detail"><h3 class="day-detail-title">${esc(d.full)}</h3>${body}</div>`;
 
-      bodyHtml = `
-        <div class="day-detail">
-          <div class="day-detail-head">
-            <div>
-              <h3 class="day-detail-title">${esc(d.full)}${d.today ? ' · Today' : ''}</h3>
-              <p class="day-detail-src">${esc(d.src)}</p>
-            </div>
-            ${d.ownDay ? `<button type="button" class="btn btn-sm btn-text" data-own-day="${state.activeDay}">Edit her day</button>` : `<button type="button" class="btn btn-sm btn-text" data-prog-day="${state.activeDay}">Open in Strength Base</button>`}
-          </div>
-          ${d.ownDay ? '<p class="reach-line">Only Ana sees this day.</p>' : `<p class="reach-line">${REACH}</p>`}
-          <div>${partsHtml}</div>
-          ${d.also ? `
-            <div class="also-card">
-              <span class="part-kicker" style="font-size:12px;">Also on her day · ${esc(d.also.src)}</span>
-              <p class="part-text" style="font-size:15px;">${esc(d.also.text)}</p>
-            </div>
-          ` : ''}
-        </div>
-      `;
-    }
-
-    card.innerHTML = `<div class="week-strip">${stripHtml}</div>${bodyHtml}`;
-
-    card.querySelectorAll('[data-pick-day]').forEach(b => {
-      b.onclick = () => { state.activeDay = parseInt(b.dataset.pickDay, 10); state.loggingPartKey = null; render(); };
-    });
-    card.querySelectorAll('[data-own-day]').forEach(b => {
-      b.onclick = () => { const x = state.days[+b.dataset.ownDay]; showToast(`Opens the workout editor on Ana’s own days, ${x.full}.`); };
-    });
-    card.querySelectorAll('[data-prog-day]').forEach(b => {
-      b.onclick = () => { const x = state.days[+b.dataset.progDay]; showToast(`Opens Strength Base on ${x.src.split('· ')[1]} in the editor. Changes there reach all 8 people on it.`); };
-    });
-    card.querySelectorAll('[data-start-log]').forEach(b => {
-      b.onclick = () => { state.loggingPartKey = b.dataset.startLog; const [di, pi] = b.dataset.startLog.split(':'); state.logLevel = state.days[+di].parts.find(x => x.id === pi)?.result?.level || 'Standard'; render(); document.getElementById('logValInput')?.focus(); };
-    });
-    card.querySelectorAll('[data-lvl]').forEach(b => {
-      b.onclick = () => { const v = document.getElementById('logValInput')?.value; state.logLevel = b.dataset.lvl; render(); const i = document.getElementById('logValInput'); if (i && v != null) i.value = v; };
-    });
-    card.querySelectorAll('[data-cancel-log]').forEach(b => {
-      b.onclick = () => { state.loggingPartKey = null; render(); };
-    });
-    card.querySelectorAll('[data-save-log]').forEach(b => {
-      b.onclick = () => {
-        const [dIdx, pid] = b.dataset.saveLog.split(':');
-        const part = state.days[parseInt(dIdx, 10)].parts.find(x => x.id === pid);
-        const val = (document.getElementById('logValInput')?.value || '').trim() || 'Done';
-        const level = state.logLevel;
-        const prev = part.result;
-        part.result = { val, level };
-        state.loggingPartKey = null;
-        showToast(`Logged ${val} (${level}) for Ana.`, () => { part.result = prev; });
-        render();
-      };
-    });
+    card.querySelectorAll('[data-wk]').forEach(b => { b.onclick = () => { state.week += +b.dataset.wk; state.activeDay = state.week * 7 + (state.week === TODAY_WEEK ? TODAY_IDX % 7 : 0); state.loggingPartKey = null; render(); }; });
+    card.querySelectorAll('[data-pick-day]').forEach(b => { b.onclick = () => { state.activeDay = +b.dataset.pickDay; state.loggingPartKey = null; render(); }; });
+    card.querySelectorAll('[data-own-day]').forEach(b => { b.onclick = () => showToast(`Opens the workout editor on Ana’s own days, ${state.days[+b.dataset.ownDay].full}.`); });
+    card.querySelectorAll('[data-prog-day]').forEach(b => { b.onclick = () => showToast('Opens Strength Base on this day. Changes there reach all 8 people on it.'); });
+    card.querySelectorAll('[data-start-log]').forEach(b => { b.onclick = () => { state.loggingPartKey = b.dataset.startLog; state.logLevel = state.results[b.dataset.startLog]?.level || 'Standard'; render(); document.getElementById('logValInput')?.focus(); }; });
+    card.querySelectorAll('[data-lvl]').forEach(b => { b.onclick = () => { const v = document.getElementById('logValInput')?.value; state.logLevel = b.dataset.lvl; render(); const i = document.getElementById('logValInput'); if (i && v != null) i.value = v; }; });
+    card.querySelectorAll('[data-cancel-log]').forEach(b => { b.onclick = () => { state.loggingPartKey = null; render(); }; });
+    card.querySelectorAll('[data-save-log]').forEach(b => { b.onclick = () => {
+      const key = b.dataset.saveLog, prev = state.results[key];
+      const val = (document.getElementById('logValInput')?.value || '').trim() || 'Done';
+      state.results[key] = { val, level: state.logLevel }; state.loggingPartKey = null;
+      showToast(`Logged ${val} (${state.logLevel}) for Ana.`, () => { if (prev) state.results[key] = prev; else delete state.results[key]; });
+      render(); }; });
   }
 
   function renderProgsCard() {
     const card = document.getElementById('progsCard');
-    const ownCount = state.days.filter(d => d.ownDay).length;
+    const ownCount = state.days.slice(state.week * 7, state.week * 7 + 7).filter(d => d.items.some(it => it.own)).length;
 
     const rowsHtml = state.progs.map(p => {
       if (p.via) {
