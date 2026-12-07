@@ -2957,7 +2957,8 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
         <div class="panel-header"><h2 class="panel-title">${esc(tr.whoReaches)} · ${esc(w ? w.name : '')}</h2>${closeBtn}</div>
         <div class="panel-body">
           <div class="field-group"><span class="field-label">${esc(tr.reachGets(v + 1))}</span>
-            <div class="choice-tile" style="cursor:default"><strong>${esc(tr.reachProgram(prog.name, (prog.tracks || [])[0] || '—'))}</strong></div></div>
+            <div class="choice-tile" style="cursor:default"><strong>${esc(prog.onIt ? tr.onIt(prog.onIt.length) : tr.reachProgram(prog.name, (prog.tracks || [])[0] || '—'))}</strong>${prog.onIt ? `<span class="helper-note">${esc(prog.onIt.filter(x => !logged.includes(x[0])).map(x => x[0]).join(', '))}</span>` : ''}</div></div>
+          ${prog.copies ? `<p class="helper-note" style="margin:0">${esc(tr.ownCopies(prog.copies.length))}: ${esc(state.lang === 'es' ? 'no cambian' : 'won’t change')}</p>` : ''}
           <div class="field-group"><span class="field-label">${esc(tr.reachKeeps(v, logged.length))}</span>
             <div class="choice-tile" style="cursor:default"><span class="helper-note" style="color:var(--ink)">${esc(logged.join(', '))}</span></div></div>
           <p class="helper-note" style="margin:0">${esc(tr.reachNote)}</p>
