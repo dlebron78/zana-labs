@@ -1247,6 +1247,33 @@
   .add-item{align-items:flex-start;height:auto;padding:10px 14px}
   .add-item span{display:flex;flex-direction:column;gap:2px;text-align:left;white-space:normal!important;margin:0!important}
   .add-item b{font-weight:600;font-size:15px}.add-item small{font-size:12px;color:var(--text-3);line-height:1.35}
+  .plist{display:none}
+  body.pg-list .plist{display:block}
+  body.pg-list .page-head, body.pg-list .phone-week-strip, body.pg-list .workspace{display:none!important}
+  .pl-head{padding:18px 24px 0;border-bottom:1px solid var(--line);background:var(--page)}
+  .pl-tabs{display:flex;gap:4px;margin-top:6px}
+  .pl-tabs button{height:44px;padding:0 14px;font:500 15px var(--font);color:var(--text-2);border-bottom:2px solid transparent}
+  .pl-tabs button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+  .pl-body{max-width:860px;padding:20px 24px 80px}
+  .pl-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .pl-top h1{font-size:28px;margin:0;letter-spacing:-.02em}
+  .pl-list{background:var(--card);border:1px solid var(--card-edge);border-radius:var(--card-radius)}
+  .pl-row{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 0;border-bottom:1px solid var(--line)}
+  .pl-row:last-child{border-bottom:none}
+  .pl-open{flex:1;min-width:0;text-align:left;padding:12px 16px;display:flex;flex-direction:column;gap:3px}
+  .pl-open b{font-size:16px;font-weight:600}.pl-open small{font-size:13px;color:var(--text-3)}
+  .pl-open:hover b{text-decoration:underline;text-underline-offset:3px}
+  .pl-row.arch b{color:var(--text-2)}
+  .pl-new{background:var(--card);border:1px solid var(--ink);border-radius:var(--card-radius);padding:16px;display:flex;flex-direction:column;gap:14px;margin-bottom:16px}
+  .pl-archt{margin:18px 0 8px;font-size:14px;color:var(--text-2);text-decoration:underline;text-underline-offset:3px}
+  .kick-back{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;padding:0}
+  .kick-back:hover{color:var(--ink)}
+  @media (max-width:599px){
+    .pl-head{padding:14px 16px 0}.pl-body{padding:16px 0 80px}
+    .pl-top{padding:0 16px}.pl-new{margin:0 0 16px;border-radius:0;border-left:none;border-right:none}
+    .pl-list{border-radius:0;border-left:none;border-right:none}
+    .pl-archt,.plist .helper-note{margin-left:16px;margin-right:16px}
+  }
 </style>
 </head>
 <body>
@@ -1274,6 +1301,7 @@
   </div>
 </div>
 
+<section class="plist" id="progList"></section>
 <div class="phone-week-strip" id="phoneWeekStrip"></div>
 
 <main class="workspace" id="workspace">
@@ -1618,6 +1646,7 @@
     selectedLibraryId: 'lib-1',
     repeatSearch: '',
     undoStack: null,
+    page: 'list', listMenu: null, newProg: null, showArchived: false,
     view: 'week', // phone: week | day ; all widths: all
     gymLevels: ['Standard', 'Modified'],
     tracks: ['CrossFit', 'Conditioning', 'Beginners', 'Open gym'],
@@ -1669,6 +1698,7 @@
         phases: [{ id: 'ph-s1', name: 'Base', startWeek: 1, endWeek: 3, intent: 'Find working weights. Leave two reps in the tank.' }, { id: 'ph-s2', name: 'Build', startWeek: 4, endWeek: 6, intent: 'Add 2.5 kg a week if every rep moved well.' }],
         weekNames: {}, weekIntents: {}
       },
+      { id: 'prog-old', name: 'Summer Shred · 6 weeks', kind: 'Group', archived: true, startDate: '2026-06-01', tracks: ['CrossFit'], releaseSpan: 'day', releaseWhen: 'before', releaseTime: '20:00', totalWeeks: 6, phases: [], weekNames: {}, weekIntents: {} },
       { id: 'per-ana', name: 'Ana Rivera', kind: 'Person', totalWeeks: 12, phases: [], weekNames: {}, weekIntents: {}, tracks: [] },
       { id: 'per-luis', name: 'Luis Ortiz', kind: 'Person', totalWeeks: 12, phases: [], weekNames: {}, weekIntents: {}, tracks: [] }
     ],
@@ -1978,10 +2008,15 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
     ws.classList.toggle('panel-open', Boolean(state.openPanel));
     if (!isPhone() && state.view === 'week') state.view = 'day';
     document.body.className = 'v-' + state.view;
+    if (state.page === 'list') { document.body.classList.add('pg-list'); renderProgList(); return; }
 
     document.getElementById('programPickerLabel').textContent = prog.name;
     const tr0 = t();
-    document.getElementById('programKick').textContent = prog.kind === 'Person' ? (state.lang === 'es' ? 'Entrenamiento · Personas' : 'Training · People') : (state.lang === 'es' ? 'Entrenamiento · Programas' : 'Training · Programs');
+    const kick = document.getElementById('programKick');
+    kick.innerHTML = prog.kind === 'Person' ? esc(state.lang === 'es' ? 'Entrenamiento · Personas' : 'Training · People') : `<button type="button" class="kick-back" id="backToList">‹ ${esc(state.lang === 'es' ? 'Programas' : 'Programs')}</button>`;
+    const btl = document.getElementById('backToList'); if (btl) btl.onclick = () => { state.page = 'list'; state.openPanel = null; render(); window.scrollTo(0, 0); };
+    document.body.classList.toggle('pg-list', state.page === 'list');
+    renderProgList();
     document.getElementById('programMeta').textContent = prog.kind === 'Person' ? tr0.personSub
       : `${prog.kind === 'Individual' ? tr0.individualTag : tr0.groupTag} program · ${(prog.tracks || []).length ? 'In the ' + prog.tracks[0] + ' track' : ''}`;
     renderMenus();
@@ -1989,6 +2024,79 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
     renderPhoneStrip();
     renderDayCanvas();
     renderSidePanel();
+  }
+
+  function renderProgList() {
+    const el = document.getElementById('progList');
+    if (state.page !== 'list') { el.innerHTML = ''; return; }
+    const es = state.lang === 'es', tr = t();
+    const progs = state.programs.filter(p => p.kind !== 'Person');
+    const live = progs.filter(p => !p.archived), arch = progs.filter(p => p.archived);
+    const meta = (p) => {
+      const bits = [p.kind === 'Individual' ? tr.individualTag : tr.groupTag];
+      if ((p.tracks || []).length) bits.push(`${p.tracks[0]} track`);
+      bits.push(`${p.totalWeeks} ${es ? 'semanas' : 'weeks'}`);
+      if (p.onIt) bits.push(tr.onIt(p.onIt.length));
+      if (p.copies) bits.push(tr.ownCopies(p.copies.length));
+      return bits.join(' · ');
+    };
+    const row = (p) => `
+      <div class="pl-row ${p.archived ? 'arch' : ''}">
+        <button type="button" class="pl-open" data-pl-open="${p.id}"><b>${esc(p.name)}</b><small>${esc(meta(p))}</small></button>
+        <div class="menu-anchor">
+          <button type="button" class="surface-icon-btn" data-pl-menu="${p.id}" aria-label="${esc(p.name)} menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+          ${state.listMenu === p.id ? `<div class="menu-popover" style="display:flex;flex-direction:column">
+            ${p.archived ? `<button type="button" class="menu-item" data-pl-act="unarchive:${p.id}">${es ? 'Restaurar' : 'Put back'}</button>` : `
+            <button type="button" class="menu-item" data-pl-act="settings:${p.id}">${es ? 'Editar ajustes' : 'Edit settings'}</button>
+            <button type="button" class="menu-item" data-pl-act="copy:${p.id}">${esc(tr.copyForOne)}</button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-item" data-pl-act="archive:${p.id}" style="color:var(--risky-text)">${es ? 'Archivar' : 'Archive'}</button>`}
+          </div>` : ''}
+        </div>
+      </div>`;
+    const np = state.newProg;
+    el.innerHTML = `
+      <div class="pl-head">
+        <div class="ph-kick">${es ? 'Entrenamiento' : 'Training'}</div>
+        <div class="pl-tabs"><button class="on">${es ? 'Programas' : 'Programs'}</button><button>${es ? 'Entrenamientos' : 'Workouts'}</button><button>${es ? 'Ejercicios' : 'Exercises'}</button></div>
+      </div>
+      <div class="pl-body">
+        <div class="pl-top"><h1>${es ? 'Programas' : 'Programs'}</h1>${np ? '' : `<button type="button" class="btn btn-md btn-main" id="plNew">${es ? '+ Nuevo programa' : '+ New program'}</button>`}</div>
+        ${np ? `<div class="pl-new">
+          <div class="field-group"><label class="field-label" for="npName">${es ? 'Nombre' : 'Name'}</label><input id="npName" class="field-input" value="${esc(np.name)}" placeholder="${es ? 'ej. Fuerza 8 semanas' : 'e.g. Strength · 8 weeks'}"></div>
+          <div class="field-group"><span class="field-label">${esc(tr.whoStarts)}</span>
+            <label class="opt"><input type="radio" name="npKind" value="Group" ${np.kind === 'Group' ? 'checked' : ''}><div><b>${esc(tr.group)}</b><span>${esc(tr.groupHint)}</span></div></label>
+            <label class="opt"><input type="radio" name="npKind" value="Individual" ${np.kind === 'Individual' ? 'checked' : ''}><div><b>${esc(tr.individual)}</b><span>${esc(tr.indivHint)}</span></div></label></div>
+          <div class="field-group"><label class="field-label" for="npTrack">${esc(tr.tracks)}</label><select id="npTrack" class="field-select">${state.tracks.map(tk => `<option ${np.track === tk ? 'selected' : ''}>${esc(tk)}</option>`).join('')}</select><p class="helper-note" style="margin:0">${es ? 'Los miembros cuyo plan cubre este Track lo ven. Puedes marcar más en Ajustes.' : 'Members whose plan covers this Track see it. You can tick more in settings.'}</p></div>
+          <div class="row2"><button type="button" class="btn btn-md btn-main" id="npCreate">${es ? 'Crear y escribir' : 'Create and start writing'}</button><button type="button" class="btn-text" id="npCancel">${es ? 'Cancelar' : 'Cancel'}</button></div>
+        </div>` : ''}
+        <div class="pl-list">${live.map(row).join('')}</div>
+        ${arch.length ? `<button type="button" class="pl-archt" id="plArch">${es ? 'Archivados' : 'Archived'} · ${arch.length} ${state.showArchived ? '▴' : '▾'}</button>${state.showArchived ? `<div class="pl-list">${arch.map(row).join('')}</div>` : ''}` : ''}
+        <p class="helper-note" style="margin-top:20px">${es ? 'Los días propios de un cliente están en Personas › su nombre › Entrenamiento.' : 'A client’s own days are under People › their name › Training.'}</p>
+      </div>`;
+    const open = (id, panel) => { state.activeProgramId = id; const k = getProgram().kind; state.activeWeek = k === 'Individual' ? 1 : 3; state.activeDayIdx = k === 'Individual' ? 0 : 3; state.view = isPhone() ? 'week' : 'day'; state.page = 'editor'; state.listMenu = null; state.openPanel = panel || null; render(); window.scrollTo(0, 0); };
+    el.querySelectorAll('[data-pl-open]').forEach(b => { b.onclick = () => open(b.dataset.plOpen); });
+    el.querySelectorAll('[data-pl-menu]').forEach(b => { b.onclick = (e) => { e.stopPropagation(); state.listMenu = state.listMenu === b.dataset.plMenu ? null : b.dataset.plMenu; renderProgList(); }; });
+    el.querySelectorAll('[data-pl-act]').forEach(b => { b.onclick = (e) => {
+      e.stopPropagation(); const [act, id] = b.dataset.plAct.split(':'); const p = state.programs.find(x => x.id === id); state.listMenu = null;
+      if (act === 'settings') return open(id, { type: 'settings' });
+      if (act === 'archive') { p.archived = true; renderProgList(); showToast((es ? 'Archivado: ' : 'Archived: ') + p.name, () => { p.archived = false; renderProgList(); }); return; }
+      if (act === 'unarchive') { p.archived = false; renderProgList(); return; }
+      if (act === 'copy') { const c = JSON.parse(JSON.stringify(p)); c.id = uid('prog'); c.name = p.name + ' · 1:1'; c.kind = 'Individual'; delete c.onIt; delete c.copies; state.programs.push(c); renderProgList(); showToast(tr.copiedForOne, () => { state.programs = state.programs.filter(x => x.id !== c.id); renderProgList(); }); }
+    }; });
+    const nb = document.getElementById('plNew'); if (nb) nb.onclick = () => { state.newProg = { name: '', kind: 'Group', track: state.tracks[0] }; renderProgList(); document.getElementById('npName').focus(); };
+    if (np) {
+      document.getElementById('npName').oninput = (e) => { np.name = e.target.value; };
+      el.querySelectorAll('input[name="npKind"]').forEach(r => { r.onchange = () => { np.kind = r.value; }; });
+      document.getElementById('npTrack').onchange = (e) => { np.track = e.target.value; };
+      document.getElementById('npCancel').onclick = () => { state.newProg = null; renderProgList(); };
+      document.getElementById('npCreate').onclick = () => {
+        const id = uid('prog');
+        state.programs.unshift({ id, name: np.name.trim() || (es ? 'Programa nuevo' : 'New program'), credit: '', kind: np.kind, startDate: '2026-12-07', tracks: [np.track || state.tracks[0]], releaseSpan: 'day', releaseWhen: 'before', releaseTime: '20:00', totalWeeks: 4, phases: [], weekNames: {}, weekIntents: {} });
+        state.newProg = null; open(id, { type: 'settings' });
+      };
+    }
+    const pa = document.getElementById('plArch'); if (pa) pa.onclick = () => { state.showArchived = !state.showArchived; renderProgList(); };
   }
 
   function renderMenus() {
@@ -3104,7 +3212,8 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
         <div class="panel-handle"></div>
         <div class="panel-header"><h2 class="panel-title">${esc(tr.programSettings)}</h2>${closeBtn}</div>
         <div class="panel-body">
-          <p class="helper-note" style="margin:0">${esc(tr.nameHere)}</p>
+          <div class="field-group"><label class="field-label" for="setName">${state.lang === 'es' ? 'Nombre' : 'Name'}</label><input id="setName" class="field-input" value="${esc(prog.name)}"></div>
+          <div class="field-group"><label class="field-label" for="setCredit">${state.lang === 'es' ? 'Crédito de autor' : 'Author credit'}</label><input id="setCredit" class="field-input" value="${esc(prog.credit || '')}" placeholder="${state.lang === 'es' ? 'Programación por …' : 'Programming by …'}"><p class="helper-note" style="margin:0">${state.lang === 'es' ? 'En blanco, los miembros ven el nombre del gimnasio.' : 'Left blank, members see the gym’s name.'}</p></div>
           <div class="field-group"><span class="field-label">${esc(tr.whoStarts)}</span>
             <label class="opt"><input type="radio" name="kind" value="Group" ${prog.kind === 'Group' ? 'checked' : ''}><div><b>${esc(tr.group)}</b><span>${esc(tr.groupHint)}</span></div></label>
             <label class="opt"><input type="radio" name="kind" value="Individual" ${prog.kind === 'Individual' ? 'checked' : ''}><div><b>${esc(tr.individual)}</b><span>${esc(tr.indivHint)}</span></div></label>
@@ -3121,6 +3230,8 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
             <p class="helper-note" style="margin:0">${esc(tr.tracksHint)}</p>
           </div>
         </div>`;
+      document.getElementById('setName').oninput = (e) => { prog.name = e.target.value; document.getElementById('programPickerLabel').textContent = prog.name; };
+      document.getElementById('setCredit').oninput = (e) => { prog.credit = e.target.value; };
       panel.querySelectorAll('input[name="kind"]').forEach(r => { r.onchange = () => { prog.kind = r.value; renderSidePanel(); }; });
       panel.querySelectorAll('[data-span]').forEach(b => { b.onclick = () => { prog.releaseSpan = b.dataset.span; renderSidePanel(); }; });
       panel.querySelectorAll('input[name="when"]').forEach(r => { r.onchange = () => { prog.releaseWhen = r.value; }; });
@@ -3164,6 +3275,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
     render();
   };
   document.addEventListener('click', (e) => {
+    if (state.listMenu && !e.target.closest('.menu-anchor')) { state.listMenu = null; renderProgList(); }
     if (state.openMenu && !e.target.closest('.menu-anchor')) {
       state.openMenu = null;
       render();
