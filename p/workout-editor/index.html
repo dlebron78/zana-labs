@@ -335,11 +335,11 @@
   }
 
   .workspace.panel-open .day-row {
-    width: 44px;
-    min-height: 44px;
+    width: 48px;
+    min-height: 48px;
     padding: 0;
     justify-content: center;
-    border-radius: var(--r-pill);
+    border-radius: var(--r-lg);
   }
   .workspace.panel-open .day-row.active {
     background: var(--ink);
@@ -1989,7 +1989,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
             <span class="day-row-name">${esc(d.short)}</span>
             ${meta ? `<span class="day-row-meta">${esc(meta)}</span>` : ''}
           </div>
-          <span class="day-row-short">${esc(d.pill)}${d.pill === num ? '' : '<br/>' + esc(num)}</span>
+          <span class="day-row-short">${esc(getProgram().kind === 'Individual' ? t().dayWord : DAY_SHORTS[idx])}<br/>${esc(num)}</span>
           <span class="status-dot ${d.ready ? 'ready' : 'empty'}" title="${d.ready ? esc(tr.ready) : ''}"></span>
         </button>
       `;
