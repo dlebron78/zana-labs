@@ -6,10 +6,10 @@
 <title>Zana Labs · Workout editor (Gemini + Labs weeks)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --font: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --ink: #111111;
     --text-2: #4a4a48;
     --text-3: #5c5c59;
@@ -235,7 +235,7 @@
   /* Layout Shell */
   .workspace {
     display: flex;
-    min-height: calc(100vh - 56px);
+    min-height: calc(100vh - var(--head-h));
     max-width: 1440px;
     margin: 0 auto;
     position: relative;
@@ -899,9 +899,9 @@
     box-shadow: var(--shadow-float);
     display: none;
     flex-direction: column;
-    height: calc(100vh - 56px);
+    height: calc(100vh - var(--head-h));
     position: sticky;
-    top: 56px;
+    top: var(--head-h);
     z-index: 50;
   }
   .side-panel.open { display: flex; }
@@ -1157,30 +1157,67 @@
     body.v-week .phone-pills, body.v-all .phone-week-strip{display:none!important}
     .aw-head h1{font-size:28px}
   }
+
+  /* ---- the real app shell ---- */
+  :root{--head-h:64px;--band-w:92px}
+  body{padding-left:var(--band-w)}
+  .navband{position:fixed;left:0;top:0;bottom:0;width:var(--band-w);background:var(--frame);color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:16px;z-index:40}
+  .nb-tile{width:44px;height:44px;border-radius:12px;background:#fff;color:#111;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;flex-shrink:0}
+  .nb-tile.sm{width:36px;height:36px;margin:0;font-size:13px}
+  .nb-item{width:76px;height:64px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:rgba(255,255,255,.72)}
+  .nb-item.on{background:rgba(255,255,255,.14);color:#fff;font-weight:600}
+  .nb-item.on svg{stroke-width:2.4}
+  .topbar{position:sticky;top:0;z-index:30;height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px;padding:0 24px}
+  .topbar b{display:block;font-size:15px}.topbar small{font-size:12px;color:var(--text-3)}
+  .tb-date{margin-left:auto;font-size:14px;color:var(--text-2)}
+  .tb-search{display:flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:10px;color:var(--ink)}
+  .face{width:36px;height:36px;border-radius:50%;background:var(--fill);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .face.dark{background:rgba(255,255,255,.16);color:#fff}
+  .app-frame{display:none}
+  .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 24px 14px 20px;border-bottom:1px solid var(--line);max-width:1440px}
+  .ph-kick{font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--text-3);margin:0 0 2px 0}
+  .page-head .program-picker-btn{color:var(--ink);font-size:28px;font-weight:700;letter-spacing:-.02em;height:auto;padding:2px 8px;margin-left:-8px;max-width:none}
+  .page-head .program-picker-btn:hover{background:var(--fill)}
+  .page-head .program-picker-btn span{white-space:normal}
+  .ph-meta{font-size:13px;color:var(--text-3);margin-top:2px}
+  .menu-item > span:last-child{white-space:nowrap;flex-shrink:0;margin-left:12px}
+  .menu-item > span:first-child{min-width:0}
+  #programMenu{min-width:340px}
+  @media (max-width:599px){
+    :root{--head-h:56px;--band-w:0px}
+    .navband,.topbar{display:none}
+    .app-frame{display:flex;position:sticky;top:0;height:56px;gap:10px;padding:0 12px}
+    .ph-sec{font-size:18px;font-weight:600;display:flex;align-items:center;gap:6px}
+    .page-head{padding:14px 16px 10px}
+    .page-head .program-picker-btn{font-size:24px}
+    #programMenu{min-width:0;width:calc(100vw - 32px)}
+  }
 </style>
 </head>
 <body>
 
-<header class="app-frame">
-  <div class="frame-left">
-    <span class="brand-mark">Zana</span>
+<aside class="navband" aria-label="Sections"><span class="nb-tile">BF</span><span class="nb-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Today</span></span><span class="nb-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Schedule</span></span><span class="nb-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 2 5 5"/></svg><span>People</span></span><span class="nb-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg><span>Marketing</span></span><span class="nb-item on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg><span>Training</span></span><span class="nb-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span>Money</span></span><span class="nb-item"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></span></aside>
+<header class="topbar"><div><b>Barrio Fitness</b><small>Owner</small></div><span class="tb-date">Sunday, December 6, 2026</span><span class="tb-search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="face">DL</span></header>
+<header class="app-frame"><span class="nb-tile sm">BF</span><span class="ph-sec">Training <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span><span class="tb-search" style="color:#fff;margin-left:auto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span class="face dark">DL</span></header>
+<div class="page-head">
+  <div class="ph-left">
+    <div class="ph-kick" id="programKick">Training · Programs</div>
     <div class="menu-anchor">
       <button type="button" class="program-picker-btn" id="programPickerBtn" aria-expanded="false">
         <span id="programPickerLabel">Barbell Club</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div class="menu-popover left" id="programMenu" style="display:none;"></div>
     </div>
+    <div class="ph-meta" id="programMeta"></div>
   </div>
-  <div class="frame-right">
-    <div class="menu-anchor">
-      <button type="button" class="icon-btn" id="programMoreBtn" aria-label="Program menu" aria-expanded="false">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
-      </button>
-      <div class="menu-popover" id="programMoreMenu" style="display:none;"></div>
-    </div>
+  <div class="menu-anchor">
+    <button type="button" class="surface-icon-btn" id="programMoreBtn" aria-label="Program menu" aria-expanded="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+    </button>
+    <div class="menu-popover" id="programMoreMenu" style="display:none;"></div>
   </div>
-</header>
+</div>
 
 <div class="phone-week-strip" id="phoneWeekStrip"></div>
 
@@ -1868,6 +1905,10 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
     document.body.className = 'v-' + state.view;
 
     document.getElementById('programPickerLabel').textContent = prog.name;
+    const tr0 = t();
+    document.getElementById('programKick').textContent = prog.kind === 'Person' ? (state.lang === 'es' ? 'Entrenamiento · Personas' : 'Training · People') : (state.lang === 'es' ? 'Entrenamiento · Programas' : 'Training · Programs');
+    document.getElementById('programMeta').textContent = prog.kind === 'Person' ? tr0.personSub
+      : `${prog.kind === 'Individual' ? tr0.individualTag : tr0.groupTag} program · ${(prog.tracks || []).length ? 'In the ' + prog.tracks[0] + ' track' : ''}`;
     renderMenus();
     renderWeekRail();
     renderPhoneStrip();
