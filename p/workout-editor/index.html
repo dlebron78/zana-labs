@@ -1233,6 +1233,7 @@
   .pe-bx label{font-size:12px;color:var(--text-3)}
   .pe-bx input,.pe-bx select{height:40px;border:1px solid var(--field-edge);border-radius:10px;padding:0 10px;font:500 15px var(--font);background:#fff;color:var(--ink);width:100%}
   .pe-bx.guess input,.pe-bx.guess select{border-style:dashed}
+  .pe-bx input:disabled{background:var(--page);color:var(--text-3)}
   .pe-bx.small{flex:0 0 96px;min-width:96px}
   .pe-det{height:40px;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
   .pe-ex{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--text-2)}
@@ -1323,6 +1324,18 @@
   .kf-wheel{height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;scrollbar-width:none;background:var(--page);border-radius:10px;padding:4px}
   .kf-wheel button{min-height:36px;border-radius:8px;font:500 15px var(--font)}
   .kf-wheel button.on{background:var(--ink);color:#fff;font-weight:700}
+  .set-hint{margin:0;font-size:13px;color:var(--text-3);line-height:1.45;min-height:2.9em}
+  .rel-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+  .kf-btn:disabled{color:var(--text-3);background:var(--page);cursor:default}
+  .tk-list{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+  .tk-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-bottom:1px solid var(--line);cursor:pointer}
+  .tk-row:last-child{border-bottom:none}.tk-row:hover{background:var(--page)}
+  .tk-row input{position:absolute;opacity:0;pointer-events:none}
+  .tk-box{width:20px;height:20px;border-radius:6px;border:2px solid var(--field-edge);box-sizing:border-box;flex-shrink:0}
+  .tk-row:has(input:checked) .tk-box{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--ink)}
+  .tk-row:has(input:focus-visible){box-shadow:inset 0 0 0 2px var(--ink)}
+  .tk-name{flex:1;font-size:15px;font-weight:500}
+  .tk-home{width:56px;text-align:right;font-size:12px;font-weight:600;color:var(--text-3)}
 </style>
 </head>
 <body>
@@ -2599,7 +2612,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
               : `<div class="rv"><span>${esc(tr.whichExercise(it.a.word))}</span><span class="rv-acts">${it.a.options.map(o => `<button type="button" class="rv-btn" data-pick-amb="${w.id}:${p.id}:${esc(it.a.word)}:${esc(o)}">${esc(o)}</button>`).join('')}</span></div>`).join('')}</div>` : ''}
             <div class="pe-boxes">
               <div class="pe-bx ${g ? 'guess' : ''}"><label>${esc(es ? 'Qué registran' : 'Members log')}</label><select data-pe-log="${w.id}:${p.id}">${Object.entries(tr.resultTypes).map(([k, v]) => `<option value="${k}" ${p.resultType === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
-              ${p.resultType !== 'nothing' ? `<div class="pe-bx"><label>${esc(tr.target)}</label><input data-pe-target="${w.id}:${p.id}" value="${esc(p.target)}" placeholder="${p.resultType === 'time' ? 'under 12:00' : p.resultType === 'weight' ? 'RPE 7–8' : '5+ rounds'}"></div>` : ''}
+              <div class="pe-bx"><label>${esc(tr.target)}</label><input data-pe-target="${w.id}:${p.id}" value="${esc(p.resultType === 'nothing' ? '' : p.target)}" ${p.resultType === 'nothing' ? `disabled placeholder="${esc(state.lang === 'es' ? 'Nada que registrar' : 'Nothing to log')}"` : `placeholder="${p.resultType === 'time' ? 'under 12:00' : p.resultType === 'weight' ? 'RPE 7–8' : '5+ rounds'}"`}></div>
               <div class="pe-bx small ${gt && p.timeMin ? 'guess' : ''}"><label>${esc(es ? 'Tiempo (min)' : 'Time (min)')}</label><input data-pe-time="${w.id}:${p.id}" value="${esc(p.timeMin || '')}" inputmode="numeric"></div>
               <button type="button" class="btn-text pe-det" data-open-details="${w.id}:${p.id}">${esc(tr.addDetails)}</button>
             </div>
@@ -2957,6 +2970,11 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
     if (addBtn) addBtn.onclick = (e) => { e.stopPropagation(); state.openMenu = state.openMenu === 'addToDay' ? null : 'addToDay'; renderDayCanvas(); };
   }
 
+  function relSentence(D) {
+    const es = state.lang === 'es', t2 = fmtTime(D.releaseTime);
+    if (D.releaseSpan === 'day') return D.releaseWhen === 'before' ? (es ? `Ej.: el miércoles se publica el martes a las ${t2}.` : `E.g. Wednesday comes out Tuesday at ${t2}.`) : (es ? 'Ej.: el miércoles se publica el miércoles a medianoche.' : 'E.g. Wednesday comes out at midnight Wednesday.');
+    return D.releaseWhen === 'before' ? (es ? `Ej.: toda la semana se publica el domingo a las ${t2}.` : `E.g. the whole week comes out Sunday at ${t2}.`) : (es ? 'Ej.: toda la semana se publica el lunes a medianoche.' : 'E.g. the whole week comes out at midnight Monday.');
+  }
   function fmtDate(iso) {
     if (!iso) return '—';
     const [y, m, d] = iso.split('-').map(Number); const dt = new Date(y, m - 1, d);
@@ -3306,19 +3324,22 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
             <div class="field-group"><label class="field-label" for="setName">${es ? 'Nombre' : 'Name'}</label><input id="setName" class="field-input" value="${esc(D.name)}"></div>
             <div class="field-group"><label class="field-label" for="setCredit">${es ? 'Crédito de autor' : 'Author credit'}</label><input id="setCredit" class="field-input" value="${esc(D.credit || '')}" placeholder="${es ? 'Programación por …' : 'Programming by …'}"><p class="helper-note" style="margin:0">${es ? 'En blanco, los miembros ven el nombre del gimnasio.' : 'Left blank, members see the gym’s name.'}</p></div>`)}
           ${sec(tr.whoStarts, '', `
-            <div class="set-2">
-              <label class="opt"><input type="radio" name="kind" value="Group" ${D.kind === 'Group' ? 'checked' : ''}><div><b>${esc(tr.group)}</b><span>${esc(tr.groupHint)}</span></div></label>
-              <label class="opt"><input type="radio" name="kind" value="Individual" ${D.kind === 'Individual' ? 'checked' : ''}><div><b>${esc(tr.individual)}</b><span>${esc(tr.indivHint)}</span></div></label>
-            </div>
-            ${D.kind === 'Group' ? `<div class="field-group" style="max-width:240px"><label class="field-label" for="setStart">${esc(tr.startDate)}</label><div class="kf-anchor"><button type="button" class="field-input kf-btn" id="setStartBtn">${esc(fmtDate(D.startDate))}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>${state.kfOpen === 'date' ? datePop(D.startDate) : ''}</div></div>` : ''}`)}
+            <div class="mode-toggle" style="align-self:flex-start"><button type="button" class="mode-btn ${D.kind === 'Group' ? 'active' : ''}" data-kind="Group">${esc(tr.group)}</button><button type="button" class="mode-btn ${D.kind === 'Individual' ? 'active' : ''}" data-kind="Individual">${esc(tr.individual)}</button></div>
+            <p class="set-hint">${esc(D.kind === 'Group' ? tr.groupHint : tr.indivHint)}</p>
+            <div class="field-group" style="max-width:260px"><label class="field-label">${esc(tr.startDate)}</label><div class="kf-anchor"><button type="button" class="field-input kf-btn" id="setStartBtn" ${D.kind === 'Group' ? '' : 'disabled'}>${esc(D.kind === 'Group' ? fmtDate(D.startDate) : (es ? 'La fecha de cada persona' : 'Each person’s own date'))}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>${state.kfOpen === 'date' && D.kind === 'Group' ? datePop(D.startDate) : ''}</div></div>`)}
           ${sec(tr.release, tr.releaseHint, `
             <div class="mode-toggle" style="align-self:flex-start"><button type="button" class="mode-btn ${span === 'day' ? 'active' : ''}" data-span="day">${esc(tr.oneDay)}</button><button type="button" class="mode-btn ${span === 'week' ? 'active' : ''}" data-span="week">${esc(tr.wholeWeek)}</button></div>
-            <div class="set-2">
-              <label class="opt"><input type="radio" name="when" value="before" ${when === 'before' ? 'checked' : ''}><div style="display:flex;flex-direction:column;gap:8px"><b>${esc(span === 'day' ? tr.dayBefore : tr.dayBeforeWk)}</b><div class="kf-anchor"><button type="button" class="field-input kf-btn" id="setRelBtn" style="width:150px">${esc(fmtTime(D.releaseTime))}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>${state.kfOpen === 'time' ? timePop(D.releaseTime) : ''}</div></div></label>
-              <label class="opt"><input type="radio" name="when" value="midnight" ${when === 'midnight' ? 'checked' : ''}><div><b>${esc(span === 'day' ? tr.midnight : tr.midnightWk)}</b></div></label>
-            </div>`)}
+            <div class="rel-row">
+              <div class="field-group" style="flex:1;min-width:200px"><label class="field-label">${es ? 'Cuándo' : 'When'}</label>
+                <div class="menu-anchor"><button type="button" class="field-input kf-btn" id="whenBtn">${esc(when === 'before' ? (es ? 'El día antes' : 'The day before') : (es ? 'A medianoche' : 'At midnight'))}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+                ${state.kfOpen === 'when' ? `<div class="menu-popover left" style="display:flex;flex-direction:column;min-width:100%">
+                  <button type="button" class="menu-item" data-when="before">${es ? 'El día antes' : 'The day before'}</button>
+                  <button type="button" class="menu-item" data-when="midnight">${es ? 'A medianoche' : 'At midnight'}</button></div>` : ''}</div></div>
+              <div class="field-group" style="width:160px"><label class="field-label">${es ? 'Hora' : 'Time'}</label><div class="kf-anchor"><button type="button" class="field-input kf-btn" id="setRelBtn" ${when === 'before' ? '' : 'disabled'}>${esc(when === 'before' ? fmtTime(D.releaseTime) : '12:00 AM')}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>${state.kfOpen === 'time' && when === 'before' ? timePop(D.releaseTime) : ''}</div></div>
+            </div>
+            <p class="set-hint">${esc(relSentence(D))}</p>`)}
           ${sec(tr.tracks, tr.tracksHint, `
-            <div class="set-2">${state.tracks.map(tk => `<label class="opt tick"><input type="checkbox" data-track="${esc(tk)}" ${D.tracks.includes(tk) ? 'checked' : ''}><div><b>${esc(tk)}</b>${D.tracks[0] === tk ? `<span>${es ? 'Casa del programa' : 'The program’s home'}</span>` : ''}</div></label>`).join('')}</div>`)}
+            <div class="tk-list">${state.tracks.map(tk => `<label class="tk-row"><input type="checkbox" data-track="${esc(tk)}" ${D.tracks.includes(tk) ? 'checked' : ''}><span class="tk-box"></span><span class="tk-name">${esc(tk)}</span><span class="tk-home">${D.tracks[0] === tk ? (es ? 'Casa' : 'Home') : ''}</span></label>`).join('')}</div>`)}
         </div>
         <div class="panel-footer set-foot">
           ${state.setAsk ? `<div class="set-ask"><span>${es ? 'Tienes cambios sin guardar.' : 'You have unsaved changes.'}</span><button type="button" class="btn btn-md btn-tonal" id="setKeep">${es ? 'Seguir editando' : 'Keep editing'}</button><button type="button" class="btn-text" id="setDiscard" style="color:var(--risky-text)">${es ? 'Descartar' : 'Discard'}</button></div>` : `
@@ -3327,9 +3348,11 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
         </div>`;
       document.getElementById('setName').oninput = (e) => { D.name = e.target.value; refreshSave(); };
       document.getElementById('setCredit').oninput = (e) => { D.credit = e.target.value; refreshSave(); };
-      panel.querySelectorAll('input[name="kind"]').forEach(r => { r.onchange = () => { D.kind = r.value; renderSidePanel(); }; });
+      panel.querySelectorAll('[data-kind]').forEach(b => { b.onclick = () => { D.kind = b.dataset.kind; renderSidePanel(); }; });
+      const wb = document.getElementById('whenBtn'); if (wb) wb.onclick = (e) => { e.stopPropagation(); state.kfOpen = state.kfOpen === 'when' ? null : 'when'; renderSidePanel(); };
+      panel.querySelectorAll('[data-when]').forEach(b => { b.onclick = (e) => { e.stopPropagation(); D.releaseWhen = b.dataset.when; state.kfOpen = null; renderSidePanel(); }; });
       panel.querySelectorAll('[data-span]').forEach(b => { b.onclick = () => { D.releaseSpan = b.dataset.span; renderSidePanel(); }; });
-      panel.querySelectorAll('input[name="when"]').forEach(r => { r.onchange = () => { D.releaseWhen = r.value; refreshSave(); }; });
+
       const sb = document.getElementById('setStartBtn'); if (sb) sb.onclick = (e) => { e.stopPropagation(); e.preventDefault(); state.kfOpen = state.kfOpen === 'date' ? null : 'date'; state.kfMonth = (D.startDate || '2026-11-16').slice(0, 7); renderSidePanel(); };
       panel.querySelectorAll('[data-kf-day]').forEach(b => { b.onclick = (e) => { e.stopPropagation(); D.startDate = b.dataset.kfDay; renderSidePanel(); }; });
       panel.querySelectorAll('[data-kf-mon]').forEach(b => { b.onclick = (e) => { e.stopPropagation(); const [y, m] = state.kfMonth.split('-').map(Number); const d = new Date(y, m - 1 + (+b.dataset.kfMon), 1); state.kfMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; renderSidePanel(); }; });
@@ -3392,7 +3415,7 @@ chips.push(`<span class="meta-pill">${esc(part.cap ? `cap ${part.cap}` : (part.t
   document.getElementById('panelBackdrop').onclick = () => { if (state.openPanel && state.openPanel.type === 'settings' && state.setDraft) { const p = getProgram(); const D = state.setDraft; if (['name','credit','kind','startDate','releaseSpan','releaseWhen','releaseTime','tracks'].some(k => JSON.stringify(D[k]) !== JSON.stringify(p[k] ?? ''))) { state.setAsk = true; renderSidePanel(); return; } state.setDraft = null; } state.openPanel = null; render(); };
   document.addEventListener('click', (e) => {
     if (state.listMenu && !e.target.closest('.menu-anchor')) { state.listMenu = null; renderProgList(); }
-    if (state.kfOpen && !e.target.closest('.kf-anchor')) { state.kfOpen = null; renderSidePanel(); }
+    if (state.kfOpen && !e.target.closest('.kf-anchor') && !e.target.closest('.menu-anchor')) { state.kfOpen = null; renderSidePanel(); }
     if (state.openMenu && !e.target.closest('.menu-anchor')) {
       state.openMenu = null;
       render();
