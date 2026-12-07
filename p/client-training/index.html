@@ -802,7 +802,8 @@
   .dpill-dot { width: 5px; height: 5px; border-radius: 50%; }
   .dpill-dot.logged { background: var(--status-green); }
   .dpill.quiet .dpill-num { color: var(--text-3); font-weight: 500; }
-  .dpill.today { box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .dpill.today { background: var(--fill); }
+  .dpill.today:hover { background: var(--fill-hover); }
   .dpill.on { background: var(--ink); color: #fff; box-shadow: none; }
   .dpill.on .dpill-dow, .dpill.on .dpill-num { color: #fff; } .dpill.on .dpill-dot.logged { background: #7fd3a3; }
   .item { padding: 16px 0 4px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
