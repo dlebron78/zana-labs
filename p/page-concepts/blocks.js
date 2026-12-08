@@ -606,7 +606,7 @@ export function footLinks(gym, x) {
 /* Footer: where, when and how to reach the business. */
 export function footer(gym, x) {
   const { S, L } = x, p = gym.place;
-  const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.addr.join(', '))}`;
+  const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([gym.name, ...p.addr].join(', '))}`;   // the name first: two streets can share an address, and the name finds the business's own listing
   const reach = CONTACTS.map(k => contactOf(gym, k, S)).filter(Boolean);
   const contact = reach.length || p.email || !oneLang(gym);
   return `<footer class="zp-foot" data-block="footer" id="find"><div class="zp-in">

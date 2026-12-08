@@ -50,7 +50,7 @@ export function linkItem(gym, id, S) {
   }
   if (id === 'location') {
     const addr = (gym.place && gym.place.addr) || []; if (!addr.length) return null;
-    return { kind: id, icon: ICON.location, en, es, sub: addr.join(', '), href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr.join(', '))}`, act: 'out', name: 'Maps' };
+    return { kind: id, icon: ICON.location, en, es, sub: addr.join(', '), href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([gym.name, ...addr].join(', '))}`, act: 'out', name: 'Maps' };
   }
   if (id === 'prices' && !(gym.prices || []).length) return null;
   if (id === 'book' && !(gym.schedule || []).length) return null;
