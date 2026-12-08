@@ -42,9 +42,9 @@ export const OWNER_FX = ['rise', 'book', 'bar', 'lightup', 'strip', 'slide', 'wo
 export const SECTIONS = ['statement', 'classes', 'schedule', 'coaches', 'first', 'prices', 'reviews'];   // the seven an owner can order
 export const TOP = ['offer', 'bookbar'];                           // these keep their place near the top; the owner can only show or hide them
 export const LOCKED = ['schedule', 'prices'];
-/* The schedule's own settings. The same defaults in every style: 5 classes before "Show more", chips on, default rows. */
-export const SCHED = { rows: ['all', '3', '5', '10'], chips: ['on', 'off'], density: ['default', 'compact'] };
-export const SCHED_DEFAULTS = { rows: '5', chips: 'on', density: 'default' };                      // always shown: the Book button and the price link lead here
+/* The schedule's own settings. The same defaults in every style: 4 classes before "Show more", chips on, default rows. */
+export const SCHED = { rows: ['all', '3', '4', '5', '10'], chips: ['on', 'off'], density: ['default', 'compact'] };
+export const SCHED_DEFAULTS = { rows: '4', chips: 'on', density: 'default' };                      // always shown: the Book button and the price link lead here
 const BLOCK_OF = {
   statement: ['statement'], classes: ['classCards'], schedule: ['scheduleCards', 'scheduleList'], coaches: ['coaches'],
   first: ['firstVisit'], prices: ['priceCards'], reviews: ['reviews'], offer: ['offerStrip'], bookbar: ['bookingBar'], find: ['footer'],

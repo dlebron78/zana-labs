@@ -105,8 +105,8 @@ const T = {
     videoNote: 'This mock plays a sample clip. In Zana you would upload up to 20 seconds of silent video. A still photo shows first, and the video never loads on a slow connection.',
 
     gSched: ['Schedule', 'How much of each day your page shows before "Show more", and how visitors narrow it down.'],
-    schRows: 'Classes before "Show more"', schRowsName: { all: 'Show all', 3: '3', 5: '5', 10: '10' },
-    schRowsNote: 'Visitors tap Show more to see the rest of the day, right where the list ends. While the list is short, the prices stay put when visitors switch days.',
+    schRows: 'Classes before "Show more"', schRowsName: { all: 'Show all', 3: '3', 4: '4', 5: '5', 10: '10' },
+    schRowsNote: 'Today starts at the next class coming up, so the list moves with the clock. Visitors tap Show more to see the rest of the day, right where the list ends. While the list is short, the prices stay put when visitors switch days.',
     schChips: 'Class filter', schChipsName: { on: 'Show', off: 'Hide' },
     schChipsNote: (n, names) => (n >= 2 ? `One button per activity above the list: All, ${names}.` : 'Shows only when your schedule has two or more activities. Yours has one.'),
     schDens: 'Row size', schDensName: { default: 'Default', compact: 'Compact' }, schDensSub: { default: 'Roomy rows', compact: 'One short line' },
@@ -243,8 +243,8 @@ const T = {
     videoNote: 'Esta maqueta usa un video de muestra. En Zana subirías hasta 20 segundos de video sin sonido. Primero se ve una foto fija, y el video nunca se carga en conexiones lentas.',
 
     gSched: ['Horario', 'Cuánto de cada día muestra tu página antes de "Ver más", y cómo lo filtran los visitantes.'],
-    schRows: 'Clases antes de "Ver más"', schRowsName: { all: 'Todas', 3: '3', 5: '5', 10: '10' },
-    schRowsNote: 'Los visitantes tocan Ver más para ver el resto del día, justo donde termina la lista. Mientras la lista está corta, los precios no se mueven cuando cambian de día.',
+    schRows: 'Clases antes de "Ver más"', schRowsName: { all: 'Todas', 3: '3', 4: '4', 5: '5', 10: '10' },
+    schRowsNote: 'Hoy empieza en la próxima clase, así que la lista se mueve con la hora. Los visitantes tocan Ver más para ver el resto del día, justo donde termina la lista. Mientras la lista está corta, los precios no se mueven cuando cambian de día.',
     schChips: 'Filtro de clases', schChipsName: { on: 'Mostrar', off: 'Ocultar' },
     schChipsNote: (n, names) => (n >= 2 ? `Un botón por actividad encima de la lista: Todas, ${names}.` : 'Solo aparece cuando tu horario tiene dos actividades o más. El tuyo tiene una.'),
     schDens: 'Tamaño de las filas', schDensName: { default: 'Normal', compact: 'Compacto' }, schDensSub: { default: 'Filas con aire', compact: 'Una línea corta' },

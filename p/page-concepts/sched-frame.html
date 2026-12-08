@@ -26,7 +26,7 @@ const s = resolve(style, { sched });
 const c = compose(s, { lang, still: true, pick: Q.get('pick') === 'multi' ? 'multi' : 'single' });
 /* only the schedule, and the prices under it: the point is how far down the prices sit */
 const recipe = { ...c.recipe, blocks: c.recipe.blocks.filter(b => { const n = Array.isArray(b) ? b[0] : b; return n === 'scheduleList' || n === 'scheduleCards' || n === 'priceCards'; }) };
-const page = buildPage(recipe, c.gym, { ...c.opts, fx: {}, now: new Date(2026, 11, 7, 8, 0) });
+const page = buildPage(recipe, c.gym, { ...c.opts, fx: {}, now: (() => { const [h, m] = (Q.get('at') || '08:00').split(':').map(Number); return new Date(2026, 11, 7, h, m); })() });
 const stage = document.getElementById('stage');
 stage.innerHTML = page.html;
 const root = stage.firstElementChild;

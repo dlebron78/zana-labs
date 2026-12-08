@@ -43,7 +43,7 @@ export function makeContext(gym, { lang = 'en', fx = {}, voice = 'roof', follow 
         /* left is null when the class has no size set: the page then says nothing about spots instead of inventing a number */
         const left = !(s.cap > 0) ? null : solo ? (r < 42 ? 0 : s.cap)   // a trainer's hour is taken or open
           : Math.min(s.cap, r < 11 ? 0 : r < 36 ? 1 + ((h >>> 9) % 3) : Math.max(4, Math.round(s.cap * (0.28 + ((h >>> 5) % 45) / 100))));
-        return { ...s, left };
+        return { ...s, left, today: i === 0 };
       })
       .filter(s => !(solo && s.left === 0));   // a trainer's taken hour is simply not listed
     days.push({ label: i === 0 ? S.today : capFirst(wd.format(d).replace('.', '')), date: capFirst(md.format(d).replace('.', '')), sessions });
@@ -204,7 +204,7 @@ export function wirePage(root, page, hooks = {}) {
        While the list is collapsed, its box keeps the height of a full list (the limit plus the button), so switching days or chips
        never moves the prices up or down. "Show more" opens the list in place, and "Show less" keeps the button under the finger. */
   const list = { picked: new Set(), open: false, keep: 0 };
-  const limitOf = s => (s.dataset.rows === 'all' ? Infinity : +s.dataset.rows || 5);
+  const limitOf = s => (s.dataset.rows === 'all' ? Infinity : +s.dataset.rows || 4);
   const paint = () => {
     const s = sched(); if (!s) return;
     const lim = limitOf(s);
@@ -218,6 +218,8 @@ export function wirePage(root, page, hooks = {}) {
         el.hidden = !vis; el.classList.remove('is-end'); if (vis) { shown++; last = el; }
       });
       if (last) last.classList.add('is-end');
+      /* today: the first class still to come is marked Next, whatever the chips show */
+      const first = items.find(el => !el.hidden); items.forEach(el => { const t = el.querySelector('.zp-nexttag'); if (t) t.hidden = el !== first; });
       const empty = p.querySelector('.zp-empty');
       if (empty) { empty.hidden = shown > 0; empty.textContent = items.length && !shown ? S.noMatch : S.noClasses; }
       const btn = p.querySelector('.zp-more');

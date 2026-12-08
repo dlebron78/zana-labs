@@ -29,7 +29,7 @@ export const WORDS = {
     toast: 'In the real page, booking opens here.', maps: 'Open in Maps', made: 'Page made with Zana. Demo: this gym, its people and their words are invented.',
     switchTo: 'Ver en español', menu: 'Menu', pause: 'Pause video', play: 'Play video', prev: 'Back', nextCard: 'Forward',
     bbClass: 'Class', bbDay: 'Day', bbAny: 'Any class', bbGo: 'See times', showing: 'Showing', clear: 'Show all',
-    showMore: n => `Show ${n} more`, leftShort: n => `${n} left`, showLess: 'Show less', all: 'All', filterBy: 'Show these classes',
+    showMore: n => `Show ${n} more`, leftShort: n => `${n} left`, nextUp: 'Next', showLess: 'Show less', all: 'All', filterBy: 'Show these classes',
     coachOf: 'Coach',
     taxIn: 'Taxes included', seeAll: n => `See all prices (${n})`, fewer: 'Show fewer prices',
     privacy: 'Privacy Policy', terms: 'Terms', close: 'Close', more: 'More', ownAddr: 'Its own address:',
@@ -63,7 +63,7 @@ export const WORDS = {
     toast: 'En la página real, aquí abre la reserva.', maps: 'Abrir en Mapas', made: 'Página hecha con Zana. Demo: este gimnasio, su gente y sus palabras son inventados.',
     switchTo: 'View in English', menu: 'Menú', pause: 'Pausar video', play: 'Reproducir video', prev: 'Atrás', nextCard: 'Adelante',
     bbClass: 'Clase', bbDay: 'Día', bbAny: 'Cualquier clase', bbGo: 'Ver horarios', showing: 'Mostrando', clear: 'Ver todas',
-    showMore: n => `Ver ${n} más`, leftShort: n => (n === 1 ? 'Queda 1' : `Quedan ${n}`), showLess: 'Ver menos', all: 'Todas', filterBy: 'Mostrar estas clases',
+    showMore: n => `Ver ${n} más`, leftShort: n => (n === 1 ? 'Queda 1' : `Quedan ${n}`), nextUp: 'Próxima', showLess: 'Ver menos', all: 'Todas', filterBy: 'Mostrar estas clases',
     coachOf: 'Coach',
     taxIn: 'Impuestos incluidos', seeAll: n => `Ver todos los precios (${n})`, fewer: 'Ver menos precios',
     privacy: 'Política de privacidad', terms: 'Términos', close: 'Cerrar', more: 'Más', ownAddr: 'Su propia dirección:',
@@ -427,14 +427,15 @@ export function classCards(gym, x, o = {}) {
 
 /* Schedule, two ways. Both show seven days from today with a Book button on every class.
    The owner's schedule settings (o):
-     rows     classes shown before "Show more": 3, 5 or 10, or 'all' (no button). Default 5.
+     rows     classes shown before "Show more": 3, 4, 5 or 10, or 'all' (no button). Default 4.
+              Today starts at the next class coming up (classes that started are gone), so the list moves with the clock.
      chips    'on' | 'off': one chip per activity, above the list, only when the week has two or more. Default on.
      pick     'single' | 'multi': how the chips choose. Single is the default (see the decisions on the comparison page).
      density  'default' | 'compact': compact puts time, class, length, spots and Book on one short line. */
 function scheduleShell(gym, x, o, name, sessionHtml, wrapCls) {
   const { S, L } = x;
   if (!x.hasSched) return '';   // no classes on the calendar, so no schedule section and no link to one
-  const rows = o.rows === 'all' || o.rows == null ? (o.rows === 'all' ? 'all' : 5) : +o.rows;
+  const rows = o.rows === 'all' || o.rows == null ? (o.rows === 'all' ? 'all' : 4) : +o.rows;
   const inWeek = [...new Set(x.days.flatMap(d => d.sessions.map(s => s.cls)))];
   const acts = (gym.classes || []).filter(c => inWeek.includes(c.id));
   const chips = o.chips !== 'off' && acts.length >= 2
@@ -469,7 +470,7 @@ export function scheduleList(gym, x, o = {}) {
   const { S } = x;
   return scheduleShell(gym, x, o, 'scheduleList', s => { const b = sessionBits(s, x); return `<article class="zp-row${b.fullUp ? ' is-full' : ''}" data-cls="${s.cls}">
     <p class="zp-row__time zp-num">${clock(b.t)}</p>
-    <p class="zp-row__name">${esc(b.name)}${b.cls.mins ? ` <span>${b.cls.mins} ${esc(S.min)}</span>` : ''}</p>
+    <p class="zp-row__name">${s.today ? `<b class="zp-nexttag" hidden>${esc(S.nextUp)}</b>` : ''}${esc(b.name)}${b.cls.mins ? ` <span>${b.cls.mins} ${esc(S.min)}</span>` : ''}</p>
     <p class="zp-row__who">${b.co || b.open ? `${avatar(b.co)}<span>${esc(b.co ? person(b.co.name) : S.openFloor)}</span>` : ''}</p>
     <p class="zp-row__spots">${b.short && b.short !== b.spots ? `<span class="zp-long">${esc(b.spots)}</span><span class="zp-short">${esc(b.short)}</span>` : esc(b.spots)}</p>
     ${b.btn}
