@@ -9,11 +9,11 @@
    Light or dark, corners, the heading typeface and the photo look are not here on purpose: they stay with the style.
    The settings screen (settings.js) and its preview (preview.js) both read these rules, so they cannot disagree. */
 
-import { GYMS } from './data.js?v=18';
-import { RECIPES, ORDER, FX_DEFAULTS } from './recipes.js?v=18';
-import { HEROES } from './blocks.js?v=18';
-import { buildTokens } from './tokens.js?v=18';
-import { SHIP } from './launch.js?v=18';
+import { GYMS } from './data.js?v=19';
+import { RECIPES, ORDER, FX_DEFAULTS } from './recipes.js?v=19';
+import { HEROES } from './blocks.js?v=19';
+import { buildTokens } from './tokens.js?v=19';
+import { SHIP } from './launch.js?v=19';
 
 const P = '../gym-page/img/';
 
@@ -41,7 +41,10 @@ export const SIZES = ['s', 'm', 'l'];                              // headline s
 export const OWNER_FX = ['rise', 'book', 'bar', 'lightup', 'strip', 'slide', 'word', 'pin'];   // "moving hero" is decided by the hero type instead
 export const SECTIONS = ['statement', 'classes', 'schedule', 'coaches', 'first', 'prices', 'reviews'];   // the seven an owner can order
 export const TOP = ['offer', 'bookbar'];                           // these keep their place near the top; the owner can only show or hide them
-export const LOCKED = ['schedule', 'prices'];                      // always shown: the Book button and the price link lead here
+export const LOCKED = ['schedule', 'prices'];
+/* The schedule's own settings. The same defaults in every style: 5 classes before "Show more", chips on, default rows. */
+export const SCHED = { rows: ['all', '3', '5', '10'], chips: ['on', 'off'], density: ['default', 'compact'] };
+export const SCHED_DEFAULTS = { rows: '5', chips: 'on', density: 'default' };                      // always shown: the Book button and the price link lead here
 const BLOCK_OF = {
   statement: ['statement'], classes: ['classCards'], schedule: ['scheduleCards', 'scheduleList'], coaches: ['coaches'],
   first: ['firstVisit'], prices: ['priceCards'], reviews: ['reviews'], offer: ['offerStrip'], bookbar: ['bookingBar'], find: ['footer'],
@@ -93,7 +96,7 @@ export function styleDefaults(style) {
   const show = {};
   for (const k of [...TOP.filter(t => have.includes(t)), ...SECTIONS]) show[k] = have.includes(k) && ships(k);
   const on = Object.fromEntries(Object.entries({ ...FX_DEFAULTS, ...r.fx }).map(([f, v]) => [f, v && (!launch || SHIP.fx[f] === 1)]));
-  return { space: r.tokens.space, size: sizeOf(r.tokens.scale), hero: st.hero, fx: Object.fromEntries(OWNER_FX.map(f => [f, !!on[f]])), order, show };
+  return { space: r.tokens.space, size: sizeOf(r.tokens.scale), hero: st.hero, fx: Object.fromEntries(OWNER_FX.map(f => [f, !!on[f]])), order, show, sched: { ...SCHED_DEFAULTS } };
 }
 
 const sameSet = (a, b) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
@@ -111,6 +114,7 @@ export function resolve(style, own = {}) {
     hero: st.heroes.includes(own.hero) ? own.hero : d.hero,
     order: Array.isArray(own.order) && sameSet(own.order, SECTIONS) ? [...own.order] : [...d.order],
     show: {}, want: {}, fx: {},
+    sched: Object.fromEntries(Object.keys(SCHED).map(k => [k, SCHED[k].includes(String((own.sched || {})[k])) ? String(own.sched[k]) : d.sched[k]])),
   };
   for (const k of Object.keys(d.show)) s.show[k] = LOCKED.includes(k) ? true : typeof (own.show || {})[k] === 'boolean' ? own.show[k] : d.show[k];
   for (const f of OWNER_FX) s.want[f] = typeof (own.fx || {})[f] === 'boolean' ? own.fx[f] : d.fx[f];
@@ -123,8 +127,9 @@ export function resolve(style, own = {}) {
     space: s.space !== d.space, size: s.size !== d.size, hero: s.hero !== d.hero, order: s.order.join() !== d.order.join(),
     fx: Object.fromEntries(OWNER_FX.map(f => [f, s.want[f] !== d.fx[f]])),
     show: Object.fromEntries(Object.keys(d.show).map(k => [k, s.show[k] !== d.show[k]])),
+    sched: Object.fromEntries(Object.keys(SCHED).map(k => [k, s.sched[k] !== d.sched[k]])),
   };
-  s.count = [s.changed.space, s.changed.size, s.changed.hero, s.changed.order, ...Object.values(s.changed.fx), ...Object.values(s.changed.show)].filter(Boolean).length;
+  s.count = [s.changed.space, s.changed.size, s.changed.hero, s.changed.order, ...Object.values(s.changed.fx), ...Object.values(s.changed.show), ...Object.values(s.changed.sched)].filter(Boolean).length;
   s.defaults = d;
   return s;
 }
@@ -172,5 +177,6 @@ export function compose(s, o = {}) {
 
   const want = { ...FX_DEFAULTS, ...r.fx, ...s.fx, hero: moving };
   const fx = o.still ? { book: want.book, bar: want.bar } : want;                  // reduced motion: only the two that do not move content
-  return { recipe, gym, fx, opts: { lang: o.lang, fx, brand: o.brand || base.brand, tokens: { space: s.space, scale: scaleOf(s.style, s.size) } } };
+  const schedule = { rows: s.sched.rows, chips: s.sched.chips, density: s.sched.density, pick: o.pick || 'single' };
+  return { recipe, gym, fx, opts: { lang: o.lang, fx, brand: o.brand || base.brand, tokens: { space: s.space, scale: scaleOf(s.style, s.size) }, schedule } };
 }

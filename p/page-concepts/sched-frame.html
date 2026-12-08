@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Schedule settings: one frame</title>
+<!-- One schedule, drawn with the framework for the comparison board (schedule.html). Barrio 13 CrossFit, on a Monday at 8 AM. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Geist:wght@400..800&display=swap">
+<link rel="stylesheet" href="page.css?v=19">
+<style>html { -webkit-text-size-adjust: 100%; scrollbar-width: none; } html::-webkit-scrollbar { display: none; } body { margin: 0; }</style>
+</head>
+<body>
+<main id="stage"></main>
+<script type="module">
+import { buildPage, applyTokens, wirePage } from './page.js?v=19';
+import { resolve, compose } from './owner.js?v=19';
+
+const Q = new URLSearchParams(location.search);
+const style = Q.get('style') || 'mono', lang = Q.get('lang') === 'es' ? 'es' : 'en';
+const sched = {}; for (const k of ['rows', 'chips', 'density']) if (Q.get(k)) sched[k] = Q.get(k);
+const s = resolve(style, { sched });
+const c = compose(s, { lang, still: true, pick: Q.get('pick') === 'multi' ? 'multi' : 'single' });
+/* only the schedule, and the prices under it: the point is how far down the prices sit */
+const recipe = { ...c.recipe, blocks: c.recipe.blocks.filter(b => { const n = Array.isArray(b) ? b[0] : b; return n === 'scheduleList' || n === 'scheduleCards' || n === 'priceCards'; }) };
+const page = buildPage(recipe, c.gym, { ...c.opts, fx: {}, now: new Date(2026, 11, 7, 8, 0) });
+const stage = document.getElementById('stage');
+stage.innerHTML = page.html;
+const root = stage.firstElementChild;
+applyTokens(root, page.tokens);
+document.body.style.background = getComputedStyle(root).getPropertyValue('--bg');
+wirePage(root, page, { still: () => true, setLang: () => {} });
+/* the state this frame shows: chips pressed, list opened */
+for (const id of (Q.get('chip') || '').split(',').filter(Boolean)) root.querySelector(`.zp-chip[data-chip="${id}"]`)?.click();
+if (Q.get('open') === '1') root.querySelector('.zp-daypanel:not([hidden]) .zp-more:not([hidden])')?.click();
+const tell = () => parent !== window && parent.postMessage({ schedFrame: Q.get('id'), h: document.documentElement.scrollHeight }, location.origin);
+document.fonts.ready.then(tell); new ResizeObserver(tell).observe(stage);
+</script>
+</body>
+</html>

@@ -5,8 +5,8 @@
    Both are painted with the same tokens as the page, so they look like the same business.
    links.html and content.html draw them on their own; the owner's preview frame (preview.js) draws them inside the customizer. */
 
-import { esc, logo, contactOf, footer, legalSheet, footLinks } from './blocks.js?v=18';
-import { makeContext, applyTokens, tidy, openSheet, closeSheet, goWhere } from './page.js?v=18';
+import { esc, logo, contactOf, footer, legalSheet, footLinks } from './blocks.js?v=19';
+import { makeContext, applyTokens, tidy, openSheet, closeSheet, goWhere } from './page.js?v=19';
 
 /* Zana's own buttons. Zana's words are English first, then Spanish, on the button itself: the business's words are written once. */
 export const ZANA_LINKS = {

@@ -309,13 +309,15 @@ export const GYMS = {
       'Página hecha con Zana. Demo: los precios, la dirección y el Instagram son de Barrio 13. El horario, las fotos, el teléfono y el texto legal son de muestra.'),
     classes: [
       { id: 'crossfit', name: 'CrossFit', mins: 60 },
-      { id: 'open', open: true, name: 'Open Gym', mins: 90 },
+      { id: 'open', open: true, name: 'Open Gym', mins: 60 },
     ],
     coaches: [],
+    /* Open Gym every hour from 10 AM, the last one starting at 5 PM (so it ends at 6), and CrossFit at 3:30, 4:30 and 5:30 PM:
+       eleven classes a weekday. Saturday is shorter. (Stand-in schedule, the shape Barrio described.) */
     schedule: week([
-      ['12345', '05:30', 'crossfit', null, 16], ['12345', '06:30', 'crossfit', null, 16], ['12345', '09:00', 'open', null, 20],
-      ['12345', '12:00', 'crossfit', null, 16], ['12345', '17:30', 'crossfit', null, 16], ['12345', '18:30', 'crossfit', null, 16],
-      ['6', '08:00', 'crossfit', null, 16], ['6', '09:30', 'open', null, 20], ['7', '09:00', 'crossfit', null, 16],
+      ...['10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'].map(t => ['12345', t, 'open', null, 12]),
+      ['12345', '15:30', 'crossfit', null, 6], ['12345', '16:30', 'crossfit', null, 6], ['12345', '17:30', 'crossfit', null, 6],
+      ['6', '09:00', 'crossfit', null, 6], ['6', '10:00', 'open', null, 12], ['6', '11:00', 'open', null, 12],
     ]),
     /* Barrio's real passes. label and ticks ("what you get") are typed by the owner per product.
        onPage: the products featured on the page. The rest wait behind "See all". */

@@ -2,10 +2,10 @@
    It keeps no settings of its own. The settings screen sends the settings in force and this draws them with the framework,
    exactly the way a visitor's browser would. Because it is a frame, the page reacts to the frame's width: a phone-wide frame gets the phone layout. */
 
-import { buildPage, applyTokens, wirePage } from './page.js?v=18';
-import { mountEffects } from './effects.js?v=18';
-import { compose, tokensOf, resolve, blocksOf } from './owner.js?v=18';
-import { drawExtra } from './extras.js?v=18';
+import { buildPage, applyTokens, wirePage } from './page.js?v=19';
+import { mountEffects } from './effects.js?v=19';
+import { compose, tokensOf, resolve, blocksOf } from './owner.js?v=19';
+import { drawExtra } from './extras.js?v=19';
 
 const stage = document.getElementById('stage');
 const mqStill = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -33,7 +33,7 @@ function restore(a) {
 }
 
 /* everything that needs the blocks built again. Color, spacing and headline size are not in here: they are only paint. */
-const buildKey = m => JSON.stringify([m.target, m.page, m.extra, m.s.style, m.s.hero, m.s.fx, m.s.order, m.s.show, m.logo, m.cover, lang, still()]);
+const buildKey = m => JSON.stringify([m.target, m.page, m.extra, m.s.style, m.s.hero, m.s.fx, m.s.order, m.s.show, m.s.sched, m.logo, m.cover, lang, still()]);
 
 /* inside the preview every inside link stays inside: the settings screen switches what the frame shows */
 const go = v => tell(v === 'links' ? { zana: 'target', v: 'links' } : v.startsWith('page:') ? { zana: 'target', v: 'content', page: v.slice(5) } : { zana: 'target', v: 'page', focus: v === 'top' ? 'top' : v === 'schedule' ? 'schedule' : 'prices' });

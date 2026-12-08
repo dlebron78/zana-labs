@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Schedule settings: Timetable, Calm and Mono</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 Geist, system-ui, sans-serif; color: #111; background: #ecece9; }
+  header { padding: 20px 24px 8px; max-width: 1500px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 24px; letter-spacing: -.02em; }
+  header p { margin: 0 0 12px; color: #4a4a48; max-width: 70ch; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 10px 24px; max-width: 1500px; margin: 0 auto; position: sticky; top: 0; z-index: 5; background: #ecece9; }
+  .seg { display: inline-flex; flex-wrap: wrap; background: #dcdcd7; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: none; height: 34px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 14px; color: #3a3a38; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .what { margin: 0; font-size: 14px; color: #4a4a48; flex-basis: 100%; min-height: 20px; }
+  main { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding: 8px 24px 32px; max-width: 1500px; margin: 0 auto; }
+  .col h2 { margin: 0 0 8px; font-size: 16px; } .col h2 small { font-weight: 400; color: #5c5c59; }
+  .dev { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #5c5c59; display: flex; justify-content: space-between; }
+  .dev a { color: inherit; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  .scr { position: relative; overflow: hidden; border-radius: 10px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 6px 20px rgba(0,0,0,.06); margin-bottom: 16px; }
+  .scr iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  .phone { max-width: 300px; border-radius: 22px; }
+  section.dec { max-width: 1500px; margin: 0 auto; padding: 8px 24px 48px; }
+  section.dec h2 { font-size: 18px; margin: 0 0 8px; }
+  section.dec ol { margin: 0; padding-left: 20px; max-width: 90ch; } section.dec li { margin-bottom: 8px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Schedule settings · Barrio 13 CrossFit</h1>
+  <p>Monday, 11 classes: Open Gym every hour from 10 AM to 5 PM, CrossFit at 3:30, 4:30 and 5:30 PM. Each frame is the real page code: tap the chips, the days and Show more. The prices sit right under the schedule, so you can see how far down they land.</p>
+</header>
+<div class="bar">
+  <div class="seg" id="state" role="group" aria-label="State"></div>
+  <div class="seg" id="lang" role="group" aria-label="Language"><button type="button" data-v="en" aria-pressed="true">EN</button><button type="button" data-v="es" aria-pressed="false">ES</button></div>
+  <p class="what" id="what"></p>
+</div>
+<main id="grid"></main>
+<section class="dec">
+  <h2>Decisions to confirm</h2>
+  <ol>
+    <li><b>Single-select chips (recommended).</b> Tap CrossFit, see CrossFit; tap All to go back. With two activities, multi-select can only pick one, the other or both, and both is All, so it adds a step and nothing else. Multi-select earns its place at four or more activities. Try both with the Single and Multi states.</li>
+    <li><b>The list holds its height.</b> While it's collapsed, the list keeps the room of 5 rows and the button, so switching days or chips never moves the prices. A day with fewer classes shows blank space at the bottom. With "Show all" there's no limit, so the prices do move between days.</li>
+    <li><b>Show more opens in place.</b> The 6th class appears where the button was, and "Show less" sits at the end of the list. Tapping Show less keeps the button under your finger, and the list closes above it.</li>
+    <li><b>Open Gym ends at 6 PM.</b> I read "every hour 10 AM–6 PM" as the last one starting at 5 PM (8 slots, 11 classes a weekday). If 6 PM is a start time, it's 12.</li>
+    <li><b>Compact drops the coach line</b> to fit one line. Barrio has no coaches on its classes, so nothing is lost here; a business with coaches loses their names in Compact.</li>
+    <li><b>Same defaults in every style:</b> 5 rows, chips on, Default density. Timetable could start at 10, since its schedule is the page.</li>
+    <li><b>Chips sit under the days,</b> one row, smaller than the day buttons, with an outline rather than a fill, so the day stays the main choice. On a phone they scroll sideways if a business has many.</li>
+    <li><b>The 7-day strip stays as it is.</b> It still reads well above the chips. No owner setting for the number of days.</li>
+  </ol>
+</section>
+<script>
+const STYLES = [['timetable', 'Timetable', 'light'], ['calm', 'Calm', 'light, serif'], ['mono', 'Mono', 'dark, as on Barrio’s page']];
+const STATES = [
+  ['collapsed', 'Collapsed', '', 'Default rows, 5 before Show more, chips on (single-select).'],
+  ['open', 'Expanded', 'open=1', 'After tapping Show 6 more: the rest of the day opens in place, Show less at the end.'],
+  ['compact', 'Compact', 'density=compact', 'Compact rows: time, class, length, spots and Book on one line. Still 5 before Show more.'],
+  ['compactcf', 'Compact · CrossFit', 'density=compact&chip=crossfit', 'Compact, CrossFit chip picked: 3 classes, the list keeps its height so the prices did not move.'],
+  ['multi', 'Multi-select', 'pick=multi', 'Multi-select chips: tap Open Gym and CrossFit; picking both turns back into All.'],
+  ['off', 'Chips off', 'chips=off', 'The owner hid the class filter (or the business has one activity).'],
+  ['all', 'Show all', 'rows=all', 'No limit: every class of the day, no button. The prices move down and change place between days.'],
+];
+let st = 'collapsed', lang = 'en';
+const grid = document.getElementById('grid'), frames = {};
+document.getElementById('state').innerHTML = STATES.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === st}">${l}</button>`).join('');
+function src(style, extra) { return `sched-frame.html?style=${style}&lang=${lang}${extra ? '&' + extra : ''}`; }
+function draw() {
+  const [, , q, what] = STATES.find(s => s[0] === st);
+  document.getElementById('what').textContent = what;
+  grid.innerHTML = STYLES.map(([id, name, note]) => `<div class="col"><h2>${name} <small>${note}</small></h2>
+    <p class="dev">Laptop <a href="${src(id, q)}" target="_blank" rel="noopener">Open full size</a></p><div class="scr" data-w="1280" id="f-${id}-l"><iframe title="${name}, laptop" scrolling="no" src="${src(id, q)}&id=${id}-l" width="1280"></iframe></div>
+    <p class="dev">Phone</p><div class="scr phone" data-w="390" id="f-${id}-p"><iframe title="${name}, phone" scrolling="no" src="${src(id, q)}&id=${id}-p" width="390"></iframe></div></div>`).join('');
+  fit();
+}
+function fit() {
+  document.querySelectorAll('.scr').forEach(box => {
+    const w = +box.dataset.w, k = box.clientWidth / w, f = box.querySelector('iframe');
+    f.style.transform = `scale(${k})`;
+    const h = +(f.dataset.h || (w > 500 ? 1400 : 1700));
+    f.height = h; box.style.height = Math.ceil(h * k) + 'px';
+  });
+}
+addEventListener('message', e => {
+  if (!e.data || !e.data.schedFrame) return;
+  const box = document.getElementById('f-' + e.data.schedFrame); if (!box) return;
+  box.querySelector('iframe').dataset.h = e.data.h; fit();
+});
+addEventListener('resize', fit);
+document.getElementById('state').onclick = e => { const b = e.target.closest('button'); if (!b) return; st = b.dataset.v; document.querySelectorAll('#state button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); };
+document.getElementById('lang').onclick = e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.v; document.querySelectorAll('#lang button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); };
+draw();
+</script>
+</body>
+</html>

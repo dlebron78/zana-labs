@@ -29,6 +29,7 @@ export const WORDS = {
     toast: 'In the real page, booking opens here.', maps: 'Open in Maps', made: 'Page made with Zana. Demo: this gym, its people and their words are invented.',
     switchTo: 'Ver en español', menu: 'Menu', pause: 'Pause video', play: 'Play video', prev: 'Back', nextCard: 'Forward',
     bbClass: 'Class', bbDay: 'Day', bbAny: 'Any class', bbGo: 'See times', showing: 'Showing', clear: 'Show all',
+    showMore: n => `Show ${n} more`, leftShort: n => `${n} left`, showLess: 'Show less', all: 'All', filterBy: 'Show these classes',
     coachOf: 'Coach',
     taxIn: 'Taxes included', seeAll: n => `See all prices (${n})`, fewer: 'Show fewer prices',
     privacy: 'Privacy Policy', terms: 'Terms', close: 'Close', more: 'More', ownAddr: 'Its own address:',
@@ -62,6 +63,7 @@ export const WORDS = {
     toast: 'En la página real, aquí abre la reserva.', maps: 'Abrir en Mapas', made: 'Página hecha con Zana. Demo: este gimnasio, su gente y sus palabras son inventados.',
     switchTo: 'View in English', menu: 'Menú', pause: 'Pausar video', play: 'Reproducir video', prev: 'Atrás', nextCard: 'Adelante',
     bbClass: 'Clase', bbDay: 'Día', bbAny: 'Cualquier clase', bbGo: 'Ver horarios', showing: 'Mostrando', clear: 'Ver todas',
+    showMore: n => `Ver ${n} más`, leftShort: n => (n === 1 ? 'Queda 1' : `Quedan ${n}`), showLess: 'Ver menos', all: 'Todas', filterBy: 'Mostrar estas clases',
     coachOf: 'Coach',
     taxIn: 'Impuestos incluidos', seeAll: n => `Ver todos los precios (${n})`, fewer: 'Ver menos precios',
     privacy: 'Política de privacidad', terms: 'Términos', close: 'Cerrar', more: 'Más', ownAddr: 'Su propia dirección:',
@@ -227,6 +229,7 @@ function sessionBits(s, x) {
     open: !co && !x.solo && !!cls.open,              // the business marks this class as open floor: no coach on purpose
     who: co ? `${S.withCoach} ${person(co.name)}` : !x.solo && cls.open ? S.openFloor : '',   // a row with no coach says nothing about one
     spots: fullUp ? S.full : s.left == null || x.solo ? '' : S.left(s.left),   // no size set, or a one-person hour: nothing to say about spots
+    short: fullUp ? S.full : s.left == null || x.solo ? '' : S.leftShort(s.left),   // compact rows on a phone: "4 left"
     btn: `<a class="zp-btn zp-btn--sm${fullUp ? ' zp-btn--ghost' : ''}" href="#" data-act="reserve">${esc(fullUp ? S.wait : S.bookShort)}</a>`,
     name: L(cls.name),
   };
@@ -422,17 +425,30 @@ export function classCards(gym, x, o = {}) {
   </div></section>`;
 }
 
-/* Schedule, two ways. Both show seven days from today with a Book button on every class. */
+/* Schedule, two ways. Both show seven days from today with a Book button on every class.
+   The owner's schedule settings (o):
+     rows     classes shown before "Show more": 3, 5 or 10, or 'all' (no button). Default 5.
+     chips    'on' | 'off': one chip per activity, above the list, only when the week has two or more. Default on.
+     pick     'single' | 'multi': how the chips choose. Single is the default (see the decisions on the comparison page).
+     density  'default' | 'compact': compact puts time, class, length, spots and Book on one short line. */
 function scheduleShell(gym, x, o, name, sessionHtml, wrapCls) {
-  const { S } = x;
+  const { S, L } = x;
   if (!x.hasSched) return '';   // no classes on the calendar, so no schedule section and no link to one
+  const rows = o.rows === 'all' || o.rows == null ? (o.rows === 'all' ? 'all' : 5) : +o.rows;
+  const inWeek = [...new Set(x.days.flatMap(d => d.sessions.map(s => s.cls)))];
+  const acts = (gym.classes || []).filter(c => inWeek.includes(c.id));
+  const chips = o.chips !== 'off' && acts.length >= 2
+    ? `<div class="zp-chips" role="group" aria-label="${esc(S.filterBy)}"><button type="button" class="zp-chip is-on" data-chip="" aria-pressed="true">${esc(S.all)}</button>${acts.map(c => `<button type="button" class="zp-chip" data-chip="${esc(c.id)}" aria-pressed="false">${esc(L(c.name))}</button>`).join('')}</div>` : '';
+  const more = `<button type="button" class="zp-more" data-act="schedmore" aria-expanded="false" hidden></button>`;
+  if (o.density === 'compact') wrapCls += ' zp-rows--compact';
   const tabs = x.days.map((d, i) => `<button type="button" class="zp-day${i === x.day0 ? ' is-on' : ''}" data-day="${i}"><b>${esc(d.label)}</b><small>${esc(d.date)}</small></button>`).join('');
-  const panels = x.days.map((d, i) => `<div class="zp-daypanel ${wrapCls}" data-day="${i}"${i === x.day0 ? '' : ' hidden'}>${d.sessions.length ? d.sessions.map(s => sessionHtml(s)).join('') : ''}<p class="zp-empty"${d.sessions.length ? ' hidden' : ''}>${esc(S.noClasses)}</p></div>`).join('');
-  return `<section class="zp-sec zp-sched${o.band ? ' zp-sec--band' : ''}" data-block="${name}" id="schedule"><div class="zp-in">
+  const panels = x.days.map((d, i) => `<div class="zp-daypanel" data-day="${i}"${i === x.day0 ? '' : ' hidden'}><div class="${wrapCls}">${d.sessions.length ? d.sessions.map(s => sessionHtml(s)).join('') : ''}</div><p class="zp-empty"${d.sessions.length ? ' hidden' : ''}>${esc(S.noClasses)}</p>${more}</div>`).join('');
+  return `<section class="zp-sec zp-sched${o.band ? ' zp-sec--band' : ''}" data-block="${name}" id="schedule" data-rows="${rows}" data-select="${o.pick === 'multi' ? 'multi' : 'single'}" data-density="${o.density === 'compact' ? 'compact' : 'default'}"><div class="zp-in">
     ${head(S.tWeek, esc(S.hSchedule))}
     <div class="zp-days" role="group" aria-label="${esc(S.tWeek)}">${tabs}</div>
+    ${chips}
     <p class="zp-filter" hidden><span></span> <button type="button" class="zp-link" data-act="clearfilter">${esc(S.clear)}</button></p>
-    <div data-rise>${panels}</div>
+    <div class="zp-panels" data-rise>${panels}</div>
   </div></section>`;
 }
 
@@ -455,7 +471,7 @@ export function scheduleList(gym, x, o = {}) {
     <p class="zp-row__time zp-num">${clock(b.t)}</p>
     <p class="zp-row__name">${esc(b.name)}${b.cls.mins ? ` <span>${b.cls.mins} ${esc(S.min)}</span>` : ''}</p>
     <p class="zp-row__who">${b.co || b.open ? `${avatar(b.co)}<span>${esc(b.co ? person(b.co.name) : S.openFloor)}</span>` : ''}</p>
-    <p class="zp-row__spots">${esc(b.spots)}</p>
+    <p class="zp-row__spots">${b.short && b.short !== b.spots ? `<span class="zp-long">${esc(b.spots)}</span><span class="zp-short">${esc(b.short)}</span>` : esc(b.spots)}</p>
     ${b.btn}
   </article>`; }, `zp-rows${o.big ? ' zp-rows--big' : ''}${x.solo ? ' zp-rows--solo' : ''}`);
 }

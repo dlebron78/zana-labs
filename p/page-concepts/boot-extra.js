@@ -1,9 +1,9 @@
 /* boot-extra.js: links.html and content.html on their own, outside the customizer.
    They show Barrio 13 CrossFit as it comes, painted in the launch style (Timetable). A small labs strip on top links the other views. */
-import { GYMS } from './data.js?v=18';
-import { RECIPES } from './recipes.js?v=18';
-import { buildTokens } from './tokens.js?v=18';
-import { drawExtra } from './extras.js?v=18';
+import { GYMS } from './data.js?v=19';
+import { RECIPES } from './recipes.js?v=19';
+import { buildTokens } from './tokens.js?v=19';
+import { drawExtra } from './extras.js?v=19';
 
 const Q = new URLSearchParams(location.search);
 const kind = document.body.dataset.kind, gym = GYMS.barrio;

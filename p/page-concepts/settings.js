@@ -3,11 +3,11 @@
    owner.js turns those into the settings in force, and the preview frame draws them.
    What an owner may change, and how far, is decided in owner.js. This file only draws the controls. */
 
-import { FX } from './recipes.js?v=18';
-import { SHIP } from './launch.js?v=18';
-import { OWNER_GYM, STYLES, SPACES, SIZES, OWNER_FX, TOP, LOCKED, STYLE, resolve, tokensOf, coverUse, photoCards, scaleOf, withOwner } from './owner.js?v=18';
-import { CONTACTS, contactOf, WORDS } from './blocks.js?v=18';
-import { ZANA_LINKS, CUSTOM_MAX, PAGES_MAX, linkItem, cleanRich } from './extras.js?v=18';
+import { FX } from './recipes.js?v=19';
+import { SHIP } from './launch.js?v=19';
+import { OWNER_GYM, STYLES, SPACES, SIZES, OWNER_FX, TOP, LOCKED, STYLE, SCHED, resolve, tokensOf, coverUse, photoCards, scaleOf, withOwner } from './owner.js?v=19';
+import { CONTACTS, contactOf, WORDS } from './blocks.js?v=19';
+import { ZANA_LINKS, CUSTOM_MAX, PAGES_MAX, linkItem, cleanRich } from './extras.js?v=19';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -104,6 +104,13 @@ const T = {
     },
     videoNote: 'This mock plays a sample clip. In Zana you would upload up to 20 seconds of silent video. A still photo shows first, and the video never loads on a slow connection.',
 
+    gSched: ['Schedule', 'How much of each day your page shows before "Show more", and how visitors narrow it down.'],
+    schRows: 'Classes before "Show more"', schRowsName: { all: 'Show all', 3: '3', 5: '5', 10: '10' },
+    schRowsNote: 'Visitors tap Show more to see the rest of the day, right where the list ends. While the list is short, the prices stay put when visitors switch days.',
+    schChips: 'Class filter', schChipsName: { on: 'Show', off: 'Hide' },
+    schChipsNote: (n, names) => (n >= 2 ? `One button per activity above the list: All, ${names}.` : 'Shows only when your schedule has two or more activities. Yours has one.'),
+    schDens: 'Row size', schDensName: { default: 'Default', compact: 'Compact' }, schDensSub: { default: 'Roomy rows', compact: 'One short line' },
+    schDays: 'Days shown: the next 7, always.',
     gSec: ['Sections', 'What shows on your page, and in what order.'],
     secTop: 'Top of the page', secMid: 'Your sections', secEnd: 'End of the page',
     sec: { menu: 'Menu bar', hero: 'Hero', offer: 'Offer strip', bookbar: 'Booking bar', statement: 'Pitch and facts', classes: 'Classes', schedule: 'Schedule', coaches: 'Coaches', first: 'First visit offer', prices: 'Prices', reviews: 'Reviews', footer: 'Location and contact' },
@@ -235,6 +242,13 @@ const T = {
     },
     videoNote: 'Esta maqueta usa un video de muestra. En Zana subirías hasta 20 segundos de video sin sonido. Primero se ve una foto fija, y el video nunca se carga en conexiones lentas.',
 
+    gSched: ['Horario', 'Cuánto de cada día muestra tu página antes de "Ver más", y cómo lo filtran los visitantes.'],
+    schRows: 'Clases antes de "Ver más"', schRowsName: { all: 'Todas', 3: '3', 5: '5', 10: '10' },
+    schRowsNote: 'Los visitantes tocan Ver más para ver el resto del día, justo donde termina la lista. Mientras la lista está corta, los precios no se mueven cuando cambian de día.',
+    schChips: 'Filtro de clases', schChipsName: { on: 'Mostrar', off: 'Ocultar' },
+    schChipsNote: (n, names) => (n >= 2 ? `Un botón por actividad encima de la lista: Todas, ${names}.` : 'Solo aparece cuando tu horario tiene dos actividades o más. El tuyo tiene una.'),
+    schDens: 'Tamaño de las filas', schDensName: { default: 'Normal', compact: 'Compacto' }, schDensSub: { default: 'Filas con aire', compact: 'Una línea corta' },
+    schDays: 'Días que se muestran: los próximos 7, siempre.',
     gSec: ['Secciones', 'Qué se muestra en tu página y en qué orden.'],
     secTop: 'Parte de arriba', secMid: 'Tus secciones', secEnd: 'Final de la página',
     sec: { menu: 'Barra de menú', hero: 'Portada', offer: 'Franja de oferta', bookbar: 'Barra de reserva', statement: 'Presentación y datos', classes: 'Clases', schedule: 'Horario', coaches: 'Coaches', first: 'Oferta de primera visita', prices: 'Precios', reviews: 'Reseñas', footer: 'Ubicación y contacto' },
@@ -345,6 +359,7 @@ function readUrl() {
   for (const [k, v] of [['on', true], ['off', false]]) for (const f of list(k)) own.fx = { ...own.fx, [f]: v };
   for (const [k, v] of [['show', true], ['hide', false]]) for (const f of list(k)) own.show = { ...own.show, [f]: v };
   if (list('order').length) own.order = list('order');
+  for (const k of ['rows', 'chips', 'density']) if (Q.get(k)) own.sched = { ...own.sched, [k]: Q.get(k) };
   state.brand = hex(Q.get('c'));
   if (Q.get('logo') === 'sample' || Q.get('logo') === 'color') state.logo = { ...SAMPLE_LOGO, mono: Q.get('logo') === 'sample' };
   const n = parseInt(Q.get('cover'), 10);
@@ -363,6 +378,7 @@ function writeUrl() {
   const show = Object.keys(s.show).filter(k => s.changed.show[k] && s.show[k]), hide = Object.keys(s.show).filter(k => s.changed.show[k] && !s.show[k]);
   for (const [k, v] of [['on', on], ['off', off], ['show', show], ['hide', hide]]) if (v.length) p.set(k, v.join(','));
   if (s.changed.order) p.set('order', own.order.join(','));
+  for (const k of ['rows', 'chips', 'density']) if (s.changed.sched[k]) p.set(k, s.sched[k]);
   if (state.brand && state.brand !== gym.brand.toUpperCase()) p.set('c', state.brand.slice(1));
   if (state.logo && state.logo.src === SAMPLE_LOGO.src) p.set('logo', state.logo.mono ? 'sample' : 'color');
   const n = state.cover ? gym.photos.findIndex(x => x.src === state.cover.src) : -1;
@@ -438,7 +454,7 @@ function gBrand(s) {
 
 function gSpace(s) {
   const d = s.defaults, f = tokensOf(s).facts;
-  return card('space', 10, W.gSpace, `
+  return card('space', 11, W.gSpace, `
     ${field(W.space, seg('space', SPACES.map(k => [k, W.spaceName[k]]), s.space, W.space) + status('space', s.changed.space, W.spaceName[d.space]))}
     ${field(W.size, seg('size', SIZES.map(k => [k, W.sizeName[k], Math.round(18 * scaleOf(s.style, k)) + '\u00a0px']), s.size, W.size)
       + `<p class="st-note">${esc(W.sizeNote(f.h1Laptop, f.h1Phone, scaleOf(s.style, 'l')))}</p>` + status('size', s.changed.size, W.sizeName[d.size]))}`);
@@ -453,7 +469,7 @@ function gFx(s) {
     return `<div class="st-fx${stuck ? ' is-off' : ''}"><div class="st-fx__t"><h4><span>${esc(name)}</span>${tag(SHIP.fx[f])}</h4><p>${esc(what)}</p>
       ${why ? `<p class="st-why">${esc(why)}</p>` : ''}${s.changed.fx[f] ? back('fx:' + f, d.fx[f] ? W.on : W.off) : ''}</div>${sw('fx', f, s.fx[f], name, stuck)}</div>`;
   };
-  return card('fx', 11, W.gFx, `
+  return card('fx', 12, W.gFx, `
     <p class="st-sub">${esc(W.fxSafe)}</p><div class="st-fxs">${OWNER_FX.slice(0, 3).map(row).join('')}</div>
     <p class="st-sub">${esc(W.fxExtra)}</p><div class="st-fxs">${OWNER_FX.slice(3).map(row).join('')}</div>`);
 }
@@ -488,20 +504,32 @@ function gSec(s) {
     <ul class="st-rows">${fixed('footer')}</ul>`);
 }
 
+/* the schedule's own settings. Defaults are the same in every style, so the line under each names Zana's default. */
+function gSched(s) {
+  const d = s.defaults.sched, acts = (gym.classes || []).filter(c => (gym.schedule || []).some(r => r.cls === c.id));
+  const names = acts.map(c => (typeof c.name === 'string' ? c.name : c.name[state.lang] || c.name.en)).join(', ');
+  const st = (k, nm) => status('sched:' + k, s.changed.sched[k], nm[d[k]]);
+  return card('sched', 5, W.gSched, `
+    ${field(W.schRows, seg('srows', SCHED.rows.map(k => [k, W.schRowsName[k]]), s.sched.rows, W.schRows) + `<p class="st-note">${esc(W.schRowsNote)}</p>` + st('rows', W.schRowsName))}
+    ${field(W.schChips, seg('schips', SCHED.chips.map(k => [k, W.schChipsName[k]]), s.sched.chips, W.schChips) + `<p class="st-note">${esc(W.schChipsNote(acts.length, names))}</p>` + st('chips', W.schChipsName))}
+    ${field(W.schDens, seg('sdens', SCHED.density.map(k => [k, W.schDensName[k], W.schDensSub[k]]), s.sched.density, W.schDens) + st('density', W.schDensName))}
+    <p class="st-note">${esc(W.schDays)}</p>`);
+}
+
 /* ---------- the owner's own details: contact, prices, links list, content pages, legal ---------- */
 const input = (kind, k, value, label, o = {}) => `<label class="st-in${o.cls ? ' ' + o.cls : ''}"><span>${esc(label)}</span>${o.area
   ? `<textarea rows="${o.rows || 3}" data-in="${kind}" data-k="${esc(k)}" data-id="in:${kind}:${esc(k)}"${o.ph ? ` placeholder="${esc(o.ph)}"` : ''} spellcheck="${o.spell ? 'true' : 'false'}">${esc(value)}</textarea>`
   : `<input type="text" value="${esc(value)}" data-in="${kind}" data-k="${esc(k)}" data-id="in:${kind}:${esc(k)}"${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}${o.list ? ` list="${o.list}"` : ''} autocomplete="off" spellcheck="${o.spell ? 'true' : 'false'}">`}${o.help ? `<small>${esc(o.help)}</small>` : ''}</label>`;
 
 function gContact() {
-  return card('contact', 5, W.gContact, `
+  return card('contact', 6, W.gContact, `
     <div class="st-grid2">${CONTACTS.map(k => input('contact', k, state.contact[k], W.cName[k], { ph: W.cPh[k] })).join('')}</div>
     <p class="st-note">${esc(W.cNote)}</p>`, 'launch');
 }
 
 function gPrices() {
   const n = gym.prices.filter(p => state.prices[p.id].onPage).length;
-  return card('prices', 6, W.gPrices, `
+  return card('prices', 7, W.gPrices, `
     ${gym.prices.map(p => { const o = state.prices[p.id]; return `<div class="st-prod">
       <div class="st-opt"><div><b>${esc(p.name)}</b><small>$${p.price.toFixed(2)} · ${esc(W.pFrom)}</small></div>${sw('feat', p.id, o.onPage, W.pFeat(p.name))}</div>
       ${input('plabel', p.id, o.label, W.pLabel, { ph: W.pLabelPh, list: 'st-labels', spell: true })}
@@ -526,7 +554,7 @@ function gLinks() {
       <button type="button" class="st-mv" data-do="lmove" data-v="${id}:1" data-id="lmove:${id}:1" aria-label="${esc(W.moveDown(name))}"${i < n - 1 ? '' : ' disabled'}>${I.down}</button>
       ${sw('lshow', id, !off && !!it, W.showSec(name), !it)}</li>`;
   };
-  return card('links', 7, W.gLinks, `
+  return card('links', 8, W.gLinks, `
     <p class="st-addr">${esc(W.addr)} <b>${esc(gym.slug)}.zana.fit/links</b></p>
     <ol class="st-rows">${L.order.map(row).join('')}</ol>
     <p class="st-note">${esc(W.lMineHelp)}</p>
@@ -541,9 +569,9 @@ function gPages() {
   const tabs = `<div class="st-pgtabs" role="group" aria-label="${esc(W.gPages[0])}">${state.pages.map(p => `<button type="button" data-do="pgsel" data-v="${esc(p.slug)}" data-id="pgsel:${esc(p.slug)}" aria-pressed="${!!pg && p.slug === pg.slug}" aria-label="${esc(W.pgEdit(p.title || W.pgNew))}">${esc(p.title || W.pgNew)}</button>`).join('')}
     ${state.pages.length < PAGES_MAX ? `<button type="button" class="st-pgtabs__add" data-do="pgadd" data-id="pgadd">+ ${esc(W.pgAdd)}</button>` : ''}</div>
     ${state.pages.length >= PAGES_MAX ? `<p class="st-note">${esc(W.pgMax)}</p>` : ''}`;
-  if (!pg) return card('pages', 8, W.gPages, tabs, 'launch');
+  if (!pg) return card('pages', 9, W.gPages, tabs, 'launch');
   const inLinks = !state.links.off.includes('page:' + pg.slug);
-  return card('pages', 8, W.gPages, `${tabs}
+  return card('pages', 9, W.gPages, `${tabs}
     <div class="st-field">${input('pgtitle', pg.slug, pg.title, W.pgTitle, { spell: true })}
       <label class="st-in"><span>${esc(W.pgAddr)}</span><span class="st-slug"><span>${esc(gym.slug)}.zana.fit/</span><input type="text" value="${esc(pg.slug)}" data-in="pgslug" data-k="${esc(pg.slug)}" data-id="in:pgslug" autocomplete="off" spellcheck="false"></span></label></div>
     ${field(W.pgHero, pick('pghero', pg.hero && pg.hero.src) + input('pgherotext', pg.slug, (pg.hero || {}).text || '', W.pgHeroText, { spell: true }))}
@@ -560,7 +588,7 @@ function gPages() {
 
 function gLegal() {
   const S = WORDS[state.lang];
-  return card('legal', 9, W.gLegal, `
+  return card('legal', 10, W.gLegal, `
     <ul class="st-docs"><li>${esc(S.privacy)}<small>${esc(gym.slug)}.zana.fit/privacy</small></li><li>${esc(S.terms)}<small>${esc(gym.slug)}.zana.fit/terms</small></li></ul>
     <p class="st-note">${esc(W.lgWhere)}</p>
     <div class="st-acts"><button type="button" class="st-btn st-btn--ghost" data-do="lgsee" data-id="lgsee">${esc(W.lgSee)}</button></div>`, 'launch');
@@ -579,7 +607,7 @@ function render(focus) {
     <div class="st-top__end"><div class="st-lang" role="group" aria-label="${esc(W.language)}">${['en', 'es'].map(l => `<button type="button" data-do="lang" data-v="${l}" data-id="lang:${l}" aria-pressed="${l === state.lang}" lang="${l}">${l.toUpperCase()}</button>`).join('')}</div>
     <button type="button" class="st-btn" data-do="publish" data-id="publish">${esc(W.publish)}</button></div>`;
   $('#st-body').dataset.view = state.view;
-  $('#st-settings').innerHTML = summary(s) + gStyle(s) + gBrand(s) + gHero(s) + gSec(s) + gContact() + gPrices() + gLinks() + gPages() + gLegal() + gSpace(s) + gFx(s);
+  $('#st-settings').innerHTML = summary(s) + gStyle(s) + gBrand(s) + gHero(s) + gSec(s) + gSched(s) + gContact() + gPrices() + gLinks() + gPages() + gLegal() + gSpace(s) + gFx(s);
   $('#st-pvbar').innerHTML = `<h2>${esc(W.pvTitle)}</h2><p>${esc(W.pvNote)}</p>${seg('device', [['phone', W.phone], ['laptop', W.laptop]], state.device, W.pvTitle)}
     <div class="st-pv__tgt">${seg('pv', [['page', W.tPage], ['links', W.tLinks], ['content', W.tContent]], state.target, W.showing)}</div>`;
   $('#st-switch').innerHTML = [['settings', W.vSettings], ['preview', W.vPreview]].map(([v, l]) => `<button type="button" data-do="view" data-v="${v}" data-id="view:${v}" aria-pressed="${v === state.view}">${esc(l)}</button>`).join('');
@@ -601,7 +629,7 @@ function mountFrame() {
   if (frame) return;
   frame = document.createElement('iframe');
   frame.title = W.pvTitle;
-  frame.src = 'preview.html?v=18';
+  frame.src = 'preview.html?v=19';
   $('#st-holder').append(frame);
   fit();
 }
@@ -679,6 +707,9 @@ function act(name, v, el) {
   switch (name) {
     case 'style': if (v === state.style) return; state.style = v; fromTop = true; break;
     case 'space': set('space', v); break;
+    case 'srows': setIn('sched', 'rows', v); focus = 'schedule'; break;
+    case 'schips': setIn('sched', 'chips', v); focus = 'schedule'; break;
+    case 'sdens': setIn('sched', 'density', v); focus = 'schedule'; break;
     case 'size': set('size', v); focus = 'top'; break;
     case 'hero': set('hero', v); focus = 'top'; break;
     case 'fx':
@@ -700,7 +731,8 @@ function act(name, v, el) {
     }
     case 'reset': {
       const [kind, k] = v.split(':');
-      if (kind === 'fx' || kind === 'show') { const g = { ...own[kind] }; delete g[k]; own[kind] = g; keep = [`[data-id="${kind}:${k}"]`]; if (kind === 'show') focus = d.show[k] ? k : null; }
+      if (kind === 'sched') { const g = { ...own.sched }; delete g[k]; own.sched = g; keep = [`[data-do="s${k === 'rows' ? 'rows' : k === 'chips' ? 'chips' : 'dens'}"][aria-pressed="true"]`]; focus = 'schedule'; }
+      else if (kind === 'fx' || kind === 'show') { const g = { ...own[kind] }; delete g[k]; own[kind] = g; keep = [`[data-id="${kind}:${k}"]`]; if (kind === 'show') focus = d.show[k] ? k : null; }
       else if (kind === 'color') { state.brand = null; keep = ['.st-swatch[aria-pressed="true"]']; }
       else if (kind === 'logo') { state.logo = null; focus = 'top'; keep = ['[data-id="logosample"]']; }
       else if (kind === 'cover') { state.cover = null; focus = 'top'; keep = ['.st-thumb[aria-pressed="true"]']; }

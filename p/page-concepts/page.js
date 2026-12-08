@@ -3,9 +3,9 @@
    2. runs the recipe's blocks in order and joins what they return
    3. wires the few things a visitor can press (day tabs, hero tabs, the phone menu, language, Book) */
 
-import { BLOCKS, WORDS, BLOCK_NAMES, HEROES, SCHEDULES, followBook, esc } from './blocks.js?v=18';
-import { buildTokens } from './tokens.js?v=18';
-import { setSlide } from './effects.js?v=18';
+import { BLOCKS, WORDS, BLOCK_NAMES, HEROES, SCHEDULES, followBook, esc } from './blocks.js?v=19';
+import { buildTokens } from './tokens.js?v=19';
+import { setSlide } from './effects.js?v=19';
 
 const pad2 = n => String(n).padStart(2, '0');
 const capFirst = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -135,6 +135,7 @@ export function buildPage(recipe, gym, o = {}) {
       let [name, opt] = typeof b === 'string' ? [b, {}] : [b[0], { ...(b[1] || {}) }];
       if (o.hero && HEROES.includes(name) && name !== o.hero) { name = o.hero; opt = name === 'heroSplit' ? { side: 'today' } : {}; }
       if (o.sched && SCHEDULES.includes(name)) name = o.sched;
+      if (o.schedule && SCHEDULES.includes(name)) opt = { ...opt, ...o.schedule };   // the owner's schedule settings: rows before "Show more", chips, density
       return [name, opt, i];
     })
     .filter(b => !(o.off && o.off.has(b[2])) && BLOCKS[b[0]]);
@@ -198,15 +199,75 @@ export function wirePage(root, page, hooks = {}) {
   const goTo = id => { const el = id && root.querySelector('#' + CSS.escape(id)); if (el) el.scrollIntoView({ behavior: how(), block: 'start' }); return !!el; };
   const sched = () => root.querySelector('.zp-sched');
 
+  /* The list: which classes show on each day. Three things decide it, all on the schedule section:
+       the chips (one activity, several, or all), the row limit (3, 5, 10 or all) and whether the visitor pressed "Show more".
+       While the list is collapsed, its box keeps the height of a full list (the limit plus the button), so switching days or chips
+       never moves the prices up or down. "Show more" opens the list in place, and "Show less" keeps the button under the finger. */
+  const list = { picked: new Set(), open: false, keep: 0 };
+  const limitOf = s => (s.dataset.rows === 'all' ? Infinity : +s.dataset.rows || 5);
+  const paint = () => {
+    const s = sched(); if (!s) return;
+    const lim = limitOf(s);
+    s.querySelectorAll('.zp-chip').forEach(c => { const on = c.dataset.chip ? list.picked.has(c.dataset.chip) : !list.picked.size; c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', on); });
+    s.querySelectorAll('.zp-daypanel').forEach(p => {
+      const items = [...p.querySelectorAll('[data-cls]')]; let shown = 0, match = 0, last = null;
+      items.forEach(el => {
+        const ok = !list.picked.size || list.picked.has(el.dataset.cls);
+        if (ok) match++;
+        const vis = ok && (list.open || match <= lim);
+        el.hidden = !vis; el.classList.remove('is-end'); if (vis) { shown++; last = el; }
+      });
+      if (last) last.classList.add('is-end');
+      const empty = p.querySelector('.zp-empty');
+      if (empty) { empty.hidden = shown > 0; empty.textContent = items.length && !shown ? S.noMatch : S.noClasses; }
+      const btn = p.querySelector('.zp-more');
+      if (btn) {
+        const extra = match - lim;
+        btn.hidden = !(extra > 0);
+        if (extra > 0) { btn.textContent = list.open ? S.showLess : S.showMore(extra); btn.setAttribute('aria-expanded', list.open); }
+      }
+    });
+    /* hold the collapsed height: one row's height times the limit, plus the button. Measured on the day showing. */
+    const box = s.querySelector('.zp-panels');
+    if (box) {
+      box.style.minHeight = '';
+      if (!list.open && lim !== Infinity) {
+        const on = s.querySelector('.zp-daypanel:not([hidden])'), row = on && on.querySelector('[data-cls]:not([hidden])');
+        if (row) list.keep = Math.max(list.keep, row.offsetHeight);
+        const btnH = 56;
+        if (list.keep) list.boxH = Math.max(list.boxH || 0, list.keep * lim + btnH);
+        if (list.boxH) { box.style.minHeight = list.boxH + 'px'; if (box.offsetHeight > list.boxH) { list.boxH = box.offsetHeight; box.style.minHeight = list.boxH + 'px'; } }
+      }
+    }
+    const note = s.querySelector('.zp-filter');
+    if (note && s.querySelector('.zp-chips')) note.hidden = true;
+  };
+  const pickChip = id => {
+    const s = sched(); if (!s) return;
+    if (!id) list.picked.clear();
+    else if (s.dataset.select === 'multi') {
+      if (list.picked.has(id)) list.picked.delete(id); else list.picked.add(id);
+      if (list.picked.size === s.querySelectorAll('.zp-chip[data-chip]:not([data-chip=""])').length) list.picked.clear();   // every activity picked is the same as All
+    } else { list.picked.clear(); list.picked.add(id); }
+    paint();
+  };
+  const toggleMore = btn => {
+    const before = btn.getBoundingClientRect().top;
+    list.open = !list.open; paint();
+    if (!list.open) { const after = btn.getBoundingClientRect().top; if (after !== before) window.scrollBy({ top: after - before, behavior: 'instant' }); }   // Show less: the button stays where the finger is
+  };
+
   const setDay = i => {
     const s = sched(); if (!s) return;
     s.querySelectorAll('.zp-day').forEach(b => { const on = +b.dataset.day === i; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
     s.querySelectorAll('.zp-daypanel').forEach(p => { p.hidden = +p.dataset.day !== i; });
+    paint();
     const tabs = s.querySelector('.zp-days'), on = s.querySelector('.zp-day.is-on');
     if (tabs && on) { const a = on.offsetLeft - tabs.offsetLeft - 16; if (a < tabs.scrollLeft || a + on.offsetWidth + 32 > tabs.scrollLeft + tabs.clientWidth) tabs.scrollTo({ left: Math.max(0, a), behavior: how() }); }
   };
   const setFilter = cls => {
     const s = sched(); if (!s) return;
+    if (s.querySelector('.zp-chips')) { list.picked.clear(); if (cls) list.picked.add(cls); paint(); return; }   // with chips, "See times" on a class is the same as pressing its chip
     s.querySelectorAll('.zp-daypanel').forEach(p => {
       const items = [...p.querySelectorAll('[data-cls]')]; let shown = 0;
       items.forEach(el => { const ok = !cls || el.dataset.cls === cls; el.hidden = !ok; if (ok) shown++; });
@@ -219,9 +280,10 @@ export function wirePage(root, page, hooks = {}) {
   const closeMenu = () => { const b = root.querySelector('.zp-bar.is-open'); if (b) { b.classList.remove('is-open'); const m = b.querySelector('.zp-menu'); if (m) m.setAttribute('aria-expanded', 'false'); } };
 
   const onClick = e => {
-    const t = e.target.closest('.zp-day, .zp-tab, [data-pick], [data-act], a[href^="#"]');
+    const t = e.target.closest('.zp-day, .zp-chip, .zp-tab, [data-pick], [data-act], a[href^="#"]');
     if (!t || !root.contains(t)) return;
     if (t.matches('.zp-day')) return setDay(+t.dataset.day);
+    if (t.matches('.zp-chip')) return pickChip(t.dataset.chip);
     if (t.matches('.zp-tab')) return setSlide(t.closest('[data-block]'), +t.dataset.slide, true);
     if (t.dataset.pick) {                                   // "See times" on a class: show only that class, on its next day
       e.preventDefault(); setFilter(t.dataset.pick);
@@ -234,6 +296,7 @@ export function wirePage(root, page, hooks = {}) {
       case 'reserve': e.preventDefault(); say(S.toast); return;
       case 'noop': e.preventDefault(); return;
       case 'clearfilter': setFilter(''); return;
+      case 'schedmore': toggleMore(t); return;
       case 'allprices': {                                   // "See all": the products the owner did not feature, in the same grid
         const sec = t.closest('[data-block]'), open = t.getAttribute('aria-expanded') !== 'true';
         sec.querySelectorAll('[data-more]').forEach(el => { el.hidden = !open; });
@@ -259,6 +322,7 @@ export function wirePage(root, page, hooks = {}) {
   const lazyT = line.saveData || /2g/.test(line.effectiveType || '') ? 0 : setTimeout(loadAll, 2500);
   window.addEventListener('beforeprint', loadAll);
   const onKey = e => { if (e.key === 'Escape' && closeSheet(root)) e.stopPropagation(); };
+  paint();
   root.addEventListener('click', onClick); root.addEventListener('submit', onSubmit); document.addEventListener('keydown', onKey, true);
   return () => { closeSheet(root); root.removeEventListener('click', onClick); root.removeEventListener('submit', onSubmit); document.removeEventListener('keydown', onKey, true); window.removeEventListener('beforeprint', loadAll); clearTimeout(toastT); clearTimeout(lazyT); };
 }
