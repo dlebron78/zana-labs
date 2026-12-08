@@ -29,7 +29,7 @@ export const WORDS = {
     toast: 'In the real page, booking opens here.', maps: 'Open in Maps', made: 'Page made with Zana. Demo: this gym, its people and their words are invented.',
     switchTo: 'Ver en español', menu: 'Menu', pause: 'Pause video', play: 'Play video', prev: 'Back', nextCard: 'Forward',
     bbClass: 'Class', bbDay: 'Day', bbAny: 'Any class', bbGo: 'See times', showing: 'Showing', clear: 'Show all',
-    showMore: n => `Show ${n} more`, leftShort: n => `${n} left`, nextUp: 'Next', showLess: 'Show less', all: 'All', filterBy: 'Show these classes',
+    showMore: n => `Show ${n} more`, leftShort: n => `${n} left`, nextUp: 'Next', openSpots: 'Open', showLess: 'Show less', all: 'All', filterBy: 'Show these classes',
     coachOf: 'Coach',
     taxIn: 'Taxes included', seeAll: n => `See all prices (${n})`, fewer: 'Show fewer prices',
     privacy: 'Privacy Policy', terms: 'Terms', close: 'Close', more: 'More', ownAddr: 'Its own address:',
@@ -63,7 +63,7 @@ export const WORDS = {
     toast: 'En la página real, aquí abre la reserva.', maps: 'Abrir en Mapas', made: 'Página hecha con Zana. Demo: este gimnasio, su gente y sus palabras son inventados.',
     switchTo: 'View in English', menu: 'Menú', pause: 'Pausar video', play: 'Reproducir video', prev: 'Atrás', nextCard: 'Adelante',
     bbClass: 'Clase', bbDay: 'Día', bbAny: 'Cualquier clase', bbGo: 'Ver horarios', showing: 'Mostrando', clear: 'Ver todas',
-    showMore: n => `Ver ${n} más`, leftShort: n => (n === 1 ? 'Queda 1' : `Quedan ${n}`), nextUp: 'Próxima', showLess: 'Ver menos', all: 'Todas', filterBy: 'Mostrar estas clases',
+    showMore: n => `Ver ${n} más`, leftShort: n => (n === 1 ? 'Queda 1' : `Quedan ${n}`), nextUp: 'Próxima', openSpots: 'Disponible', showLess: 'Ver menos', all: 'Todas', filterBy: 'Mostrar estas clases',
     coachOf: 'Coach',
     taxIn: 'Impuestos incluidos', seeAll: n => `Ver todos los precios (${n})`, fewer: 'Ver menos precios',
     privacy: 'Política de privacidad', terms: 'Términos', close: 'Cerrar', more: 'Más', ownAddr: 'Su propia dirección:',
@@ -228,8 +228,10 @@ function sessionBits(s, x) {
     cls, co, fullUp, t: x.time(s.time),
     open: !co && !x.solo && !!cls.open,              // the business marks this class as open floor: no coach on purpose
     who: co ? `${S.withCoach} ${person(co.name)}` : !x.solo && cls.open ? S.openFloor : '',   // a row with no coach says nothing about one
-    spots: fullUp ? S.full : s.left == null || x.solo ? '' : S.left(s.left),   // no size set, or a one-person hour: nothing to say about spots
-    short: fullUp ? S.full : s.left == null || x.solo ? '' : S.leftShort(s.left),   // compact rows on a phone: "4 left"
+    /* spots: a count only when it is 3 or fewer, so it reads as a nudge; more than that just says Open.
+       No size set, or a one-person hour: nothing to say about spots. */
+    spots: fullUp ? S.full : s.left == null || x.solo ? '' : s.left <= 3 ? S.left(s.left) : S.openSpots,
+    short: fullUp ? S.full : s.left == null || x.solo ? '' : s.left <= 3 ? S.leftShort(s.left) : S.openSpots,   // compact rows on a phone: "2 left"
     btn: `<a class="zp-btn zp-btn--sm${fullUp ? ' zp-btn--ghost' : ''}" href="#" data-act="reserve">${esc(fullUp ? S.wait : S.bookShort)}</a>`,
     name: L(cls.name),
   };
