@@ -399,6 +399,7 @@ body.mark main>.page.new{margin-top:14px}
 .chip{flex:none;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--edge);background:var(--card);font:inherit;font-size:15px;font-weight:600;color:var(--t2);cursor:pointer;white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 .srcl{margin:0;min-height:20px;font-size:14px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.in::placeholder{color:#a3a39f;opacity:1}
 </style>
 </head>
 <body class="mark">
@@ -469,6 +470,7 @@ function partHtml(i, key, p, r) {
   if (x && x.fb) h += '<div class="fb"><span>' + L('From Carmen, your coach', 'De Carmen, tu coach') + '</span>' + esc(x.fb) + '</div>';
   return h + '</div>';
 }
+function firstOpen(i) { var f = fblocks(i).filter(function (b) { if (!b.w || b.locked || b.rest || !scored(b.w)) return false; var r = resOf(i, b.key); return !(r && b.w.parts.some(function (p) { return p.log !== 'done' && r[p.id]; })); })[0]; return f ? f.key : null; }
 function scored(w) { return w.parts.some(function (p) { return p.log !== 'done'; }); }
 function woBlock(i, b, onHome) {
   var h = '<div class="src"><span class="lab">' + esc(b.name) + (b.sub ? ' · ' + esc(b.sub) : '') + '</span></div>';
@@ -477,7 +479,7 @@ function woBlock(i, b, onHome) {
   if (!b.w) return h + '<div class="locked"><b>' + L('Nothing written yet', 'Aún no hay nada escrito') + '</b></div>';
   var r = resOf(i, b.key), logged = r && b.w.parts.some(function (p) { return p.log !== 'done' && r[p.id]; });
   h += '<div class="wo">' + b.w.parts.map(function (p) { return partHtml(i, b.key, p, r); }).join('') + '</div>';
-  if (scored(b.w) && i <= TODAY) h += '<div><button type="button" class="btn' + (logged ? '' : ' main') + '" data-act="log" data-arg="' + i + ':' + b.key + '">' + (logged ? L('Change my score', 'Cambiar mi resultado') : L('Log my score', 'Registrar mi resultado')) + '</button></div>';
+  if (scored(b.w) && i <= TODAY) h += '<div><button type="button" class="btn' + (!logged && firstOpen(i) === b.key ? ' main' : '') + '" data-act="log" data-arg="' + i + ':' + b.key + '">' + (logged ? L('Change my score', 'Cambiar mi resultado') : L('Log my score', 'Registrar mi resultado')) + '</button></div>';
   return h;
 }
 function rng(a, z) { var x = z.getMonth() !== a.getMonth(); return S.lang === 'es' ? a.getDate() + (x ? ' de ' + monS(a) : '') + ' – ' + z.getDate() + ' de ' + monS(z) : monS(a) + ' ' + a.getDate() + ' – ' + (x ? monS(z) + ' ' : '') + z.getDate(); }
@@ -538,23 +540,23 @@ function logSheet() {
   if (MODE === 'fold') return foldBody(b, r, i, h);
   if (n > 1) h += '<div class="stp" role="group" aria-label="' + L('Parts', 'Partes') + '">' + P.map(function (q, j) { return '<button type="button" data-act="stepto" data-arg="' + j + '"' + (j === st ? ' aria-current="step"' : '') + (j > st ? ' disabled' : '') + '><span>' + esc(q.name.split('.')[0]) + '</span>' + (j < st ? ic(I.done, 's') : '') + '</button>'; }).join('') + '<span class="cnt">' + L('Part ' + (st + 1) + ' of ' + n, 'Parte ' + (st + 1) + ' de ' + n) + '</span></div>';
   [P[st]].forEach(function (p) { h += '<div class="lgp">' + partForm(p, r, e, D, true) + '</div>'; });
-  if (st === n - 1) h += '<div class="fld"><label for="l-note">' + L('A note (optional)', 'Una nota (opcional)') + '</label><textarea class="in" id="l-note" rows="2" placeholder="' + L('How it felt, what you changed', 'Cómo te sentiste, qué cambiaste') + '">' + esc((D.note != null ? D.note : r.note) || '') + '</textarea></div>';
+  if (st === n - 1) h += '<div class="fld"><label for="l-note">' + L('A note (optional)', 'Una nota (opcional)') + '</label><textarea class="in" id="l-note" rows="2" placeholder="' + L('e.g. how it felt, what you changed', 'p. ej. cómo te sentiste, qué cambiaste') + '">' + esc((D.note != null ? D.note : r.note) || '') + '</textarea></div>';
   if (st === n - 1) h += '<p class="slot">' + L('Barrio Fitness and your coach see your scores.', 'Barrio Fitness y tu coach ven tus resultados.') + '</p>';
   h += '<p class="prop">One part at a time: the strip on top says where she is, Next checks this part before moving on, Back keeps what she typed, and the note and Save come on the last part. Each box is shaped by what the part logs: a time (with “I didn’t finish” for a capped part), the heaviest set in pounds, or rounds + reps. Levels show only on a part that has them. One Result per workout per day; Change my score edits it. A new best is spotted when she saves.</p>';
-  h += '</div><div class="lgf">' + (st > 0 ? '<button type="button" class="btn" data-act="stepback">' + ic(I.back, 's') + L('Back', 'Atrás') + '</button>' : '<button type="button" class="btn" data-act="close">' + L('Cancel', 'Cancelar') + '</button>') + (st < n - 1 ? '<button type="button" class="btn main" data-act="next">' + L('Next', 'Siguiente') + ic(I.go, 's') + '</button>' : '<button type="button" class="btn main" data-act="save">' + L('Save', 'Guardar') + '</button>') + '</div>';
+  h += '</div><div class="lgf">' + (st > 0 ? '<button type="button" class="btn" data-act="stepback">' + ic(I.back, 's') + L('Back', 'Atrás') + '</button>' : '<span></span>') + (st < n - 1 ? '<button type="button" class="btn main" data-act="next">' + L('Next', 'Siguiente') + ic(I.go, 's') + '</button>' : '<button type="button" class="btn main" data-act="save">' + L('Save', 'Guardar') + '</button>') + '</div>';
   return h + '</div></div>';
 }
 function partForm(p, r, e, D, head) {
     var x = D[p.id] || r[p.id] || {}, id = 'l-' + p.id, bad = e[p.id];
     var box;
-    if (p.log === 'time') box = '<div class="fld"><label for="' + id + '">' + L('Your time', 'Tu tiempo') + '</label><input class="in num' + (bad ? ' bad' : '') + '" id="' + id + '" inputmode="numeric" placeholder="5:00" value="' + esc(x.v || '') + '"' + (x.capped ? ' disabled' : '') + '></div><label class="ck"><input type="checkbox" id="' + id + '-cap"' + (x.capped ? ' checked' : '') + ' data-act="cap" data-arg="' + p.id + '">' + L('I didn’t finish in 10:00', 'No terminé en 10:00') + '</label>';
-    else if (p.log === 'load') box = '<div class="fld"><label for="' + id + '">' + L('Heaviest set', 'Serie más pesada') + '</label><input class="in num' + (bad ? ' bad' : '') + '" id="' + id + '" inputmode="decimal" placeholder="135" value="' + esc((x.v || '').replace(/ lb$/, '')) + '"></div><span class="unit">lb</span>';
-    else box = '<div class="fld"><label for="' + id + '">' + L('Rounds + reps', 'Rondas + reps') + '</label><input class="in num' + (bad ? ' bad' : '') + '" id="' + id + '" placeholder="14 + 6" value="' + esc(x.v || '') + '"></div>';
+    if (p.log === 'time') box = '<div class="fld"><label for="' + id + '">' + L('Your time', 'Tu tiempo') + '</label><input class="in num' + (bad ? ' bad' : '') + '" id="' + id + '" inputmode="numeric" placeholder="' + L('e.g. 5:00', 'p. ej. 5:00') + '" value="' + esc(x.v || '') + '"' + (x.capped ? ' disabled' : '') + '></div><label class="ck"><input type="checkbox" id="' + id + '-cap"' + (x.capped ? ' checked' : '') + ' data-act="cap" data-arg="' + p.id + '">' + L('I didn’t finish in 10:00', 'No terminé en 10:00') + '</label>';
+    else if (p.log === 'load') box = '<div class="fld"><label for="' + id + '">' + L('Heaviest set', 'Serie más pesada') + '</label><input class="in num' + (bad ? ' bad' : '') + '" id="' + id + '" inputmode="decimal" placeholder="' + L('e.g. 135', 'p. ej. 135') + '" value="' + esc((x.v || '').replace(/ lb$/, '')) + '"></div><span class="unit">lb</span>';
+    else box = '<div class="fld"><label for="' + id + '">' + L('Rounds + reps', 'Rondas + reps') + '</label><input class="in num' + (bad ? ' bad' : '') + '" id="' + id + '" placeholder="' + L('e.g. 14 + 6', 'p. ej. 14 + 6') + '" value="' + esc(x.v || '') + '"></div>';
     var lvl = p.lv ? '<div class="fld"><span style="font-size:14px;font-weight:600;color:var(--t2)">' + L('Level', 'Nivel') + '</span><span class="seg" role="group">' + ['Standard', 'Modified'].map(function (l) { var cur = (D[p.id] && D[p.id].lv) || (r[p.id] && r[p.id].lv) || 'Standard'; return '<button type="button" data-act="lvl" data-arg="' + p.id + ':' + l + '" aria-pressed="' + (cur === l) + '">' + (l === 'Standard' ? L('Standard', 'Estándar') : L('Modified', 'Modificado')) + '</button>'; }).join('') + '</span></div>' : '';
     var msg = bad ? (p.log === 'time' ? L('Write a time like 5:42.', 'Escribe un tiempo como 5:42.') : p.log === 'load' ? L('Write a weight in pounds, like 135.', 'Escribe un peso en libras, como 135.') : L('Write rounds and reps, like 14 + 6.', 'Escribe rondas y reps, como 14 + 6.')) : '';
     return (head ? '<span class="pn">' + esc(p.name) + (p.bm ? ' · ' + ic(I.star, 's') + esc(p.bm) : '') + '</span>' : '') + '<p class="px">' + esc(p.text) + '</p><div class="lgrow">' + box + '</div><p class="slot' + (bad ? ' bad' : '') + '"' + (bad ? ' role="alert"' : '') + '>' + msg + '</p>' + lvl;
 }
-function noteBits(r, D) { return '<div class="fld"><label for="l-note">' + L('A note (optional)', 'Una nota (opcional)') + '</label><textarea class="in" id="l-note" rows="2" placeholder="' + L('How it felt, what you changed', 'Cómo te sentiste, qué cambiaste') + '">' + esc((D.note != null ? D.note : r.note) || '') + '</textarea></div><p class="slot">' + L('Barrio Fitness and your coach see your scores.', 'Barrio Fitness y tu coach ven tus resultados.') + '</p>'; }
+function noteBits(r, D) { return '<div class="fld"><label for="l-note">' + L('A note (optional)', 'Una nota (opcional)') + '</label><textarea class="in" id="l-note" rows="2" placeholder="' + L('e.g. how it felt, what you changed', 'p. ej. cómo te sentiste, qué cambiaste') + '">' + esc((D.note != null ? D.note : r.note) || '') + '</textarea></div><p class="slot">' + L('Barrio Fitness and your coach see your scores.', 'Barrio Fitness y tu coach ven tus resultados.') + '</p>'; }
 function summary(p, r, D) { var d = D[p.id], has = d && d.v != null && d.v !== '' || d && d.capped, x = has ? check(p) : null, o = has ? x : r[p.id]; if (has && !x) return '<span class="sv" style="color:var(--risky);font-weight:600">' + L('Check this', 'Revisa esto') + '</span>'; if (o) return '<span class="sv ok">' + ic(I.done, 's') + esc(o.v) + (p.lv ? ' · ' + (o.lv === 'Modified' ? L('Modified', 'Modificado') : L('Standard', 'Estándar')) : '') + '</span>'; return '<span class="sv">' + L('Add', 'Añadir') + '</span>'; }
 function foldBody(b, r, i, h) {
   var P = scoredParts(b), e = S.err, D = S.draft || {}, O = S.open || {};
@@ -563,7 +565,7 @@ function foldBody(b, r, i, h) {
     return '<div class="fp' + (on ? ' on' : '') + (bad ? ' badp' : '') + '"><button type="button" class="fh" data-act="fold" data-arg="' + p.id + '" aria-expanded="' + on + '"><span class="pn">' + esc(p.name) + (p.bm ? ' · ' + ic(I.star, 's') + esc(p.bm) : '') + '</span>' + (on ? '' : summary(p, r, D)) + '<span class="chev">' + ic(I.go, 's') + '</span></button>' + (on ? '<div class="fb2">' + partForm(p, r, e, D, false) + '</div>' : '') + '</div>';
   }).join('') + '</div>' + noteBits(r, D);
   h += '<p class="prop">Every scored part is a row. The first opens with the sheet; the rest show what she entered, or Add. Tapping a row opens or folds only that row, keeping what she typed, so nothing above it moves. Save checks every part and opens the first one that’s wrong.</p>';
-  h += '</div><div class="lgf"><button type="button" class="btn" data-act="close">' + L('Cancel', 'Cancelar') + '</button><button type="button" class="btn main" data-act="save">' + L('Save', 'Guardar') + '</button></div>';
+  h += '</div><div class="lgf"><span></span><button type="button" class="btn main" data-act="save">' + L('Save', 'Guardar') + '</button></div>';
   return h + '</div></div>';
 }
 function scoredParts(b) { return b.w.parts.filter(function (p) { return p.log !== 'done'; }); }
