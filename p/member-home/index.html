@@ -231,6 +231,7 @@ textarea.in{min-height:80px;resize:none}
 .sigclear{position:absolute;top:4px;right:4px}
 .sigline{position:absolute;left:20px;right:20px;bottom:32px;height:1px;background:#C9CFD6;pointer-events:none}
 body.mark .new.n650::after{content:"NEW · PHO-650"}
+body.mark .new.n528::after{content:"NEW · PHO-528"}
 .tick{display:flex;align-items:flex-start;gap:10px;font-size:15px;cursor:pointer}.tick input{width:20px;height:20px;margin:1px 0 0;accent-color:#111;flex:none}
 .sigshow{position:relative;height:150px;border-radius:12px;box-shadow:inset 0 0 0 1px #C9CFD6;background:#fff;display:grid;place-items:center;overflow:hidden}
 .copytext{border:1px solid var(--edge);border-radius:12px;background:var(--page);padding:16px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -381,12 +382,13 @@ function planLine() {
    A tap opens the management: a bottom sheet on a phone, a side panel on a laptop. */
 function memberPlan(where) {
   var p = planNow(), ln = planLine(), failed = S.plan === 'failed';
+  if (where === 'me' && holdsNothing()) return '<section style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px"><h3 class="lab p">' + L('Your plan', 'Tu plan') + '</h3><section class="absence"><span>' + L('No plan or pack yet.', 'Todavía no tienes plan ni paquete.') + '</span></section></section>';
   if (holdsNothing()) return '<section style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px"><h3 class="lab p">' + L('Your plan', 'Tu plan') + '</h3><div class="rows"><button type="button" class="row add" data-act="toast" data-arg="' + esc(L('Buying opens the live shop list (built, PHO-534). Not drawn here.', 'Comprar abre la lista de la tienda (ya hecha). No se dibuja aquí.')) + '"><span class="rt"><b>+ ' + L('Buy a plan or pack', 'Comprar un plan o paquete') + '</b></span><span class="chev">' + ic(I.go) + '</span></button></div></section>';
   var h = '<section style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px" aria-label="' + L('Your plan', 'Tu plan') + '">';
   h += '<h3 class="lab p">' + L('Your plan', 'Tu plan') + '</h3><div class="rows">';
   h += '<div class="new"><button type="button" class="row" data-act="sheet" data-arg="plan"><span class="rt"><b class="ptitle">' + esc(p.name) + '</b><span class="' + (failed ? 'bad' : ln.cls) + '">' + esc(ln.t) + '</span></span><span class="chev">' + ic(I.go) + '</span></button></div>';
-  /* built: the way to buy */
-  h += '<button type="button" class="row add" data-act="toast" data-arg="' + esc(L('Buying opens the live shop list (built, PHO-534). Not drawn here.', 'Comprar abre la lista de la tienda (ya hecha). No se dibuja aquí.')) + '"><span class="rt"><b>+ ' + L('Buy a plan or pack', 'Comprar un plan o paquete') + '</b></span><span class="chev">' + ic(I.go) + '</span></button>';
+  /* built: the way to buy, on Home only (Daniel, 2026-12-08: “for me, no buying”) */
+  if (where !== 'me') h += '<button type="button" class="row add" data-act="toast" data-arg="' + esc(L('Buying opens the live shop list (built, PHO-534). Not drawn here.', 'Comprar abre la lista de la tienda (ya hecha). No se dibuja aquí.')) + '"><span class="rt"><b>+ ' + L('Buy a plan or pack', 'Comprar un plan o paquete') + '</b></span><span class="chev">' + ic(I.go) + '</span></button>';
   return h + '</div></section>';
 }
 /* an action as a row inside the panel (the People design's .mi), not a ⋯ menu */
@@ -606,7 +608,8 @@ var SIGNACT = {
   signno: function () { answer(false); },
   signhome: function () { S.sign = null; S.tab = 'home'; },
   signbook: function () { S.sign = null; S.tab = 'schedule'; S.day = null; },
-  viewsig: function (a) { S.sheet = { k: 'sig', key: a }; }
+  viewsig: function (a) { S.sheet = { k: 'sig', key: a }; },
+  sigdl: function (a) { var r = docsAsked().filter(function (x) { return x.key === a; })[0]; toast(L('Saved ', 'Guardado ') + T0(r.d.title).toLowerCase().replace(/ /g, '-') + '-v' + r.d.version + L('-signed.pdf (pretend)', '-firmado.pdf (de mentira)')); }
 };
 function answer(yes) {
   var w = S.sign, key = w.doc, r = docsAsked().filter(function (x) { return x.key === key; })[0], d0 = r.d, c = document.getElementById('sigpad');
@@ -632,7 +635,8 @@ function sigSheet(key, staffSide) {
       : '<div class="sigblock"><div class="sigshow"><img alt="' + esc(L('Signature of ', 'Firma de ') + signer.name) + '" src="' + rec.img + '"><span class="sigline"></span></div>' +
         '<p class="signame">' + esc(signer.name) + (r.pid !== rec.signer ? ' <span>(' + (staffSide ? 'her mom' : L('parent', 'madre')) + ')</span>' : '') + '</p>' +
         '<p class="say" style="font-size:15px">' + esc(forWhom) + ' · ' + esc(rec.at) + ' · ' + esc(where) + '</p></div>') +
-    '<p class="prop">The signed copy replaces “View signature”: one tap shows the words she agreed to (that version, even if the business changes them later) and her drawing under them. The drawing is kept privately in the media storage the logo uses (R2): no public address; only ' + GYM + '’s staff and the signer can open it; never deleted. A download or email of the signed copy (PDF) is not drawn; not decided. For the lawyer (PHO-585): is version, time and who enough in Puerto Rico without the drawing?</p></div>';
+    '<button type="button" class="btn full" data-act="sigdl" data-arg="' + key + '">' + ic(I.dl, 's') + L('Download', 'Descargar') + '</button>' +
+    '<p class="prop">The signed copy replaces “View signature”: one tap shows the words she agreed to (that version, even if the business changes them later) and her drawing under them. The drawing is kept privately in the media storage the logo uses (R2): no public address; only ' + GYM + '’s staff and the signer can open it; never deleted. Download gives the signed copy as a PDF (pretend here); whether it can also be emailed is not decided. For the lawyer (PHO-585): is version, time and who enough in Puerto Rico without the drawing?</p></div>';
   return { t: T0(r.d.title) + (r.pid === 'isa' ? ' · Isabel' : ''), b: b };
 }
 
@@ -689,11 +693,21 @@ function schedule() {
   return h + '</section></div>';
 }
 function meTab() {
-  var m = mine();
+  var sec = function (cls, label, inner) { return '<section class="' + cls + '" style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px"><h3 class="lab p">' + label + '</h3>' + inner + '</section>'; };
   var h = '<div class="page"><section class="card"><div class="face"><span class="bigface">MR</span><span style="display:grid;gap:2px"><b>' + ME.name + '</b><span>' + L('Tap your photo to add one for ' + GYM, 'Toca tu foto para añadir una para ' + GYM) + '</span></span></div></section>';
-  h += '<section class="new n650" style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px"><h2 class="lab p">' + L('Documents', 'Documentos') + '</h2>' + docRows('member') + '<p class="prop">Her Documents, high on Me (Daniel, 2026-12-08: “show the signed waiver in the me page”). Each signed one opens its signed copy: the words as signed, then her drawing, name, when and where. In the design this row is PHO-528’s.</p></section>';
-  if (m.length) h += '<section style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px"><h2 class="lab p">' + L('Your bookings', 'Tus reservas') + '</h2><div class="rows">' + m.map(bookedRow).join('') + '</div></section>';
-  h += '<div class="new" style="display:grid;gap:8px">' + memberPlan('me') + '<p class="prop">Her plan on Me as well as Home. Now that it is one row that opens the sheet, having it in both places costs little: (a) the same row on Home and Me (drawn here), or (b) Me only, which changes the locked Home design. Open on PHO-570 (2026-11-29).</p></div>';
+  /* 1. her plan: the same row, the same sheet or panel; no buying here */
+  h += '<div style="display:grid;gap:8px">' + memberPlan('me') + '<p class="prop">Me lists, buys nothing (Daniel, 2026-12-08: “for me, no buying.. upcoming is for home”): her plan, Documents, Attendance, Purchases. Buying and her upcoming classes stay on Home. Her plan row is on both Home and Me.</p></div>';
+  /* 2. waivers and documents */
+  h += sec('new n650', L('Documents', 'Documentos'), docRows('member') + '<p class="prop">Each signed one opens its signed copy (the words as signed, her drawing, who, when, where) and can be downloaded.</p>');
+  /* 3. attendance: her past visits */
+  var visits = [[d(2026,12,7), 18, 'CrossFit'], [d(2026,12,5), 9, 'Team WOD'], [d(2026,12,3), 6, 'CrossFit'], [d(2026,12,1), 17, 'Olympic Lifting']];
+  h += sec('new n528', L('Attendance', 'Asistencia'), '<div class="rows">' + visits.map(function (v) {
+    return '<div class="row"><span class="day"><b>' + WDS[lg()][v[0].getDay()] + ' ' + v[0].getDate() + '</b><span>' + clock(v[1]) + '</span></span><span class="rt"><b>' + v[2] + '</b></span><span class="st ok">' + ic(I.done, 's') + L('Checked in', 'Asistió') + '</span></div>';
+  }).join('') + '<div class="row" style="min-height:48px"><span class="rt"><span>' + L('11 visits in November · 4 so far in December', '11 visitas en noviembre · 4 en diciembre hasta ahora') + '</span></span></div></div>' +
+    '<p class="prop">Her past visits: class, day, checked in. How far back it goes (this month, or All visits) is not decided. A no-show or a late cancel shows here only if the business counts them.</p>');
+  /* 4. purchases: the last three; the rest in the plan sheet */
+  h += sec('new', L('Purchases', 'Compras'), '<div class="rows">' + PAYMENTS.slice(0, 3).map(function (x, i) { return payRow(x, i, true); }).join('') +
+    '<button type="button" class="row add" data-act="sheet" data-arg="plan"><span class="rt"><b>' + L('All purchases', 'Todas las compras') + '</b></span><span class="chev">' + ic(I.go) + '</span></button></div>');
   h += '<div class="rows"><div class="row"><span class="ibox">' + ic(I.globe, 's') + '</span><span class="rt"><b>' + L('Language', 'Idioma') + '</b></span><span class="seg" role="group" aria-label="' + L('Language', 'Idioma') + '"><button type="button" data-act="lang" data-arg="en" aria-pressed="' + (S.lang === 'en') + '">EN</button><button type="button" data-act="lang" data-arg="es" aria-pressed="' + (S.lang === 'es') + '">ES</button></span></div>' +
     '<div class="row"><span class="ibox">' + ic(I.pin, 's') + '</span><span class="rt"><b>' + L('Your places', 'Tus lugares') + '</b><span>' + L('Only ' + GYM + ' for now', 'Solo ' + GYM + ' por ahora') + '</span></span></div></div>';
   h += '<button type="button" class="signout" data-act="toast" data-arg="' + L('Pretend: signing out is not part of this mock.', 'De mentira: salir no es parte de esta maqueta.') + '">' + ic(I.out) + L('Sign out', 'Salir') + '</button><p class="foot">Zana · ' + GYM + '</p>';
@@ -852,7 +866,7 @@ function dm() {
     (S.view === 'member' ? '<div class="g"><span class="l">Has something to sign</span>' + sg('signSet', [['none', 'Nothing'], ['one', 'Waiver'], ['two', '2 required + 1 optional'], ['held', 'Waiver, but holds nothing']]) + '</div>' : '') +
     '<div class="g"><span class="l">Has a dependent (Isabel, 14)</span>' + sg('dep', [['false', 'No'], ['true', 'Yes']]) + '</div>' +
     '<div class="g"><span class="l">Mark what’s new</span>' + sg('mark', [['true', 'On'], ['false', 'Off']]) + '</div>' +
-    '<div class="g"><span class="l">What’s built, what’s new</span><ul><li><b>Built, live today:</b> Home, Schedule, Me; booking and cancel; the Bulletin; her plan and Stop renewal with its sheet (PR 399; there behind a ⋯); Buy a plan or pack. Staff: Manage with Pause/Resume, Cancel, free access, Turn renewal back on.</li><li><b>New, PHO-570 (blue dashes):</b> her plan as one row that opens a sheet (phone) or side panel (laptop), its acts behind the ⋯ there; Switch plan, Ask for a pause, the card on file and Change card, payments with receipts and All payments, the failed-payment box; staff: the same piece, Switch plan, Stop renewal, Send invoice, the refund estimate.</li><li><b>Built, To sign:</b> Home’s To sign row (hidden while she holds nothing), the sign wizard (list, one Document, Accept and sign or Yes/No, All set), and Book asking for a waiver first. <b>New, PHO-650 (PHO-440 folded in):</b> she draws her signature (finger or mouse, Clear, then tick and Accept and sign); Who’s signing for a dependent; Documents high on Me and on People, each signed one opening its signed copy (words, then the drawing, who, when, where); Sign on this device at the desk.</li><li><b>Amber notes:</b> open calls, proposed, not decided.</li></ul></div>' +
+    '<div class="g"><span class="l">What’s built, what’s new</span><ul><li><b>Built, live today:</b> Home, Schedule, Me; booking and cancel; the Bulletin; her plan and Stop renewal with its sheet (PR 399; there behind a ⋯); Buy a plan or pack. Staff: Manage with Pause/Resume, Cancel, free access, Turn renewal back on.</li><li><b>New, PHO-570 (blue dashes):</b> her plan as one row that opens a sheet (phone) or side panel (laptop), its acts behind the ⋯ there; Switch plan, Ask for a pause, the card on file and Change card, payments with receipts and All payments, the failed-payment box; staff: the same piece, Switch plan, Stop renewal, Send invoice, the refund estimate.</li><li><b>Built, To sign:</b> Home’s To sign row (hidden while she holds nothing), the sign wizard (list, one Document, Accept and sign or Yes/No, All set), and Book asking for a waiver first. <b>New, PHO-650 (PHO-440 folded in):</b> she draws her signature (finger or mouse, Clear, then tick and Accept and sign); Who’s signing for a dependent; Documents on Me and on People, each signed one opening its signed copy (words, then the drawing, who, when, where) with Download; Me lists plan, Documents, Attendance (PHO-528), last 3 Purchases, and buys nothing; Sign on this device at the desk.</li><li><b>Amber notes:</b> open calls, proposed, not decided.</li></ul></div>' +
     '<div class="g"><button type="button" class="btn sm" data-act="reset">Start over</button><a href="../member-home-design/">The Nov 17 design this was built from</a></div>';
 }
 
