@@ -400,6 +400,7 @@ body.mark main>.page.new{margin-top:14px}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 .srcl{margin:0;min-height:20px;font-size:14px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .in::placeholder{color:#a3a39f;opacity:1}
+.tbtn{border:0;background:none;padding:8px 0;font:inherit;font-size:15px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 </style>
 </head>
 <body class="mark">
@@ -540,7 +541,7 @@ function logSheet() {
   if (MODE === 'fold') return foldBody(b, r, i, h);
   if (n > 1) h += '<div class="stp" role="group" aria-label="' + L('Parts', 'Partes') + '">' + P.map(function (q, j) { return '<button type="button" data-act="stepto" data-arg="' + j + '"' + (j === st ? ' aria-current="step"' : '') + (j > st ? ' disabled' : '') + '><span>' + esc(q.name.split('.')[0]) + '</span>' + (j < st ? ic(I.done, 's') : '') + '</button>'; }).join('') + '<span class="cnt">' + L('Part ' + (st + 1) + ' of ' + n, 'Parte ' + (st + 1) + ' de ' + n) + '</span></div>';
   [P[st]].forEach(function (p) { h += '<div class="lgp">' + partForm(p, r, e, D, true) + '</div>'; });
-  if (st === n - 1) h += '<div class="fld"><label for="l-note">' + L('A note (optional)', 'Una nota (opcional)') + '</label><textarea class="in" id="l-note" rows="2" placeholder="' + L('e.g. how it felt, what you changed', 'p. ej. cómo te sentiste, qué cambiaste') + '">' + esc((D.note != null ? D.note : r.note) || '') + '</textarea></div>';
+  if (st === n - 1) h += (S.noteOpen || (D.note != null ? D.note : r.note) ? '<div class="fld"><label for="l-note">' + L('A note (optional)', 'Una nota (opcional)') + '</label><textarea class="in" id="l-note" rows="2" placeholder="' + L('e.g. how it felt, what you changed', 'p. ej. cómo te sentiste, qué cambiaste') + '">' + esc((D.note != null ? D.note : r.note) || '') + '</textarea></div>' : '<div><button type="button" class="tbtn" data-act="noteopen">+ ' + L('Add a note', 'Añadir una nota') + '</button></div>');
   if (st === n - 1) h += '<p class="slot">' + L('Barrio Fitness and your coach see your scores.', 'Barrio Fitness y tu coach ven tus resultados.') + '</p>';
   h += '<p class="prop">One part at a time: the strip on top says where she is, Next checks this part before moving on, Back keeps what she typed, and the note and Save come on the last part. Each box is shaped by what the part logs: a time (with “I didn’t finish” for a capped part), the heaviest set in pounds, or rounds + reps. Levels show only on a part that has them. One Result per workout per day; Change my score edits it. A new best is spotted when she saves.</p>';
   h += '</div><div class="lgf">' + (st > 0 ? '<button type="button" class="btn" data-act="stepback">' + ic(I.back, 's') + L('Back', 'Atrás') + '</button>' : '<span></span>') + (st < n - 1 ? '<button type="button" class="btn main" data-act="next">' + L('Next', 'Siguiente') + ic(I.go, 's') + '</button>' : '<button type="button" class="btn main" data-act="save">' + L('Save', 'Guardar') + '</button>') + '</div>';
@@ -603,13 +604,14 @@ var ACT = {
   src: function (a) { S.src = a; S.keep = true; },
   wk: function (a) { S.wk += +a; S.day = S.wk === 1 ? TODAY : S.wk * 7; S.keep = true; },
   tick: function (a) { var was = !!S.ticks[a]; S.ticks[a] = !was; S.keep = true; if (!was) toast(L('Marked done', 'Marcado como hecho'), function () { S.ticks[a] = false; }); },
-  log: function (a) { S.log = a; S.err = {}; S.draft = {}; S.step = 0; S.open = { a: true }; S.keep = true; },
+  log: function (a) { S.noteOpen = false; S.log = a; S.err = {}; S.draft = {}; S.step = 0; S.open = { a: true }; S.keep = true; },
   close: function () { S.log = null; S.err = {}; S.draft = {}; S.step = 0; S.keep = true; },
   scrim: function (a, e) { if (e.target.classList.contains('scrim')) { S.log = null; S.keep = true; } else return false; },
   cap: function () { readDraft(); S.keep = true; },
   lvl: function (a) { readDraft(); var x = a.split(':'); S.draft[x[0]] = S.draft[x[0]] || {}; S.draft[x[0]].lv = x[1]; S.keep = true; },
   next: function () { var b = readDraft(), p = scoredParts(b)[S.step || 0]; if (!check(p)) { S.err = {}; S.err[p.id] = 1; S.keep = true; return; } S.err = {}; S.step = (S.step || 0) + 1; S.keep = true; },
   stepback: function () { readDraft(); S.err = {}; S.step = Math.max(0, (S.step || 0) - 1); S.keep = true; },
+  noteopen: function () { readDraft(); S.noteOpen = true; S.keep = true; },
   fold: function (a) { readDraft(); S.open = S.open || {}; S.open[a] = !S.open[a]; if (!S.open[a]) delete S.err[a]; S.keep = true; },
   stepto: function (a) { readDraft(); S.err = {}; S.step = +a; S.keep = true; },
   save: function () {
