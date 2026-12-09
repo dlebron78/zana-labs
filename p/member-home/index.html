@@ -781,6 +781,7 @@ function staff() {
       (manages ? '<button type="button" class="mbtn" id="mp-' + x.k + '" data-act="mp" data-arg="' + x.k + '" aria-haspopup="dialog" aria-expanded="' + !!(S.mp && S.mp.on === x.k) + '">' + (alone ? 'Manage plan' + ic(I.choose, 's') : 'Manage') + '</button>' : '') + '</li>';
   });
   h += '</ul><button type="button" class="wrow" data-act="toast" data-arg="Wallet &amp; payments is its own page (live today). Not drawn here."><span class="wt2"><b>Wallet &amp; payments</b><span>Visa •• ' + S.card + '</span></span>' + ic(I.go) + '</button></section></div>';
+  h = h.replace('<div class="page">', '<div class="page"><p style="margin:0;padding:10px 12px;border-radius:10px;background:#FBF1DC;color:#5c4100;font-size:14px"><b>Superseded</b>: this staff stand-in is kept only for history. The staff person page as Phoenix ships it is <a href="../staff-person/" style="color:#2F6FD6;font-weight:600">/p/staff-person/</a>.</p>');
   h += '<p class="prop">Staff keep the Plan card and its Manage exactly as Phoenix ships them (people/Profile.tsx Plans, people/ManagePlan.tsx, main 988c736). PHO-570, narrowed 2026-12-09, adds only two things to that Manage: Switch plan and Send invoice (blue). The redrawn staff side panel from the earlier rounds is superseded and not built.</p>';
   h += '<section class="new n650" style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px"><h3 class="lab p">Documents</h3>' + docRows('staff') + '<p class="prop">On People, each signed Document says where it was signed and opens the same signed copy. Sign on this device is the desk’s (built); it gets the same box, and for a dependent asks Who’s signing.</p></section>';
   return h + '</div>';
@@ -1014,7 +1015,7 @@ function sheetHtml() {
 function dm() {
   function sg(key, opts) { return '<div class="sg">' + opts.map(function (o) { return '<button type="button" data-set="' + key + ':' + o[0] + '" aria-pressed="' + (String(S[key]) === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
   return '<h3>Member home · PHO-570 <span class="sub">Labs only, not the app</span></h3>' +
-    '<div class="g"><span class="l">Who looks</span>' + sg('view', [['member', 'María, her app'], ['staff', 'Staff: People › María']]) + '</div>' +
+    '<div class="g"><span class="l">Who looks</span>' + sg('view', [['member', 'María, her app'], ['staff', 'Staff stand-in (superseded)']]) + '<a href="../staff-person/">Staff: People › María, as Phoenix ships it →</a></div>' +
     '<div class="g"><span class="l">Her plan</span>' + sg('plan', [['ok', 'Renews'], ['failed', 'Payment failed'], ['stopped', 'Renewal stopped']]) + '</div>' +
     (S.view === 'staff' ? '<div class="g"><span class="l">Staff role</span>' + sg('role', [['owner', 'Owner'], ['desk', 'Front desk']]) + '</div>' : '<div class="g"><span class="l">Language (also on Me)</span>' + sg('lang', [['en', 'English'], ['es', 'Español']]) + '</div>') +
     (S.view === 'member' ? '<div class="g"><span class="l">Has something to sign</span>' + sg('signSet', [['none', 'Nothing'], ['one', 'Waiver'], ['two', '2 required + 1 optional'], ['held', 'Waiver, but holds nothing']]) + '</div>' : '') +
