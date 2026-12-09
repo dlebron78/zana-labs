@@ -51,7 +51,8 @@
         <span class="alt">Alternative: workouts only inside Home and the class. Simpler, but her program days (Strength Base) have no class to hang on, so they'd have nowhere to live.</span></li>
       <li><b>Home: today's workout sits inside her booked class card</b>, with Log my score. Her other training today is one row that opens the tab. Scenario: Nora finishes Fran at 6:20 PM, opens the app on the floor, and the button is on the first screen.
         <span class="alt">Alternative: a separate workout card under the class. Two cards for one hour of her day.</span></li>
-      <li><b>One sheet logs the whole workout, one box per scored part</b>, shaped by what the part logs (time with "I didn't finish" on a capped part, heaviest set in lb, rounds + reps). One Result per workout per day; Change my score edits it. A level shows only on a part that has levels: Standard or Modified (Rx is retired).
+      <li><b>Logging her score: one part at a time.</b> <span class="tag t-fork">PICK</span> Two ways drawn, both working. <b>A, one part at a time</b> (my pick): a strip on top (A ✓ · B), Next checks the part before moving on, Back keeps what she typed, the note and Save come on the last part. Nora, sweaty after Fran, sees one box and one button. <b>B, tap to expand</b>: every part is a row, the first open; a folded row shows what she entered, or Add; tapping opens or folds only that row, so nothing above it moves; Save opens any part that's wrong. Better for a five-part workout where she only scores two. Buttons sit in the same place in both, whatever step she's on. Open either alone: <a href="frame.html?state=log">A</a> · <a href="frame.html?mode=fold&state=fold">B</a>.</li>
+      <li><b>One Result per workout, one box per scored part</b>, shaped by what the part logs (time with "I didn't finish" on a capped part, heaviest set in lb, rounds + reps). One Result per workout per day; Change my score edits it. A level shows only on a part that has levels: Standard or Modified (Rx is retired).
         <span class="alt">Alternative: log part by part. More taps, and she'd leave A logged and B forgotten.</span></li>
       <li><b>A part that logs done is a tick, right on the card</b>, saved at once with Undo. No sheet for "did it".</li>
       <li><b>What she can open follows each program's release.</b> Here CrossFit comes out the night before at 8:00 PM, so Thursday reads "comes out tonight at 8:00 PM". Anything her coach wrote just for her shows at once. A future day can be read once released but not logged.</li>
@@ -85,8 +86,11 @@
 <script>
 const PHONE = [
   ['home', 'Home', 'today\u2019s workout inside her class'],
-  ['log', 'Log my score', 'one box per scored part'],
-  ['logbad', 'A time written wrong', 'the refusal under the box'],
+  ['log', 'A · One part at a time', 'part 1 of 2, Next'],
+  ['log2', 'A · One part at a time', 'part 2: the note and Save'],
+  ['logbad', 'A · A time written wrong', 'Next and Save stop on the part'],
+  ['fold', 'B · Tap to expand', 'A done and folded, B open'],
+  ['foldbad', 'B · A time written wrong', 'Save opens the wrong part'],
   ['logged', 'Saved, new best', 'Fran beaten, with the old mark'],
   ['training', 'Training tab, today', 'one card per source'],
   ['loggedtr', 'Training tab, logged', 'ticks and scores in place'],
@@ -94,7 +98,7 @@ const PHONE = [
   ['tomorrow', 'Tomorrow', 'not out yet, a rest day, her own day'],
   ['lastweek', 'Last week', 'logging a past day'],
 ];
-const LAP = [['home', 'Home', ''], ['log', 'Log my score', 'the side panel'], ['loggedtr', 'Training tab', '']];
+const LAP = [['home', 'Home', ''], ['log', 'A · One part at a time', 'the side panel'], ['fold', 'B · Tap to expand', 'the side panel'], ['loggedtr', 'Training tab', '']];
 let lang = 'en';
 function cells(list, w, el) {
   el.innerHTML = list.map(([st, t, n]) => `<div class="cell"><p>${t} <span>${n}</span></p><div class="scr" data-w="${w}" data-h="${w > 500 ? 900 : 844}"><iframe title="${t}" scrolling="no" src="frame.html?state=${st}&lang=${lang}&id=${st}-${w}" width="${w}" height="${w > 500 ? 900 : 844}"></iframe></div><a href="frame.html?state=${st}&lang=${lang}" target="_blank" rel="noopener">Open full size</a></div>`).join('');
