@@ -393,6 +393,12 @@ body.mark main>.page.new{margin-top:14px}
 .fh .sv{font-size:15px;color:var(--t3)}.fh .sv.ok{color:var(--done);font-weight:600;display:inline-flex;align-items:center;gap:4px}
 .fh .chev{color:var(--t3);transition:transform .15s}.fp.on .fh .chev{transform:rotate(90deg)}
 .fb2{display:grid;gap:8px;padding:0 14px 14px}.fb2 .px{font-size:16px;white-space:pre-line;margin:0}
+.srcf{display:grid;gap:6px}
+.chipr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+.chipr::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--edge);background:var(--card);font:inherit;font-size:15px;font-weight:600;color:var(--t2);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.srcl{margin:0;min-height:20px;font-size:14px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body class="mark">
@@ -419,7 +425,7 @@ I.star = '<path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 
 function ic(p, cls) { return '<svg class="i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>'; }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 var Q = new URLSearchParams(location.search), GYM = 'Barrio Fitness', MODE = Q.get('mode') === 'fold' || /^fold/.test(Q.get('state') || '') ? 'fold' : 'step';
-var S = { lang: Q.get('lang') === 'es' ? 'es' : 'en', tab: 'home', wk: 1, day: 9, log: null, err: {}, toast: null, results: {}, ticks: {}, best: { fran: { v: '5:10', on: 'Oct 21' } } };
+var S = { src: 'all', lang: Q.get('lang') === 'es' ? 'es' : 'en', tab: 'home', wk: 1, day: 9, log: null, err: {}, toast: null, results: {}, ticks: {}, best: { fran: { v: '5:10', on: 'Oct 21' } } };
 function L(en, es) { return S.lang === 'es' ? es : en; }
 var TODAY = 9;   /* Wed, Dec 9; now 4:15 PM. The strip starts Mon Nov 30. */
 var DOW = { en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], es: ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'] };
@@ -475,10 +481,23 @@ function woBlock(i, b, onHome) {
   return h;
 }
 function rng(a, z) { var x = z.getMonth() !== a.getMonth(); return S.lang === 'es' ? a.getDate() + (x ? ' de ' + monS(a) : '') + ' – ' + z.getDate() + ' de ' + monS(z) : monS(a) + ' ' + a.getDate() + ' – ' + (x ? monS(z) + ' ' : '') + z.getDate(); }
+var SRC = {
+  cf: { name: function () { return 'CrossFit'; }, line: function () { return L('With your plan · each day comes out the night before at 8:00 PM', 'Con tu plan · cada día sale la noche antes a las 8:00 PM'); } },
+  sb: { name: function () { return 'Strength Base'; }, line: function () { return L('Day 14 of 28 · from Carmen · started Nov 26', 'Día 14 de 28 · de Carmen · empezó el 26 de nov'); } },
+  own: { name: function () { return L('From Carmen', 'De Carmen'); }, line: function () { return L('Written just for you · shows as soon as she saves it', 'Escrito solo para ti · sale en cuanto lo guarda'); } }
+};
+function fblocks(i) { return blocks(i).filter(function (b) { return S.src === 'all' || b.key === S.src; }); }
+function chips() {
+  var keys = ['cf', 'sb', 'own'];   /* her sources: shown only when she has two or more */
+  if (keys.length < 2) return '';
+  return '<div class="srcf"><div class="chipr" role="group" aria-label="' + L('Show', 'Mostrar') + '">' + [['all', L('All', 'Todo')]].concat(keys.map(function (k) { return [k, SRC[k].name()]; })).map(function (c) {
+    return '<button type="button" class="chip" data-act="src" data-arg="' + c[0] + '" aria-pressed="' + (S.src === c[0]) + '">' + esc(c[1]) + '</button>';
+  }).join('') + '</div><p class="srcl">' + (S.src === 'all' ? L('Everything on your days', 'Todo lo de tus días') : SRC[S.src].line()) + '</p></div>';
+}
 function pills() {
   var start = S.wk * 7, out = '';
   for (var i = start; i < start + 7; i++) {
-    var bl = blocks(i), any = bl.some(function (b) { return b.w && !b.locked; }), dot = bl.some(function (b) { var r = resOf(i, b.key); return r && Object.keys(r).length; });
+    var bl = fblocks(i), any = bl.some(function (b) { return b.w && !b.locked; }), dot = bl.some(function (b) { var r = resOf(i, b.key); return r && Object.keys(r).length; });
     out += '<button type="button" class="pill7' + (i === S.day ? ' on' : '') + (i === TODAY ? ' today' : '') + (any ? '' : ' quiet') + '" data-act="day" data-arg="' + i + '" aria-pressed="' + (i === S.day) + '"><span class="dw">' + DOW[S.lang][i % 7] + '</span><span class="dn">' + dateOf(i).getDate() + '</span><span class="dot' + (dot ? ' ok' : '') + '"></span></button>';
   }
   var a = dateOf(start), z = dateOf(start + 6), lab = S.wk === 1 ? L('This week', 'Esta semana') : S.wk === 0 ? L('Last week', 'Semana pasada') : L('Next week', 'Próxima semana');
@@ -486,15 +505,15 @@ function pills() {
 }
 function fr() { return 6 + (S.results[TODAY + ':cf'] ? 1 : 0); }
 function trainingTab() {
-  var bl = blocks(S.day);
-  var h = '<div class="page new">' + pills() + '<h2 style="margin:4px 0 0;font-size:24px;letter-spacing:-.02em">' + (S.day === TODAY ? L('Today', 'Hoy') + ' · ' : '') + full(S.day) + '</h2>';
-  if (!bl.length) h += '<section class="card"><b>' + L('Nothing on this day', 'Nada este día') + '</b></section>';
+  var bl = fblocks(S.day);
+  var h = '<div class="page new">' + chips() + pills() + '<h2 style="margin:4px 0 0;font-size:24px;letter-spacing:-.02em">' + (S.day === TODAY ? L('Today', 'Hoy') + ' · ' : '') + full(S.day) + '</h2>';
+  if (!bl.length) h += '<section class="card"><b>' + (S.src === 'all' ? L('Nothing on this day', 'Nada este día') : L('Nothing from ' + SRC[S.src].name() + ' on this day', 'Nada de ' + SRC[S.src].name() + ' este día')) + '</b>' + (S.src !== 'all' && blocks(S.day).length ? '<span>' + L('Tap All to see the rest of your day.', 'Toca Todo para ver el resto de tu día.') + '</span>' : '') + '</section>';
   bl.forEach(function (b) { h += '<section class="card" style="gap:12px">' + woBlock(S.day, b) + '</section>'; });
-  h += '<section style="display:grid;gap:8px"><h3 class="lab p">' + L('Your bests', 'Tus mejores marcas') + '</h3><div class="rows">' +
+  if (S.src === 'all' || S.src === 'cf') h += '<section style="display:grid;gap:8px"><h3 class="lab p">' + L('Your bests', 'Tus mejores marcas') + '</h3><div class="rows">' +
     '<div class="kv"><span class="k"><b>' + ic(I.star, 's') + ' Fran</b><span>' + L(S.best.fran.on === 'Dec 9' ? 'Today' : 'Oct 21', S.best.fran.on === 'Dec 9' ? 'Hoy' : '21 de oct') + ' · ' + L(fr() + ' times', fr() + ' veces') + '</span></span><span class="v">' + S.best.fran.v + '</span></div>' +
     '<div class="kv"><span class="k"><b>' + ic(I.star, 's') + ' Back Squat 5×5</b><span>' + L('Nov 25 · 4 times', '25 de nov · 4 veces') + '</span></span><span class="v">165 lb</span></div>' +
     '<div class="kv"><span class="k"><b>' + ic(I.star, 's') + ' Cindy</b><span>' + L('Dec 7 · 3 times', '7 de dic · 3 veces') + '</span></span><span class="v">14 + 6</span></div></div></section>';
-  h += '<p class="prop">Her Training tab: the week, Monday to Sunday, with arrows to last week and next. Each source of her day is its own card: the class workout from her plan’s Track, her own program (Strength Base, Day 14) and anything her coach wrote just for her. A day her business hasn’t put up yet says when it comes out. A part that logs done is a tick she taps right there; anything scored is logged with Log my score. Her bests are the parts she has done more than once (★, worked out from her repeats, never set by hand).</p>';
+  h += '<p class="prop">Her Training tab: chips on top filter it by source (All, CrossFit, Strength Base, From Carmen; only when she has two or more), and the line under them says where she is in the one picked. Then the week, Monday to Sunday, with arrows to last week and next. Each source of her day is its own card: the class workout from her plan’s Track, her own program (Strength Base, Day 14) and anything her coach wrote just for her. A day her business hasn’t put up yet says when it comes out. A part that logs done is a tick she taps right there; anything scored is logged with Log my score. Her bests are the parts she has done more than once (★, worked out from her repeats, never set by hand).</p>';
   return h + '</div>';
 }
 function homeTab() {
@@ -579,6 +598,7 @@ var tt; function toast(t, undo) { S.toast = { t: t, undo: undo || null }; clearT
 var ACT = {
   gotab: function (a) { S.tab = a; if (a === 'training') { S.wk = 1; S.day = TODAY; } },
   day: function (a) { S.day = +a; S.keep = true; },
+  src: function (a) { S.src = a; S.keep = true; },
   wk: function (a) { S.wk += +a; S.day = S.wk === 1 ? TODAY : S.wk * 7; S.keep = true; },
   tick: function (a) { var was = !!S.ticks[a]; S.ticks[a] = !was; S.keep = true; if (!was) toast(L('Marked done', 'Marcado como hecho'), function () { S.ticks[a] = false; }); },
   log: function (a) { S.log = a; S.err = {}; S.draft = {}; S.step = 0; S.open = { a: true }; S.keep = true; },
@@ -619,6 +639,8 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.
   var st = Q.get('state') || 'home';
   if (Q.get('mark') === '0') document.body.classList.remove('mark');
   if (st === 'training') S.tab = 'training';
+  if (st === 'filtersb') { S.tab = 'training'; S.src = 'sb'; }
+  if (st === 'filtersbthu') { S.tab = 'training'; S.src = 'sb'; S.day = 11; }
   if (st === 'tomorrow') { S.tab = 'training'; S.day = 10; }
   if (st === 'friday') { S.tab = 'training'; S.day = 11; }
   if (st === 'rest') { S.tab = 'training'; S.day = 10; }

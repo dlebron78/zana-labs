@@ -49,6 +49,8 @@
     <ol>
       <li><b>Training is its own tab, between Schedule and Me, and only for a member who has training.</b> A member on a plain class pass with no Track never sees it. KPI: share of booked members who log a score the day of the class.
         <span class="alt">Alternative: workouts only inside Home and the class. Simpler, but her program days (Strength Base) have no class to hang on, so they'd have nowhere to live.</span></li>
+      <li><b>One calendar, filtered by chips.</b> Everything on her days is in one week: the class's Group Program, her own Individual Program, what her coach wrote just for her. Chips above the week (All · CrossFit · Strength Base · From Carmen) filter it, and the line under them says where she is in the one picked: <i>Day 14 of 28 · from Carmen</i>. The chips are her list of programs; there's no separate Programs page. They show only when she has two or more sources, and the chip row, its line and the week never move. KPI: members on an Individual Program who log that program's day.
+        <span class="alt">Alternative: a Calendar | Programs switch. Tidier with many programs, but one more tap, and most members have one or two.</span></li>
       <li><b>Home: today's workout sits inside her booked class card</b>, with Log my score. Her other training today is one row that opens the tab. Scenario: Nora finishes Fran at 6:20 PM, opens the app on the floor, and the button is on the first screen.
         <span class="alt">Alternative: a separate workout card under the class. Two cards for one hour of her day.</span></li>
       <li><b>Logging her score: one part at a time.</b> <span class="tag t-fork">PICK</span> Two ways drawn, both working. <b>A, one part at a time</b> (my pick): a strip on top (A ✓ · B), Next checks the part before moving on, Back keeps what she typed, the note and Save come on the last part. Nora, sweaty after Fran, sees one box and one button. <b>B, tap to expand</b>: every part is a row, the first open; a folded row shows what she entered, or Add; tapping opens or folds only that row, so nothing above it moves; Save opens any part that's wrong. Better for a five-part workout where she only scores two. Buttons sit in the same place in both, whatever step she's on. Open either alone: <a href="frame.html?state=log">A</a> · <a href="frame.html?mode=fold&state=fold">B</a>.</li>
@@ -92,7 +94,9 @@ const PHONE = [
   ['fold', 'B · Tap to expand', 'A done and folded, B open'],
   ['foldbad', 'B · A time written wrong', 'Save opens the wrong part'],
   ['logged', 'Saved, new best', 'Fran beaten, with the old mark'],
-  ['training', 'Training tab, today', 'one card per source'],
+  ['training', 'Training tab, today', 'All: one card per source'],
+  ['filtersb', 'Filtered: Strength Base', 'where she is in it'],
+  ['filtersbthu', 'Filtered, a day without it', 'Tap All for the rest'],
   ['loggedtr', 'Training tab, logged', 'ticks and scores in place'],
   ['monday', 'Monday, with feedback', 'from her coach'],
   ['tomorrow', 'Tomorrow', 'not out yet, a rest day, her own day'],
