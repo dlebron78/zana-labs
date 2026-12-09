@@ -176,6 +176,7 @@ button.row{cursor:pointer}button.row:hover{background:var(--quiet)}button.row:ac
   .scrim{align-items:flex-end;padding:0}
   .sheet{max-width:none;border-radius:20px 20px 0 0;max-height:calc(100dvh - 40px);padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 }
+.scrim.still,.scrim.still .sheet{animation:none}
 @keyframes fade{from{opacity:0}}@keyframes rise{from{transform:translateY(16px);opacity:.4}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--fedge);background:var(--card);font-size:15px;font-weight:600;cursor:pointer}
@@ -356,20 +357,41 @@ function memberPlan(where) {
 /* an action as a row inside the panel (the People design's .mi), not a ⋯ menu */
 function actRow(arg, label, note, opts) {
   opts = opts || {};
-  return '<button type="button" class="mi' + (opts.red ? ' red' : '') + (opts.isNew ? ' new' : '') + '" data-act="' + (opts.act || 'sub') + '" data-arg="' + arg + '"' + (opts.dis ? ' disabled' : '') + '>' + label + (note ? '<small>' + note + '</small>' : '') + '</button>';
+  return '<button type="button" role="menuitem" class="mi' + (opts.red ? ' red' : '') + (opts.isNew ? ' new' : '') + '" data-act="' + (opts.act || 'sub') + '" data-arg="' + arg + '"' + (opts.dis ? ' disabled' : '') + '>' + label + (note ? '<small>' + note + '</small>' : '') + '</button>';
+}
+/* the panel's ⋯ menu (kit/Menu.tsx): her acts, or the staff's */
+function panelMenu() {
+  var p = planNow(), staffSide = S.view === 'staff', stopped = S.plan === 'stopped', desk = S.role === 'desk', h = '';
+  if (!staffSide) {
+    h += actRow('switch', L('Switch plan', 'Cambiar de plan'), L('Starts at your next renewal', 'Empieza en tu próxima renovación'), { isNew: true });
+    h += actRow('pause', L('Ask for a pause', 'Pedir una pausa'), S.pauseAsk ? L('Already asked', 'Ya la pediste') : L(GYM + ' answers', GYM + ' contesta'), { dis: !!S.pauseAsk, isNew: true });
+    h += '<div class="hr"></div>' + actRow('stop', L('Stop renewal…', 'Detener renovación…'), L('Keep access until ' + md(RENEW), 'Mantienes el acceso hasta el ' + md(RENEW)), { red: true });
+    return h;
+  }
+  var note = function (t) { return desk ? 'Admin or owner' : t; };
+  h += S.paused ? actRow('', 'Resume it', note('Billing restarts at the next cycle'), { act: 'resume', dis: desk })
+    : actRow('spause', 'Pause it', note('Until you resume it; her end date moves by the days paused'), { dis: desk });
+  h += actRow('sswitch', 'Switch plan', note('Pick a different plan'), { dis: desk, isNew: true });
+  h += actRow('invoice', 'Send invoice', 'Email her a bill to pay by card', { isNew: true });
+  h += '<div class="hr"></div>';
+  if (stopped) { if (!desk) h += actRow('renewon', 'Turn renewal back on', 'Renews ' + md(RENEW) + ' at ' + money(p.cents)); }
+  else h += actRow('sstop', 'Stop renewal', note('Keeps access until ' + md(RENEW)), { dis: desk, isNew: true });
+  h += actRow('cancel', 'Cancel it', note('Access ends today'), { dis: desk, red: true });
+  if (!desk) h += '<div class="hr"></div>' + (S.free ? actRow('', 'End free access', 'Until ' + esc(S.free), { act: 'endfree' }) : actRow('free', 'Give free access', 'A day and a reason'));
+  return h;
 }
 /* the management, inside the sheet or panel */
 function planPanel() {
   var p = planNow(), ln = planLine(), staffSide = S.view === 'staff', failed = S.plan === 'failed', stopped = S.plan === 'stopped', desk = S.role === 'desk';
   var h = '<div class="new" style="display:grid;gap:14px">';
-  /* the plan's facts */
-  h += '<div class="rows" style="padding:4px 16px">' +
-    '<div class="kv"><span>' + L('Plan', 'Plan') + '</span><b>' + esc(p.name) + '</b></div>' +
-    '<div class="kv"><span>' + L('Price', 'Precio') + '</span><b>' + money(p.cents) + L(' a month', ' al mes') + '</b></div>' +
-    '<div class="kv"><span>' + (stopped ? L('Ends', 'Termina') : failed ? L('Status', 'Estado') : S.paused ? L('Status', 'Estado') : L('Renews', 'Se renueva')) + '</span><b' + (failed ? ' style="color:var(--risky)"' : '') + '>' +
-      (failed ? L('Payment overdue', 'Pago vencido') : S.paused ? L('Paused', 'En pausa') : md(RENEW) + (stopped ? L(' · won’t renew', ' · no se renueva') : '')) + '</b></div>' +
+  /* the plan's facts, its ⋯ beside its name (the kit's menu, as PR 399's ⋯ was) */
+  var open = S.menu && S.menu.key === 'panel', hasActs = staffSide || !stopped;
+  h += '<div class="rows"><div class="row" style="padding-right:8px"><span class="rt"><b class="ptitle">' + esc(p.name) + '</b><span class="' + (failed ? 'bad' : ln.cls) + '">' + esc(ln.t) + '</span></span>' +
+    (hasActs ? '<button type="button" class="dots" data-act="menu" data-arg="panel" aria-haspopup="menu" aria-expanded="' + !!open + '" aria-label="' + (staffSide ? 'Manage plan' : L('Manage plan', 'Administrar plan')) + '">' + ic(I.more) + '</button>' : '') + '</div>' +
+    '<div style="padding:0 16px 4px"><div class="kv"><span>' + L('Price', 'Precio') + '</span><b>' + money(p.cents) + L(' a month', ' al mes') + '</b></div>' +
     (S.switchTo ? '<div class="kv"><span>' + L('Then', 'Luego') + '</span><b>' + esc(S.switchTo.name) + L(' from ', ' desde el ') + md(RENEW) + '</b></div>' : '') +
-    (staffSide && S.free ? '<div class="kv"><span>Free access</span><b>until ' + esc(S.free) + '</b></div>' : '') + '</div>';
+    (staffSide && S.free ? '<div class="kv"><span>Free access</span><b>until ' + esc(S.free) + '</b></div>' : '') + '</div></div>';
+  if (stopped && !staffSide) h += '<p class="say" style="font-size:15px">' + L('Renewal is stopped. To keep your plan, ask ' + GYM + '.', 'La renovación está detenida. Para seguir con tu plan, pregúntale a ' + GYM + '.') + '</p>';
   if (failed) {
     h += '<div class="alert" style="margin:0" role="alert"><span><b>' + (staffSide ? 'Her ' + md(PAID) + ' payment didn’t go through.' : L('Your ' + md(PAID) + ' payment didn’t go through.', 'Tu pago del ' + md(PAID) + ' no se completó.')) + '</b> ' +
       (staffSide ? 'The bank declined ' + cardName() + '. She can still book until Dec 15.' : L('The bank declined ' + cardName() + '. You can still book until Dec 15.', 'El banco rechazó la ' + cardName() + '. Puedes seguir reservando hasta el 15 dic.')) + '</span>' +
@@ -391,28 +413,7 @@ function planPanel() {
     (staffSide && S.invoice ? '<div class="prow"><span class="pd"><b>Invoice sent ' + md(TODAY) + '</b><span>' + esc(S.invoice.what) + ' · due ' + esc(S.invoice.due) + ' · not paid yet</span></span><span class="amt">' + esc(S.invoice.amt) + '</span><span style="width:8px"></span></div>' : '') +
     PAYMENTS.slice(0, 3).map(function (x, i) { return payRow(x, i, true); }).join('') +
     '<button type="button" class="row add allpay" data-act="sub" data-arg="payments"><span class="rt"><b>' + L('All payments', 'Todos los pagos') + '</b></span><span class="chev">' + ic(I.go) + '</span></button></div></div>';
-  /* the acts, as rows */
-  h += '<div style="display:grid;gap:8px"><h3 class="lab p">' + (staffSide ? 'Manage' : L('Change your plan', 'Cambiar tu plan')) + '</h3><div class="rows" style="padding:6px">';
-  if (!staffSide) {
-    if (!stopped) {
-      h += actRow('switch', L('Switch plan', 'Cambiar de plan'), L('Starts at your next renewal', 'Empieza en tu próxima renovación'));
-      h += actRow('pause', L('Ask for a pause', 'Pedir una pausa'), S.pauseAsk ? L('Already asked', 'Ya la pediste') : L(GYM + ' answers', GYM + ' contesta'), { dis: !!S.pauseAsk });
-      h += '<div class="hr"></div>' + actRow('stop', L('Stop renewal…', 'Detener renovación…'), L('Keep access until ' + md(RENEW), 'Mantienes el acceso hasta el ' + md(RENEW)), { red: true });
-    } else h += '<p class="say" style="padding:10px">' + L('Renewal is stopped. To keep your plan, ask ' + GYM + '.', 'La renovación está detenida. Para seguir con tu plan, pregúntale a ' + GYM + '.') + '</p>';
-  } else {
-    var dis = desk, note = function (t) { return desk ? 'Admin or owner' : t; };
-    h += S.paused ? actRow('', 'Resume it', note('Billing restarts at the next cycle'), { act: 'resume', dis: dis })
-      : actRow('spause', 'Pause it', note('Until you resume it; her end date moves by the days paused'), { dis: dis });
-    h += actRow('sswitch', 'Switch plan', note('Pick a different plan'), { dis: dis, isNew: true });
-    h += actRow('invoice', 'Send invoice', 'Email her a bill to pay by card', { isNew: true });
-    h += '<div class="hr"></div>';
-    if (stopped) { if (!desk) h += actRow('renewon', 'Turn renewal back on', 'Renews ' + md(RENEW) + ' at ' + money(p.cents)); }
-    else h += actRow('sstop', 'Stop renewal', note('Keeps access until ' + md(RENEW)), { dis: dis, isNew: true });
-    h += actRow('cancel', 'Cancel it', note('Access ends today'), { dis: dis, red: true });
-    if (!desk) h += '<div class="hr"></div>' + (S.free ? actRow('', 'End free access', 'Until ' + esc(S.free), { act: 'endfree' }) : actRow('free', 'Give free access', 'A day and a reason'));
-  }
-  h += '</div></div>';
-  if (!staffSide) h += '<p class="prop">Her acts are rows here, not behind a ⋯ (Daniel, 2026-12-08: management in a sheet or side panel). Stop renewal stays last and red, so it is still a step away from her home, as Daniel asked on 2026-11-28.</p>';
+  if (!staffSide) h += '<p class="prop">Her plan opens in this sheet or side panel (Daniel, 2026-12-08); Switch plan, Ask for a pause and Stop renewal stay behind the ⋯ (Daniel, same day: they “should still be in a menu”), Stop renewal last and red.</p>';
   return h + '</div>';
 }
 function payRow(x, i, short) {
@@ -632,7 +633,7 @@ function dm() {
     '<div class="g"><span class="l">Her plan</span>' + sg('plan', [['ok', 'Renews'], ['failed', 'Payment failed'], ['stopped', 'Renewal stopped']]) + '</div>' +
     (S.view === 'staff' ? '<div class="g"><span class="l">Staff role</span>' + sg('role', [['owner', 'Owner'], ['desk', 'Front desk']]) + '</div>' : '<div class="g"><span class="l">Language (also on Me)</span>' + sg('lang', [['en', 'English'], ['es', 'Español']]) + '</div>') +
     '<div class="g"><span class="l">Mark what’s new</span>' + sg('mark', [['true', 'On'], ['false', 'Off']]) + '</div>' +
-    '<div class="g"><span class="l">What’s built, what’s new</span><ul><li><b>Built, live today:</b> Home, Schedule, Me; booking and cancel; the Bulletin; her plan and Stop renewal with its sheet (PR 399; there behind a ⋯); Buy a plan or pack. Staff: Manage with Pause/Resume, Cancel, free access, Turn renewal back on.</li><li><b>New, PHO-570 (blue dashes):</b> her plan as one row that opens a sheet (phone) or side panel (laptop) holding everything; Switch plan, Ask for a pause, the card on file and Change card, payments with receipts and All payments, the failed-payment box; staff: the same piece, Switch plan, Stop renewal, Send invoice, the refund estimate.</li><li><b>Amber notes:</b> open calls, proposed, not decided.</li></ul></div>' +
+    '<div class="g"><span class="l">What’s built, what’s new</span><ul><li><b>Built, live today:</b> Home, Schedule, Me; booking and cancel; the Bulletin; her plan and Stop renewal with its sheet (PR 399; there behind a ⋯); Buy a plan or pack. Staff: Manage with Pause/Resume, Cancel, free access, Turn renewal back on.</li><li><b>New, PHO-570 (blue dashes):</b> her plan as one row that opens a sheet (phone) or side panel (laptop), its acts behind the ⋯ there; Switch plan, Ask for a pause, the card on file and Change card, payments with receipts and All payments, the failed-payment box; staff: the same piece, Switch plan, Stop renewal, Send invoice, the refund estimate.</li><li><b>Amber notes:</b> open calls, proposed, not decided.</li></ul></div>' +
     '<div class="g"><button type="button" class="btn sm" data-act="reset">Start over</button><a href="../member-home-design/">The Nov 17 design this was built from</a></div>';
 }
 
@@ -658,8 +659,12 @@ function draw() {
   var m = document.getElementById('main'); if (m && S.keepScroll) m.scrollTop = top; S.keepScroll = false;
   var layer = '';
   if (S.sheet) layer += sheetHtml();
+  if (S.menu) layer += '<div class="menu" role="menu" id="menu">' + panelMenu() + '</div>';
   if (S.toast) layer += '<div class="toast" role="status"><span>' + esc(S.toast.t) + '</span>' + (S.toast.undo ? '<button type="button" data-act="undo">Undo</button>' : '') + '</div>';
   document.getElementById('layer').innerHTML = layer;
+  var scrim = document.querySelector('#layer .scrim');                  /* a sheet already open redraws without its opening motion */
+  if (scrim && S.shown === S.sheet.k) scrim.classList.add('still');
+  S.shown = S.sheet ? S.sheet.k : null;
   if (S.menu) placeMenu();
   var dmEl = document.getElementById('dm'); dmEl.hidden = !S.dm; if (S.dm) dmEl.innerHTML = dm();
   document.getElementById('fab').setAttribute('aria-expanded', S.dm);
@@ -698,7 +703,7 @@ var ACT = {
   sheet: function (a) { S.menu = null; var parts = a.split(':'), from = S.sheet && (S.sheet.k === 'plan' || S.sheet.back); S.sheet = parts[0] === 'receipt' ? { k: 'receipt', i: +parts[1] } : { k: a }; if (from && a !== 'plan') S.sheet.back = true; if (a === 'pause') S.sheet.len = 1; S.keepScroll = true; },
   sub: function (a) { return ACT.sheet(a); },
   close: function () { S.sheet = null; S.keepScroll = true; },
-  scrim: function (a, e) { if (e.target.classList.contains('scrim')) { S.sheet = null; S.keepScroll = true; } else return false; },
+  scrim: function (a, e) { if (e.target.classList.contains('scrim')) { S.sheet = null; S.keepScroll = true; } else if (!S.menuWas) return false; },
   pick: function (a) { var p = a.split(':'); S.sheet[p[0]] = S.sheet[p[0]] === +p[1] && p[0] === 'why' ? null : +p[1]; S.keepScroll = true; },
   when: function (a) { S.sheet.when = a; },
   dostop: function () {
@@ -760,6 +765,7 @@ document.addEventListener('click', function (e) {
   }
   if (el.disabled) return;
   var act = el.getAttribute('data-act'), arg = el.getAttribute('data-arg');
+  S.menuWas = !!S.menu;
   if (act !== 'menu' && !el.closest('#menu')) S.menu = null;
   if (el.closest('#menu')) S.menu = null;
   if (!ACT[act]) return;
