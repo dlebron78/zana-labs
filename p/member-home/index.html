@@ -203,6 +203,35 @@ textarea.in{min-height:80px;resize:none}
 .hold i{position:absolute;inset:0;background:rgba(0,0,0,.25);transform:scaleX(0);transform-origin:left}
 .hold.go i{transform:scaleX(1);transition:transform 1s linear}
 
+
+/* the kit's Wizard frame (kit/Wizard.tsx): 600 wide and centered on a laptop, the whole screen on a phone */
+.wdim{position:fixed;inset:0;z-index:55;background:rgba(17,17,17,.38)}
+.wiz{position:fixed;z-index:56;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;max-width:100vw;height:min(660px,calc(100dvh - 48px));display:flex;flex-direction:column;overflow:hidden;background:var(--card);border:1px solid var(--edge);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.24)}
+@media (max-width:767px){.wiz{width:100vw;height:100dvh;border-radius:0;border:0}}
+.wbar{height:56px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--rowline)}
+.wbar p{margin:0;flex:1;text-align:center;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+.wbar .x{width:40px;height:40px;border:0;border-radius:50%;background:var(--fill);display:grid;place-items:center;cursor:pointer}
+.wprog{display:flex;gap:3px;padding:10px 20px 0}.wprog i{flex:1;height:4px;border-radius:9px;background:var(--edge)}
+.wprog i.done{background:var(--ink)}.wprog i.here{background:var(--ink);outline:2px solid var(--ink);outline-offset:1px}
+.wbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:16px 20px 12px;overflow-y:auto}
+.wtitle h2{margin:0;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.01em}.wtitle p{margin:6px 0 0;font-size:14px;color:var(--t2)}
+.wdoc{flex:1 0 140px;min-height:140px;max-height:38vh;overflow-y:auto;border:1px solid var(--edge);border-radius:12px;background:var(--page);padding:16px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.wlist{list-style:none;margin:0;padding:0}.wlist li{border-top:1px solid var(--rowline)}.wlist li:first-child{border-top:0}
+.wlist button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 0;border:0;background:none;text-align:left;cursor:pointer}
+.wtick{width:24px;height:24px;border-radius:50%;border:2px solid var(--edge);display:grid;place-items:center;flex:none}.wtick.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.wt{flex:1;min-width:0;display:grid}.wt b{font-size:16px;font-weight:600}.wt span{font-size:14px;color:var(--t2)}
+.wfoot{flex:none;display:flex;align-items:flex-start;gap:8px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--rowline)}
+.wlater{background:var(--fill);border-color:var(--fill)}
+.wmain{display:grid;gap:4px;justify-items:center}.wmain small{font-size:13px;color:var(--t2)}
+@media (max-width:767px){.wfoot .sp{display:none}.wmain{flex:1}.wmain .btn{width:100%}body.wizopen .fab{display:none}}
+/* the kit's Signature box (kit/Signature.tsx) */
+.sigwrap{display:grid;gap:10px}
+.sigframe{position:relative;height:160px;border-radius:12px;box-shadow:inset 0 0 0 1px #C9CFD6;background:#fff}
+.sigframe canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.sigclear{position:absolute;top:4px;right:4px}
+.sigline{position:absolute;left:20px;right:20px;bottom:32px;height:1px;background:#C9CFD6;pointer-events:none}
+body.mark .new.n650::after{content:"NEW · PHO-650"}
+
 /* toast */
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:14px;background:#1c1a18;color:#fff;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:rise .2s ease}
 .toast button{border:0;background:none;color:#fff;font-weight:700;text-decoration:underline;cursor:pointer;font-size:15px}
@@ -261,7 +290,7 @@ body.mark .prop::before{content:"PROPOSED";font-size:10.5px;font-weight:700;lett
 (function () {
 'use strict';
 var GYM = 'Barrio Fitness';
-var S = { view: 'member', tab: 'home', day: null, lang: 'en', mark: true, plan: 'ok', role: 'owner', card: '4242', sheet: null, menu: null,
+var S = { signSet: 'one', answers: {}, sign: null, view: 'member', tab: 'home', day: null, lang: 'en', mark: true, plan: 'ok', role: 'owner', card: '4242', sheet: null, menu: null,
   booked: { c1: true, c4: true, c9: true }, pauseAsk: null, invoice: null, paused: false, free: null, toast: null, dm: false };
 
 /* ---------- words: English, and Spanish where the live member home has it ---------- */
@@ -347,6 +376,7 @@ function planLine() {
    A tap opens the management: a bottom sheet on a phone, a side panel on a laptop. */
 function memberPlan(where) {
   var p = planNow(), ln = planLine(), failed = S.plan === 'failed';
+  if (holdsNothing()) return '<section style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px"><h3 class="lab p">' + L('Your plan', 'Tu plan') + '</h3><div class="rows"><button type="button" class="row add" data-act="toast" data-arg="' + esc(L('Buying opens the live shop list (built, PHO-534). Not drawn here.', 'Comprar abre la lista de la tienda (ya hecha). No se dibuja aquí.')) + '"><span class="rt"><b>+ ' + L('Buy a plan or pack', 'Comprar un plan o paquete') + '</b></span><span class="chev">' + ic(I.go) + '</span></button></div></section>';
   var h = '<section style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px" aria-label="' + L('Your plan', 'Tu plan') + '">';
   h += '<h3 class="lab p">' + L('Your plan', 'Tu plan') + '</h3><div class="rows">';
   h += '<div class="new"><button type="button" class="row" data-act="sheet" data-arg="plan"><span class="rt"><b class="ptitle">' + esc(p.name) + '</b><span class="' + (failed ? 'bad' : ln.cls) + '">' + esc(ln.t) + '</span></span><span class="chev">' + ic(I.go) + '</span></button></div>';
@@ -423,6 +453,117 @@ function payRow(x, i, short) {
     (bad ? '<span style="width:44px"></span>' : '<button type="button" class="icobtn" data-act="sheet" data-arg="receipt:' + i + '" aria-label="' + L('Receipt for ' + md(x), 'Recibo del ' + md(x)) + '">' + ic(I.dl, 's') + '</button>') + '</div>';
 }
 
+/* ---------- To sign (live: SignWizard.tsx in the kit's Wizard frame; Home's row, MemberHome.tsx) + PHO-650's drawn signature ---------- */
+var DOCS = {
+  waiver: { id: 'waiver', title: L0('Liability waiver', 'Relevo de responsabilidad'), mode: 'required', version: 3,
+    body: L0('I understand that exercise at Barrio Fitness, including CrossFit, Olympic lifting and open gym, carries a risk of injury.\n\nI take part of my own free will and I accept that risk. I will tell a coach about any injury or health condition before class, and I will stop if I feel unwell.\n\nI release Barrio Fitness, its owners and coaches from claims for injury that comes from the ordinary risks of training, except where they were negligent.\n\nThis waiver stays in force while I train at Barrio Fitness.\n\n(Pretend words for the prototype.)',
+      'Entiendo que hacer ejercicio en Barrio Fitness, incluido CrossFit, levantamiento olímpico y gimnasio abierto, conlleva un riesgo de lesión.\n\nParticipo por mi propia voluntad y acepto ese riesgo. Le diré a un coach cualquier lesión o condición de salud antes de la clase y pararé si me siento mal.\n\nRelevo a Barrio Fitness, sus dueños y coaches de reclamos por lesiones que vengan de los riesgos ordinarios del entrenamiento, salvo negligencia.\n\n(Texto de mentira para la maqueta.)') },
+  agree: { id: 'agree', title: L0('Membership agreement', 'Acuerdo de membresía'), mode: 'required', version: 1,
+    body: L0('Your plan renews each month on the card you keep on file until you stop it. You can stop renewal at any time from your plan; you keep access until the end of the month you paid for.\n\n(Pretend words for the prototype.)', 'Tu plan se renueva cada mes con la tarjeta que tengas guardada hasta que lo detengas. Puedes detener la renovación cuando quieras desde tu plan; mantienes el acceso hasta el final del mes pagado.\n\n(Texto de mentira para la maqueta.)') },
+  photo: { id: 'photo', title: L0('Photo release', 'Permiso de fotos'), mode: 'optional', version: 2,
+    body: L0('Barrio Fitness may use photos and video of me taken in class on its website and social media. I can change my answer at any time.\n\n(Pretend words for the prototype.)', 'Barrio Fitness puede usar fotos y videos míos tomados en clase en su sitio web y redes sociales. Puedo cambiar mi respuesta cuando quiera.\n\n(Texto de mentira para la maqueta.)') }
+};
+function L0(en, es) { return { en: en, es: es }; }
+function T0(x) { return typeof x === 'object' ? L(x.en, x.es) : x; }
+var SIGNSETS = { none: [], one: ['waiver'], two: ['waiver', 'agree', 'photo'], held: ['waiver'] };
+function docsAsked() { return (SIGNSETS[S.signSet] || []).map(function (id) { var d0 = DOCS[id], st = S.answers[id]; return { id: id, d: d0, done: !!st, answer: st ? st.yes : null }; }); }
+function holdsNothing() { return S.signSet === 'held'; }
+/* Home's row: shown while something waits, never while she holds nothing (live: MemberHome.tsx, toSign) */
+function owed() {
+  var rows = docsAsked().filter(function (r) { return !r.done; }), req = rows.filter(function (r) { return r.d.mode === 'required'; }), shown = req.length ? req : rows.slice(0, 1);
+  return { count: shown.length, title: shown.length ? T0(shown[0].d.title) : '' };
+}
+function homeToSign() {
+  var o = owed();
+  if (!o.count || holdsNothing()) return '';
+  var t = o.count === 1 ? L('Sign ', 'Firmar ') + o.title : o.count + L(' documents to sign', ' documentos por firmar');
+  return '<div class="rows"><button type="button" class="row add" data-act="signopen"><span class="rt"><b>' + esc(t) + '</b></span><span class="chev">' + ic(I.go) + '</span></button></div>';
+}
+function stateWord(r) {
+  if (r.done) return r.d.mode === 'optional' ? (r.answer ? L('Answered Yes', 'Respondiste Sí') : L('Answered No', 'Respondiste No')) : L('Signed ✓', 'Firmado ✓');
+  return L('To sign', 'Por firmar');
+}
+function wizardHtml() {
+  var w = S.sign, rows = docsAsked(), unsigned = rows.filter(function (r) { return !r.done; });
+  var openRow = w.page === 'one' ? rows.filter(function (r) { return r.id === w.doc; })[0] : null;
+  var openIndex = openRow ? rows.indexOf(openRow) : -1, body = '', later = null, main = null, back = false, why = '';
+  if (openRow) {
+    var r = openRow, opt = r.d.mode === 'optional';
+    back = true;
+    body = '<div class="wtitle"><h2>' + esc(T0(r.d.title)) + '</h2><p>' + (opt ? L('Optional', 'Opcional') : L('Required', 'Requerido')) + ' · ' + stateWord(r) + '</p></div>' +
+      '<div class="wdoc" role="region" tabindex="0" aria-label="' + esc(L('The words of ', 'El texto de ') + T0(r.d.title)) + '">' + esc(T0(r.d.body)) + '</div>';
+    if (!r.done) {
+      body += '<div class="new n650 sigwrap"><div class="fld"><span>' + L('Sign on this screen', 'Firma en la pantalla') + '</span><div class="sigframe"><canvas id="sigpad" aria-label="' + esc(L('Signature box', 'Recuadro de firma') + ' — ' + ME.name + ' · ' + T0(r.d.title) + L(', version ', ', versión ') + r.d.version) + '"></canvas>' +
+        '<button type="button" class="btn sm sigclear" data-act="sigclear"' + (w.strokes.length ? '' : ' disabled') + '>' + L('Clear', 'Borrar') + '</button><span class="sigline" aria-hidden="true"></span></div>' +
+        '<p class="fine" style="margin:6px 0 0">' + esc(ME.name + ' · ' + T0(r.d.title) + L(', version ', ', versión ') + r.d.version) + '</p></div>' +
+        '<p class="prop">PHO-650: she draws to sign; ' + (opt ? 'an Optional one answered Yes takes a drawing, No needs none' : 'Accept and sign stays off until she has drawn') + '. Open: the amendment to REQ_clients_identity req 20 (today she only accepts) is one question for Daniel; whether she also ticks “I accept” as well as drawing; the card’s words are “Sign here / Firme aquí”, the kit’s are “Sign on this screen / Firma en la pantalla” (drawn here); a parent draws once per Document per child signed for; the desk’s Sign on this device gets the same box.</p></div>';
+    }
+    body += '<p class="fine" style="font-size:14px">' + L('You sign as ', 'Firmas como ') + ME.name + '.</p>';
+    var drawn = w.strokes.length > 0;
+    if (r.done && opt && r.answer === false) main = { label: L('Change to Yes', 'Cambiar a Sí'), act: 'signyes', dis: !drawn };
+    else if (!r.done) {
+      if (opt) { later = { label: L('No', 'No'), act: 'signno' }; main = { label: L('Yes', 'Sí'), act: 'signyes', dis: !drawn }; }
+      else main = { label: L('Accept and sign', 'Aceptar y firmar'), act: 'signyes', dis: !drawn };
+      if (!drawn) why = L('Draw your signature first.', 'Dibuja tu firma primero.');
+    }
+    if (r.done && opt && r.answer === false) body = body.replace('<p class="fine" style="font-size:14px">', '<div class="new n650 sigwrap"><div class="fld"><span>' + L('Sign on this screen', 'Firma en la pantalla') + '</span><div class="sigframe"><canvas id="sigpad"></canvas><button type="button" class="btn sm sigclear" data-act="sigclear"' + (w.strokes.length ? '' : ' disabled') + '>' + L('Clear', 'Borrar') + '</button><span class="sigline"></span></div></div></div><p class="fine" style="font-size:14px">');
+  } else if (rows.length && !unsigned.length && w.answered) {
+    body = '<div class="wtitle"><h2>' + L('You’re all set.', '¡Listo!') + '</h2><p>' + L('Everything for ' + GYM + ' is signed.', 'Todo para ' + GYM + ' está firmado.') + '</p></div>';
+    later = { label: L('Go to home', 'Ir al inicio'), act: 'signhome' }; main = { label: L('Book a class', 'Reservar una clase'), act: 'signbook' };
+  } else if (!rows.length) {
+    body = '<div class="wtitle"><h2>' + L('Nothing to sign for ' + GYM + '.', 'Nada que firmar para ' + GYM + '.') + '</h2></div>';
+  } else {
+    if (unsigned.length) main = { label: L('Read and sign', 'Leer y firmar'), act: 'signdoc', arg: unsigned[0].id };
+    body = '<div class="wtitle"><h2>' + L('What ' + GYM + ' asks you to sign', 'Lo que ' + GYM + ' te pide firmar') + '</h2><p>' + (unsigned.length ? unsigned.length + L(' left to sign', ' por firmar') : L('Everything for ' + GYM + ' is signed.', 'Todo para ' + GYM + ' está firmado.')) + '</p></div><ul class="wlist">' +
+      rows.map(function (r) { return '<li><button type="button" data-act="signdoc" data-arg="' + r.id + '"><span class="wtick' + (r.done ? ' on' : '') + '">' + (r.done ? ic(I.done, 's') : '') + '</span><span class="wt"><b>' + esc(T0(r.d.title)) + '</b><span>' + (r.d.mode === 'optional' ? L('Optional', 'Opcional') : L('Required', 'Requerido')) + ' · ' + stateWord(r) + '</span></span>' + ic(I.go) + '</button></li>'; }).join('') + '</ul>';
+  }
+  var marks = rows.map(function (r, i) { return '<i class="' + (i === openIndex ? 'here' : r.done ? 'done' : '') + '"></i>'; }).join('');
+  var foot = (later || main) ? '<div class="wfoot">' + (later ? '<button type="button" class="btn lg wlater" data-act="' + later.act + '">' + later.label + '</button>' : '') + '<span class="sp" style="flex:1"></span>' +
+    (main ? '<span class="wmain"><button type="button" class="btn main lg" data-act="' + main.act + '"' + (main.arg ? ' data-arg="' + main.arg + '"' : '') + (main.dis ? ' disabled' : '') + '>' + main.label + '</button>' + (why ? '<small>' + why + '</small>' : '') + '</span>' : '') + '</div>' : '';
+  return '<div class="wdim"></div><div class="wiz" role="dialog" aria-modal="true" aria-label="' + L('To sign', 'Para firmar') + '"><div class="wbar">' +
+    (back ? '<button type="button" class="x" data-act="signlist" aria-label="' + L('Back to list', 'Volver a la lista') + '">' + ic(I.back, 's') + '</button>' : '<span style="width:40px"></span>') +
+    '<p>' + L('To sign', 'Para firmar') + '</p><button type="button" class="x" data-act="signclose" aria-label="' + L('Close', 'Cerrar') + '">' + ic(I.x, 's') + '</button></div>' +
+    '<div class="wprog">' + marks + '</div><div class="wbody">' + body + '</div>' + foot + '</div>';
+}
+/* the signature box: a finger or a mouse draws; the strokes are kept so a redraw keeps them (the live box uses signature_pad) */
+function wirePad() {
+  var c = document.getElementById('sigpad'); if (!c) return;
+  var ratio = window.devicePixelRatio || 1, ctx = c.getContext('2d');
+  c.width = c.offsetWidth * ratio; c.height = c.offsetHeight * ratio; ctx.scale(ratio, ratio);
+  ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111111';
+  function paint() { ctx.clearRect(0, 0, c.width, c.height); S.sign.strokes.forEach(function (st) { ctx.beginPath(); st.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); if (st.length === 1) ctx.lineTo(st[0][0] + .5, st[0][1] + .5); ctx.stroke(); }); }
+  paint();
+  var cur = null;
+  function pt(e) { var r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  c.addEventListener('pointerdown', function (e) { e.preventDefault(); c.setPointerCapture(e.pointerId); cur = [pt(e)]; S.sign.strokes.push(cur); paint(); });
+  c.addEventListener('pointermove', function (e) { if (!cur) return; cur.push(pt(e)); paint(); });
+  function end() { if (!cur) return; var first = S.sign.strokes.length === 1; cur = null; if (first) { S.keepScroll = true; draw(); } }
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+}
+var SIGNACT = {
+  signopen: function () { S.sign = { page: 'list', strokes: [], answered: false }; },
+  signclose: function () { S.sign = null; },
+  signlist: function () { S.sign.page = 'list'; S.sign.strokes = []; },
+  signdoc: function (a) { S.sign.page = 'one'; S.sign.doc = a; S.sign.strokes = []; },
+  sigclear: function () { S.sign.strokes = []; },
+  signyes: function () { answer(true); },
+  signno: function () { answer(false); },
+  signhome: function () { S.sign = null; S.tab = 'home'; },
+  signbook: function () { S.sign = null; S.tab = 'schedule'; S.day = null; }
+};
+function answer(yes) {
+  var w = S.sign, d0 = DOCS[w.doc];
+  S.answers[w.doc] = { yes: yes, drawn: yes };
+  w.answered = true; w.strokes = [];
+  toast(d0.mode === 'optional' ? L('Answer saved: ', 'Respuesta guardada: ') + T0(d0.title) + '.' : L('Signed: ', 'Firmado: ') + T0(d0.title) + '.');
+  if (w.forBooking) {                                                   /* signing as a step of her booking: the next it waits on, then the booking */
+    var next = docsAsked().filter(function (r) { return !r.done && r.d.mode === 'required'; })[0];
+    if (next) { w.page = 'one'; w.doc = next.id; return; }
+    var id = w.forBooking; S.sign = null; ACT.book(id); return;
+  }
+  w.page = 'list';
+}
+
 /* ---------- screens ---------- */
 function bookedRow(c) {
   return '<button type="button" class="row" data-act="class" data-arg="' + c.id + '"><span class="day"><b>' + (same(c.day, TODAY) ? L('Today', 'Hoy') : WDS[lg()][c.day.getDay()]) + '</b><span>' + clock(c.h) + '</span></span><span class="thumb ' + c.th + '"></span><span class="rt"><b>' + esc(c.name) + '</b></span><span class="st ok">' + ic(I.done, 's') + L('Booked', 'Reservada') + '</span></button>';
@@ -432,6 +573,7 @@ function home() {
   var h = '<div class="page">';
   h += '<button type="button" class="news" data-act="sheet" data-arg="bulletin"><span class="k">' + L('Bulletin', 'Anuncio') + '</span><span class="x">' + L('Holiday hours: closed Dec 25 and Jan 1.', 'Horario de fiestas: cerrado el 25 dic y el 1 ene.') + '</span><span style="display:flex;color:var(--framerest)">' + ic(I.go) + '</span></button>';
   h += '<header class="hello"><p class="lab">' + longDate(TODAY) + '</p><h2>' + L('Hi, ', 'Hola, ') + ME.first + '</h2></header>';
+  h += homeToSign();                                                  /* live: what waits on her, first */
   if (next) {
     var dw = same(next.day, TODAY) ? L('Today', 'Hoy') : same(next.day, add(TODAY, 1)) ? L('Tomorrow', 'Mañana') : WDL[lg()][next.day.getDay()];
     h += '<section class="card nextc"><div class="top"><span class="lab">' + dw + '</span><span class="pill">' + ic(I.done, 's') + L('Booked', 'Reservada') + '</span></div>' +
@@ -632,14 +774,16 @@ function dm() {
     '<div class="g"><span class="l">Who looks</span>' + sg('view', [['member', 'María, her app'], ['staff', 'Staff: People › María']]) + '</div>' +
     '<div class="g"><span class="l">Her plan</span>' + sg('plan', [['ok', 'Renews'], ['failed', 'Payment failed'], ['stopped', 'Renewal stopped']]) + '</div>' +
     (S.view === 'staff' ? '<div class="g"><span class="l">Staff role</span>' + sg('role', [['owner', 'Owner'], ['desk', 'Front desk']]) + '</div>' : '<div class="g"><span class="l">Language (also on Me)</span>' + sg('lang', [['en', 'English'], ['es', 'Español']]) + '</div>') +
+    (S.view === 'member' ? '<div class="g"><span class="l">Has something to sign</span>' + sg('signSet', [['none', 'Nothing'], ['one', 'Waiver'], ['two', '2 required + 1 optional'], ['held', 'Waiver, but holds nothing']]) + '</div>' : '') +
     '<div class="g"><span class="l">Mark what’s new</span>' + sg('mark', [['true', 'On'], ['false', 'Off']]) + '</div>' +
-    '<div class="g"><span class="l">What’s built, what’s new</span><ul><li><b>Built, live today:</b> Home, Schedule, Me; booking and cancel; the Bulletin; her plan and Stop renewal with its sheet (PR 399; there behind a ⋯); Buy a plan or pack. Staff: Manage with Pause/Resume, Cancel, free access, Turn renewal back on.</li><li><b>New, PHO-570 (blue dashes):</b> her plan as one row that opens a sheet (phone) or side panel (laptop), its acts behind the ⋯ there; Switch plan, Ask for a pause, the card on file and Change card, payments with receipts and All payments, the failed-payment box; staff: the same piece, Switch plan, Stop renewal, Send invoice, the refund estimate.</li><li><b>Amber notes:</b> open calls, proposed, not decided.</li></ul></div>' +
+    '<div class="g"><span class="l">What’s built, what’s new</span><ul><li><b>Built, live today:</b> Home, Schedule, Me; booking and cancel; the Bulletin; her plan and Stop renewal with its sheet (PR 399; there behind a ⋯); Buy a plan or pack. Staff: Manage with Pause/Resume, Cancel, free access, Turn renewal back on.</li><li><b>New, PHO-570 (blue dashes):</b> her plan as one row that opens a sheet (phone) or side panel (laptop), its acts behind the ⋯ there; Switch plan, Ask for a pause, the card on file and Change card, payments with receipts and All payments, the failed-payment box; staff: the same piece, Switch plan, Stop renewal, Send invoice, the refund estimate.</li><li><b>Built, To sign:</b> Home’s To sign row (hidden while she holds nothing), the sign wizard (list, one Document, Accept and sign or Yes/No, All set), and Book asking for a waiver first. <b>New, PHO-650:</b> she draws her signature (blue dashes).</li><li><b>Amber notes:</b> open calls, proposed, not decided.</li></ul></div>' +
     '<div class="g"><button type="button" class="btn sm" data-act="reset">Start over</button><a href="../member-home-design/">The Nov 17 design this was built from</a></div>';
 }
 
 /* ---------- drawing ---------- */
 function draw() {
   document.body.classList.toggle('mark', S.mark);
+  document.body.classList.toggle('wizopen', !!S.sign && S.view === 'member');
   document.documentElement.lang = S.view === 'member' ? S.lang : 'en';
   var app = document.getElementById('app'), h = '';
   if (S.view === 'member') {
@@ -660,6 +804,7 @@ function draw() {
   var layer = '';
   if (S.sheet) layer += sheetHtml();
   if (S.menu) layer += '<div class="menu" role="menu" id="menu">' + panelMenu() + '</div>';
+  if (S.sign && S.view === 'member') layer += wizardHtml();
   if (S.toast) layer += '<div class="toast" role="status"><span>' + esc(S.toast.t) + '</span>' + (S.toast.undo ? '<button type="button" data-act="undo">Undo</button>' : '') + '</div>';
   document.getElementById('layer').innerHTML = layer;
   var scrim = document.querySelector('#layer .scrim');                  /* a sheet already open redraws without its opening motion */
@@ -669,6 +814,7 @@ function draw() {
   var dmEl = document.getElementById('dm'); dmEl.hidden = !S.dm; if (S.dm) dmEl.innerHTML = dm();
   document.getElementById('fab').setAttribute('aria-expanded', S.dm);
   var hold = document.getElementById('hold'); if (hold) wireHold(hold);
+  wirePad();
 }
 function placeMenu() {
   var btn = document.querySelector('[data-act="menu"][aria-expanded="true"]'), m = document.getElementById('menu');
@@ -696,7 +842,10 @@ var ACT = {
   day: function (a) { S.day = new Date(+a); S.keepScroll = true; },
   class: function (a) { S.sheet = { k: 'class', id: a }; },
   cancelq: function (a) { S.sheet = { k: 'cancelq', id: a }; },
-  book: function (a) { S.booked[a] = true; var c = CLASSES.filter(function (x) { return x.id === a; })[0]; c.taken++; S.sheet = backTo(); toast(L('Booked for ', 'Reserva hecha: ') + WDS[lg()][c.day.getDay()] + ' ' + clock(c.h) + '.'); S.keepScroll = true; },
+  book: function (a) {
+    var owes = docsAsked().filter(function (r) { return !r.done && r.d.mode === 'required'; })[0];
+    if (owes) { S.sheet = null; S.sign = { page: 'one', doc: owes.id, strokes: [], answered: false, forBooking: a }; return; }
+    S.booked[a] = true; var c = CLASSES.filter(function (x) { return x.id === a; })[0]; c.taken++; S.sheet = backTo(); toast(L('Booked for ', 'Reserva hecha: ') + WDS[lg()][c.day.getDay()] + ' ' + clock(c.h) + '.'); S.keepScroll = true; },
   docancel: function (a) { delete S.booked[a]; S.sheet = backTo(); toast(L('Booking canceled.', 'Reserva cancelada.')); S.keepScroll = true; },
   lang: function (a) { S.lang = a; S.keepScroll = true; },
   menu: function (a) { S.menu = S.menu && S.menu.key === a ? null : { key: a }; S.keepScroll = true; },
@@ -752,6 +901,7 @@ document.addEventListener('click', function (e) {
     S[k] = v === 'true' ? true : v === 'false' ? false : v;
     if (k === 'view') { S.sheet = null; S.menu = null; }
     if (k === 'plan') { S.paused = false; }
+    if (k === 'signSet') { S.answers = {}; S.sign = null; }
     S.keepScroll = k !== 'view'; draw(); return;
   }
   if (e.target.closest('#fab')) { S.dm = !S.dm; S.keepScroll = true; draw(); return; }
@@ -768,12 +918,13 @@ document.addEventListener('click', function (e) {
   S.menuWas = !!S.menu;
   if (act !== 'menu' && !el.closest('#menu')) S.menu = null;
   if (el.closest('#menu')) S.menu = null;
+  if (SIGNACT[act]) { SIGNACT[act](arg, e); S.keepScroll = true; draw(); return; }
   if (!ACT[act]) return;
   if (ACT[act](arg, e) === false) return;
   draw();
 });
 document.addEventListener('input', function (e) { var k = e.target.getAttribute('data-in'); if (k && S.sheet) S.sheet[k] = e.target.value; });
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (S.menu) S.menu = null; else if (S.sheet) S.sheet = null; else if (S.dm) S.dm = false; S.keepScroll = true; draw(); } });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (S.sign) S.sign = null; else if (S.menu) S.menu = null; else if (S.sheet) S.sheet = null; else if (S.dm) S.dm = false; S.keepScroll = true; draw(); } });
 window.addEventListener('resize', function () { if (S.menu) placeMenu(); });
 
 /* links straight in: ?view=staff, ?plan=failed|stopped, ?tab=schedule|me, ?lang=es, ?mark=0 */
@@ -783,6 +934,8 @@ if (['failed', 'stopped'].indexOf(q.get('plan')) >= 0) S.plan = q.get('plan');
 if (['schedule', 'me'].indexOf(q.get('tab')) >= 0) S.tab = q.get('tab');
 if (q.get('lang') === 'es') S.lang = 'es';
 if (q.get('mark') === '0') S.mark = false;
+if (SIGNSETS[q.get('docs')]) S.signSet = q.get('docs');
+if (q.get('sign') === '1') { if (S.signSet === 'none') S.signSet = 'one'; S.sign = { page: 'list', strokes: [], answered: false }; }   /* the email's signing link opens the sheet first (App.tsx signFirst) */
 draw();
 })();
 </script>
