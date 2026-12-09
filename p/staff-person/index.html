@@ -228,6 +228,7 @@ body.mark .prop.note::before{content:"LABS NOTE "}
 body.mark .chg{outline:2px dashed #8A3FD1;outline-offset:3px;border-radius:12px;position:relative}
 body.mark .chg::after{content:"CHANGE · Daniel 2026-12-09";position:absolute;top:-10px;right:10px;background:#8A3FD1;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:5px;z-index:3;pointer-events:none}
 body.mark .chg.tl::after{right:auto;left:10px}
+body.mark .chg.tb::after{top:auto;bottom:-22px;right:0}
 .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.hgrid>div{display:flex;flex-direction:column;gap:12px;min-width:0}
 @media (max-width:879px){.hgrid{grid-template-columns:minmax(0,1fr)}}
 .dl{display:flex;flex-direction:column}.dl .dr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--row-line);font-size:15px}.dl .dr:first-child{border-top:0}.dl .dr span{color:var(--t3)}.dl .dr b{font-weight:600;text-align:right;overflow-wrap:anywhere}
@@ -263,7 +264,7 @@ body.mark .chg.tl::after{right:auto;left:10px}
 'use strict';
 /* ---------- state ---------- */
 var S = { role: 'owner', plan: 'active', waiver: 'signed', mark: true, open: 'panel', sub: null, mp: null, dlg: null, menu: null, toast: null, dm: false,
-  changes: false, msg: null, ask: null, paused: false, free: null, planId: 'unl', switchTo: null, signing: null, notice: '' };
+  changes: false, callpos: 'beside', msg: null, ask: null, paused: false, free: null, planId: 'unl', switchTo: null, signing: null, notice: '' };
 var GYM = 'Barrio Fitness';
 var TODAY = new Date(2026, 11, 9), RENEW = new Date(2027, 0, 8);
 var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -348,25 +349,23 @@ function starter() {
   if (S.waiver === 'unsigned') return { label: 'Waiver', text: 'Hi María, we still need your waiver signed before your next class. You can sign it at the front desk. Thanks!' };
   return null;
 }
-function contactButtons(changed) {
-  var call = '<button type="button" class="btn second lg" style="flex:1" data-act="toast" data-arg="Call: the live Call card (call from this computer, or scan to call). Not drawn here.">' + J_('call') + 'Call</button>';
-  if (changed && isPhone()) {
-    var st = starter(), body = st ? '?&body=' + encodeURIComponent(st.text) : '';
-    return '<div class="chg" style="display:flex;max-width:var(--contacts-max);gap:8px">' + call.replace('flex:1', 'flex:1;min-width:0') + '<a class="btn second lg" style="flex:1;min-width:0;text-decoration:none" href="sms:+17875550142' + body + '" data-act="sentask" data-arg="Text">' + J_('message') + 'Message</a>' +
-      '<a class="btn second lg" style="width:52px;padding:0;text-decoration:none" href="https://wa.me/17875550142' + (st ? '?text=' + encodeURIComponent(st.text) : '') + '" target="_blank" rel="noreferrer" data-act="sentask" data-arg="WhatsApp" aria-label="WhatsApp">' + ic('whatsapp-logo') + '</a></div>' +
-      '<p class="prop">Message opens the phone’s Messages app in one tap, to ' + ME.phone + (st ? ', with the ' + st.label + ' starter written (her problem picks it)' : ', with nothing written (no problem, so no starter)') + '. Coming back, “Did it send on Text?” logs the Outreach as today. WhatsApp keeps its own small button beside it, so it doesn’t vanish. Writing or picking a starter happens in Messages itself. Laptop unchanged.</p>';
-  }
-  return '<div style="display:flex;max-width:var(--contacts-max);gap:8px">' + call + '<button type="button" class="btn second lg" style="flex:1" id="msgbtn" data-act="msg">' + J_('message') + 'Message</button></div>';
+function contactButtons() {
+  return '<div style="display:flex;max-width:var(--contacts-max);gap:8px"><button type="button" class="btn second lg" style="flex:1" data-act="toast" data-arg="Call: the live Call card (call from this computer, or scan to call). Not drawn here.">' + J_('call') + 'Call</button><button type="button" class="btn second lg" style="flex:1" id="msgbtn" data-act="msg">' + J_('message') + 'Message</button></div>';
 }
 function detailsCard() {
   return '<section class="card chg" aria-label="Details"><div class="ctitle"><span class="cmark">' + ic('identification-card') + '</span><h3>Details</h3><button type="button" class="btn second md" data-act="sub" data-arg="details">Edit</button></div>' +
-    '<div class="dl"><div class="dr"><span>Phone</span><b>' + ME.phone + '</b></div><div class="dr"><span>Email</span><b>' + ME.email + '</b></div><div class="dr"><span>Date of birth</span><b>Jun 14, 1991</b></div><div class="dr"><span>Guardian of</span><b>Isabel Rivera</b></div></div></section>' +
-    '<p class="prop">On the full page her details show in a card instead of the Details link: what the live Details page holds, Phone, Email, Date of birth and who she’s guardian of (the photo is her face above). The live Details has no address or emergency contact (that waits for PHO-387). Edit opens the live Details form (Photo, Contact, Personal, Save), unchanged. The panel keeps the link.</p>';
+    '<div class="dl"><div class="dr"><span>Phone</span><b>' + ME.phone + '</b></div><div class="dr"><span>Email</span><b>' + ME.email + '</b></div><div class="dr"><span>Date of birth</span><b>Jun 14, 1991</b></div><div class="dr"><span>Guardian of</span><b>Isabel Rivera</b></div></div>' +
+    '<p class="prop">A card like Plan, Notes and Training, always showing her details: everything the live Details page holds (Phone, Email, Date of birth, who she’s guardian of; the photo is her face above). The live Details has no address or emergency contact yet (PHO-387). Edit opens the live Details form (Photo, Contact, Personal, Save), unchanged. With the card here, the full page drops the “phone · email  Details” line under her name. The panel keeps the line and its link.</p></section>';
 }
 function whoPage() {
-  var probs = problemOf(), problem = probs[0] || null;
-  return '<div class="hgrid"><div>' + faceBlock(problem) + '<div class="chg tl" style="display:flex;gap:8px">' + contactButtons(false).replace('style="display:flex;max-width:var(--contacts-max);gap:8px"', 'style="display:flex;gap:8px;width:100%"') + '</div>' +
-    '<p class="prop">Call · Message span the left column, so their edges line up with the Plan card under them, and her details take the right column across from them. Kept as the kit draws them (second, large, side by side); only their width now follows the page’s two columns instead of a 520 maximum that left them short of both edges.</p></div><div>' + detailsCard() + '</div></div>';
+  var problem = problemOf()[0] || null;
+  if (S.callpos === 'beside') {
+    return '<header style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px"><div style="flex:1;min-width:280px">' + faceBlock(problem) + '</div>' +
+      '<div class="chg tb" style="display:flex;gap:8px;flex:none"><button type="button" class="btn second md" data-act="toast" data-arg="Call: the live Call card (call from this computer, or scan to call). Not drawn here.">' + J_('call', 's') + 'Call</button><button type="button" class="btn second md" id="msgbtn" data-act="msg">' + J_('message', 's') + 'Message</button></div></header>' +
+      '<p class="prop">Option B, my pick: Call · Message move to the header’s right edge, level with her name, as medium buttons. The page’s actions then sit on its right like the panel’s own (⋯, Full page), nothing hangs off the left, and the row they took is given back. Below 880 wide they wrap under her name.</p>';
+  }
+  return '<header style="display:flex;flex-direction:column;gap:12px">' + faceBlock(problem) + '<div class="chg" style="display:flex;justify-content:center"><div style="display:flex;gap:8px;width:100%;max-width:var(--contacts-max)"><button type="button" class="btn second lg" style="flex:1" data-act="toast" data-arg="Call: the live Call card (call from this computer, or scan to call). Not drawn here.">' + J_('call') + 'Call</button><button type="button" class="btn second lg" style="flex:1" id="msgbtn" data-act="msg">' + J_('message') + 'Message</button></div></div></header>' +
+    '<p class="prop">Option A: the same large buttons, centered across the page under her header.</p>';
 }
 function faceBlock(problem) {
   return '<div style="display:flex;align-items:flex-start;gap:16px">' +
@@ -385,7 +384,7 @@ function who() {
     (S.paused ? '<span class="pill grey">Paused</span>' : '') + '<span style="font-size:15px;color:var(--t2)">since ' + ME.since + '</span></div>' +
     '<span style="font-size:14px;color:var(--t2)">Joined ' + ME.joined + '</span></div></div>' +
     '<div style="display:flex;min-width:0;align-items:center;gap:8px;font-size:15px;color:var(--t2)"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + ME.phone + ' · ' + ME.email + '</span><button type="button" class="tlink large" data-act="sub" data-arg="details">Details</button></div>' +
-    contactButtons(S.changes) + '</header>';
+    contactButtons() + '</header>';
   return h;
 }
 function problemCard() {
@@ -440,7 +439,7 @@ function profile(layout) {
   var second = [notesCard(), trainingCard(), docsCard(), timelineCard()];
   var note = '<p class="prop note">Live today (grey): the person’s page as Phoenix main ships it (people/Profile.tsx, PersonView.tsx). The only change, in blue: Switch plan and Send invoice inside Manage plan (PHO-570, narrowed 2026-12-09).</p>';
   if (S.changes) note += iconStrip();
-  if (layout === 'page') return '<div class="live" style="display:flex;flex-direction:column;gap:16px">' + (S.changes ? whoPage() : who()) + (first[0]) + '<div class="cols"><div>' + first[1] + '</div><div>' + second.join('') + '</div></div></div>' + note;
+  if (layout === 'page') return '<div class="live" style="display:flex;flex-direction:column;gap:16px">' + (S.changes ? whoPage() : who()) + (first[0]) + '<div class="cols"><div>' + first[1] + (S.changes ? detailsCard() : '') + '</div><div>' + second.join('') + '</div></div></div>' + note;
   return '<div class="live" style="display:flex;flex-direction:column;gap:16px">' + who() + first.join('') + second.join('') + '</div>' + note;
 }
 
@@ -598,9 +597,9 @@ function msgHtml() {
   var h = '<div class="phead"><span class="caps" style="flex:none">Message María</span><b style="font-size:28px;font-variant-numeric:tabular-nums">' + ME.phone + '</b></div>';
   h += '<label class="field"><span>Message</span><textarea class="ta" data-msg="body" placeholder="Hi María, …">' + esc(m.body || '') + '</textarea></label><div class="chips2" role="group" aria-label="Start from">' + st.map(function (x, i) { return '<button type="button" class="chip sm" data-act="msgstart" data-arg="' + i + '" aria-pressed="' + (m.body === x.text) + '">' + x.label + '</button>'; }).join('') + '</div>';
   var enc = encodeURIComponent(m.body || '');
-  if (phone) h += '<span class="caps" style="flex:none">Send with</span><div style="display:flex;gap:8px"><a class="btn second lg" style="flex:1;text-decoration:none" href="sms:+17875550142?&body=' + enc + '" data-act="sentask" data-arg="Text">' + ic('chat-text', 's') + 'Text</a><a class="btn second lg" style="flex:1;text-decoration:none" href="https://wa.me/17875550142?text=' + enc + '" target="_blank" rel="noreferrer" data-act="sentask" data-arg="WhatsApp">WhatsApp</a></div><span style="font-size:14px;color:var(--t3)">Opens the app with the message written. Just press send.</span>';
+  if (phone && S.changes) h += '<div class="chg" style="display:flex;flex-direction:column;gap:8px"><a class="btn main lg full" style="text-decoration:none" href="sms:+17875550142?&body=' + enc + '" data-act="sentask" data-arg="Text">' + ic('chat-text', 's') + 'Send in Messages</a><a class="btn second sm" style="align-self:center;text-decoration:none" href="https://wa.me/17875550142?text=' + enc + '" target="_blank" rel="noreferrer" data-act="sentask" data-arg="WhatsApp">' + ic('whatsapp-logo', 's') + 'WhatsApp instead</a><span style="font-size:14px;color:var(--t3)">Opens Messages with the message written. Just press send.</span></div><p class="prop">Write first, as today: the box and its starters stay. Only the Text-or-WhatsApp choice goes: the main button opens Messages (sms:, iMessage on an iPhone) with what you wrote, and WhatsApp stays as a small second button in the same sheet. Coming back, “Did it send on Text?” saves it to her Timeline, as today.</p>';
+  else if (phone) h += '<span class="caps" style="flex:none">Send with</span><div style="display:flex;gap:8px"><a class="btn second lg" style="flex:1;text-decoration:none" href="sms:+17875550142?&body=' + enc + '" data-act="sentask" data-arg="Text">' + ic('chat-text', 's') + 'Text</a><a class="btn second lg" style="flex:1;text-decoration:none" href="https://wa.me/17875550142?text=' + enc + '" target="_blank" rel="noreferrer" data-act="sentask" data-arg="WhatsApp">WhatsApp</a></div><span style="font-size:14px;color:var(--t3)">Opens the app with the message written. Just press send.</span>';
   else h += '<a class="btn main lg full" style="text-decoration:none" href="https://wa.me/17875550142?text=' + enc + '" target="_blank" rel="noreferrer" data-act="sentask" data-arg="WhatsApp">Send on WhatsApp</a><button type="button" class="btn second lg full" data-act="toast" data-arg="Send from my phone: the live step shows a QR code that opens the message on her phone. Not drawn here.">Send from my phone' + J_('go', 's') + '</button><span style="font-size:14px;color:var(--t3)">WhatsApp opens on this computer with the message written. From your phone, you pick Text or WhatsApp next.</span>';
-  if (S.changes && phone) h += '<p class="prop note">With changes, this sheet no longer opens on a phone: Message goes straight to Messages. It stays on a laptop.</p>';
   return '<div class="popdim" data-act="msgclose"></div><div class="pop' + (S.msgShown ? ' still' : '') + '" id="msgpop" role="dialog" aria-label="Message María"><span class="grab" aria-hidden="true"></span><div class="live" style="display:flex;flex-direction:column;gap:14px;border-radius:12px">' + h + '</div></div>';
 }
 function askHtml() {
@@ -688,12 +687,13 @@ function dm() {
   function sg(key, opts) { return '<div class="sg">' + opts.map(function (o) { return '<button type="button" data-set="' + key + ':' + o[0] + '" aria-pressed="' + (String(S[key]) === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
   return '<h3>Staff: a person’s page <span class="subt">Labs only, not the app</span></h3>' +
     '<div class="g"><span class="l">Show</span>' + sg('changes', [['false', 'Live today'], ['true', 'With changes']]) + '</div>' +
+    (S.changes ? '<div class="g"><span class="l">Full page: Call · Message</span>' + sg('callpos', [['beside', 'B · Beside her name (pick)'], ['center', 'A · Centered']]) + '</div>' : '') +
     '<div class="g"><span class="l">Who looks</span>' + sg('role', [['owner', 'Owner'], ['admin', 'Admin'], ['desk', 'Front desk']]) + '</div>' +
     '<div class="g"><span class="l">Her plan</span>' + sg('plan', [['active', 'Active'], ['paused', 'Paused'], ['pastdue', 'Past due'], ['stopped', 'Renewal stopped']]) + '</div>' +
     '<div class="g"><span class="l">Liability waiver</span>' + sg('waiver', [['signed', 'Signed'], ['unsigned', 'Not signed']]) + '</div>' +
     '<div class="g"><span class="l">Opened as</span>' + sg('open', [['panel', 'Panel over People'], ['page', 'Full page'], ['none', 'Closed']]) + '</div>' +
     '<div class="g"><span class="l">Mark what’s live and new</span>' + sg('mark', [['true', 'On'], ['false', 'Off']]) + '</div>' +
-    '<div class="g"><span class="l">What this is</span><ul><li><b>Grey, LIVE TODAY (unchanged):</b> the staff app’s person page as Phoenix main (988c736) ships it: the shell, the panel over People (Full page for two columns), her header, the problem card, Plan and its Manage plan, Notes, Training, Documents (PR 448: Sign on this device, the signed copy with Download), Timeline, and her pages.</li><li><b>Blue, NEW · PHO-570:</b> only Switch plan and Send invoice, inside Manage plan.</li><li><b>Purple, CHANGE · Daniel 2026-12-09</b> (Show → With changes): Call · Message lined up on the full page, her details in a card on the full page, Message on a phone opening Messages in one tap, and the Menu icon options strip.</li><li>Tap <b>Manage plan</b> on the Plan card.</li></ul></div>' +
+    '<div class="g"><span class="l">What this is</span><ul><li><b>Grey, LIVE TODAY (unchanged):</b> the staff app’s person page as Phoenix main (988c736) ships it: the shell, the panel over People (Full page for two columns), her header, the problem card, Plan and its Manage plan, Notes, Training, Documents (PR 448: Sign on this device, the signed copy with Download), Timeline, and her pages.</li><li><b>Blue, NEW · PHO-570:</b> only Switch plan and Send invoice, inside Manage plan.</li><li><b>Purple, CHANGE · Daniel 2026-12-09</b> (Show → With changes): Call · Message on the full page (A centered, or B beside her name, my pick), a Details card in the full page’s cards, Message on a phone writing first and then Send in Messages, and the Menu icon options strip.</li><li>Tap <b>Manage plan</b> on the Plan card.</li></ul></div>' +
     '<div class="g"><button type="button" class="btn second sm" data-act="reset">Start over</button><a href="../member-home/">Her side: the member home</a></div>';
 }
 
@@ -825,6 +825,7 @@ if (q.get('waiver') === 'unsigned') S.waiver = 'unsigned';
 if (['page', 'none'].indexOf(q.get('open')) >= 0) S.open = q.get('open');
 if (q.get('mark') === '0') S.mark = false;
 if (q.get('changes') === '1') S.changes = true;
+if (q.get('callpos') === 'center') S.callpos = 'center';
 lastPhone = window.innerWidth < 600 || window.innerHeight < 500;
 draw();
 if (q.get('manage') === '1' && S.open !== 'none') { S.mp = { on: 'plan', step: 'menu' }; draw(); }
