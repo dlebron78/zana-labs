@@ -41,7 +41,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>A member edits her own details · PHO-660</h1>
+  <h1>A member edits her own details · PHO-660, and adds her child · PHO-511</h1>
   <p class="sub">Nora Echevarría, a member of Barrio Fitness, changes her name, phone, email and emergency contact herself. Every frame below is the same working page (<a href="frame.html">open it alone</a>): tap Your details, open a row, type something wrong, change the email. Phone frames are 390 wide; laptop frames are 1280 wide, shown smaller.</p>
 
   <section class="spec">
@@ -82,6 +82,21 @@
   <div class="grid" id="phone"></div>
   <h3 class="row">Laptop · 1280 wide</h3>
   <div class="grid lap" id="lap"></div>
+  <section class="spec" style="margin-top:28px">
+    <h2>Family · PHO-511: a parent adds her child from the app</h2>
+    <ol>
+      <li><b>A Family section on Me, under Your details.</b> Each child is one row: name, age, and <i>Book for Sofía</i> (Schedule opens booking for her, the piece now on PHO-528). With no child yet, one line says what it's for, and <b>+ Add a child</b>. <span class="alt">Alternative: a Family tab, as the Nov 17 design had. One child doesn't earn a tab.</span></li>
+      <li><b>What she enters:</b> their name (one field), date of birth (month, day, year boxes, since a birthday is years back and a calendar is slow for that), and a tick: <i>I'm Sofía's parent or legal guardian.</i> The date of birth is required, as the rule requires it for every child added by staff (identity req 6).</li>
+      <li><b>Can the business contact the child directly? No, by default:</b> <i>No, send it all to me</i>. The rule says a minor is reached directly only once a guardian consents, off by default, recorded as hers with when (identity req 6). She can change it later.</li>
+      <li><b>Added at once, no approval by the desk.</b> She's a signed-in member, and every act is on the record as hers; custody disputes are the business's call (the rule leaves them to the operator). <span class="alt">Alternative: the desk approves each child first. Safer against a stranger adding a child, but a parent at 9 PM can't book Saturday's kids class.</span></li>
+      <li><b>Her child's waiver comes next.</b> If the business has a Required Document, the new row says <i>Sofía needs a waiver signed</i> with <b>Sign it</b>, which opens the signing that already exists for a dependent.</li>
+      <li><span class="tag t-fork">DECIDE</span> The rule today says only staff add a child, and a parent adding her own was deferred to "the final front end's join flow" [Daniel, 2026-10-08, on PHO-35]. That trigger has fired, so this needs a Decide to turn it on, with picks 2 to 4.</li>
+    </ol>
+  </section>
+  <h3 class="row">Family · phone</h3>
+  <div class="grid" id="famphone"></div>
+  <h3 class="row">Family · laptop</h3>
+  <div class="grid lap" id="famlap"></div>
   <h3 class="row">What staff see on her person page (pick)</h3>
   <div class="staff"><h4>Timeline</h4>
     <div class="r new"><b>Nora changed her phone</b><span>Dec 9</span></div>
@@ -106,13 +121,22 @@ const PHONE = [
   ['waitclosed', 'Waiting, row closed', 'what she sees if she comes back'],
   ['account', 'Your account', 'unchanged; her photo stays here'],
 ];
+const FAM = [
+  ['me', 'Me, no child yet', 'the Family section, with + Add a child'],
+  ['addkid', 'Add a child', 'empty'],
+  ['addkidfill', 'Add a child', 'filled in'],
+  ['addkidbad', 'Missing pieces', 'date of birth and the guardian tick'],
+  ['kidadded', 'Added', 'her waiver comes next'],
+  ['family', 'Me with Sofía', 'Book for Sofía'],
+];
+const FAMLAP = [['addkidfill', 'Add a child', 'the side panel'], ['family', 'Me with Sofía', '']];
 const LAP = [['editing', 'Editing', 'the side panel'], ['waiting', 'Email waiting for its code', ''], ['badphone', 'Invalid phone', ''], ['account', 'Your account', 'unchanged']];
 let lang = 'en';
 function cells(list, w, el) {
   el.innerHTML = list.map(([st, t, n]) => `<div class="cell"><p>${t} <span>${n}</span></p><div class="scr" data-w="${w}" data-h="${w > 500 ? 900 : 844}"><iframe title="${t}" scrolling="no" src="frame.html?state=${st}&lang=${lang}&id=${st}-${w}" width="${w}" height="${w > 500 ? 900 : 844}"></iframe></div><a href="frame.html?state=${st}&lang=${lang}" target="_blank" rel="noopener">Open full size</a></div>`).join('');
 }
 function fit() { document.querySelectorAll('.scr').forEach(b => { const w = +b.dataset.w, h = +b.dataset.h, k = b.clientWidth / w; b.querySelector('iframe').style.transform = `scale(${k})`; b.style.height = Math.round(h * k) + 'px'; }); }
-function draw() { cells(PHONE, 390, document.getElementById('phone')); cells(LAP, 1280, document.getElementById('lap')); fit(); }
+function draw() { cells(PHONE, 390, document.getElementById('phone')); cells(LAP, 1280, document.getElementById('lap')); cells(FAM, 390, document.getElementById('famphone')); cells(FAMLAP, 1280, document.getElementById('famlap')); fit(); }
 document.getElementById('lang').onclick = e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.v; document.querySelectorAll('#lang button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); };
 addEventListener('resize', fit);
 draw();

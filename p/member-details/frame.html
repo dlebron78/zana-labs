@@ -332,6 +332,10 @@ body.mark .ext{outline:2px dashed #8A5A00;outline-offset:3px;border-radius:14px;
 body.mark .ext::after{content:"EXTENDS · Me";position:absolute;top:-10px;left:10px;background:#8A5A00;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:5px;z-index:2;pointer-events:none;line-height:1.3}
 body.mark .ext.acct::after{content:"UNCHANGED · Your account";top:6px;left:auto;right:96px}
 body.mark .new::after{content:"NEW · PHO-660"}
+body.mark .new.n511::after{content:"NEW · PHO-511"}
+.dob{display:grid;grid-template-columns:1.6fr 1fr 1.2fr;gap:8px}.dobp{display:grid;gap:4px}.dobp span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.dob select.in{padding:10px 10px;appearance:auto}
+.tick{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:10px 12px;border:1px solid var(--fedge);border-radius:12px;background:var(--card);font-size:16px;cursor:pointer}.tick input{width:22px;height:22px;margin:1px 0 0;accent-color:#111;flex:none}.tick.bad{border-color:var(--risky);box-shadow:0 0 0 1px var(--risky)}
 body.mark .rows>.new::after{top:4px;right:10px}
 .dtl .row{min-height:64px}
 .dtl .rv{font-size:16px;color:var(--t2);overflow-wrap:anywhere}
@@ -390,7 +394,7 @@ var GYM = 'Barrio Fitness';
 /* Sample people only: Nora Echevarría is the member, Ana her emergency contact. example.com addresses and 555-01xx numbers are reserved for samples. */
 var S = { lang: Q.get('lang') === 'es' ? 'es' : 'en', sheet: false, acct: false, open: null, err: null, toast: null,
   name: 'Nora Echevarría', phone: '(787) 555-0142', email: 'nora@example.com', pending: null,
-  ec: { name: 'Ana Echevarría', phone: '(787) 555-0188' }, draft: {} };
+  ec: { name: 'Ana Echevarría', phone: '(787) 555-0188' }, draft: {}, kids: [], kid: null, kerr: {} };
 function L(en, es) { return S.lang === 'es' ? es : en; }
 function ini() { return S.name.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); }
 
@@ -421,7 +425,25 @@ var W = {
   savedName: ['Name saved', 'Guardamos tu nombre'], savedPhone: ['Phone saved', 'Guardamos tu teléfono'], savedEc: ['Emergency contact saved', 'Guardamos tu contacto de emergencia'], removedEc: ['Emergency contact removed', 'Quitamos tu contacto de emergencia'],
   savedEmail: ['Email changed. You sign in with it from now on.', 'Cambiamos tu correo. Desde ahora entras con este.'],
   codeSent: ['Code sent. Check your new email.', 'Enviamos el código. Revisa tu correo nuevo.'],
-  undo: ['Undo', 'Deshacer']
+  undo: ['Undo', 'Deshacer'],
+  family: ['Family', 'Familia'], addChild: ['Add a child', 'Añadir a un menor'],
+  familyNone: ['Add a child to book classes and sign for them.', 'Añade a un menor para reservarle clases y firmar por él o ella.'],
+  bookFor: function (n) { return L('Book for ' + n, 'Reservar para ' + n); },
+  years: function (n) { return L(n + ' years old', n + ' años'); },
+  kidName: ['Their name', 'Su nombre'], kidNameHint: ['Their full name, the way they write it.', 'Su nombre completo, como lo escribe.'],
+  dob: ['Date of birth', 'Fecha de nacimiento'], mo: ['Month', 'Mes'], dy: ['Day', 'Día'], yr: ['Year', 'Año'],
+  dobHint: ['The business uses it to know which classes fit.', 'El negocio la usa para saber qué clases le tocan.'],
+  dobBad: ['Pick their month, day and year of birth.', 'Escoge el mes, el día y el año en que nació.'],
+  nameBad2: ['Write their name.', 'Escribe su nombre.'],
+  guard: function (n) { return L('I’m ' + (n || 'their') + (n ? '’s' : '') + ' parent or legal guardian.', 'Soy ' + (n ? 'madre, padre o tutor legal de ' + n : 'su madre, padre o tutor legal') + '.'); },
+  guardBad: ['Tick this to add them. Only a parent or legal guardian can.', 'Marca esto para añadirle. Solo puede hacerlo su madre, padre o tutor legal.'],
+  contactQ: function (n) { return L('Can ' + GYM + ' contact ' + (n || 'them') + ' directly?', '¿Puede ' + GYM + ' comunicarse directamente con ' + (n || 'esta persona') + '?'); },
+  contactNo: ['No, send it all to me', 'No, envíamelo todo a mí'], contactYes: ['Yes', 'Sí'],
+  contactHint: ['Class changes and reminders about them come to you. You can change this later.', 'Los cambios de clases y avisos sobre esta persona te llegan a ti. Puedes cambiarlo luego.'],
+  addBtn: function (n) { return n ? L('Add ' + n, 'Añadir a ' + n) : L('Add', 'Añadir'); },
+  added: function (n) { return L(n + ' added', 'Añadimos a ' + n); },
+  toSign: function (n) { return L(n + ' needs a waiver signed', 'A ' + n + ' le falta firmar un relevo'); }, signIt: ['Sign it', 'Firmarlo'],
+  nowFor: function (n) { return L('Sign their waiver, then you can book for ' + n + '.', 'Firma su relevo y luego podrás reservar para ' + n + '.'); }
 };
 function w(k) { var x = W[k]; return typeof x === 'function' ? x : L(x[0], x[1]); }
 
@@ -429,11 +451,56 @@ function meTab() {
   var ecLine = S.ec ? '' : '<span class="rv none">' + w('noEc') + '</span>';
   var h = '<div class="page"><section class="card"><div class="face"><span class="bigface">' + ini() + '</span><span style="display:grid;gap:2px"><b>' + esc(S.name) + '</b><span>' + L('Tap your photo to add one for ' + GYM, 'Toca tu foto para añadir una para ' + GYM) + '</span></span></div></section>';
   h += '<section class="ext" style="display:grid;gap:8px"><div class="rows"><button type="button" class="row new" data-act="sheet"><span class="ibox">' + ic(I.user, 's') + '</span><span class="rt"><b>' + w('details') + '</b><span>' + w('detailsLine') + '</span>' + ecLine + '</span><span class="chev">' + ic(I.go) + '</span></button></div></section>';
+  h += familySec();
   h += '<section style="display:grid;gap:8px;opacity:.55" aria-hidden="true"><h3 class="lab p">' + L('Your plan', 'Tu plan') + '</h3><div class="rows"><div class="row"><span class="rt"><b>Unlimited</b><span>' + L('Renews Jan 8', 'Se renueva el 8 de ene') + '</span></span></div></div></section>';
   h += '<section style="display:grid;gap:8px;opacity:.55" aria-hidden="true"><h3 class="lab p">' + L('Documents', 'Documentos') + '</h3><div class="rows"><div class="row"><span class="rt"><b>' + L('Liability waiver', 'Relevo de responsabilidad') + '</b><span>' + L('Signed Nov 3', 'Firmado el 3 de nov') + '</span></span></div></div></section>';
-  h += '<p class="prop">Me as it stands (PR 451): her face, plan, Documents, Purchases, Language, Your places, Sign out. Only the Your details row is new, right under her face, so it is the first thing she reaches. The faded sections are Me unchanged, shortened here.</p>';
+  h += '<p class="prop">Me as it stands (PR 451): her face, plan, Documents, Purchases, Language, Your places, Sign out. Only Your details (PHO-660) and Family (PHO-511) are new, right under her face. The faded sections are Me unchanged, shortened here.</p>';
   return h + '</div>';
 }
+
+/* ---------- NEW · PHO-511: a parent adds her child from the app ---------- */
+var MON_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'], MON_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function familySec() {
+  var rows = S.kids.map(function (k) {
+    return '<div class="row"><span class="bigface" style="width:40px;height:40px;font-size:15px">' + esc(k.name.charAt(0)) + '</span><span class="rt"><b>' + esc(k.name) + '</b><span>' + w('years')(k.age) + '</span>' + (k.owes ? '<span class="bad">' + w('toSign')(esc(k.first)) + '</span>' : '') + '</span>' +
+      (k.owes ? '<button type="button" class="btn sm main" data-act="kidsign" data-arg="' + k.id + '">' + w('signIt') + '</button>' : '<button type="button" class="btn sm" data-act="kidbook" data-arg="' + k.id + '">' + w('bookFor')(esc(k.first)) + '</button>') + '</div>';
+  }).join('');
+  return '<section class="new n511" style="display:grid;gap:8px"><h3 class="lab p">' + w('family') + '</h3><div class="rows">' + rows +
+    (S.kids.length ? '' : '<div class="row" style="min-height:52px"><span class="rt"><span>' + w('familyNone') + '</span></span></div>') +
+    '<button type="button" class="row add" data-act="kidopen"><span class="ibox">+</span><span class="rt"><b>' + w('addChild') + '</b></span><span class="chev">' + ic(I.go) + '</span></button></div></section>';
+}
+function kidSheet() {
+  var k = S.kid, e = S.kerr, first = (k.name || '').trim().split(/\s+/)[0];
+  var ms = S.lang === 'es' ? MON_ES : MON_EN, sel = function (id, label, opts, v, bad) { return '<label class="dobp"><span>' + label + '</span><select class="in' + (bad ? ' bad' : '') + '" id="' + id + '"><option value="">' + label + '</option>' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(v) === String(o[0]) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>'; };
+  var days = []; for (var d = 1; d <= 31; d++) days.push([d, d]); var yrs = []; for (var y = 2026; y >= 2006; y--) yrs.push([y, y]);
+  var h = '<div class="scrim side still" data-act="kidscrim"><div class="sheet new n511 tall" role="dialog" aria-modal="true" aria-label="' + w('addChild') + '">';
+  h += '<div class="shh"><h2>' + w('addChild') + '</h2><button type="button" class="x" data-act="kidclose" aria-label="' + w('close') + '">' + ic(I.x, 's') + '</button></div>';
+  h += fld('k-name', w('kidName'), k.name || '', 'text', 'kidNameHint', e.name ? 'nameBad2' : null);
+  h += '<div class="fld"><span style="font-size:14px;font-weight:600;color:var(--t2)">' + w('dob') + '</span><div class="dob">' + sel('k-m', w('mo'), ms.map(function (m, i) { return [i + 1, m]; }), k.m, e.dob && !k.m) + sel('k-d', w('dy'), days, k.d, e.dob && !k.d) + sel('k-y', w('yr'), yrs, k.y, e.dob && !k.y) + '</div><p class="slot' + (e.dob ? ' bad' : '') + '"' + (e.dob ? ' role="alert"' : '') + '>' + (e.dob ? w('dobBad') : w('dobHint')) + '</p></div>';
+  h += '<div class="fld"><label class="tick' + (e.guard ? ' bad' : '') + '"><input type="checkbox" id="k-g"' + (k.g ? ' checked' : '') + '><span>' + w('guard')(first) + '</span></label><p class="slot' + (e.guard ? ' bad' : '') + '"' + (e.guard ? ' role="alert"' : '') + '>' + (e.guard ? w('guardBad') : '') + '</p></div>';
+  h += '<div class="fld"><span style="font-size:14px;font-weight:600;color:var(--t2)">' + w('contactQ')(first) + '</span><span class="seg" role="group" style="justify-self:start"><button type="button" data-act="kidc" data-arg="no" aria-pressed="' + !k.c + '">' + w('contactNo') + '</button><button type="button" data-act="kidc" data-arg="yes" aria-pressed="' + !!k.c + '">' + w('contactYes') + '</button></span><p class="slot">' + w('contactHint') + '</p></div>';
+  h += '<div class="edb"><button type="button" class="btn main" data-act="kidsave">' + w('addBtn')(esc(first)) + '</button><button type="button" class="btn" data-act="kidclose">' + w('cancel') + '</button></div>';
+  h += '<p class="prop">Name, date of birth, the guardian tick, and whether the business may contact the child directly (No by default, as the rule has it, and recorded as hers, with when). Added at once: no approval by the desk, since she is a signed-in member and every act is hers on the record. If the business has a Required Document, the child owes it from today, and she signs it for them from Me (the signing that already exists).</p>';
+  return h + '</div></div>';
+}
+function readKid() { var k = S.kid; k.name = val('k-name'); k.m = val('k-m'); k.d = val('k-d'); k.y = val('k-y'); var g = document.getElementById('k-g'); k.g = g ? g.checked : k.g; }
+ACT_KID = {
+  kidopen: function () { S.kid = { name: '', m: '', d: '', y: '', g: false, c: false }; S.kerr = {}; S.focus = 'k-name'; },
+  kidclose: function () { S.kid = null; S.kerr = {}; },
+  kidscrim: function (a, e) { if (e.target.classList.contains('scrim')) { S.kid = null; S.kerr = {}; } else return false; },
+  kidc: function (a) { readKid(); S.kid.c = a === 'yes'; },
+  kidsave: function () {
+    readKid(); var k = S.kid, e = {};
+    if (!k.name.trim()) e.name = 1; if (!k.m || !k.d || !k.y) e.dob = 1; if (!k.g) e.guard = 1;
+    if (e.name || e.dob || e.guard) { S.kerr = e; return; }
+    var first = k.name.trim().split(/\s+/)[0], age = 2026 - +k.y - ((+k.m > 12 || (+k.m === 12 && +k.d > 9)) ? 1 : 0);
+    var kid = { id: 'k' + Date.now(), name: k.name.trim(), first: first, age: age, owes: true };
+    S.kids.push(kid); S.kid = null; S.kerr = {}; toast(w('added')(first) + '. ' + w('nowFor')(first));
+  },
+  kidsign: function (a) { var k = S.kids.filter(function (x) { return x.id === a; })[0]; k.owes = false; toast(L('Pretend: this opens the signing you already have, signing for ' + k.first + '.', 'De mentira: esto abre la firma que ya existe, firmando por ' + k.first + '.')); },
+  kidbook: function (a) { var k = S.kids.filter(function (x) { return x.id === a; })[0]; toast(L('Opens Schedule with Booking for: ' + k.first + '.', 'Abre el Horario con Reservando para: ' + k.first + '.')); }
+};
+
 function valid(k, v) {
   if (k === 'name') return v.trim() ? null : 'nameBad';
   if (k === 'phone' || k === 'ecphone') { var d = v.replace(/\D/g, ''); return v.trim() === '' && k === 'ecphone' ? null : (d.length === 10 || (d.length === 11 && d[0] === '1')) ? null : 'phoneBad'; }
@@ -489,13 +556,14 @@ function draw() {
   var layer = '';
   if (S.sheet) layer += detailsSheet();
   if (S.acct) layer += acctPanel();
+  if (S.kid) layer += kidSheet();
   if (S.toast) layer += '<div class="toast" role="status"><span>' + esc(S.toast.t) + '</span>' + (S.toast.undo ? '<button type="button" data-act="undo">' + w('undo') + '</button>' : '') + '</div>';
   document.getElementById('layer').innerHTML = layer;
   var sh = document.querySelector('.sheet'); if (sh) sh.scrollTop = top;
   if (S.focus) { var f = document.getElementById(S.focus); if (f) { f.focus(); if (f.select && S.focus !== 'f-code') f.setSelectionRange && f.setSelectionRange(f.value.length, f.value.length); } S.focus = null; }
   tell();
 }
-var tt;
+var tt, ACT_KID;
 function toast(t, undo) { S.toast = { t: t, undo: undo || null }; clearTimeout(tt); tt = setTimeout(function () { S.toast = null; draw(); }, undo ? 6000 : 3500); }
 function val(id) { var el = document.getElementById(id); return el ? el.value : ''; }
 var ACT = {
@@ -517,7 +585,7 @@ var ACT = {
 };
 document.addEventListener('click', function (e) {
   var el = e.target.closest('[data-act]'); if (!el) return;
-  var a = ACT[el.getAttribute('data-act')]; if (!a) return;
+  var a = ACT[el.getAttribute('data-act')] || ACT_KID[el.getAttribute('data-act')]; if (!a) return;
   if (a(el.getAttribute('data-arg'), e) === false) return;
   draw();
 });
@@ -541,6 +609,13 @@ function tell() { if (parent !== window) parent.postMessage({ mdFrame: Q.get('id
   if (st === 'ecadd') { S.ec = null; S.sheet = true; S.open = 'ec'; }
   if (st === 'account') { S.acct = true; }
   if (st === 'menoec') { S.ec = null; }
+  var SOFIA = { id: 'k1', name: 'Sofía Echevarría', first: 'Sofía', age: 9, owes: false };
+  if (st === 'family') { S.kids = [SOFIA]; }
+  if (st === 'familyowes') { S.kids = [Object.assign({}, SOFIA, { owes: true })]; }
+  if (st === 'addkid') { S.kid = { name: '', m: '', d: '', y: '', g: false, c: false }; }
+  if (st === 'addkidfill') { S.kid = { name: 'Sofía Echevarría', m: 3, d: 14, y: 2017, g: true, c: false }; }
+  if (st === 'addkidbad') { S.kid = { name: 'Sofía Echevarría', m: 3, d: '', y: '', g: false, c: false }; S.kerr = { dob: 1, guard: 1 }; }
+  if (st === 'kidadded') { S.kids = [Object.assign({}, SOFIA, { owes: true })]; S.toast = { t: w('added')('Sofía') + '. ' + w('nowFor')('Sofía') }; }
   draw();
   if (S.toast) { clearTimeout(tt); }
   new ResizeObserver(tell).observe(document.body);
