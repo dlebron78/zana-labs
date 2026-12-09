@@ -225,6 +225,20 @@ body.mark .new::after{content:"NEW · PHO-570";position:absolute;top:-10px;right
 body.mark .prop{display:block;margin:0;padding:10px 12px;border-radius:10px;background:var(--ambersoft);color:#5c4100;font-size:13.5px;line-height:1.45;border:1px solid #F0DDB2}
 body.mark .prop::before{content:"PROPOSED ";font-weight:800;letter-spacing:.06em;font-size:11px;color:var(--amber)}
 body.mark .prop.note::before{content:"LABS NOTE "}
+body.mark .chg{outline:2px dashed #8A3FD1;outline-offset:3px;border-radius:12px;position:relative}
+body.mark .chg::after{content:"CHANGE · Daniel 2026-12-09";position:absolute;top:-10px;right:10px;background:#8A3FD1;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:5px;z-index:3;pointer-events:none}
+body.mark .chg.tl::after{right:auto;left:10px}
+.hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.hgrid>div{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (max-width:879px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.dl{display:flex;flex-direction:column}.dl .dr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--row-line);font-size:15px}.dl .dr:first-child{border-top:0}.dl .dr span{color:var(--t3)}.dl .dr b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.labsbox{margin-top:8px;border:1px dashed #9A9A96;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;background:#fff}
+.labsbox h3{margin:0;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--amber)}
+.opt{display:flex;flex-direction:column;gap:6px}.opt .on{font-size:13px;font-weight:700;color:var(--t2)}.opt .on em{font-style:normal;font-weight:600;color:var(--t3)}
+.opt .bar{height:var(--panel-bar);display:flex;align-items:center;gap:6px;padding:0 12px 0 16px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.opt.pickd .bar{box-shadow:0 0 0 2px #8A3FD1}
+.msgbox{border-radius:12px;background:var(--page);padding:12px 14px;font-size:15px;line-height:1.25;white-space:pre-wrap;color:var(--field-label)}
+.chips2{display:flex;flex-wrap:wrap;gap:8px}.chip.sm{height:32px;padding:0 12px;font-size:14px}
+.ta{width:100%;min-height:104px;border:1px solid var(--field-edge);border-radius:12px;padding:12px 14px;font-family:inherit;font-size:16px;resize:vertical}
 .fab{position:fixed;z-index:80;right:12px;bottom:12px;height:40px;padding:0 14px;border-radius:999px;border:0;background:#2F6FD6;color:#fff;font-size:14px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 @media (max-width:599px),(max-height:499px){.fab{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px));right:100px;height:32px;padding:0 12px;font-size:13px}}
 .dm{position:fixed;z-index:81;right:12px;bottom:60px;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 80px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.22);padding:14px;display:grid;gap:12px;font-size:14px}
@@ -249,7 +263,7 @@ body.mark .prop.note::before{content:"LABS NOTE "}
 'use strict';
 /* ---------- state ---------- */
 var S = { role: 'owner', plan: 'active', waiver: 'signed', mark: true, open: 'panel', sub: null, mp: null, dlg: null, menu: null, toast: null, dm: false,
-  paused: false, free: null, planId: 'unl', switchTo: null, signing: null, notice: '' };
+  changes: false, msg: null, ask: null, paused: false, free: null, planId: 'unl', switchTo: null, signing: null, notice: '' };
 var GYM = 'Barrio Fitness';
 var TODAY = new Date(2026, 11, 9), RENEW = new Date(2027, 0, 8);
 var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -328,6 +342,40 @@ function problemOf() {
   unsignedRequired().forEach(function (x) { p.push({ kind: 'unsigned', title: x.title + ' unsigned', body: 'They can’t book until it’s signed.', fix: 'Sign now' }); });
   return p;
 }
+function isPhone() { return window.innerWidth < 600 || window.innerHeight < 500; }
+function starter() {
+  if (S.plan === 'pastdue') return { label: 'Payment', text: 'Hi María, your card was declined for your membership. You can update it at the front desk or reply here. Thanks! ' + GYM };
+  if (S.waiver === 'unsigned') return { label: 'Waiver', text: 'Hi María, we still need your waiver signed before your next class. You can sign it at the front desk. Thanks!' };
+  return null;
+}
+function contactButtons(changed) {
+  var call = '<button type="button" class="btn second lg" style="flex:1" data-act="toast" data-arg="Call: the live Call card (call from this computer, or scan to call). Not drawn here.">' + J_('call') + 'Call</button>';
+  if (changed && isPhone()) {
+    var st = starter(), body = st ? '?&body=' + encodeURIComponent(st.text) : '';
+    return '<div class="chg" style="display:flex;max-width:var(--contacts-max);gap:8px">' + call.replace('flex:1', 'flex:1;min-width:0') + '<a class="btn second lg" style="flex:1;min-width:0;text-decoration:none" href="sms:+17875550142' + body + '" data-act="sentask" data-arg="Text">' + J_('message') + 'Message</a>' +
+      '<a class="btn second lg" style="width:52px;padding:0;text-decoration:none" href="https://wa.me/17875550142' + (st ? '?text=' + encodeURIComponent(st.text) : '') + '" target="_blank" rel="noreferrer" data-act="sentask" data-arg="WhatsApp" aria-label="WhatsApp">' + ic('whatsapp-logo') + '</a></div>' +
+      '<p class="prop">Message opens the phone’s Messages app in one tap, to ' + ME.phone + (st ? ', with the ' + st.label + ' starter written (her problem picks it)' : ', with nothing written (no problem, so no starter)') + '. Coming back, “Did it send on Text?” logs the Outreach as today. WhatsApp keeps its own small button beside it, so it doesn’t vanish. Writing or picking a starter happens in Messages itself. Laptop unchanged.</p>';
+  }
+  return '<div style="display:flex;max-width:var(--contacts-max);gap:8px">' + call + '<button type="button" class="btn second lg" style="flex:1" id="msgbtn" data-act="msg">' + J_('message') + 'Message</button></div>';
+}
+function detailsCard() {
+  return '<section class="card chg" aria-label="Details"><div class="ctitle"><span class="cmark">' + ic('identification-card') + '</span><h3>Details</h3><button type="button" class="btn second md" data-act="sub" data-arg="details">Edit</button></div>' +
+    '<div class="dl"><div class="dr"><span>Phone</span><b>' + ME.phone + '</b></div><div class="dr"><span>Email</span><b>' + ME.email + '</b></div><div class="dr"><span>Date of birth</span><b>Jun 14, 1991</b></div><div class="dr"><span>Guardian of</span><b>Isabel Rivera</b></div></div></section>' +
+    '<p class="prop">On the full page her details show in a card instead of the Details link: what the live Details page holds, Phone, Email, Date of birth and who she’s guardian of (the photo is her face above). The live Details has no address or emergency contact (that waits for PHO-387). Edit opens the live Details form (Photo, Contact, Personal, Save), unchanged. The panel keeps the link.</p>';
+}
+function whoPage() {
+  var probs = problemOf(), problem = probs[0] || null;
+  return '<div class="hgrid"><div>' + faceBlock(problem) + '<div class="chg tl" style="display:flex;gap:8px">' + contactButtons(false).replace('style="display:flex;max-width:var(--contacts-max);gap:8px"', 'style="display:flex;gap:8px;width:100%"') + '</div>' +
+    '<p class="prop">Call · Message span the left column, so their edges line up with the Plan card under them, and her details take the right column across from them. Kept as the kit draws them (second, large, side by side); only their width now follows the page’s two columns instead of a 520 maximum that left them short of both edges.</p></div><div>' + detailsCard() + '</div></div>';
+}
+function faceBlock(problem) {
+  return '<div style="display:flex;align-items:flex-start;gap:16px">' +
+    '<span class="bigface' + (problem ? ' ring' : '') + '" data-act="toast" data-arg="Tapping the face adds or changes her photo (live)." title="Add a photo">' + ME.initials + '<span class="cam">' + J_('camera') + '</span>' + (problem ? '<span class="word">' + (problem.kind === 'past_due' ? 'Past due' : 'To sign') + '</span>' : '') + '</span>' +
+    '<div style="display:flex;flex:1;min-width:0;flex-direction:column;gap:6px"><h2 style="margin:0;font-size:28px;line-height:1.05;font-weight:700;letter-spacing:var(--tracking-title)">' + ME.name + '</h2>' +
+    '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">' + (problem ? '<span class="pill state">Member</span>' : '<span class="pill green">Member ' + J_('done', 's', true) + '</span>') +
+    (S.paused ? '<span class="pill grey">Paused</span>' : '') + '<span style="font-size:15px;color:var(--t2)">since ' + ME.since + '</span></div>' +
+    '<span style="font-size:14px;color:var(--t2)">Joined ' + ME.joined + '</span></div></div>';
+}
 function who() {
   var probs = problemOf(), problem = probs[0] || null;
   var h = '<header style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:flex-start;gap:16px">' +
@@ -337,7 +385,7 @@ function who() {
     (S.paused ? '<span class="pill grey">Paused</span>' : '') + '<span style="font-size:15px;color:var(--t2)">since ' + ME.since + '</span></div>' +
     '<span style="font-size:14px;color:var(--t2)">Joined ' + ME.joined + '</span></div></div>' +
     '<div style="display:flex;min-width:0;align-items:center;gap:8px;font-size:15px;color:var(--t2)"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + ME.phone + ' · ' + ME.email + '</span><button type="button" class="tlink large" data-act="sub" data-arg="details">Details</button></div>' +
-    '<div style="display:flex;max-width:var(--contacts-max);gap:8px"><button type="button" class="btn second lg" style="flex:1" data-act="toast" data-arg="Call: the live Call card (call from this computer, or scan to call). Not drawn here.">' + J_('call') + 'Call</button><button type="button" class="btn second lg" style="flex:1" data-act="toast" data-arg="Message: the live Message card (text or WhatsApp, written for you). Not drawn here.">' + J_('message') + 'Message</button></div></header>';
+    contactButtons(S.changes) + '</header>';
   return h;
 }
 function problemCard() {
@@ -391,8 +439,20 @@ function profile(layout) {
   var first = [S.waiver === 'unsigned' || S.plan === 'pastdue' ? problemCard() : '', plansCard()];
   var second = [notesCard(), trainingCard(), docsCard(), timelineCard()];
   var note = '<p class="prop note">Live today (grey): the person’s page as Phoenix main ships it (people/Profile.tsx, PersonView.tsx). The only change, in blue: Switch plan and Send invoice inside Manage plan (PHO-570, narrowed 2026-12-09).</p>';
-  if (layout === 'page') return '<div class="live" style="display:flex;flex-direction:column;gap:16px">' + who() + (first[0]) + '<div class="cols"><div>' + first[1] + '</div><div>' + second.join('') + '</div></div></div>' + note;
+  if (S.changes) note += iconStrip();
+  if (layout === 'page') return '<div class="live" style="display:flex;flex-direction:column;gap:16px">' + (S.changes ? whoPage() : who()) + (first[0]) + '<div class="cols"><div>' + first[1] + '</div><div>' + second.join('') + '</div></div></div>' + note;
   return '<div class="live" style="display:flex;flex-direction:column;gap:16px">' + who() + first.join('') + second.join('') + '</div>' + note;
+}
+
+/* ---------- Labs only: the ⋯ menu icon, options in place (Phosphor, as the kit draws) ---------- */
+function iconStrip() {
+  var opts = [['dots-three', 'Today: ⋯ DotsThree', ''], ['dots-three-vertical', 'DotsThreeVertical', ''], ['more', '“More” + CaretDown', 'Picked'], ['sliders-horizontal', 'SlidersHorizontal', ''], ['list', 'List', '']];
+  return '<section class="labsbox chg" aria-label="Menu icon options"><h3>Menu icon options · Labs only</h3>' + opts.map(function (o) {
+    var btn = o[0] === 'more' ? '<button type="button" class="btn second hd" tabindex="-1">More' + J_('choose', 's') + '</button>' : '<button type="button" class="ibtn" tabindex="-1" aria-label="More">' + ic(o[0]) + '</button>';
+    return '<div class="opt' + (o[2] ? ' pickd' : '') + '"><span class="on">' + o[1] + (o[2] ? ' <em>· my pick</em>' : '') + '</span><div class="bar"><span class="back">' + J_('back') + 'People</span><span class="pos">2 of 7</span><span class="sp"></span>' + btn + '<span class="btn second hd">' + J_('full-page', 's') + 'Full page</span><span class="ibtn">' + J_('close', 's') + '</span></div></div>';
+  }).join('') +
+  '<div class="opt"><span class="on">Beside it, today: Manage plan’s own word + caret</span><div style="max-width:420px"><button type="button" class="mbtn" tabindex="-1" style="width:100%;height:44px;border-radius:12px;font-size:16px">Manage plan' + J_('choose', 's') + '</button></div></div>' +
+  '<p class="prop">My pick: the word “More” with the caret. The kit already opens a card from a word and a caret (Manage plan ▾), so the panel’s menu would read the same way, and a word says what three dots don’t to someone new to the app. DotsThreeVertical is the same glyph turned. SlidersHorizontal reads as filters or settings, and List as navigation (a hamburger), so both promise something else. On a phone bar, “More ▾” still fits beside ‹ People and ×. Nothing else on the page changes until Daniel picks.</p></section>';
 }
 
 /* ---------- her pages (people/PersonPages.tsx): inside the panel on a laptop, Wallet its own full page ---------- */
@@ -406,7 +466,10 @@ function subPage(sub) {
     var ev = (S.plan === 'pastdue' ? [['Charge failed · $89.00', 'Dec 8']] : [['Paid $89.00 for ' + planNow().name, 'Dec 8']]).concat([['Booked CrossFit, Dec 9 6:00 PM', 'Dec 7'], ['Checked in to CrossFit', 'Dec 7'], ['Paid $89.00 for Unlimited', 'Nov 8'], ['Signed Liability waiver at the front desk', 'Nov 3'], ['Signed Health questionnaire in the Zana app', 'Nov 3'], ['Joined', 'Mar 4, 2025']]);
     return '<div class="listcard">' + ev.map(function (e) { return '<div class="lrow"><span class="rtext"><b>' + esc(e[0]) + '</b><span>' + esc(e[1]) + '</span></span></div>'; }).join('') + '</div>';
   }
-  if (sub === 'details') return '<div class="card"><label class="field"><span>Name</span><input class="in" value="' + ME.name + '"></label><label class="field"><span>Email</span><input class="in" value="' + ME.email + '"></label><label class="field"><span>Phone</span><input class="in" value="' + ME.phone + '"></label><label class="field"><span>Birthday</span><input class="in" value="Jun 14, 1991"></label><div><button type="button" class="btn main lg" data-act="toast" data-arg="Saved (pretend).">Save</button></div></div><p class="prop note">Details is drawn from its fields only; the live form has more (address, emergency contact waits for PHO-387).</p>';
+  if (sub === 'details') return '<div class="card"><div style="display:flex;align-items:center;gap:14px"><span class="bigface" style="cursor:default">' + ME.initials + '</span><button type="button" class="btn second md" data-act="toast" data-arg="Add or change her photo (live).">Photo</button></div></div>' +
+    '<div class="pagesec"><span class="caps">Contact</span><div class="card"><label class="field"><span>Phone (optional)</span><input class="in" value="' + ME.phone + '"></label><label class="field"><span>Email (optional)</span><input class="in" value="' + ME.email + '"></label></div></div>' +
+    '<div class="pagesec"><span class="caps">Personal</span><div class="card"><label class="field"><span>Name</span><input class="in" value="' + ME.name + '"></label><label class="field"><span>Date of birth (optional)</span><input class="in" value="Jun 14, 1991"></label><p style="margin:0;font-size:14px;color:var(--t2)">Guardian of Isabel Rivera</p></div></div>' +
+    '<button type="button" class="btn main lg full" style="margin-top:12px" data-act="toast" data-arg="Saved (pretend).">Save</button>';
   return '';
 }
 function standing(x) {
@@ -529,6 +592,22 @@ function placeFloat(el, btn) {
   el.style.left = left + 'px';
 }
 
+/* ---------- MESSAGE (people/Reach.tsx MessageFlow), as live ---------- */
+function msgHtml() {
+  var m = S.msg, phone = isPhone(), st = [{ label: 'Payment', text: 'Hi María, your card was declined for your membership. You can update it at the front desk or reply here. Thanks! ' + GYM }, { label: 'Waiver', text: 'Hi María, we still need your waiver signed before your next class. You can sign it at the front desk. Thanks!' }, { label: 'Miss you', text: 'Hi María, we haven’t seen you in a bit. Want me to save you a spot this week?' }];
+  var h = '<div class="phead"><span class="caps" style="flex:none">Message María</span><b style="font-size:28px;font-variant-numeric:tabular-nums">' + ME.phone + '</b></div>';
+  h += '<label class="field"><span>Message</span><textarea class="ta" data-msg="body" placeholder="Hi María, …">' + esc(m.body || '') + '</textarea></label><div class="chips2" role="group" aria-label="Start from">' + st.map(function (x, i) { return '<button type="button" class="chip sm" data-act="msgstart" data-arg="' + i + '" aria-pressed="' + (m.body === x.text) + '">' + x.label + '</button>'; }).join('') + '</div>';
+  var enc = encodeURIComponent(m.body || '');
+  if (phone) h += '<span class="caps" style="flex:none">Send with</span><div style="display:flex;gap:8px"><a class="btn second lg" style="flex:1;text-decoration:none" href="sms:+17875550142?&body=' + enc + '" data-act="sentask" data-arg="Text">' + ic('chat-text', 's') + 'Text</a><a class="btn second lg" style="flex:1;text-decoration:none" href="https://wa.me/17875550142?text=' + enc + '" target="_blank" rel="noreferrer" data-act="sentask" data-arg="WhatsApp">WhatsApp</a></div><span style="font-size:14px;color:var(--t3)">Opens the app with the message written. Just press send.</span>';
+  else h += '<a class="btn main lg full" style="text-decoration:none" href="https://wa.me/17875550142?text=' + enc + '" target="_blank" rel="noreferrer" data-act="sentask" data-arg="WhatsApp">Send on WhatsApp</a><button type="button" class="btn second lg full" data-act="toast" data-arg="Send from my phone: the live step shows a QR code that opens the message on her phone. Not drawn here.">Send from my phone' + J_('go', 's') + '</button><span style="font-size:14px;color:var(--t3)">WhatsApp opens on this computer with the message written. From your phone, you pick Text or WhatsApp next.</span>';
+  if (S.changes && phone) h += '<p class="prop note">With changes, this sheet no longer opens on a phone: Message goes straight to Messages. It stays on a laptop.</p>';
+  return '<div class="popdim" data-act="msgclose"></div><div class="pop' + (S.msgShown ? ' still' : '') + '" id="msgpop" role="dialog" aria-label="Message María"><span class="grab" aria-hidden="true"></span><div class="live" style="display:flex;flex-direction:column;gap:14px;border-radius:12px">' + h + '</div></div>';
+}
+function askHtml() {
+  return '<div class="scrim" data-act="scrim"><div class="dlg live" role="dialog" aria-label="Did it send?"><span class="grab" aria-hidden="true"></span><span style="font-size:16px;font-weight:600">Did it send on ' + S.ask + '?</span>' +
+    '<div style="display:flex;gap:8px"><button type="button" class="btn main lg" style="flex:1" data-act="asksave">Yes, save to Timeline</button><button type="button" class="btn second lg" style="flex:1" data-act="asknot">Not sent</button></div><span style="font-size:14px;color:var(--t3)">Zana saves what you wrote here as “sent from a phone”.</span></div></div>';
+}
+
 /* ---------- dialogs: Cancel it, Turn renewal back on (Reinstate.tsx), the signed copy (kit/SignedCopy.tsx) ---------- */
 function dialogHtml() {
   var k = S.dlg.k, p = planNow(), t = '', sub = '', b = '', side = false;
@@ -590,11 +669,15 @@ function draw() {
   var layer = '';
   if (S.mp) layer += manageHtml();
   if (S.menu) layer += menuHtml();
+  if (S.msg) layer += msgHtml();
   if (S.dlg) layer += dialogHtml();
+  if (S.ask) layer += askHtml();
   if (S.toast) layer += '<div class="toast" role="status"><span>' + esc(S.toast.t) + '</span>' + (S.toast.undo ? '<button type="button" data-act="undo">Undo</button>' : '') + '</div>';
   document.getElementById('layer').innerHTML = layer;
   if (S.mp) placeFloat(document.getElementById('pop'), document.getElementById('mp-' + S.mp.on));
   if (S.menu) placeFloat(document.getElementById('menu'), document.getElementById('menubtn'));
+  if (S.msg) placeFloat(document.getElementById('msgpop'), document.getElementById('msgbtn'));
+  S.msgShown = !!S.msg;
   S.mpShown = !!S.mp; S.dlgShown = !!S.dlg;
   var dmEl = document.getElementById('dm'); dmEl.hidden = !S.dm; if (S.dm) dmEl.innerHTML = dm();
   document.getElementById('fab').setAttribute('aria-expanded', S.dm);
@@ -604,12 +687,13 @@ function draw() {
 function dm() {
   function sg(key, opts) { return '<div class="sg">' + opts.map(function (o) { return '<button type="button" data-set="' + key + ':' + o[0] + '" aria-pressed="' + (String(S[key]) === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
   return '<h3>Staff: a person’s page <span class="subt">Labs only, not the app</span></h3>' +
+    '<div class="g"><span class="l">Show</span>' + sg('changes', [['false', 'Live today'], ['true', 'With changes']]) + '</div>' +
     '<div class="g"><span class="l">Who looks</span>' + sg('role', [['owner', 'Owner'], ['admin', 'Admin'], ['desk', 'Front desk']]) + '</div>' +
     '<div class="g"><span class="l">Her plan</span>' + sg('plan', [['active', 'Active'], ['paused', 'Paused'], ['pastdue', 'Past due'], ['stopped', 'Renewal stopped']]) + '</div>' +
     '<div class="g"><span class="l">Liability waiver</span>' + sg('waiver', [['signed', 'Signed'], ['unsigned', 'Not signed']]) + '</div>' +
     '<div class="g"><span class="l">Opened as</span>' + sg('open', [['panel', 'Panel over People'], ['page', 'Full page'], ['none', 'Closed']]) + '</div>' +
     '<div class="g"><span class="l">Mark what’s live and new</span>' + sg('mark', [['true', 'On'], ['false', 'Off']]) + '</div>' +
-    '<div class="g"><span class="l">What this is</span><ul><li><b>Grey, LIVE TODAY (unchanged):</b> the staff app’s person page as Phoenix main (988c736) ships it: the shell, the panel over People (Full page for two columns), her header, the problem card, Plan and its Manage plan, Notes, Training, Documents (PR 448: Sign on this device, the signed copy with Download), Timeline, and her pages.</li><li><b>Blue, NEW · PHO-570:</b> only Switch plan and Send invoice, inside Manage plan.</li><li>Tap <b>Manage plan</b> on the Plan card.</li></ul></div>' +
+    '<div class="g"><span class="l">What this is</span><ul><li><b>Grey, LIVE TODAY (unchanged):</b> the staff app’s person page as Phoenix main (988c736) ships it: the shell, the panel over People (Full page for two columns), her header, the problem card, Plan and its Manage plan, Notes, Training, Documents (PR 448: Sign on this device, the signed copy with Download), Timeline, and her pages.</li><li><b>Blue, NEW · PHO-570:</b> only Switch plan and Send invoice, inside Manage plan.</li><li><b>Purple, CHANGE · Daniel 2026-12-09</b> (Show → With changes): Call · Message lined up on the full page, her details in a card on the full page, Message on a phone opening Messages in one tap, and the Menu icon options strip.</li><li>Tap <b>Manage plan</b> on the Plan card.</li></ul></div>' +
     '<div class="g"><button type="button" class="btn second sm" data-act="reset">Start over</button><a href="../member-home/">Her side: the member home</a></div>';
 }
 
@@ -667,7 +751,7 @@ var ACT = {
   mpinvoice: function () { var m = S.mp, ip = m.inv != null ? PLANS[m.inv] : planNow(), tax = IVU[ip.id] === 'incl' ? 0 : Math.round(ip.cents * 0.115); S.mp = null; toast('Invoice sent to María · ' + money(ip.cents + tax) + ' (pretend)'); S.keepScroll = true; },
   copy: function (a) { S.dlg = { k: 'copy', id: a }; S.dlgShown = false; S.keepScroll = true; },
   dlgclose: function () { S.dlg = null; S.keepScroll = true; },
-  scrim: function (a, e) { if (e.target.classList.contains('scrim') && S.dlg && S.dlg.k !== 'cancel' && S.dlg.k !== 'renew') { S.dlg = null; S.keepScroll = true; } else return false; },
+  scrim: function (a, e) { if (e.target.classList.contains('scrim') && S.ask) { S.ask = null; S.keepScroll = true; return; } if (e.target.classList.contains('scrim') && S.dlg && S.dlg.k !== 'cancel' && S.dlg.k !== 'renew') { S.dlg = null; S.keepScroll = true; } else return false; },
   sign: function (a) { var p = a.split(':'); S.signing = S.signing && S.signing.id === p[0] && S.signing.paper === (p[1] === 'paper') ? null : { id: p[0], paper: p[1] === 'paper', strokes: [] }; S.notice = ''; S.keepScroll = true; },
   tick: function (a, e) { S.signing.ticked = e.target.checked; S.keepScroll = true; },
   signcancel: function () { S.signing = null; S.keepScroll = true; },
@@ -677,6 +761,12 @@ var ACT = {
     S.notice = 'María Rivera ' + (x.mode === 'optional' ? 'answered ' + a + ' to ' + x.title : 'signed ' + x.title + (paper ? ' on paper' : '')) + '.';
     S.signing = null; S.keepScroll = true;
   },
+  msg: function () { S.msg = S.msg ? null : { body: '' }; S.msgShown = false; S.keepScroll = true; },
+  msgclose: function () { S.msg = null; S.keepScroll = true; },
+  msgstart: function (a) { var t = msgHtml.st || null; var st = [ 'Hi María, your card was declined for your membership. You can update it at the front desk or reply here. Thanks! ' + GYM, 'Hi María, we still need your waiver signed before your next class. You can sign it at the front desk. Thanks!', 'Hi María, we haven’t seen you in a bit. Want me to save you a spot this week?' ]; S.msg.body = st[+a]; S.keepScroll = true; },
+  sentask: function (a) { S.msg = null; var ch = a; setTimeout(function () { S.ask = ch; S.keepScroll = true; draw(); }, 900); S.keepScroll = true; },
+  asksave: function () { S.ask = null; toast('Saved to Timeline'); S.keepScroll = true; },
+  asknot: function () { S.ask = null; S.keepScroll = true; },
   reset: function () { location.href = location.pathname; }
 };
 document.addEventListener('click', function (e) {
@@ -686,7 +776,7 @@ document.addEventListener('click', function (e) {
     S[k] = v === 'true' ? true : v === 'false' ? false : v;
     if (k === 'plan') { S.paused = v === 'paused'; }
     if (k === 'open') { S.sub = null; }
-    S.mp = null; S.dlg = null; S.menu = null; S.keepScroll = k !== 'open'; draw(); return;
+    S.mp = null; S.dlg = null; S.menu = null; S.msg = null; S.keepScroll = k !== 'open'; draw(); return;
   }
   if (e.target.closest('#fab')) { S.dm = !S.dm; S.keepScroll = true; draw(); return; }
   var el = e.target.closest('[data-act]');
@@ -694,6 +784,7 @@ document.addEventListener('click', function (e) {
     var changed = false;
     if (S.menu && !e.target.closest('#menu')) { S.menu = null; changed = true; }
     if (S.mp && !S.dlg && !e.target.closest('#pop')) { S.mp = null; changed = true; }
+    if (S.msg && !e.target.closest('#msgpop')) { S.msg = null; changed = true; }
     if (S.dm && !e.target.closest('#dm')) { S.dm = false; changed = true; }
     if (changed) { S.keepScroll = true; draw(); }
     return;
@@ -702,6 +793,7 @@ document.addEventListener('click', function (e) {
   var act = el.getAttribute('data-act'), arg = el.getAttribute('data-arg');
   if (act !== 'menu' && S.menu) S.menu = null;
   if (S.mp && !S.dlg && !el.closest('#pop') && !/^(mp|toast|undo)/.test(act)) S.mp = null;
+  if (S.msg && !el.closest('#msgpop') && !/^(msg|toast)/.test(act)) S.msg = null;
   if (S.dm && !el.closest('#dm')) S.dm = false;
   if (!ACT[act]) return;
   if (ACT[act](arg, e) === false) return;
@@ -710,11 +802,12 @@ document.addEventListener('click', function (e) {
 document.addEventListener('input', function (e) {
   var j = e.target.getAttribute('data-mp');
   if (j && j !== 'inv' && S.mp) { S.mp[j] = e.target.value; if (j === 'why') { var go = document.querySelector('[data-act="mpfree"]'); if (go) go.disabled = !e.target.value.trim(); } }
+  if (e.target.getAttribute('data-msg') === 'body' && S.msg) S.msg.body = e.target.value;
   var k = e.target.getAttribute('data-in');
   if (k === 'date' && S.signing) { S.signing.date = e.target.value; S.keepScroll = true; draw(); }
 });
 document.addEventListener('change', function (e) { if (e.target.getAttribute('data-mp') === 'inv' && S.mp) { S.mp.inv = +e.target.value; S.keepScroll = true; draw(); } });
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (S.dlg) S.dlg = null; else if (S.mp) S.mp = null; else if (S.menu) S.menu = null; else if (S.dm) S.dm = false; else if (S.sub) S.sub = null; S.keepScroll = true; draw(); } });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (S.ask) S.ask = null; else if (S.msg) S.msg = null; else if (S.dlg) S.dlg = null; else if (S.mp) S.mp = null; else if (S.menu) S.menu = null; else if (S.dm) S.dm = false; else if (S.sub) S.sub = null; S.keepScroll = true; draw(); } });
 var lastPhone = null;
 window.addEventListener('resize', function () {
   var ph = window.innerWidth < 600 || window.innerHeight < 500;
@@ -731,6 +824,7 @@ if (['paused', 'pastdue', 'stopped'].indexOf(q.get('plan')) >= 0) { S.plan = q.g
 if (q.get('waiver') === 'unsigned') S.waiver = 'unsigned';
 if (['page', 'none'].indexOf(q.get('open')) >= 0) S.open = q.get('open');
 if (q.get('mark') === '0') S.mark = false;
+if (q.get('changes') === '1') S.changes = true;
 lastPhone = window.innerWidth < 600 || window.innerHeight < 500;
 draw();
 if (q.get('manage') === '1' && S.open !== 'none') { S.mp = { on: 'plan', step: 'menu' }; draw(); }
