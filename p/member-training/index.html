@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Member Training tab and logging her score (PHO-516)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Geist, system-ui, sans-serif; color: #111; background: #ecece9; }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 24px; }
+  h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -.02em; }
+  .sub { margin: 0 0 18px; color: #4a4a48; max-width: 80ch; }
+  .spec { background: #fff; border-radius: 16px; padding: 20px 24px; margin-bottom: 20px; max-width: 1100px; }
+  .spec h2 { margin: 18px 0 8px; font-size: 17px; } .spec h2:first-child { margin-top: 0; }
+  .spec ol, .spec ul { margin: 0; padding-left: 20px; } .spec li { margin-bottom: 7px; }
+  .spec .alt { color: #5c5c59; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 1px 6px; border-radius: 5px; color: #fff; vertical-align: 1px; }
+  .t-new { background: #2F6FD6; } .t-ext { background: #8A5A00; } .t-un { background: #6B6B68; } .t-fork { background: #A8261B; }
+  .bar { position: sticky; top: 0; z-index: 5; background: #ecece9; padding: 10px 0; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .seg { display: inline-flex; background: #dcdcd7; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: none; height: 34px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 14px; color: #3a3a38; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  h3.row { margin: 22px 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5c5c59; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+  .grid.lap { grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); }
+  .cell p { margin: 0 0 6px; font-size: 13.5px; font-weight: 600; } .cell p span { font-weight: 400; color: #5c5c59; }
+  .scr { position: relative; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 6px 20px rgba(0,0,0,.06); }
+  .lap .scr { border-radius: 10px; }
+  .scr iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  .cell a { font-size: 12.5px; color: #2F6FD6; }
+  .staff { background: #fff; border-radius: 16px; padding: 16px; max-width: 460px; border: 1px solid #e8e8e5; }
+  .staff .r { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #f0f0ed; font-size: 15px; } .staff .r:first-of-type { border-top: 0; }
+  .staff .r span { color: #5c5c59; white-space: nowrap; } .staff .r.new b { outline: 2px dashed #2F6FD6; outline-offset: 2px; border-radius: 4px; }
+  .staff h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #4a4a48; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Training: the member's Training tab and logging her score · PHO-516</h1>
+  <p class="sub">Nora Echevarría, a Barrio Fitness member, is booked into CrossFit at 5:30 PM today (Wednesday, Dec 9; it's 4:15 PM). She also follows Strength Base, a program, and her coach wrote her a knee-friendly day for tomorrow. Every frame is the same working page (<a href="frame.html">open it alone</a>): log a score, type a time wrong, tick a done part, walk the weeks. Phone frames are 390 wide; laptop frames 1280, shown smaller.</p>
+
+  <section class="spec">
+    <h2>Decisions (my pick first, then the alternative)</h2>
+    <ol>
+      <li><b>Training is its own tab, between Schedule and Me, and only for a member who has training.</b> A member on a plain class pass with no Track never sees it. KPI: share of booked members who log a score the day of the class.
+        <span class="alt">Alternative: workouts only inside Home and the class. Simpler, but her program days (Strength Base) have no class to hang on, so they'd have nowhere to live.</span></li>
+      <li><b>Home: today's workout sits inside her booked class card</b>, with Log my score. Her other training today is one row that opens the tab. Scenario: Nora finishes Fran at 6:20 PM, opens the app on the floor, and the button is on the first screen.
+        <span class="alt">Alternative: a separate workout card under the class. Two cards for one hour of her day.</span></li>
+      <li><b>One sheet logs the whole workout, one box per scored part</b>, shaped by what the part logs (time with "I didn't finish" on a capped part, heaviest set in lb, rounds + reps). One Result per workout per day; Change my score edits it. A level shows only on a part that has levels: Standard or Modified (Rx is retired).
+        <span class="alt">Alternative: log part by part. More taps, and she'd leave A logged and B forgotten.</span></li>
+      <li><b>A part that logs done is a tick, right on the card</b>, saved at once with Undo. No sheet for "did it".</li>
+      <li><b>What she can open follows each program's release.</b> Here CrossFit comes out the night before at 8:00 PM, so Thursday reads "comes out tonight at 8:00 PM". Anything her coach wrote just for her shows at once. A future day can be read once released but not logged.</li>
+      <li><b>Bests are worked out, never set.</b> A part she has done more than once gets the ★ with its count ("Fran · 5 times before"); Your bests lists them. Beating one says so on save, with the old mark.</li>
+      <li><b>Her coach's feedback shows under the score it answers.</b> The coach's private note never reaches her (Private note is coaches, owner and admin only).</li>
+      <li><b>She can log any released day up to today</b>, last week included. <span class="tag t-fork">DECIDE</span> How far back: my pick, no limit (a member who forgot Monday logs it Friday); the alternative is 7 days, which keeps the board honest but loses real scores.</li>
+      <li><b>Nothing jumps.</b> The week strip and day pills never move; tapping a day only swaps what's under the title. A refusal sits on the line held under the box, so an error moves nothing.</li>
+    </ol>
+    <h2>What's new, what extends</h2>
+    <ul>
+      <li><span class="tag t-ext">EXTENDS</span> <b>Home</b>: the booked class card gains its workout and Log my score; one row for the rest of today.</li>
+      <li><span class="tag t-new">NEW</span> <b>The Training tab</b>: week strip, one card per source of her day, Your bests.</li>
+      <li><span class="tag t-new">NEW</span> <b>The log sheet</b> (bottom sheet on a phone, side panel on a laptop).</li>
+      <li><span class="tag t-un">UNCHANGED</span> <b>Schedule and Me</b>, and Cancel booking.</li>
+    </ul>
+    <h2>Spanish (Puerto Rico, tú)</h2>
+    <ul>
+      <li>Training / Entreno · Today's workout / El entreno de hoy · Log my score / Registrar mi resultado · Change my score / Cambiar mi resultado · Your score / Tu resultado</li>
+      <li>Your time / Tu tiempo · Heaviest set / Serie más pesada · Rounds + reps / Rondas + reps · I didn't finish in 10:00 / No terminé en 10:00 · Level / Nivel · Standard / Estándar · Modified / Modificado · A note (optional) / Una nota (opcional)</li>
+      <li>Not out yet / Aún no está · Rest day / Día de descanso · Your bests / Tus mejores marcas · New best / Nueva marca · From Carmen, your coach / De Carmen, tu coach</li>
+      <li>Refusals: Write a time like 5:42. / Escribe un tiempo como 5:42. · Write a weight in pounds, like 135. / Escribe un peso en libras, como 135.</li>
+    </ul>
+  </section>
+
+  <div class="bar"><b>Language</b><div class="seg" id="lang"><button type="button" data-v="en" aria-pressed="true">English</button><button type="button" data-v="es" aria-pressed="false">Español</button></div><span style="font-size:13px;color:#5c5c59">Sample people only: Nora Echevarría (the member) and Carmen Ortiz (her coach).</span></div>
+
+  <h3 class="row">Phone · 390 wide</h3>
+  <div class="grid" id="phone"></div>
+  <h3 class="row">Laptop · 1280 wide</h3>
+  <div class="grid lap" id="lap"></div>
+<script>
+const PHONE = [
+  ['home', 'Home', 'today\u2019s workout inside her class'],
+  ['log', 'Log my score', 'one box per scored part'],
+  ['logbad', 'A time written wrong', 'the refusal under the box'],
+  ['logged', 'Saved, new best', 'Fran beaten, with the old mark'],
+  ['training', 'Training tab, today', 'one card per source'],
+  ['loggedtr', 'Training tab, logged', 'ticks and scores in place'],
+  ['monday', 'Monday, with feedback', 'from her coach'],
+  ['tomorrow', 'Tomorrow', 'not out yet, a rest day, her own day'],
+  ['lastweek', 'Last week', 'logging a past day'],
+];
+const LAP = [['home', 'Home', ''], ['log', 'Log my score', 'the side panel'], ['loggedtr', 'Training tab', '']];
+let lang = 'en';
+function cells(list, w, el) {
+  el.innerHTML = list.map(([st, t, n]) => `<div class="cell"><p>${t} <span>${n}</span></p><div class="scr" data-w="${w}" data-h="${w > 500 ? 900 : 844}"><iframe title="${t}" scrolling="no" src="frame.html?state=${st}&lang=${lang}&id=${st}-${w}" width="${w}" height="${w > 500 ? 900 : 844}"></iframe></div><a href="frame.html?state=${st}&lang=${lang}" target="_blank" rel="noopener">Open full size</a></div>`).join('');
+}
+function fit() { document.querySelectorAll('.scr').forEach(b => { const w = +b.dataset.w, h = +b.dataset.h, k = b.clientWidth / w; b.querySelector('iframe').style.transform = `scale(${k})`; b.style.height = Math.round(h * k) + 'px'; }); }
+function draw() { cells(PHONE, 390, document.getElementById('phone')); cells(LAP, 1280, document.getElementById('lap')); fit(); }
+document.getElementById('lang').onclick = e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.v; document.querySelectorAll('#lang button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); };
+addEventListener('resize', fit);
+draw();
+</script>
+</body>
+</html>
