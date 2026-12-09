@@ -282,6 +282,51 @@ body.mark .prop::before{content:"PROPOSED";font-size:10.5px;font-weight:700;lett
 .dm .sg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .dm a{color:var(--new);font-weight:600}
 .dm ul{margin:0;padding-left:18px;display:grid;gap:4px;color:var(--t2)}
+
+/* ---------- staff: People › person, as Phoenix ships it today (people/Profile.tsx Plans, people/ManagePlan.tsx, kit/PlanChoice.tsx, people/pieces.tsx) ---------- */
+body.mark .live{outline:2px dashed #9A9A96;outline-offset:3px;border-radius:16px;position:relative}
+body.mark .live::after{content:"LIVE TODAY (UNCHANGED)";position:absolute;top:-10px;left:12px;background:#6B6B68;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:5px;z-index:2}
+.kcard{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.ctitle{display:flex;align-items:center;gap:10px}
+.cmark{width:32px;height:32px;border-radius:50%;background:var(--fill);display:grid;place-items:center;flex:none;color:var(--ink)}
+.ctitle h3,.ptitle3{margin:0;flex:1;min-width:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+.holds{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.holds li{display:flex;gap:12px}.holds li.alone{flex-direction:column}.holds li:not(.alone){align-items:center}
+.hn{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.hn .nm{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.hn .nm b{font-size:16px;font-weight:600}.alone .hn .nm b{font-size:20px;font-weight:700}
+.hn .ln{font-size:14px;color:var(--t3)}.alone .hn .ln{font-size:15px}
+.kpill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--fill);color:var(--t2)}
+.kpill.red{background:var(--riskysoft);color:var(--risky)}
+.mbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:var(--fill);color:var(--ink);font-family:inherit;font-weight:600;cursor:pointer;height:40px;border-radius:10px;padding:0 12px;font-size:15px}
+.mbtn:hover{background:var(--fillh)}.alone .mbtn{width:100%;height:52px;border-radius:12px;padding:0 16px;font-size:16px}
+.wrow{margin:0 -16px -16px;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 16px;border:0;border-top:1px solid var(--rowline);background:transparent;text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}
+.wrow:hover{background:var(--quiet)}.wrow .wt2{flex:1;display:flex;flex-direction:column}.wrow .wt2 b{font-size:15px;font-weight:600}.wrow .wt2 span{font-size:14px;color:var(--t3)}
+.popdim{position:fixed;inset:0;z-index:55;background:rgba(17,17,17,.38);display:none;animation:fade .16s ease}
+.pop{position:fixed;z-index:56;width:380px;max-width:calc(100vw - 24px);box-sizing:border-box;display:flex;flex-direction:column;gap:14px;overflow-y:auto;background:var(--card);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.18),0 0 0 1px var(--edge);padding:20px;animation:rise .16s ease}
+.pop .grab{display:none;width:40px;height:4px;border-radius:999px;background:var(--fedge);align-self:center;flex:none}
+.pop .phead{display:flex;flex-direction:column;gap:4px}.pop .phead b{font-size:20px;font-weight:700}.pop .phead span{font-size:14px;color:var(--t3)}
+.pop.still{animation:none}
+body.mark .pop .live::after{left:auto;right:12px}
+body.mark .pop .live{outline-offset:6px}
+@media (max-width:767px){.popdim{display:block}.pop{left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-width:none;max-height:calc(100dvh - 40px);border-radius:20px 20px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}.pop .grab{display:block}}
+.pchoices{display:flex;flex-direction:column;gap:8px}
+.pc{box-sizing:border-box;display:flex;flex-direction:column;gap:2px;width:100%;border:1px solid var(--fedge);border-radius:12px;background:transparent;padding:14px 16px;text-align:left;font-family:inherit;cursor:pointer}
+.pc:hover:not([disabled]){background:var(--fill)}.pc[disabled]{cursor:default}
+.pc b{font-size:16px;font-weight:600;color:var(--ink)}.pc span{font-size:14px;color:var(--t3)}
+.pc.risky b{color:var(--risky)}.pc[disabled] b{color:var(--t4)}
+.chc{display:flex;flex-direction:column;gap:2px;width:100%;min-height:56px;justify-content:center;border:0;border-radius:12px;background:transparent;padding:6px 4px;text-align:left;font-family:inherit;cursor:pointer}
+.chc:hover:not([disabled]){background:var(--page)}.chc b{font-size:16px;font-weight:600;color:var(--ink)}.chc.risky b{color:var(--risky)}.chc span{font-size:13px;color:var(--t4)}
+.krule{border-top:1px solid var(--rowline);margin:2px 0}
+.pform{display:flex;flex-direction:column;gap:14px}.pform .acts2{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.kalert{padding:12px 14px;border-radius:12px;background:var(--riskysoft);border:1px solid var(--riskyedge);color:var(--risky);font-size:15px;font-weight:600}
+.pick{display:flex;flex-direction:column;gap:4px}
+.pickrow{display:flex;align-items:center;gap:8px;min-height:44px;width:100%;border:0;border-radius:8px;background:transparent;padding:0 12px;text-align:left;font-family:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+.pickrow:hover{background:var(--quiet)}.pickrow[aria-checked=true]{background:var(--fill);font-weight:600}.pickrow .pr{margin-left:auto;color:var(--t3);font-weight:500}
+.sayline{margin:0;border:1px solid var(--fedge);border-radius:12px;padding:12px;font-size:15px;font-weight:600;color:var(--ink)}
+.quiet{margin:0;border-radius:12px;background:var(--quiet);padding:12px;font-size:15px;color:var(--t2)}
+.dsub{font-size:14px;color:var(--t3);margin-top:-10px}
+.ktick{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--fedge);border-radius:12px;padding:12px;font-size:15px;cursor:pointer}.ktick input{width:20px;height:20px;margin:1px 0 0;accent-color:#111;flex:none}
 </style>
 </head>
 <body class="mark">
@@ -325,6 +370,9 @@ var PLANS = [
   { id: 'am', name: 'Mornings unlimited', cents: 8900 }
 ];
 var RENEW = d(2027, 1, 8), PAID = d(2026, 12, 8);
+/* the staff's list adds one plan above Unlimited, so a switch up shows; ivu: as each product is set (B6) */
+var SPLANS = PLANS.concat([{ id: 'plus', name: 'Unlimited + Open gym', cents: 10900 }]);
+var IVU = { unl: 'incl', '3x': 'add', '2x': 'add', am: 'incl', plus: 'add' };
 var PAYMENTS = [d(2026,12,8), d(2026,11,8), d(2026,10,8), d(2026,9,8), d(2026,8,8), d(2026,7,8), d(2026,6,8), d(2026,5,8), d(2026,4,8), d(2026,3,8)];
 var CLASSES = (function () {
   var out = [], id = 0, start = d(2026, 12, 7);
@@ -361,12 +409,13 @@ var I = {
   globe: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.4 2.3 3.5 5 3.5 8s-1.1 5.7-3.5 8c-2.4-2.3-3.5-5-3.5-8s1.1-5.7 3.5-8z"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
   out: '<path d="M14 4.5h4.5v15H14"/><path d="M10 8l-4 4 4 4M6 12h9"/>',
+  choose: '<path d="M6 9l6 6 6-6"/>',
   card: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
   dl: '<path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/>', down: '<path d="M6 9l6 6 6-6"/>', mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>'
 };
 
 /* ---------- her plan as it stands ---------- */
-function planNow() { return PLANS.filter(function (p) { return p.id === (S.planId || 'unl'); })[0]; }
+function planNow() { return SPLANS.filter(function (p) { return p.id === (S.planId || 'unl'); })[0]; }
 function cardName() { return 'Visa ···· ' + S.card; }
 function planLine() {
   var p = planNow();
@@ -716,18 +765,109 @@ function meTab() {
 
 /* ---------- the staff side: People › María, her Plan row opens the same piece ---------- */
 function staff() {
-  var p = planNow(), ln = planLine(), desk = S.role === 'desk', failed = S.plan === 'failed';
+  var p = planNow(), desk = S.role === 'desk', failed = S.plan === 'failed', stopped = S.plan === 'stopped';
   var h = '<div class="page"><div class="pf"><span class="bigface">MR</span><span><b>' + ME.name + '</b><span>Member since ' + ME.since + ' · ' + ME.email + '</span></span></div>';
-  if (S.pauseAsk && !S.paused) {
-    h += '<div class="new"><section class="card"><span class="lab">She asked for a pause</span><b style="font-size:17px">' + esc(S.pauseAsk.lenEn) + ', from ' + md(S.pauseAsk.from) + '</b>' + (S.pauseAsk.note ? '<span class="say">“' + esc(S.pauseAsk.note) + '”</span>' : '') +
-      '<span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn main sm" data-act="approve"' + (desk ? ' disabled' : '') + '>Pause from ' + md(S.pauseAsk.from) + '</button><button type="button" class="btn sm" data-act="decline">Say no</button></span>' +
-      (desk ? '<span class="fine">Pausing is an owner’s or an admin’s.</span>' : '') + '<p class="prop">Her ask lands here and as a Task. Pause from {date} pauses with her length; Say no emails her. Whether her ask pauses by itself when the business allows it is a setting not decided.</p></section></div>';
-  }
-  h += '<section style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px"><h3 class="lab p">Plan</h3><div class="rows"><div class="new"><button type="button" class="row" data-act="sheet" data-arg="plan"><span class="ibox">' + ic(I.card, 's') + '</span><span class="rt"><b class="ptitle">' + esc(p.name) + '</b><span class="' + (failed ? 'bad' : '') + '">' +
-    (failed ? 'Charge failed ' + md(PAID) : esc(ln.t.replace(/ · \$[\d.]+/, '')) + ' · ' + money(p.cents) + ' a month') + '</span></span><span class="chev">' + ic(I.go) + '</span></button></div></div></section>';
+  /* PLAN, PACK, OR PLANS AND PACKS: Profile.tsx Plans(), as main ships it */
+  var holds = [{ k: 'plan', name: p.name }];
+  if (S.free) holds.push({ k: 'free', name: 'Free access' });
+  var alone = holds.length === 1;
+  h += '<div class="live"><section class="kcard" aria-label="Plan"><div class="ctitle"><span class="cmark">' + ic(I.card, 's') + '</span><h3>Plan</h3></div><ul class="holds">';
+  holds.forEach(function (x) {
+    var line = x.k === 'free' ? 'Free access until ' + esc(S.free) : staffLine();
+    var manages = x.k === 'plan' || !desk;
+    h += '<li class="' + (alone ? 'alone' : '') + '"><span class="hn"><span class="nm"><b>' + esc(x.name) + '</b>' +
+      (x.k === 'plan' && S.paused ? '<span class="kpill">Paused</span>' : '') + (x.k === 'plan' && failed ? '<span class="kpill red">Past due</span>' : '') + '</span>' +
+      '<span class="ln">' + line + '</span></span>' +
+      (manages ? '<button type="button" class="mbtn" id="mp-' + x.k + '" data-act="mp" data-arg="' + x.k + '" aria-haspopup="dialog" aria-expanded="' + !!(S.mp && S.mp.on === x.k) + '">' + (alone ? 'Manage plan' + ic(I.choose, 's') : 'Manage') + '</button>' : '') + '</li>';
+  });
+  h += '</ul><button type="button" class="wrow" data-act="toast" data-arg="Wallet &amp; payments is its own page (live today). Not drawn here."><span class="wt2"><b>Wallet &amp; payments</b><span>Visa •• ' + S.card + '</span></span>' + ic(I.go) + '</button></section></div>';
+  h += '<p class="prop">Staff keep the Plan card and its Manage exactly as Phoenix ships them (people/Profile.tsx Plans, people/ManagePlan.tsx, main 988c736). PHO-570, narrowed 2026-12-09, adds only two things to that Manage: Switch plan and Send invoice (blue). The redrawn staff side panel from the earlier rounds is superseded and not built.</p>';
   h += '<section class="new n650" style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px"><h3 class="lab p">Documents</h3>' + docRows('staff') + '<p class="prop">On People, each signed Document says where it was signed and opens the same signed copy. Sign on this device is the desk’s (built); it gets the same box, and for a dependent asks Who’s signing.</p></section>';
-  h += '<p class="prop">The staff’s Manage moves onto this same piece (PHO-570): her Plan row opens it in the side panel, the acts different by who looks. The built Manage card (people/ManagePlan.tsx) keeps its acts: Pause or Resume, Cancel, free access, Turn renewal back on.</p>';
   return h + '</div>';
+}
+function staffLine() {
+  var p = planNow(), f = [];
+  if (S.plan === 'stopped') f.push('Ends ' + md(RENEW) + ' · won’t renew');
+  else f.push('Renews ' + md(RENEW) + ' · ' + money(p.cents));
+  var line = esc(f.join(' · '));
+  if (S.switchTo) line += ' <span class="new" style="display:inline-block;padding:0 4px">· Then ' + esc(S.switchTo.name) + ' from ' + md(RENEW) + '</span>';
+  return line;
+}
+/* ---------- MANAGE, ON ONE HOLDING (ManagePlan.tsx): a popover on a laptop, a sheet on a phone ---------- */
+function pcBtn(act, word, line, o) {
+  o = o || {};
+  return '<button type="button" class="pc' + (o.risky ? ' risky' : '') + '" data-act="' + act + '"' + (o.arg ? ' data-arg="' + o.arg + '"' : '') + (o.dis ? ' disabled' : '') + '><b>' + word + '</b><span>' + line + '</span></button>';
+}
+function chBtn(act, label, note, o) {
+  o = o || {};
+  return '<button type="button" class="chc' + (o.risky ? ' risky' : '') + '" data-act="' + act + '"' + (o.arg ? ' data-arg="' + o.arg + '"' : '') + '><b>' + label + '</b><span>' + note + '</span></button>';
+}
+function manageHtml() {
+  var m = S.mp, p = planNow(), desk = S.role === 'desk', can = !desk, isFree = m.on === 'free', stopped = S.plan === 'stopped';
+  var name = isFree ? 'Free access' : p.name, facts = isFree ? 'Free access until ' + esc(S.free) : staffLine();
+  var h = '<div class="phead"><span class="ptitle3">María’s plan</span><b>' + esc(name) + '</b><span>' + facts + '</span></div>';
+  var admin = 'Admin or owner';
+  if (m.step === 'menu') {
+    h += '<div class="pchoices">';
+    if (!isFree) {
+      h += S.paused ? pcBtn('mpresume', 'Resume it', can ? 'Can book again from today.' : admin, { dis: !can })
+        : pcBtn('mppause', 'Pause it', can ? 'Can’t book while paused. The paused days come back.' : admin, { dis: !can });
+      if (stopped && can) h += chBtn('mprenew', 'Turn renewal back on', 'Keeps renewing as before');
+      /* NEW · PHO-570: Switch plan and Send invoice, in the card's own PlanChoice look */
+      h += '<div class="new">' + pcBtn('mpstep', 'Switch plan', can ? 'Up starts now; down starts at her next renewal.' : admin, { arg: 'switch', dis: !can }) + '</div>';
+      h += '<div class="new">' + pcBtn('mpstep', 'Send invoice', 'Email her a link to pay on Zana’s pay page.', { arg: 'invoice' }) + '</div>';
+      h += pcBtn('mpcancel', 'Cancel it', can ? 'It ends now.' : admin, { risky: true, dis: !can });
+      if (can) h += '<div class="krule"></div>';
+    }
+    if (can) {
+      h += S.free ? chBtn('mpstep', 'Extend free access', 'Free until ' + esc(S.free) + ' now', { arg: 'extend' }) : chBtn('mpstep', 'Give free access', 'Owner or admin', { arg: 'give' });
+      if (S.free) h += chBtn('mpendfree', 'End free access', 'It ends now; undo gives it back', { risky: true });
+    }
+    h += '</div>';
+    if (desk) h += '<p class="prop">The front desk sees Pause, Cancel (and Switch plan) greyed with “Admin or owner”, and no free access or Turn renewal back on, as main ships it. Send invoice is the desk’s too (B6). Who may Switch plan follows Pause: proposed.</p>';
+  } else if (m.step === 'give' || m.step === 'extend') {
+    h += '<div class="pform" role="form" aria-label="' + (m.step === 'give' ? 'Give free access' : 'Extend free access') + '"><label class="fld"><span>Free through</span><input class="in" data-mp="until" value="' + esc(m.until || (m.step === 'give' ? 'Jan 8, 2027' : 'Feb 7, 2027')) + '"></label>' +
+      (m.step === 'give' ? '<label class="fld"><span>Why</span><input class="in" data-mp="why" value="' + esc(m.why || '') + '"></label>' : '') +
+      '<div class="acts2"><button type="button" class="btn" data-act="mpstep" data-arg="menu">Back</button><button type="button" class="btn main" data-act="mpfree"' + (m.step === 'give' && !(m.why || '').trim() ? ' disabled' : '') + '>' + (m.step === 'give' ? 'Give free access' : 'Extend') + '</button></div></div>';
+  } else if (m.step === 'switch') {
+    h += '<div class="new pform">';
+    if (S.paused) h += '<div class="kalert" role="alert">This plan is paused. Resume it first.</div>';
+    else if (S.plan === 'failed') h += '<div class="kalert" role="alert">This plan is past due. Collect what is owed first.</div>';
+    else {
+      h += '<span class="ptitle3">Switch to</span><div class="pick" role="radiogroup">';
+      SPLANS.forEach(function (o, i) { if (o.id !== p.id) h += '<button type="button" class="pickrow" role="radio" data-act="mppick" data-arg="' + i + '" aria-checked="' + (m.pick === i) + '">' + esc(o.name) + '<span class="pr">' + money(o.cents) + ' a month</span></button>'; });
+      h += '</div>';
+      if (m.pick != null) {
+        var to = SPLANS[m.pick], up = to.cents > p.cents, diff = Math.round((to.cents - p.cents) * 30 / 31);
+        h += '<p class="sayline">' + (up ? 'Switch now: she pays ' + money(diff) + ' today, the difference for the rest of this month.' : to.cents === p.cents ? 'Same price. Starts ' + md(RENEW) + ', at her next renewal.' : 'Starts ' + md(RENEW) + ', at her next renewal.') + '</p>' +
+          (up ? '<p class="fine">' + money(to.cents) + ' a month from ' + md(RENEW) + '. Charged to Visa •• ' + S.card + '.</p>' : '<p class="fine">' + esc(p.name) + ' stays until then. Nothing is charged today.</p>');
+      }
+    }
+    h += '<div class="acts2"><button type="button" class="btn" data-act="mpstep" data-arg="menu">Back</button>' + (S.paused || S.plan === 'failed' ? '' : '<button type="button" class="btn main" data-act="mpswitch"' + (m.pick == null ? ' disabled' : '') + '>' + (m.pick != null && SPLANS[m.pick].cents > p.cents ? 'Switch now' : 'Switch on ' + md(RENEW)) + '</button>') + '</div>' +
+      '<p class="prop">Daniel’s B3 words, said of her on the staff side: up is now and she pays the difference for the rest of this month; down starts at her next renewal. Same price is not in B3: drawn as at the next renewal. The refusals (paused, past due) are the server’s own words, already on main.</p></div>';
+  } else if (m.step === 'invoice') {
+    var ip = m.inv != null ? SPLANS[m.inv] : p, incl = IVU[ip.id] === 'incl', tax = incl ? 0 : Math.round(ip.cents * 0.115);
+    h += '<div class="new pform"><p class="fine" style="margin:0">To <b style="color:var(--ink)">' + ME.name + '</b> · ' + ME.email + '</p>' +
+      '<label class="fld"><span>For</span><select class="in" data-mp="inv">' + SPLANS.map(function (o, i) { return '<option value="' + i + '"' + (o.id === ip.id ? ' selected' : '') + '>' + esc(o.name) + '</option>'; }).join('') + '</select></label>' +
+      '<div class="quiet"><div class="kv" style="border:0;padding:0 0 6px"><span>' + esc(ip.name) + '</span><b>' + money(ip.cents) + '</b></div><div class="kv" style="padding:6px 0"><span>' + (incl ? 'IVU included' : 'IVU 11.5%') + '</span><b>' + (incl ? '—' : money(tax)) + '</b></div><div class="kv" style="padding:6px 0 0"><span><b style="color:var(--ink)">Total</b></span><b>' + money(ip.cents + tax) + '</b></div></div>' +
+      '<p class="fine" style="margin:0">IVU as the product is set (Settings › Plans).</p>' +
+      '<label class="fld"><span>Due</span><input class="in" data-mp="due" value="' + esc(m.due || 'Dec 15, 2026') + '"></label>' +
+      '<label class="fld"><span>Note to her (optional)</span><input class="in" data-mp="note" value="' + esc(m.note || '') + '"></label>' +
+      '<p class="say" style="font-size:15px;margin:0">She gets an email with a link to Zana’s pay page. Once she pays, it shows in Wallet &amp; payments.</p>' +
+      '<div class="acts2"><button type="button" class="btn" data-act="mpstep" data-arg="menu">Back</button><button type="button" class="btn main" data-act="mpinvoice">Send invoice</button></div>' +
+      '<p class="prop">B6: it sends her a link to Zana’s pay page; IVU as the product is set; owner, admin and front desk may send.</p></div>';
+  }
+  return '<div class="popdim" data-act="mpclose"></div><div class="pop' + (S.mpShown ? ' still' : '') + '" id="pop" role="dialog" aria-label="María’s plan · ' + esc(name) + '"><span class="grab" aria-hidden="true"></span><div class="live" style="display:flex;flex-direction:column;gap:14px;border-radius:12px">' + h + '</div></div>';
+}
+function placePop() {
+  var pop = document.getElementById('pop'); if (!pop || !S.mp) return;
+  if (window.innerWidth < 768) return;
+  var btn = document.getElementById('mp-' + S.mp.on); if (!btn) return;
+  var r = btn.getBoundingClientRect(), w = pop.offsetWidth;
+  var left = Math.min(Math.max(12, r.right - w), window.innerWidth - w - 12), top = r.bottom + 8, room = window.innerHeight - top - 12;
+  if (room < 320 && r.top > room) { pop.style.maxHeight = (r.top - 20) + 'px'; pop.style.top = Math.max(12, r.top - 8 - Math.min(pop.scrollHeight, r.top - 20)) + 'px'; }
+  else { pop.style.maxHeight = room + 'px'; pop.style.top = top + 'px'; }
+  pop.style.left = left + 'px';
 }
 
 /* ---------- sheets ---------- */
@@ -848,6 +988,20 @@ function sheetHtml() {
       '<p class="prop">PHO-400’s End now shows a read-only estimated refund, one part per Payment. The built menu calls the act Cancel it. Proposed: one act, Cancel it, its dialog gains the estimate.</p>' +
       '<div class="sticky"><button type="button" class="btn risky full lg hold" id="hold"><i></i><span style="position:relative">Hold to cancel</span></button></div>';
   }
+  else if (k === 'xcancel') {
+    t = 'Cancel it';
+    b = '<p class="dsub">María · ' + esc(p.name) + '</p><p class="say" style="font-size:15px">Access ends today and what is left goes to zero. Nothing more is charged for it. Classes already booked stand, and the payment is not refunded. This can’t be undone.</p>' +
+      '<button type="button" class="btn risky full lg hold" id="hold"><i></i><span style="position:relative">Hold to cancel</span></button>';
+  }
+  else if (k === 'xrenew') {
+    t = 'Turn renewal back on';
+    b = '<p class="dsub">María · ' + esc(p.name) + '</p><div style="display:grid;gap:4px"><span class="say" style="font-size:15px">Renewal stopped Dec 2 · Price</span></div>' +
+      '<p class="sayline">Only turn this back on if the payer agreed. Charging after someone cancels risks a chargeback, which you will likely lose, plus dispute fees.</p>' +
+      '<div style="display:grid;gap:6px"><span class="fld"><span>Renewal terms</span></span><p class="quiet">' + esc(p.name) + ' renews every month at ' + money(p.cents) + ' on the card on file, until it is stopped. (Pretend words: the live dialog reads the plan’s own terms.)</p></div>' +
+      '<label class="ktick"><input type="checkbox" data-act="xagree"' + (sh.agreed ? ' checked' : '') + '><span>The payer agreed to keep this plan on these terms.</span></label>' +
+      '<p class="fine" style="font-size:14px">The payer gets an email now: it renews ' + md(RENEW) + ' for ' + money(p.cents) + ', and they can tap Stop renewal if they didn’t ask for this.</p>' +
+      '<div class="sticky"><button type="button" class="btn main full lg" data-act="xrenewgo"' + (sh.agreed ? '' : ' disabled') + '>Turn renewal back on</button></div>';
+  }
   else if (k === 'free') {
     t = 'Give free access';
     b = '<label class="fld"><span>Free through</span><input class="in" data-in="until" value="' + md(d(2027, 1, 7)) + '"></label><label class="fld"><span>Why</span><input class="in" data-in="why" value="Hurricane week"></label><div class="sticky"><button type="button" class="btn main full lg" data-act="dofree">Give free access</button></div>';
@@ -866,7 +1020,7 @@ function dm() {
     (S.view === 'member' ? '<div class="g"><span class="l">Has something to sign</span>' + sg('signSet', [['none', 'Nothing'], ['one', 'Waiver'], ['two', '2 required + 1 optional'], ['held', 'Waiver, but holds nothing']]) + '</div>' : '') +
     '<div class="g"><span class="l">Has a dependent (Isabel, 14)</span>' + sg('dep', [['false', 'No'], ['true', 'Yes']]) + '</div>' +
     '<div class="g"><span class="l">Mark what’s new</span>' + sg('mark', [['true', 'On'], ['false', 'Off']]) + '</div>' +
-    '<div class="g"><span class="l">What’s built, what’s new</span><ul><li><b>Built, live today:</b> Home, Schedule, Me; booking and cancel; the Bulletin; her plan and Stop renewal with its sheet (PR 399; there behind a ⋯); Buy a plan or pack. Staff: Manage with Pause/Resume, Cancel, free access, Turn renewal back on.</li><li><b>New, PHO-570 (blue dashes):</b> her plan as one row that opens a sheet (phone) or side panel (laptop), its acts behind the ⋯ there; Switch plan, Ask for a pause, the card on file and Change card, payments with receipts and All payments, the failed-payment box; staff: the same piece, Switch plan, Stop renewal, Send invoice, the refund estimate.</li><li><b>Built, To sign:</b> Home’s To sign row (hidden while she holds nothing), the sign wizard (list, one Document, Accept and sign or Yes/No, All set), and Book asking for a waiver first. <b>New, PHO-650 (PHO-440 folded in):</b> she draws her signature (finger or mouse, Clear, then tick and Accept and sign); Who’s signing for a dependent; Documents on Me and on People, each signed one opening its signed copy (words, then the drawing, who, when, where) with Download; Me lists plan, Documents, Attendance (PHO-528), last 3 Purchases, and buys nothing; Sign on this device at the desk.</li><li><b>Amber notes:</b> open calls, proposed, not decided.</li></ul></div>' +
+    '<div class="g"><span class="l">What’s built, what’s new</span><ul><li><b>Built, live today:</b> Home, Schedule, Me; booking and cancel; the Bulletin; her plan and Stop renewal with its sheet (PR 399; there behind a ⋯); Buy a plan or pack. Staff (grey dashes, LIVE TODAY): People › María’s Plan card and its Manage, copied from main (Profile.tsx Plans, ManagePlan.tsx): Pause/Resume, Cancel it held to confirm, Give/Extend/End free access, Turn renewal back on; the desk sees them greyed “Admin or owner”.</li><li><b>New, PHO-570 (blue dashes):</b> her plan as one row that opens a sheet (phone) or side panel (laptop), its acts behind the ⋯ there; Switch plan, Ask for a pause, the card on file and Change card, payments with receipts and All payments, the failed-payment box; staff, narrowed 2026-12-09: only Switch plan and Send invoice, inside the live Manage. The redrawn staff side panel (Stop renewal, refund estimate) is superseded, not built.</li><li><b>Built, To sign:</b> Home’s To sign row (hidden while she holds nothing), the sign wizard (list, one Document, Accept and sign or Yes/No, All set), and Book asking for a waiver first. <b>New, PHO-650 (PHO-440 folded in):</b> she draws her signature (finger or mouse, Clear, then tick and Accept and sign); Who’s signing for a dependent; Documents on Me and on People, each signed one opening its signed copy (words, then the drawing, who, when, where) with Download; Me lists plan, Documents, Attendance (PHO-528), last 3 Purchases, and buys nothing; Sign on this device at the desk.</li><li><b>Amber notes:</b> open calls, proposed, not decided.</li></ul></div>' +
     '<div class="g"><button type="button" class="btn sm" data-act="reset">Start over</button><a href="../member-home-design/">The Nov 17 design this was built from</a></div>';
 }
 
@@ -894,6 +1048,7 @@ function draw() {
   var layer = '';
   if (S.sheet) layer += sheetHtml();
   if (S.menu) layer += '<div class="menu" role="menu" id="menu">' + panelMenu() + '</div>';
+  if (S.mp && S.view === 'staff') layer += manageHtml();
   if (S.sign) layer += wizardHtml();
   if (S.toast) layer += '<div class="toast" role="status"><span>' + esc(S.toast.t) + '</span>' + (S.toast.undo ? '<button type="button" data-act="undo">Undo</button>' : '') + '</div>';
   document.getElementById('layer').innerHTML = layer;
@@ -901,6 +1056,7 @@ function draw() {
   if (scrim && S.shown === S.sheet.k) scrim.classList.add('still');
   S.shown = S.sheet ? S.sheet.k : null;
   if (S.menu) placeMenu();
+  if (S.mp) placePop(); S.mpShown = !!S.mp;
   var dmEl = document.getElementById('dm'); dmEl.hidden = !S.dm; if (S.dm) dmEl.innerHTML = dm();
   document.getElementById('fab').setAttribute('aria-expanded', S.dm);
   var hold = document.getElementById('hold'); if (hold) wireHold(hold);
@@ -920,7 +1076,7 @@ var tTimer;
 function toast(t, undo) { S.toast = { t: t, undo: undo || null }; clearTimeout(tTimer); tTimer = setTimeout(function () { S.toast = null; draw(); }, undo ? 6000 : 3500); }
 function wireHold(b) {
   var timer;
-  function start(e) { e.preventDefault(); b.classList.add('go'); timer = setTimeout(function () { S.sheet = null; S.plan = 'ok'; toast('María’s plan is canceled. (Pretend: the mock puts it back.)'); draw(); }, 1000); }
+  function start(e) { e.preventDefault(); b.classList.add('go'); timer = setTimeout(function () { S.sheet = null; S.mp = null; S.plan = 'ok'; toast(planNow().name + ' cancelled. (Pretend: the mock keeps it.)'); draw(); }, 1000); }
   function stop() { b.classList.remove('go'); clearTimeout(timer); }
   b.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, stop); });
 }
@@ -981,6 +1137,25 @@ var ACT = {
   dofree: function () { var el = document.querySelector('[data-in="until"]'); S.free = el ? el.value : 'Jan 7'; S.sheet = backTo(); toast('Free access until ' + S.free + '.', function () { S.free = null; }); S.keepScroll = true; },
   endfree: function () { var was = S.free; S.free = null; S.menu = null; toast('Free access ended.', function () { S.free = was; }); S.keepScroll = true; },
   toast: function (a) { toast(a); S.keepScroll = true; },
+  mp: function (a) { S.mp = S.mp && S.mp.on === a ? null : { on: a, step: 'menu' }; S.mpShown = false; S.keepScroll = true; },
+  mpclose: function () { S.mp = null; S.keepScroll = true; },
+  mpstep: function (a) { S.mp.step = a; S.mp.pick = null; S.keepScroll = true; },
+  mppick: function (a) { S.mp.pick = +a; S.keepScroll = true; },
+  mppause: function () { var n = planNow().name; S.paused = true; S.mp = null; toast(n + ' paused', function () { S.paused = false; toast('Pause undone'); }); S.keepScroll = true; },
+  mpresume: function () { var n = planNow().name; S.paused = false; S.mp = null; toast(n + ' resumed', function () { S.paused = true; toast('Paused again'); }); S.keepScroll = true; },
+  mpcancel: function () { S.mp = null; S.sheet = { k: 'xcancel' }; S.keepScroll = true; },
+  mprenew: function () { S.mp = null; S.sheet = { k: 'xrenew' }; S.keepScroll = true; },
+  xagree: function (a, e) { S.sheet.agreed = e.target.checked; S.keepScroll = true; },
+  xrenewgo: function () { S.plan = 'ok'; S.sheet = null; toast('Renewal back on'); S.keepScroll = true; },
+  mpfree: function () { var m = S.mp, u = (m.until || (m.step === 'give' ? 'Jan 8, 2027' : 'Feb 7, 2027')).replace(/, \d{4}$/, ''), was = S.free; S.free = u; S.mp = null; toast('Free access until ' + u, m.step === 'give' ? function () { S.free = was; toast('Free access ended'); } : null); S.keepScroll = true; },
+  mpendfree: function () { var was = S.free; S.free = null; S.mp = null; toast('Free access ended', function () { S.free = was; toast('Free access back until ' + was); }); S.keepScroll = true; },
+  mpswitch: function () {
+    var p = planNow(), to = SPLANS[S.mp.pick]; S.mp = null;
+    if (to.cents > p.cents) { S.planId = to.id; S.switchTo = null; toast('María is on ' + to.name + ' now. She paid ' + money(Math.round((to.cents - p.cents) * 30 / 31)) + '. (Pretend)'); }
+    else { S.switchTo = to; toast(to.name + ' starts ' + md(RENEW) + '. (Pretend)'); }
+    S.keepScroll = true;
+  },
+  mpinvoice: function () { var m = S.mp, ip = m.inv != null ? SPLANS[m.inv] : planNow(), tax = IVU[ip.id] === 'incl' ? 0 : Math.round(ip.cents * 0.115); S.mp = null; toast('Invoice sent to María · ' + money(ip.cents + tax) + ' (pretend)'); S.keepScroll = true; },
   undo: function () { if (S.toast && S.toast.undo) S.toast.undo(); S.toast = null; S.keepScroll = true; },
   reset: function () { location.search = ''; }
 };
@@ -989,7 +1164,7 @@ document.addEventListener('click', function (e) {
   if (set) {
     var kv = set.getAttribute('data-set').split(':'), k = kv[0], v = kv[1];
     S[k] = v === 'true' ? true : v === 'false' ? false : v;
-    if (k === 'view') { S.sheet = null; S.menu = null; }
+    if (k === 'view' || k === 'role') { S.sheet = null; S.menu = null; S.mp = null; }
     if (k === 'plan') { S.paused = false; }
     if (k === 'signSet' || k === 'dep') { S.answers = seedAnswers(); S.sign = null; }
     S.keepScroll = k !== 'view'; draw(); return;
@@ -999,11 +1174,13 @@ document.addEventListener('click', function (e) {
   if (!el) {
     var changed = false;
     if (S.menu && !e.target.closest('#menu')) { S.menu = null; changed = true; }
+    if (S.mp && !S.sheet && !e.target.closest('#pop')) { S.mp = null; changed = true; }
     if (S.dm && !e.target.closest('#dm')) { S.dm = false; changed = true; }
     if (changed) { S.keepScroll = true; draw(); }
     return;
   }
   if (el.disabled) return;
+  if (S.mp && !S.sheet && !el.closest('#pop') && !/^(mp|toast|undo)/.test(el.getAttribute('data-act'))) S.mp = null;
   var act = el.getAttribute('data-act'), arg = el.getAttribute('data-arg');
   S.menuWas = !!S.menu;
   if (act !== 'menu' && !el.closest('#menu')) S.menu = null;
@@ -1013,9 +1190,12 @@ document.addEventListener('click', function (e) {
   if (ACT[act](arg, e) === false) return;
   draw();
 });
-document.addEventListener('input', function (e) { var k = e.target.getAttribute('data-in'); if (k && S.sheet) S.sheet[k] = e.target.value; });
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (S.sign) S.sign = null; else if (S.menu) S.menu = null; else if (S.sheet) S.sheet = null; else if (S.dm) S.dm = false; S.keepScroll = true; draw(); } });
-window.addEventListener('resize', function () { if (S.menu) placeMenu(); });
+document.addEventListener('input', function (e) { var k = e.target.getAttribute('data-in'); if (k && S.sheet) S.sheet[k] = e.target.value;
+  var j = e.target.getAttribute('data-mp'); if (j && j !== 'inv' && S.mp) { S.mp[j] = e.target.value; if (j === 'why') { var go = document.querySelector('[data-act="mpfree"]'); if (go) go.disabled = !e.target.value.trim(); } } });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (S.sign) S.sign = null; else if (S.mp && !S.sheet) S.mp = null; else if (S.menu) S.menu = null; else if (S.sheet) S.sheet = null; else if (S.dm) S.dm = false; S.keepScroll = true; draw(); } });
+window.addEventListener('resize', function () { if (S.menu) placeMenu(); if (S.mp) placePop(); });
+document.addEventListener('scroll', function () { if (S.mp) placePop(); }, true);
+document.addEventListener('change', function (e) { var k = e.target.getAttribute('data-mp'); if (k === 'inv' && S.mp) { S.mp.inv = +e.target.value; draw(); } });
 
 /* links straight in: ?view=staff, ?plan=failed|stopped, ?tab=schedule|me, ?lang=es, ?mark=0 */
 var q = new URLSearchParams(location.search);
