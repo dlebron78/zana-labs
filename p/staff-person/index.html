@@ -252,6 +252,55 @@ body.mark .chg.tb::after{top:auto;bottom:-22px;right:0}
 .dm .sg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .dm a{color:var(--new);font-weight:600}
 .dm ul{margin:0;padding-left:18px;display:grid;gap:4px;color:var(--t2)}
+.n626::after{content:"NEW · PHO-626"!important}
+.tr-give{position:relative;align-self:flex-start}
+.tr-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:20;min-width:300px;background:var(--card);border:1px solid var(--card-edge);border-radius:14px;box-shadow:0 16px 40px rgba(17,17,17,.25);padding:6px;display:flex;flex-direction:column}
+.tr-menu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;background:none;text-align:left;padding:10px 12px;border-radius:10px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
+.tr-menu button:hover{background:var(--fill)}.tr-menu button span{font-size:13px;font-weight:400;color:var(--t3)}
+.tr-cols{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.tr-week{padding:0!important;gap:0!important;overflow:hidden}
+.tr-wkhead{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 2px}
+.tr-wklabel{font-size:14px;color:var(--t3)}.tr-wklabel b{color:var(--ink);font-weight:600}
+.tr-pills{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:4px 10px 12px;border-bottom:1px solid var(--row-line)}
+.tr-pill{height:60px;border:0;border-radius:14px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;color:var(--ink);cursor:pointer}
+.tr-pill:hover{background:var(--fill)}.tr-pill .dw{font-size:12px;color:var(--t3)}.tr-pill .dn{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.tr-pill .dot{width:5px;height:5px;border-radius:50%}.tr-pill .dot.logged{background:var(--done)}
+.tr-pill.quiet .dn{color:var(--t3);font-weight:500}
+.tr-pill.today{background:var(--fill)}
+.tr-pill.on{background:var(--ink);color:var(--on-ink)}.tr-pill.on .dw,.tr-pill.on .dn{color:var(--on-ink)}
+.tr-day{padding:16px;display:flex;flex-direction:column;gap:4px}
+.tr-dtitle{margin:0 0 4px;font-size:20px;font-weight:700;letter-spacing:var(--tracking-title)}
+.tr-item{display:flex;flex-direction:column;gap:10px;padding:14px 0 4px;border-top:1px solid var(--row-line)}
+.tr-dtitle+.tr-item{border-top:0;padding-top:4px}
+.tr-ihead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}.tr-ihead .caps{flex:1}
+.tr-quiet{margin:0;font-size:14px;color:var(--t3)}.tr-quiet.risky,.risky-t{color:var(--risky-text)}
+.tr-part{display:flex;flex-direction:column;gap:6px;padding-bottom:10px}
+.tr-pname{font-size:14px;font-weight:600;color:var(--t2)}
+.tr-text{margin:0;font-size:17px;line-height:1.45;font-weight:500;white-space:pre-line}
+.tr-vl{font-size:13px;color:var(--t3)}.tr-vl b{color:var(--ink);font-weight:600}
+.tr-log{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;padding:12px;border-radius:12px;background:var(--fill)}
+.tr-log .field{gap:6px;margin:0}.tr-log .in{height:40px;width:130px}
+.tr-seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:10px;background:var(--fill)}
+.tr-log .tr-seg{background:var(--card)}
+.tr-seg button{height:34px;padding:0 12px;border:0;border-radius:8px;background:none;font:inherit;font-size:14px;color:var(--t2);cursor:pointer}
+.tr-seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tr-log .tr-seg button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink);box-shadow:none}
+.tr-rows{display:flex;flex-direction:column}
+.tr-prow{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--row-line)}
+.tr-rows .tr-prow:first-child{border-top:0;padding-top:4px}
+.tr-prow.col{flex-direction:column;align-items:stretch;gap:6px}
+.tr-pmain{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.tr-pmain .nm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tr-pmain b{font-size:16px;font-weight:600}.tr-pmain>span:not(.nm){font-size:13px;color:var(--t3)}.tr-pmain .risky-t{color:var(--risky-text)}
+.tr-pbtns{display:flex;align-items:center;gap:6px}
+.tr-resume{flex-basis:100%;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;background:var(--fill)}.tr-resume .tr-seg{background:var(--card);align-self:flex-start}
+.fieldlab{font-size:13px;font-weight:600;color:var(--field-label)}
+.tr-fold{align-self:flex-start;border:0;background:none;padding:0;min-height:32px;display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:13px;font-weight:600;letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--t2);cursor:pointer}
+.tr-adh{display:flex;flex-direction:column;gap:2px}.tr-adh b{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}.tr-adh span{font-size:14px;color:var(--t3)}
+.tr-meta{font-size:13px;color:var(--t3)}
+.tr-res{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.tr-res span{font-size:15px;color:var(--t2);min-width:0}.tr-res b{font-size:15px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tr-fb{background:var(--fill);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}.tr-fb span{display:block;font-size:12px;font-weight:600;color:var(--t3);margin-bottom:2px}
+@media (max-width:879px){.tr-cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:599px){.tr-week{border-radius:0!important;margin:0 -16px;border-left:0!important;border-right:0!important}.tr-pill{height:56px}}
 </style>
 </head>
 <body class="mark">
@@ -273,7 +322,7 @@ function money(c) { return '$' + (c / 100).toFixed(2); }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function ic(name, cls, bold) { return '<i class="' + (bold ? 'ph-bold' : 'ph') + ' ph-' + name + (cls ? ' ' + cls : '') + '" aria-hidden="true"></i>'; }
 /* the kit's jobs → Phosphor's names (kit/iconJobs.ts) */
-var J = { home: 'house', calendar: 'calendar-blank', people: 'users', marketing: 'megaphone', coaching: 'barbell', money: 'currency-dollar', settings: 'gear-six',
+var J = { up: 'caret-up', home: 'house', calendar: 'calendar-blank', people: 'users', marketing: 'megaphone', coaching: 'barbell', money: 'currency-dollar', settings: 'gear-six',
   pay: 'credit-card', notes: 'heart', training: 'lightning', document: 'file-text', clock: 'clock', health: 'first-aid', call: 'phone', message: 'chat-circle',
   more: 'dots-three', 'full-page': 'arrows-out-simple', close: 'x', back: 'caret-left', go: 'caret-right', choose: 'caret-down', previous: 'caret-up', next: 'caret-down',
   search: 'magnifying-glass', done: 'check', camera: 'camera', export: 'download-simple' };
@@ -421,7 +470,7 @@ function notesCard() {
     '<div style="align-self:flex-start"><button type="button" class="tlink" data-act="sub" data-arg="notes">All notes · 3</button></div></section>';
 }
 function trainingCard() {
-  return '<section class="card" aria-label="Training"><button type="button" data-act="toast" data-arg="Training opens her results page (live). Not drawn here." style="display:flex;flex-direction:column;gap:4px;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer">' +
+  return '<section class="card" aria-label="Training"><button type="button" data-act="sub" data-arg="training" style="display:flex;flex-direction:column;gap:4px;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer">' +
     '<div class="ctitle" style="width:100%"><span class="cmark">' + J_('training') + '</span><h3>Training</h3></div>' +
     '<span style="display:flex;align-items:baseline;gap:8px"><span style="font-size:28px;font-weight:700;font-variant-numeric:tabular-nums">9</span><span style="font-size:14px;color:var(--t3)">logged this month</span></span>' +
     '<span style="font-size:14px;color:var(--t3)">Last logged <b style="font-weight:600;color:var(--ink)">Dec 7</b></span><span style="font-size:13px;color:var(--t4)">Latest: Fran</span></button></section>';
@@ -454,11 +503,124 @@ function iconStrip() {
   '<p class="prop">My pick: the word “More” with the caret. The kit already opens a card from a word and a caret (Manage plan ▾), so the panel’s menu would read the same way, and a word says what three dots don’t to someone new to the app. DotsThreeVertical is the same glyph turned. SlidersHorizontal reads as filters or settings, and List as navigation (a hamburger), so both promise something else. On a phone bar, “More ▾” still fits beside ‹ People and ×. Nothing else on the page changes until Daniel picks.</p></section>';
 }
 
+/* ---------- NEW · PHO-626: her Training page (the locked design, zana-labs p/client-training-locked, drawn in this app's own look) ---------- */
+var T = { wk: 1, day: 9, logging: null, lvl: 'Standard', val: '', fb: null, ended: false, give: false, older: false, noteOpen: false,
+  progs: [
+    { id: 'sb', name: 'Strength Base', kind: 'Individual', state: 'active', day: 14, since: 'Nov 26', ends: 'No end' },
+    { id: 'rb', name: 'Run Base', kind: 'Individual', state: 'active', day: 5, since: 'Dec 5', ends: 'No end', uncovered: true },
+    { id: 'bc', name: 'Barbell Club', kind: 'Group', via: 'CrossFit' }
+  ],
+  ended: [{ name: 'Mobility 20', meta: 'Individual · ended Oct 30 · reached Day 14' }],
+  results: { '0:sb': { val: '165 lb', lvl: 'Standard', by: 'María', fb: 'Great depth. Add 5 lb next Monday.' }, '2:sb': { val: '205 lb', lvl: 'Standard', by: 'Carmen Ortiz' }, '3:own': { val: 'Done', lvl: 'Modified', by: 'María' }, '7:sb': { val: '170 lb', lvl: 'Standard', by: 'María' }, '7:fin': { val: '9:12', lvl: 'Standard', by: 'María' } },
+  notes: [{ by: 'Carmen Ortiz', on: 'Nov 26', text: 'Left shoulder: no overhead pressing above bodyweight. Box squats if the knee flares.' }] };
+var T_TODAY = 9, T_WEEKS = 4;   // index 9 = Wed Dec 9; the strip starts Mon Nov 30
+var T_DAYS = (function () {
+  var out = [], base = new Date(2026, 10, 30), DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var SB = [{ name: 'A. Strength', text: 'Back Squat 5×5 @ 75%', log: 'weight', vl: 'Logs <b>weight</b>' }, { name: 'A. Strength', text: 'Deadlift 5×3 @ 80%', log: 'weight', vl: 'Logs <b>weight</b>' }, { name: 'A. Strength', text: 'Strict Press 5×5', log: 'weight', vl: 'Logs <b>weight</b>' }];
+  var FIN = { name: 'B. Finisher', text: '3 rounds\n12 KB swings\n10 box step-ups\n200 m row', log: 'time', vl: 'Logs <b>time</b> · Target <b>under 9:00</b> · <b>12 min</b>' };
+  var BC = ['5 rounds “Cindy”: 5 pull-ups, 10 push-ups, 15 air squats', '21-15-9 thrusters and burpees', 'EMOM 12: 3 power cleans'];
+  for (var i = 0; i < 28; i++) {
+    var dt = new Date(base); dt.setDate(base.getDate() + i);
+    var wd = i % 7, n = i - 9 + 14;
+    var day = { i: i, dow: DOW[dt.getDay()], num: dt.getDate(), mon: MON[dt.getMonth()], full: LONG[dt.getDay()] + ', ' + MON[dt.getMonth()] + ' ' + dt.getDate(), items: [] };
+    var sees = function (dd) { if (i <= T_TODAY) return null; if (i === T_TODAY + 1) return 'tonight at 8:00 PM'; var p = new Date(dd); p.setDate(dd.getDate() - 1); return DOW[p.getDay()] + ', ' + MON[p.getMonth()] + ' ' + p.getDate() + ' at 8:00 PM'; }(dt);
+    if (wd === 1 || wd === 5) day.items.push({ prog: 'Strength Base', label: 'Day ' + n, sb: true, rest: 'Walk, stretch, sleep.', parts: [], sees: sees });
+    else if (wd !== 6 && !(wd === 3 && i >= 7 && i <= 13)) { var s = SB[[0, 0, 1, 1, 2, 2, 0][wd]]; day.items.push({ prog: 'Strength Base', label: 'Day ' + n, sb: true, parts: wd === 0 ? [Object.assign({ id: 'sb' }, s), Object.assign({ id: 'fin' }, FIN)] : [Object.assign({ id: 'sb' }, s)], sees: sees }); }
+    if (wd === 3 && i >= 7 && i <= 13) day.items.push({ prog: 'Her own day', own: true, parts: [{ id: 'own', name: 'A. Knee-friendly', text: '20 min easy bike\nBox squat 3×10 to a high box\nSide plank 3×30 s each side', log: 'done', vl: 'Logs <b>done</b>' }] });
+    if (i === 3) day.items.push({ prog: 'Her own day', own: true, parts: [{ id: 'own', name: 'A. Mobility', text: '15 min hips and ankles', log: 'done', vl: 'Logs <b>done</b>' }] });
+    if ((wd === 1 || wd === 3) && i >= 10) day.items.push({ prog: 'Run Base', label: 'Day ' + (i - 4), rb: true, parts: [] });
+    if ((wd === 0 || wd === 2 || wd === 4) && i <= 13) day.items.push({ prog: 'Barbell Club', group: true, parts: [{ id: 'bc', name: 'A. Metcon', text: BC[wd / 2], log: 'time', vl: 'Logs <b>time</b>' }], sees: sees });
+    out.push(day);
+  }
+  return out;
+})();
+function tProg(name) { return T.progs.filter(function (p) { return p.name === name; })[0]; }
+function tItems(d) { return d.items.filter(function (it) { return it.own || tProg(it.prog); }); }
+function tLogged(d) { return tItems(d).some(function (it) { return it.parts.some(function (p) { return T.results[d.i + ':' + p.id]; }); }); }
+function tDays() {
+  var start = T.wk * 7, days = T_DAYS.slice(start, start + 7), d = T_DAYS[T.day];
+  var sbPaused = (tProg('Strength Base') || {}).state === 'paused';
+  var label = T.wk === 1 ? 'This week' : T.wk === 2 ? 'Next week' : T.wk === 0 ? 'Last week' : 'In two weeks';
+  var range = days[0].mon + ' ' + days[0].num + ' – ' + (days[6].mon === days[0].mon ? '' : days[6].mon + ' ') + days[6].num;
+  var h = '<section class="card tr-week" aria-label="Her days"><div class="tr-wkhead"><button type="button" class="ibtn" data-act="twk" data-arg="-1"' + (T.wk <= 0 ? ' disabled' : '') + ' aria-label="Previous week">' + J_('back') + '</button><span class="tr-wklabel"><b>' + label + '</b> · ' + range + '</span><button type="button" class="ibtn" data-act="twk" data-arg="1"' + (T.wk >= T_WEEKS - 1 ? ' disabled' : '') + ' aria-label="Next week">' + J_('go') + '</button></div>';
+  h += '<div class="tr-pills">' + days.map(function (x) {
+    return '<button type="button" class="tr-pill' + (x.i === T.day ? ' on' : '') + (x.i === T_TODAY ? ' today' : '') + (tItems(x).length ? '' : ' quiet') + '" data-act="tday" data-arg="' + x.i + '" aria-pressed="' + (x.i === T.day) + '"><span class="dw">' + x.dow + '</span><span class="dn">' + x.num + '</span><span class="dot' + (tLogged(x) ? ' logged' : '') + '"></span></button>';
+  }).join('') + '</div>';
+  h += '<div class="tr-day"><h3 class="tr-dtitle">' + d.full + '</h3>';
+  var its = tItems(d);
+  if (!its.length) h += '<div class="tr-item"><p class="tr-quiet">Nothing on this day.</p><div><button type="button" class="btn second sm" data-act="toast" data-arg="Opens the workout editor on María’s own days, ' + d.full + ' (PHO-610).">Write her a day</button></div></div>';
+  its.forEach(function (it) {
+    var btn = it.own ? '<button type="button" class="tlink" data-act="toast" data-arg="Opens the workout editor on María’s own days, ' + d.full + '.">Edit her day</button>' : it.group ? '' : '<button type="button" class="tlink" data-act="toast" data-arg="Opens ' + it.prog + ' on this day in the workout editor. Changes there reach everyone on it.">Open in editor</button>';
+    var head = '<div class="tr-ihead"><span class="caps">' + esc(it.prog) + (it.label ? ' · ' + it.label : '') + '</span>' + btn + '</div>';
+    if (it.rb && tProg('Run Base').uncovered) { h += '<div class="tr-item">' + head + '<p class="tr-quiet risky">Hidden from María: nothing pays for it.</p></div>'; return; }
+    if (it.sb && sbPaused && d.i >= T_TODAY) { h += '<div class="tr-item">' + head + '<p class="tr-quiet">Paused from Dec 9. Nothing from Strength Base shows until you resume it.</p></div>'; return; }
+    var sees = it.sees ? '<p class="tr-quiet">María sees this ' + it.sees + '.</p>' : '';
+    if (it.rest) { h += '<div class="tr-item">' + head + sees + '<p class="tr-text">Rest day. ' + it.rest + '</p></div>'; return; }
+    var canLog = d.i <= T_TODAY && !it.sees;
+    h += '<div class="tr-item">' + head + sees + it.parts.map(function (p) {
+      var key = d.i + ':' + p.id, r = T.results[key], lg = T.logging === key, ph = p.log === 'weight' ? 'e.g. 185 lb' : 'e.g. 8:42';
+      var log = '';
+      if (canLog) {
+        if (lg) log = '<div class="tr-log">' + (p.log === 'done' ? '' : '<label class="field"><span>' + (p.log === 'weight' ? 'Weight' : 'Time') + '</span><input class="in" id="tlogv" placeholder="' + ph + '" value="' + esc(T.val) + '"></label>') +
+          '<div class="field"><span>Level</span><div class="tr-seg">' + ['Standard', 'Modified'].map(function (l) { return '<button type="button" data-act="tlvl" data-arg="' + l + '" aria-pressed="' + (T.lvl === l) + '">' + l + '</button>'; }).join('') + '</div></div>' +
+          '<div style="display:flex;gap:8px;align-self:flex-end"><button type="button" class="btn main md" data-act="tsave" data-arg="' + key + '">Save</button><button type="button" class="btn second md" data-act="tcancel">Cancel</button></div></div>';
+        else if (r) log = '<div style="display:flex;align-items:center;gap:8px"><span class="pill green">✓ ' + esc(r.val) + ' · ' + r.lvl + '</span><button type="button" class="tlink" data-act="tlog" data-arg="' + key + '">Change</button></div>';
+        else log = '<div><button type="button" class="btn second sm" data-act="tlog" data-arg="' + key + '">Log her result</button></div>';
+      }
+      return '<div class="tr-part"><span class="tr-pname">' + p.name + '</span><p class="tr-text">' + esc(p.text) + '</p><span class="tr-vl">' + p.vl + '</span>' + log + '</div>';
+    }).join('') + '</div>';
+  });
+  return h + '</div></section>';
+}
+function tProgsCard() {
+  var h = '<section class="card" aria-label="Programs she’s on"><div class="ctitle"><span class="cmark">' + J_('training') + '</span><h3>Programs she’s on</h3></div><div class="tr-rows">';
+  T.progs.forEach(function (p) {
+    if (p.via) { h += '<div class="tr-prow"><div class="tr-pmain"><b>' + p.name + '</b><span>Group · comes with her plan, through the ' + p.via + ' Track</span><span>To stop it, change her plan.</span></div></div>'; return; }
+    var paused = p.state === 'paused';
+    var pill = paused ? '<span class="pill grey">Paused from ' + p.pausedOn + '</span>' : p.uncovered ? '<span class="pill red">Hidden</span>' : '<span class="pill green">Active</span>';
+    h += '<div class="tr-prow"><div class="tr-pmain"><span class="nm"><b>' + p.name + '</b>' + pill + '</span><span>' + p.kind + ' · Day ' + p.day + ' · started ' + p.since + ' · ' + p.ends + '</span>' +
+      (p.uncovered ? '<span class="risky-t">Hidden from María: nothing pays for it.</span><span><button type="button" class="tlink" style="font-size:14px" data-act="sub" data-arg="wallet">See her money</button></span>' : '') + '</div>' +
+      '<div class="tr-pbtns">' + (paused ? '<button type="button" class="btn second sm" data-act="tresume" data-arg="' + p.id + '"' + (T.resume === p.id ? ' disabled' : '') + '>Resume</button>' : '<button type="button" class="btn second sm" data-act="tpause" data-arg="' + p.id + '">Pause</button>') + '<button type="button" class="tlink" data-act="toff" data-arg="' + p.id + '">Take off</button></div>';
+    if (T.resume === p.id) {
+      var HINT = { left: 'She picks up at Day ' + p.day + ', where she stopped.', sched: 'She skips the days she missed and lands on the day she would be on, as if she never stopped.', over: 'She starts again from Day 1 today.' };
+      h += '<div class="tr-resume"><span class="fieldlab">Where does she continue?</span><div class="tr-seg">' + [['left', 'Where she left off'], ['sched', 'On schedule'], ['over', 'Start over']].map(function (o) { return '<button type="button" data-act="tresopt" data-arg="' + o[0] + '" aria-pressed="' + (T.resFrom === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div><p class="tr-quiet">' + HINT[T.resFrom] + '</p><div style="display:flex;gap:8px"><button type="button" class="btn main sm" data-act="tdoresume" data-arg="' + p.id + '">Resume ' + p.name + '</button><button type="button" class="btn second sm" data-act="tresclose">Cancel</button></div></div>';
+    }
+    h += '</div>';
+  });
+  h += '<div class="tr-prow"><div class="tr-pmain"><b>Her own days</b><span>Days written just for her · 1 this week</span></div><div class="tr-pbtns"><button type="button" class="btn second sm" data-act="toast" data-arg="Opens the workout editor on María’s own days (PHO-610).">Open in the editor</button></div></div>';
+  if (T.ended.length) h += '<div class="tr-prow col"><button type="button" class="tr-fold" data-act="tended" aria-expanded="' + T.endedOpen + '">Ended · ' + T.ended.length + ' ' + J_(T.endedOpen ? 'up' : 'choose', 's') + '</button>' + (T.endedOpen ? T.ended.map(function (e) { return '<div class="tr-pmain"><b style="font-weight:500">' + e.name + '</b><span>' + e.meta + '</span></div>'; }).join('') : '') + '</div>';
+  return h + '</div></section>';
+}
+function tResultsCard() {
+  var rows = Object.keys(T.results).map(function (k) { var a = k.split(':'), d = T_DAYS[+a[0]], it = null, part = null; d.items.forEach(function (x) { x.parts.forEach(function (p) { if (p.id === a[1]) { it = x; part = p; } }); }); return { k: k, r: T.results[k], d: d, it: it, part: part }; })
+    .filter(function (x) { return x.part; }).sort(function (a, b) { return b.d.i - a.d.i || (a.k < b.k ? -1 : 1); });
+  var shown = T.older ? rows : rows.slice(0, 4);
+  return '<section class="card" aria-label="Results"><div class="ctitle"><span class="cmark">' + J_('clock') + '</span><h3>Results</h3></div>' +
+    '<div class="tr-adh"><b>82%</b><span>Logged 18 of the 22 workouts due in the last 28 days.</span></div><div class="tr-rows">' +
+    shown.map(function (x) {
+      var fb = x.r.fb ? '<div class="tr-fb"><span>Feedback · María sees this</span>' + esc(x.r.fb) + '</div>' : T.fb === x.k ? '<label class="field"><span>Feedback for María</span><textarea class="in" id="tfbv" rows="3" placeholder="She sees this under her result."></textarea></label><div style="display:flex;gap:8px"><button type="button" class="btn main sm" data-act="tfbsend" data-arg="' + x.k + '">Send</button><button type="button" class="btn second sm" data-act="tfb" data-arg="">Cancel</button></div>' : '<div><button type="button" class="tlink" data-act="tfb" data-arg="' + x.k + '">Add feedback</button></div>';
+      return '<div class="tr-prow col"><span class="tr-meta">' + x.d.full + ' · ' + x.it.prog + ' · ' + x.part.name + '</span><div class="tr-res"><span>' + esc(x.part.text.split('\n')[0]) + '</span><b>' + esc(x.r.val) + ' · ' + x.r.lvl + '</b></div><span class="tr-meta">Logged by ' + esc(x.r.by) + '</span>' + fb + '</div>';
+    }).join('') +
+    (rows.length > 4 ? '<div class="tr-prow"><button type="button" class="tr-fold" data-act="tolder">' + (T.older ? 'Show fewer' : 'Show older results') + '</button></div>' : '') + '</div></section>';
+}
+function tNoteCard() {
+  return '<section class="card" aria-label="Private note"><div class="ctitle"><span class="cmark">' + J_('notes') + '</span><h3>Private note</h3></div><p class="tr-quiet">Only coaches, the owner and admins see this. Never María, and never the front desk.</p>' +
+    T.notes.map(function (n) { return '<div><p class="tr-text" style="font-size:16px">' + esc(n.text) + '</p><span class="tr-meta">' + esc(n.by) + ' · ' + n.on + '</span></div>'; }).join('') +
+    (T.noteOpen ? '<label class="field"><span>Private note</span><textarea class="in" id="tnotev" rows="3" placeholder="Injuries, goals, anything the next coach should know."></textarea></label><div style="display:flex;gap:8px"><button type="button" class="btn main sm" data-act="tnotesave">Save note</button><button type="button" class="btn second sm" data-act="tnote">Cancel</button></div>' : '<div><button type="button" class="btn second sm" data-act="tnote">Add a note</button></div>') + '</section>';
+}
+function trainingPage() {
+  var give = '<div class="tr-give"><button type="button" class="btn main md" id="tgivebtn" data-act="tgive" aria-expanded="' + T.give + '">+ Give María a program</button>' +
+    (T.give ? '<div class="tr-menu" role="menu"><button type="button" role="menuitem" data-act="toast" data-arg="Opens the panel: a tick list of Individual programs, then her Day 1, Today or On a date (as the locked design, p/client-training-locked).">Put her on a program<span>She follows it as written. Changes you make reach her.</span></button><button type="button" role="menuitem" data-act="toast" data-arg="Copy for one person: her own copy, starting from a program you pick.">Her own copy of a program<span>Starts from one you pick. Changes to it reach only her.</span></button><button type="button" role="menuitem" data-act="toast" data-arg="Start blank: “María’s program”, written from Day 1 in the workout editor.">Start blank<span>“María’s program”, written from Day 1.</span></button></div>' : '') + '</div>';
+  return '<p class="prop note">NEW · PHO-626: her Training page, as the locked design (Labs p/client-training-locked, 2026-12-07) draws it, in this app’s own look. It replaces the interim Training screen the card opens today (ClientTraining.tsx). On a laptop it opens as a full page, two columns; in the panel and on a phone, one column.</p>' +
+    give + '<div class="cols tr-cols"><div>' + tDays() + '</div><div>' + tProgsCard() + tResultsCard() + (S.role === 'desk' ? '' : tNoteCard()) + '</div></div>';
+}
+
 /* ---------- her pages (people/PersonPages.tsx): inside the panel on a laptop, Wallet its own full page ---------- */
-var TITLES = { wallet: 'Wallet & payments', documents: 'Documents', notes: 'Notes', timeline: 'Timeline', details: 'Details' };
+var TITLES = { training: 'Training', wallet: 'Wallet & payments', documents: 'Documents', notes: 'Notes', timeline: 'Timeline', details: 'Details' };
 function subPage(sub) {
   if (sub === 'documents') return documentsPage();
   if (sub === 'wallet') return walletPage();
+  if (sub === 'training') return trainingPage();
   if (sub === 'notes') return '<div class="pagesec"><span class="caps">Pinned</span><div class="listcard"><div class="lrow"><span class="cmark">' + J_('health') + '</span><span class="rtext"><b>Old left shoulder injury. No overhead pressing above bodyweight.</b><span>Carmen Ortiz · Oct 12</span></span></div></div></div>' +
     '<div class="pagesec"><span class="caps">Other notes</span><div class="listcard"><div class="lrow"><span class="rtext"><b>Prefers 6 PM classes. Asked about the Open gym add-on.</b><span>Note · Daniel Lebrón · Dec 2</span></span></div><div class="lrow"><span class="rtext"><b>Called about her move to Unlimited. Happy with it.</b><span>Call · Carmen Ortiz · Mar 6</span></span></div></div></div>';
   if (sub === 'timeline') {
@@ -651,12 +813,12 @@ function draw() {
   document.body.classList.toggle('mark', S.mark);
   var inner;
   var phone = window.innerWidth < 600 || window.innerHeight < 500;
-  var wantPage = S.open === 'page' || (S.open === 'panel' && S.sub === 'wallet');
+  var wantPage = S.open === 'page' || (S.open === 'panel' && (S.sub === 'wallet' || S.sub === 'training'));
   if (S.open === 'none') inner = peopleList();
   else if (wantPage) {
     var backWord = S.sub ? 'Back' : 'Back to the list';
     inner = '<div class="scroll"><section class="fullpage" aria-label="' + (S.sub ? TITLES[S.sub] : ME.name) + '"><div style="display:flex;align-items:center;gap:8px"><button type="button" class="back" data-act="' + (S.sub ? 'subback' : 'closepanel') + '">' + J_('back') + backWord + '</button><span class="sp"></span>' + (S.sub ? '' : '<button type="button" class="ibtn" id="menubtn" data-act="menu" aria-label="More">' + J_('more') + '</button>') + '</div>' +
-      (S.sub ? '<h1 style="margin:0;font-size:28px;font-weight:700;letter-spacing:var(--tracking-title)">' + TITLES[S.sub] + '</h1><div class="live" style="display:flex;flex-direction:column;gap:16px">' + subPage(S.sub) + '</div>' : profile('page')) + '</section></div>';
+      (S.sub ? '<h1 style="margin:0;font-size:28px;font-weight:700;letter-spacing:var(--tracking-title)">' + TITLES[S.sub] + '</h1>' + (S.sub === 'training' ? '<p style="margin:-10px 0 0;font-size:15px;color:var(--t3)">María Rivera · trains with Carmen Ortiz</p>' : '') + '<div class="' + (S.sub === 'training' ? 'new n626' : 'live') + '" style="display:flex;flex-direction:column;gap:16px">' + subPage(S.sub) + '</div>' : profile('page')) + '</section></div>';
   } else {
     inner = (phone ? '' : peopleList()) + '<aside class="panel" aria-label="' + (S.sub ? TITLES[S.sub] : ME.name) + '">' + panelBar() + '<div class="pbody" id="pbody">' +
       (S.sub ? '<h2 style="margin:0;font-size:20px;font-weight:700">' + TITLES[S.sub] + '</h2><div class="live" style="display:flex;flex-direction:column;gap:16px">' + subPage(S.sub) + '</div>' : profile('panel')) + '</div></aside>';
@@ -767,7 +929,27 @@ var ACT = {
   sentask: function (a) { S.msg = null; var ch = a; setTimeout(function () { S.ask = ch; S.keepScroll = true; draw(); }, 900); S.keepScroll = true; },
   asksave: function () { S.ask = null; toast('Saved to Timeline'); S.keepScroll = true; },
   asknot: function () { S.ask = null; S.keepScroll = true; },
-  reset: function () { location.href = location.pathname; }
+  reset: function () { location.href = location.pathname; },
+  /* her Training page (PHO-626) */
+  twk: function (a) { T.wk += +a; T.day = T.wk === 1 ? T_TODAY : T.wk * 7; T.logging = null; S.keepScroll = true; },
+  tday: function (a) { T.day = +a; T.logging = null; S.keepScroll = true; },
+  tlog: function (a) { T.logging = a; var r = T.results[a]; T.val = r && r.val !== 'Done' ? r.val : ''; T.lvl = r ? r.lvl : 'Standard'; S.keepScroll = true; },
+  tlvl: function (a) { var i = document.getElementById('tlogv'); if (i) T.val = i.value; T.lvl = a; S.keepScroll = true; },
+  tcancel: function () { T.logging = null; S.keepScroll = true; },
+  tsave: function (a) { var i = document.getElementById('tlogv'), v = (i ? i.value : '').trim() || 'Done', prev = T.results[a]; T.results[a] = Object.assign({}, prev || {}, { val: v, lvl: T.lvl, by: 'you' }); T.logging = null; toast('Logged ' + v + ' (' + T.lvl + ') for María', function () { if (prev) T.results[a] = prev; else delete T.results[a]; toast('Result removed'); }); S.keepScroll = true; },
+  tpause: function (a) { var p = T.progs.filter(function (x) { return x.id === a; })[0]; p.state = 'paused'; p.pausedOn = 'Dec 9'; T.resume = null; toast(p.name + ' paused from today. María stops seeing its days.', function () { p.state = 'active'; toast('Pause undone'); }); S.keepScroll = true; },
+  tresume: function (a) { T.resume = a; T.resFrom = 'left'; S.keepScroll = true; },
+  tresopt: function (a) { T.resFrom = a; S.keepScroll = true; },
+  tresclose: function () { T.resume = null; S.keepScroll = true; },
+  tdoresume: function (a) { var p = T.progs.filter(function (x) { return x.id === a; })[0], was = p.day; p.state = 'active'; T.resume = null; if (T.resFrom === 'over') p.day = 1; toast(p.name + ' resumed at Day ' + p.day, function () { p.state = 'paused'; p.day = was; toast('Paused again'); }); S.keepScroll = true; },
+  toff: function (a) { var i = -1; T.progs.forEach(function (x, k) { if (x.id === a) i = k; }); var p = T.progs[i], e = { name: p.name, meta: p.kind + ' · ended today · reached Day ' + p.day }; T.progs.splice(i, 1); T.ended.unshift(e); toast('María is off ' + p.name + '. Her results stay.', function () { T.progs.splice(i, 0, p); T.ended = T.ended.filter(function (x) { return x !== e; }); toast('Back on ' + p.name); }); S.keepScroll = true; },
+  tended: function () { T.endedOpen = !T.endedOpen; S.keepScroll = true; },
+  tfb: function (a) { T.fb = a || null; S.keepScroll = true; },
+  tfbsend: function (a) { var t = (document.getElementById('tfbv') || {}).value; if (!t || !t.trim()) return false; T.results[a].fb = t.trim(); T.fb = null; toast('Feedback sent. María sees it under her result.'); S.keepScroll = true; },
+  tolder: function () { T.older = !T.older; S.keepScroll = true; },
+  tnote: function () { T.noteOpen = !T.noteOpen; S.keepScroll = true; },
+  tnotesave: function () { var t = (document.getElementById('tnotev') || {}).value; if (!t || !t.trim()) return false; var n = { by: 'You', on: 'Dec 9', text: t.trim() }; T.notes.push(n); T.noteOpen = false; toast('Private note saved', function () { T.notes = T.notes.filter(function (x) { return x !== n; }); toast('Note removed'); }); S.keepScroll = true; },
+  tgive: function () { T.give = !T.give; S.keepScroll = true; }
 };
 document.addEventListener('click', function (e) {
   var set = e.target.closest('[data-set]');
@@ -826,6 +1008,7 @@ if (['page', 'none'].indexOf(q.get('open')) >= 0) S.open = q.get('open');
 if (q.get('mark') === '0') S.mark = false;
 if (q.get('changes') === '1') S.changes = true;
 if (q.get('callpos') === 'center') S.callpos = 'center';
+if (q.get('sub') === 'training') { S.sub = 'training'; if (S.open === 'none') S.open = 'panel'; }
 lastPhone = window.innerWidth < 600 || window.innerHeight < 500;
 draw();
 if (q.get('manage') === '1' && S.open !== 'none') { S.mp = { on: 'plan', step: 'menu' }; draw(); }
