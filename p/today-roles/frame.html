@@ -340,7 +340,7 @@ body:not(.mark) [class^="st-"]{display:none}
 .homesw{display:flex;gap:2px;background:var(--fill);border-radius:10px;padding:3px}.homesw span{font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;color:var(--t3)}.homesw span.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .dgrid{display:grid;gap:4px 44px;align-items:start;background:var(--card);border-radius:16px;box-shadow:0 0 0 1px var(--card-edge);padding:18px 28px 28px}
 .dgrid.g23{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.dgrid.g333{grid-template-columns:repeat(3,minmax(0,1fr))}
-.dcol{display:flex;flex-direction:column;min-width:0}.nx .sub{display:block;font-size:13px;color:var(--t3);margin-left:4.6rem}.nx b{font-weight:600}.acts .btn{display:inline-flex;align-items:center;gap:6px}.dgrid.g333 .span2{grid-column:span 2}
+.dcol{display:flex;flex-direction:column;min-width:0}.fl .fx{font-weight:600;color:var(--t3)}.nx .sub{display:block;font-size:13px;color:var(--t3);margin-left:4.6rem}.nx b{font-weight:600}.acts .btn{display:inline-flex;align-items:center;gap:6px}.dgrid.g333 .span2{grid-column:span 2}
 .dblk{min-width:0;padding:8px 0 16px;border-bottom:1px solid var(--row-line)}
 .dbh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:4px 0 6px}.dbh h4{margin:0;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .szb{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--t4,#999);border:1px solid var(--row-line);border-radius:5px;padding:0 5px}
@@ -446,14 +446,15 @@ function shell(inner) {
   var menu = S.role === 'desk' ? ['today', 'occurrences', 'people', 'marketing', 'money', 'settings'] : ['today', 'occurrences', 'people', 'marketing', 'training', 'money', 'settings'];
   var WORD = { today: 'Today', occurrences: 'Schedule', people: 'People', marketing: 'Marketing', training: 'Training', money: 'Money', settings: 'Settings' };
   var ICO = { today: 'home', occurrences: 'calendar', people: 'people', marketing: 'marketing', training: 'coaching', money: 'money', settings: 'settings' };
-  var roleWord = { owner: 'Owner', desk: 'Front desk', coach: 'Coach', trainer: 'Owner · just you' }[TR.who];
+  var roleWord = KINDS[TR.who] ? KINDS[TR.who].word : { owner: 'Owner', desk: 'Front desk', coach: 'Coach', trainer: 'Owner · just you' }[TR.who];
+  if (TR.who === 'trainer' || KINDS[TR.who]) menu = ['today', 'occurrences', 'people', 'marketing', 'training', 'money', 'settings'];
   if (TR.who === 'trainer') menu = ['today', 'occurrences', 'people', 'training', 'money', 'settings'];
   if (TR.who === 'coach') menu = ['today', 'occurrences', 'people', 'training'];
   return '<div class="shell"><div class="frame" aria-hidden="true"></div><div class="headline" aria-hidden="true"></div>' +
-    '<button type="button" class="tile" data-act="toast" data-arg="Today is its own screen (live). Not drawn here." aria-label="' + GYM + ', Today"><span>' + (TR.who === 'trainer' ? 'RT' : 'BF') + '</span></button>' +
+    '<button type="button" class="tile" data-act="toast" data-arg="Today is its own screen (live). Not drawn here." aria-label="' + GYM + ', Today"><span>' + (TR.who === 'trainer' ? 'RT' : KINDS[TR.who] ? KINDS[TR.who].gym.split(' ').map(function (x) { return x[0]; }).join('').slice(0, 2) : 'BF') + '</span></button>' +
     '<div class="head"><span class="phone"><b>Today</b></span><span class="wide"><b>' + GYM + '</b><span>' + roleWord + '</span></span></div>' +
     '<div class="search"><span class="tip">Search  /</span><button type="button" data-act="toast" data-arg="Find a person: the live search. Not drawn here." aria-label="Find a person">' + J_('search') + '</button></div>' +
-    '<div class="face"><span title="Your account">' + { owner: 'DL', desk: 'PS', coach: 'CO', trainer: 'NR' }[TR.who] + '</span></div>' +
+    '<div class="face"><span title="Your account">' + (KINDS[TR.who] ? KINDS[TR.who].ini : { owner: 'DL', desk: 'PS', coach: 'CO', trainer: 'NR' }[TR.who]) + '</span></div>' +
     '<nav class="band" aria-label="Sections"><ul>' + menu.map(function (id) {
       var here = id === 'today';
       return '<li><button type="button" class="sect"' + (here ? ' aria-current="page"' : ' data-act="toast" data-arg="' + WORD[id] + ' is its own screen (live). Not drawn here."') + '>' + J_(ICO[id], '', here) + '<span>' + WORD[id] + '</span></button></li>';
@@ -1004,11 +1005,11 @@ function scoresBlock() {
 function oneBlock() { return blk('1:1 today', 'S', 'waits', '<div class="item"><span>7:00 PM · Nora Echevarría</span><span class="s">Strength Base · Day 15</span></div>', null, '', 'PHO-365.'); }
 
 function sessionsBlock() {
-  var L = [['7:00 AM', 'Nora Echevarría', 'Strength Base · Day 15', 'done', 'Logged · Squat 5×5 @ 185 lb'], ['12:00 PM', 'Iván Colón', 'Home visit · Day 3', 'done', 'Logged'], ['6:00 PM', 'Bea Santos', 'First session · Trial', 'next', 'Starts in 20 min'], ['7:00 PM', 'Kevin Marrero', 'Hypertrophy · Day 22', '', 'Plan ready']];
+  var L = [['7:00 AM', 'Nora Echevarría', 'Strength Base · Day 15', 'done', 'Logged · Squat 5×5 @ 185 lb'], ['12:00 PM', 'Iván Colón', 'Home visit · Day 3', 'done', 'Logged'], ['5:00 PM', 'Small group · 3 people', 'Glute and core block · Week 4', 'done', 'All 3 came'], ['6:00 PM', 'Bea Santos', 'First session · Trial', 'next', 'Starts in 20 min'], ['7:00 PM', 'Kevin Marrero', 'Hypertrophy · Day 22', '', 'Plan ready']];
   return blk('My sessions today', 'L', 'waits', L.map(function (x) {
     return '<div class="nx ' + (x[3] === 'done' ? 'past' : x[3] === 'next' ? 'nowr' : '') + '"><span><span class="t">' + x[0] + '</span><b>' + x[1] + '</b>' + (x[3] === 'next' ? ' <span class="nowpill">Next</span>' : '') + '<span class="sub">' + x[2] + '</span></span><span class="r">' + x[4] + '</span></div>';
   }).join('') + '<div class="acts"><button type="button" class="btn main md" data-act="toast" data-arg="Opens Bea’s first session: her plan for today, log as you go.">Start Bea’s session</button><button type="button" class="btn second md" data-act="toast" data-arg="Book a 1:1 (PHO-365).">Book a session</button></div>', ['Week', 'Schedule, Week view.'], 'span2',
-    'A trainer has no classes: the day is a list of 1:1s, each with where the client is in her plan. Pinned like Now. Needs 1:1 booking (PHO-365); the plan and logging are live (training).');
+    'A trainer’s day is mostly 1:1s plus a small group or two (2 to 4 people on one plan), each row showing where the client is in her plan. Pinned like Now. Needs 1:1 booking (PHO-365); the plan and logging are live (training).');
 }
 function packsBlock() {
   return blk('Running low', 'M', 'waits', '<div class="item row"><span class="av">NE</span><span class="t"><b>Nora Echevarría</b><span class="s"><i class="tag grey">1 LEFT</i>10-session pack · renews? </span></span><button type="button" class="tact" data-act="toast" data-arg="Message Nora (live).">Message ›</button></div><div class="item row"><span class="av">KM</span><span class="t"><b>Kevin Marrero</b><span class="s"><i class="tag grey">PLAN ENDS</i>Hypertrophy ends Sunday</span></span><button type="button" class="tact" data-act="toast" data-arg="Write his next block (live editor).">Next block ›</button></div>', ['Clients', 'People, filtered to your clients.'], '', 'The trainer’s renewals: packs about to run out and plans about to end. Session packs wait on money’s pack Product.');
@@ -1016,30 +1017,94 @@ function packsBlock() {
 function clientsLogBlock() {
   return blk('Clients training on their own', 'M', 'ready', '<div class="item row"><span class="av">IC</span><span class="t"><b>Iván · Day 2 done</b><span class="s">Yesterday · “knee felt fine”</span></span><button type="button" class="tact" data-act="toast" data-arg="Feedback (live).">Feedback ›</button></div><div class="item row"><span class="av">SR</span><span class="t"><b>Sara · hasn’t logged in 6 days</b><span class="s">Online client · Week 2</span></span><button type="button" class="tact" data-act="toast" data-arg="Message Sara (live).">Message ›</button></div>', ['All 11', 'Every logged workout since yesterday.'], '', 'The online side of a trainer’s week: what clients did between sessions.');
 }
-function trainerMoney() {
-  return blk('Money', 'S', 'ready', '<div class="fig"><span class="n">$1,140</span><span class="s">this month · 2 packs sold</span></div>', ['Money', 'Opens Money (live).']);
+function trainerMoney(sub, n) {
+  return blk('Money', 'S', 'ready', '<div class="fig"><span class="n">' + (n || '$1,140') + '</span><span class="s">' + (sub || 'this month · 2 packs sold') + '</span></div>', ['Money', 'Opens Money (live).']);
 }
+/* ===== More kinds of business (Labs): yoga, dance, martial arts, virtual trainer ===== */
+function rowsB(title, size, status, items, more, note, cls) {
+  return blk(title, size, status, items.map(function (r) {
+    return '<div class="item row"><span class="av' + (r[6] ? ' ' + r[6] : '') + '">' + r[0] + '</span><span class="t"><b>' + r[1] + '</b><span class="s">' + (r[3] ? '<i class="tag ' + (r[4] || 'grey') + '">' + r[3] + '</i>' : '') + r[2] + '</span></span>' + (r[5] ? '<button type="button" class="tact" data-act="toast" data-arg="' + esc(r[5]) + '.">' + r[5] + ' ›</button>' : '') + '</div>';
+  }).join(''), more, note, cls);
+}
+function listB(title, size, status, items, more, note) {
+  return blk(title, size, status, items.map(function (c) {
+    return '<div class="nx ' + (c[3] || '') + '"><span><span class="t">' + c[0] + '</span>' + c[1] + (c[3] === 'nowr' ? ' <span class="nowpill">Now</span>' : '') + (c[4] ? '<span class="sub">' + c[4] + '</span>' : '') + '</span><span class="r">' + c[2] + '</span></div>';
+  }).join(''), more, note);
+}
+function nowG(o) {
+  var body = '<div class="now"><div class="nh"><span class="ptr">' + o.time + '</span><b>' + o.name + '</b><span class="stx">' + o.sub + '</span></div><div class="deck">' + o.deck + '</div>' +
+    '<div class="strip">' + o.faces.map(function (f) { return face(f[0], f[1], f[2], f[3], f[4]); }).join('') + (o.more ? '<span class="fl more"><span class="fav">' + o.more + '</span><span class="w">All</span></span>' : '') + '</div>' +
+    (o.next ? '<div class="nowsep"></div><div class="nh sm"><span class="ptr ghost">' + o.next[0] + '</span><b>' + o.next[1] + '</b><span class="stx">' + o.next[2] + '</span></div>' : '') +
+    (o.act ? '<div class="acts"><button type="button" class="btn main md" data-act="toast" data-arg="' + esc(o.act[1]) + '">' + o.act[0] + '</button></div>' : '') + legend() + '</div>';
+  return blk('Now', 'L', 'ready', body, ['Schedule', 'Opens Schedule, Day view, today (live).'], 'span2', o.note);
+}
+var KINDS = {
+  yoga: { gym: 'Casa Prana', me: 'Mariela', ini: 'MI', word: 'Owner · teaches', tpl: 'g23', left: [0, 4, 6], blocks: function () { return [
+    nowG({ time: '6:00 PM', name: 'Vinyasa Flow', sub: 'You · starts in 20 min', deck: '<b>14 of 18 booked</b> · 3 checked in · 1 on the waitlist',
+      faces: [['NS', 'Nina', 'trial', 1], ['VR', 'Vero', '', 1], ['AM', 'Ale', 'new', 1], ['LP', 'Lucía', '', 0, J_('health', 's') + ' note'], ['CB', 'Cris', '', 0], ['DT', 'Dani', 'vis', 0], ['EM', 'Elena', '', 0], ['JP', 'Jorge', '', 0]], more: '+6',
+      next: ['7:30 PM', 'Yin', '6 of 18 · you'], note: 'Same Now block as a gym: the class as faces, who’s new, who has a health note. No scores, no “owes” ring: a yoga teacher checks in and greets. Live except the rings (PHO-426).' }),
+    needsBlock('trainer', 'S'),
+    rowsB('Packs running low', 'M', 'ready', [['LP', 'Lucía Pagán', '10-class pack · last used today', '1 LEFT', 'grey', 'Message'], ['CB', 'Cris Benítez', '5-class pack · expires Dec 31', '2 LEFT', 'grey', 'Message']], ['All 6', 'People with a pack about to run out.'], 'Class packs are a Product type that exists (money). The renewal moment for a studio that sells packs more than memberships.'),
+    rowsB('Intro offer', 'M', 'ready', [['NS', 'Nina Soto', 'First class today · 2 weeks unlimited', 'TRIAL', 'blue', ''], ['GR', 'Gloria Ruiz', 'Came twice, hasn’t booked again', 'TRIAL', 'blue', 'Message']], ['Trials', 'Every trial (PHO-664).'], 'The yoga “intro month” is the free trial (PHO-664 — Free trials): one per person.'),
+    listB('Workshops', 'M', 'waits', [['Sat', 'Inversions workshop', '11 of 15', '', '10:00 AM · 2 hours'], ['Jan 17', 'Teacher training info night', '4 signed up', '', 'Free']], ['All', 'Events.'], 'One-off paid events with their own sign-up. Needs an event noun; nothing in the app holds a one-off event yet.'),
+    trainerMoney('this month · 14 packs sold', '$5,210'), listB('Next classes', 'M', 'live', [['7:30 PM', 'Yin', '6 of 18'], ['6:30 AM', 'Sunrise Flow · tomorrow', '9 of 18'], ['9:00 AM', 'Prenatal · tomorrow', '5 of 10']], ['Schedule', 'Schedule (live).'])
+  ]; } },
+  dance: { gym: 'Ritmo Studio', me: 'Yesenia', ini: 'YT', word: 'Owner', tpl: 'g23', left: [0, 4], blocks: function () { return [
+    nowG({ time: '5:30 PM', name: 'Ballet I · ages 6 to 8', sub: 'Miss Karla · started 10 min ago', deck: '<b>11 of 12 in</b> · pickup at 6:30 PM',
+      faces: [['SV', 'Sofía V.', '', 1], ['MA', 'Mía', 'new', 1], ['VL', 'Valeria', '', 1], ['IG', 'Isa', '', 1], ['CO', 'Camila', 'trial', 1], ['AB', 'Abril', '', 1], ['LU', 'Luna', '', 0]], more: '+5',
+      next: ['6:30 PM', 'Salsa On1 · adults', 'Kelvin · 18 of 24'], act: ['Pickup list', 'Who is picking up each dancer today (waits: no pickup noun yet).'],
+      note: 'Most dancers are children: each face belongs to a family, and the parent pays and books (guardians are decided). Pickup is new and needs a noun.' }),
+    needsBlock('trainer', 'S'),
+    blk('Spring showcase', 'M', 'waits', '<div class="fig"><span class="n">94</span><span class="s">days · Apr 12 · Teatro Tapia</span></div><div class="kv"><span>Dancers in it</span><span>60</span></div><div class="kv"><span>Costume fee paid</span><span>42 of 60</span></div><div class="kv"><span>Tickets sold</span><span>180 of 400</span></div>', ['Showcase', 'Opens the showcase.'], '', 'The dance studio’s year builds to one show: a countdown, who has paid the costume fee (counts, never amounts) and tickets. Needs an event noun and a ticket Product; neither exists.'),
+    rowsB('Winter term', 'M', 'waits', [['', '38 of 52 re-enrolled', 'Term starts Jan 6 · enrollment closes Dec 20', '14 NOT YET', 'grey', 'Remind 14']], ['Enrollment', 'Who has re-enrolled.'], 'Dance runs in terms, not monthly memberships. A term is a Product with start and end dates; money has to say whether that is a Membership with an end date.'),
+    listB('Classes by level', 'M', 'live', [['5:30 PM', 'Ballet I', '11 of 12', 'nowr', 'Ages 6 to 8'], ['6:30 PM', 'Salsa On1', '18 of 24', '', 'Adults · all levels'], ['7:30 PM', 'Hip hop II', '9 of 15', '', 'Teens · level 2']], ['Schedule', 'Schedule (live).']),
+    trainerMoney()
+  ]; } },
+  martial: { gym: 'Dojo Borinquen', me: 'Ramón', ini: 'RA', word: 'Owner · head instructor', tpl: 'g23', left: [0, 4], blocks: function () { return [
+    nowG({ time: '5:30 PM', name: 'Kids BJJ', sub: 'Prof. Héctor · started 10 min ago', deck: '<b>16 of 20 in</b> · belt under each name',
+      faces: [['TM', 'Tomás', '', 1, 'Grey · 2'], ['DR', 'Diego', '', 1, 'Yellow · 4'], ['ML', 'Matías', 'trial', 1, 'White'], ['AR', 'Ariana', '', 1, 'Grey · 4'], ['JO', 'Joel', '', 1, 'Orange · 1'], ['SB', 'Santi', 'new', 0, 'White · 1']], more: '+10',
+      next: ['6:30 PM', 'Adults BJJ · Gi', 'You · 22 of 30'], note: 'A belt and stripes under every face, so the instructor knows who to pair and who to watch. Rank is a new noun: it needs a naming pass before code.' }),
+    needsBlock('trainer', 'S'),
+    rowsB('Ready to test', 'M', 'waits', [['DR', 'Diego Rosa', '48 classes since yellow · 4 stripes', 'READY', 'grey', 'Promote'], ['AR', 'Ariana Rivas', '41 classes since grey · 4 stripes', 'READY', 'grey', 'Promote']], ['All 4', 'Everyone at the class count for their next belt.'], 'The martial-arts retention engine: promotion counted from attendance, which the app already has. Needs Rank and a promotion rule per belt.'),
+    rowsB('Kids slipping', 'M', 'ready', [['JO', 'Joel Ortiz', 'Last came Nov 26 · was 3× a week', '14 DAYS', 'grey', 'Message parent'], ['LV', 'Lía Vega', 'Last came Nov 30', '10 DAYS', 'grey', 'Message parent']], ['All 5', 'Haven’t come in 10 days.'], 'Same “haven’t come in” as a gym, but the message goes to the parent. Attendance is live; the 10-day count waits on PHO-424.'),
+    listB('Today on the mats', 'M', 'live', [['4:30 PM', 'Little Ninjas · ages 4 to 6', 'done · 12'], ['5:30 PM', 'Kids BJJ', '16 of 20', 'nowr'], ['6:30 PM', 'Adults BJJ · Gi', '22 of 30'], ['7:45 PM', 'Muay Thai', '14 of 20']], ['Schedule', 'Schedule (live).']),
+    trainerMoney('this month · 112 memberships', '$9,870')
+  ]; } },
+  virtual: { gym: 'Andrea Online Coaching', me: 'Andrea', ini: 'AO', word: 'Owner · online only', tpl: 'g23', left: [0, 3], blocks: function () { return [
+    blk('Check-ins to review', 'L', 'waits', '<div class="item row"><span class="av">PM</span><span class="t"><b>Paula Méndez · Week 6 check-in</b><span class="s">Sleep 6/10 · energy 7/10 · “travel next week, need a hotel plan”</span></span><button type="button" class="tact" data-act="toast" data-arg="Reply and adjust her plan.">Reply ›</button></div>' +
+      '<div class="item row"><span class="av">JR</span><span class="t"><b>José Ramos · Week 2 check-in</b><span class="s">Hit 3 of 4 workouts · “shoulder is better”</span></span><button type="button" class="tact" data-act="toast" data-arg="Reply.">Reply ›</button></div>' +
+      '<div class="item row"><span class="av">LT</span><span class="t"><b>Laura Torres · Week 11 check-in</b><span class="s">All 4 workouts · new best deadlift</span></span><button type="button" class="tact" data-act="toast" data-arg="Reply.">Reply ›</button></div>' +
+      '<div class="sec">5 more due by Sunday</div><div class="acts"><button type="button" class="btn main md" data-act="toast" data-arg="Opens the first check-in; Next goes through all 8.">Review all 8</button></div>', ['All', 'Every check-in this week.'], 'span2',
+      'A virtual trainer has no “now”: no class, no door. Her big block is the weekly check-in, a short form each client answers. Needs a check-in noun and form; nothing like it exists yet.'),
+    needsBlock('trainer', 'S'),
+    listB('Video calls today', 'S', 'waits', [['7:00 PM', 'Paula Méndez', '30 min'], ['8:00 PM', 'New client intro', 'Gabriela']], null, 'Calls are 1:1s with a link instead of a place (PHO-365).'),
+    rowsB('Logged since yesterday', 'M', 'ready', [['LT', 'Laura · Deadlift 3×5 @ 225 lb', 'New best', '', '', 'Feedback'], ['SR', 'Sara · hasn’t logged in 6 days', 'Week 2', '', '', 'Message']], ['All 14', 'Every logged workout.'], 'Same as the trainer’s “training on their own”, but this is her whole business.'),
+    rowsB('Plans ending', 'M', 'ready', [['PM', 'Paula Méndez', '12-week plan ends Dec 20', 'ENDS', 'grey', 'Next block'], ['RV', 'Rosa Vélez', 'Ends Dec 27', 'ENDS', 'grey', 'Next block']], ['All', 'Plans ending in 14 days.']),
+    leadsBlock(), trainerMoney('this month · 31 clients on a plan', '$4,650')
+  ]; } }
+};
 function todayPage() {
-  var w = TR.who, wide = window.innerWidth >= 1000, h;
-  var hello = { owner: 'Good evening, Daniel', desk: 'Good evening, Paola', coach: 'Good evening, Carmen', trainer: 'Good evening, Nico' }[w];
-  var tpl = { owner: 'g333', desk: 'g23', coach: 'g23', trainer: 'g23' }[w];
+  var w = TR.who, wide = window.innerWidth >= 1000, h, K = KINDS[w];
+  var hello = K ? 'Good evening, ' + K.me : { owner: 'Good evening, Daniel', desk: 'Good evening, Paola', coach: 'Good evening, Carmen', trainer: 'Good evening, Nico' }[w];
+  var tpl = K ? K.tpl : { owner: 'g333', desk: 'g23', coach: 'g23', trainer: 'g23' }[w];
   var blocks;
   if (w === 'desk') blocks = [nowBlock('desk'), needsBlock('desk', 'M'), classesBlock(false), leadsBlock(), hereBlock(), bulletinS(false)];
   if (w === 'owner') blocks = [needsBlock('owner', 'M'), moneyBlock(), pulseBlock(), nowBlock('owner'), classesBlock(false), eventsBlock(), bulletinS(true), pageBlock()];
   if (w === 'coach') blocks = [nowBlock('coach'), classesBlock(true), wodBlock(), scoresBlock(), oneBlock()];
   if (w === 'trainer') blocks = [sessionsBlock(), needsBlock('trainer', 'S'), packsBlock(), trainerMoney(), clientsLogBlock(), leadsBlock()];
-  if (!wide) { /* phone: one column, the template collapses in this order */
+  if (K) blocks = K.blocks();
+  if (!wide && !K) { /* phone: one column, the template collapses in this order */
     var order = { desk: [0, 1, 2, 3, 4, 5], owner: [0, 3, 1, 2, 4, 5, 6, 7], coach: [0, 1, 2, 3, 4], trainer: [0, 1, 2, 3, 4, 5] }[w];
     blocks = order.map(function (i) { return blocks[i]; });
   }
   var grid;
   if (wide && tpl === 'g23') { var L = [blocks[0]], R = [];
-    var leftIx = { desk: [0, 5], coach: [0, 2], trainer: [0, 4] }[w];
+    var leftIx = K ? K.left : { desk: [0, 5], coach: [0, 2], trainer: [0, 4] }[w];
     blocks.forEach(function (b, i) { if (i) (leftIx.indexOf(i) > -1 ? L : R).push(b); });
     grid = '<div class="dgrid g23"><div class="dcol">' + L.join('') + '</div><div class="dcol">' + R.join('') + '</div></div>';
   } else grid = '<div class="dgrid ' + tpl + '">' + blocks.join('') + '</div>';
   h = '<div class="scroll"><div class="dash"><div class="dtop"><div><span class="caps">' + NOW + ' · ' + GYM + '</span><h1>' + hello + '</h1></div>' +
-    (w === 'trainer' ? '' : '<div class="homesw"><span class="on">' + { owner: 'Business', desk: 'Front desk', coach: 'Coaching' }[w] + '</span><span>' + { owner: 'Coaching', desk: 'Business', coach: 'Business' }[w] + '</span></div>') +
+    (w === 'trainer' || K ? '' : '<div class="homesw"><span class="on">' + { owner: 'Business', desk: 'Front desk', coach: 'Coaching' }[w] + '</span><span>' + { owner: 'Coaching', desk: 'Business', coach: 'Business' }[w] + '</span></div>') +
     '<button type="button" class="btn second md" data-act="toast" data-arg="Edit home: add or remove blocks, pick S, M or L, move up or down, choose the template (2/3 + 1/3 or three thirds).">' + J_('customize', 's') + 'Edit home</button></div>' +
     '<p class="prop note">Today as the Oct 13 concept drew it: a dashboard, not a feed. A template (' + (tpl === 'g333' ? 'three thirds, the owner’s overview' : 'two thirds + one third, the running screen') + '), blocks in S, M and L, set apart by space and thin rules, never boxes. <b>Now</b> is pinned while a class is on; <b>Needs you</b> can shrink but never leave; only Needs you uses status color. <b>LIVE</b> built · <b>READY</b> data in the app · <b>WAITS</b> needs a card.</p>' +
     grid + '</div></div>';
@@ -1261,7 +1326,7 @@ if (q.get('sub') === 'visits') { S.sub = 'visits'; if (S.open === 'none') S.open
 if (q.get('callpos') === 'center') S.callpos = 'center';
 if (q.get('sub') === 'training') { S.sub = 'training'; if (S.open === 'none') S.open = 'panel'; }
 TITLES.book = 'Book ' + ME.first;
-TR.who = ['desk', 'coach', 'trainer'].indexOf(q.get('who')) > -1 ? q.get('who') : 'owner'; if (TR.who === 'trainer') GYM = 'Ruiz Training'; S.role = TR.who === 'desk' ? 'desk' : 'owner';
+TR.who = ['desk', 'coach', 'trainer', 'yoga', 'dance', 'martial', 'virtual'].indexOf(q.get('who')) > -1 ? q.get('who') : 'owner'; if (TR.who === 'trainer') GYM = 'Ruiz Training'; if (KINDS[TR.who]) GYM = KINDS[TR.who].gym; S.role = TR.who === 'desk' ? 'desk' : 'owner';
 lastPhone = window.innerWidth < 600 || window.innerHeight < 500;
 draw();
 if (q.get('manage') === '1' && S.open !== 'none') { S.mp = { on: 'plan', step: 'menu' }; draw(); }
