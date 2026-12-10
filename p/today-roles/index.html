@@ -71,7 +71,7 @@
   <h3 class="row">Phone · 390 wide</h3>
   <div class="grid" id="phone"></div>
 <script>
-const ROLES = [['desk', 'Front desk', 'Paola'], ['owner', 'Owner', 'Daniel'], ['coach', 'Coach', 'Carmen'], ['trainer', 'Personal trainer, on his own', 'Nico'], ['yoga', 'Yoga studio', 'Mariela'], ['dance', 'Dance studio', 'Yesenia'], ['martial', 'Martial arts', 'Ramón'], ['virtual', 'Virtual trainer', 'Andrea']];
+const ROLES = [['catalog', 'Widget catalog', 'every widget, by shape'], ['desk', 'Front desk', 'Paola'], ['owner', 'Owner', 'Daniel'], ['coach', 'Coach', 'Carmen'], ['trainer', 'Personal trainer, on his own', 'Nico'], ['yoga', 'Yoga studio', 'Mariela'], ['dance', 'Dance studio', 'Yesenia'], ['martial', 'Martial arts', 'Ramón'], ['virtual', 'Virtual trainer', 'Andrea']];
 function cells(w, el) {
   el.innerHTML = ROLES.map(([who, t, n]) => `<div class="cell"><p>${t} <span>${n}</span></p><div class="scr" data-w="${w}" data-h="${w > 500 ? 1500 : 2600}"><iframe title="${t}" src="../today-roles/frame.html?who=${who}" width="${w}" height="${w > 500 ? 1500 : 2600}"></iframe></div><a href="frame.html?who=${who}" target="_blank" rel="noopener">Open full size</a></div>`).join('');
 }

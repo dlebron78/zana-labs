@@ -376,6 +376,18 @@ body:not(.mark) [class^="st-"]{display:none}
 .wod{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--row-line)}.dbh+.wod{border-top:0}.wod .trk{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}.wod b{font-size:15px}.wod span{font-size:13px;color:var(--t3)}
 .bul{margin:0;font-size:15px;font-weight:600}
 @media (max-width:999px){.dgrid.g23,.dgrid.g333{grid-template-columns:1fr}.dgrid .span2{grid-column:auto!important;grid-row:auto!important}.dash{padding:14px 14px 96px}.dgrid{padding:12px 16px 20px}.dtop h1{font-size:24px}}
+.banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--card-edge);padding:12px 16px;font-size:14px}.banner .s{color:var(--t3);font-size:13px;flex:1;text-align:left}.banner>span:first-of-type{flex:none}
+.ch{margin:18px 0 0;font-size:18px;font-weight:700}.ch span{font-size:13px;font-weight:500;color:var(--t3);margin-left:8px}
+.cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.wg{background:var(--card);border-radius:14px;box-shadow:0 0 0 1px var(--card-edge);padding:12px 18px 16px;min-width:0}.w-w{grid-column:span 2}
+.nsub{font-size:13px;color:var(--t3)}.dl{color:var(--done);font-weight:600}.dl.dn{color:var(--t2)}
+.tri{display:flex;gap:18px}.tri div{display:flex;flex-direction:column}.tri b{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}.tri span{font-size:12px;color:var(--t3)}.tri.wide{margin-bottom:6px}
+.b2{display:flex;gap:10px;height:120px;margin-top:12px}.bc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}.bc span{font-size:11px;color:var(--t4,#999);height:14px}.bp{position:relative;flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px}.bp i{width:40%;border-radius:3px 3px 0 0}
+.pv{background:#e4e1da}.cv{background:#8c877e}.cv.last{background:var(--ink)}
+.leg2{display:flex;gap:14px;font-size:12px;color:var(--t3);margin-top:6px}.leg2 span{display:flex;align-items:center;gap:5px}.leg2 i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.ln{width:100%;height:110px;margin-top:12px;color:var(--ink);display:block}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs span{font-size:13px;font-weight:600;padding:5px 10px;border-radius:8px;background:var(--fill);color:var(--t2)}.tabs span.on{background:var(--ink);color:#fff}
+@media (max-width:999px){.cg{grid-template-columns:1fr}.w-w{grid-column:auto}}
 </style>
 </head>
 <body class="mark">
@@ -446,7 +458,7 @@ function shell(inner) {
   var menu = S.role === 'desk' ? ['today', 'occurrences', 'people', 'marketing', 'money', 'settings'] : ['today', 'occurrences', 'people', 'marketing', 'training', 'money', 'settings'];
   var WORD = { today: 'Today', occurrences: 'Schedule', people: 'People', marketing: 'Marketing', training: 'Training', money: 'Money', settings: 'Settings' };
   var ICO = { today: 'home', occurrences: 'calendar', people: 'people', marketing: 'marketing', training: 'coaching', money: 'money', settings: 'settings' };
-  var roleWord = KINDS[TR.who] ? KINDS[TR.who].word : { owner: 'Owner', desk: 'Front desk', coach: 'Coach', trainer: 'Owner · just you' }[TR.who];
+  var roleWord = TR.who === 'catalog' ? 'Labs' : KINDS[TR.who] ? KINDS[TR.who].word : { owner: 'Owner', desk: 'Front desk', coach: 'Coach', trainer: 'Owner · just you' }[TR.who];
   if (TR.who === 'trainer' || KINDS[TR.who]) menu = ['today', 'occurrences', 'people', 'marketing', 'training', 'money', 'settings'];
   if (TR.who === 'trainer') menu = ['today', 'occurrences', 'people', 'training', 'money', 'settings'];
   if (TR.who === 'coach') menu = ['today', 'occurrences', 'people', 'training'];
@@ -454,7 +466,7 @@ function shell(inner) {
     '<button type="button" class="tile" data-act="toast" data-arg="Today is its own screen (live). Not drawn here." aria-label="' + GYM + ', Today"><span>' + (TR.who === 'trainer' ? 'RT' : KINDS[TR.who] ? KINDS[TR.who].gym.split(' ').map(function (x) { return x[0]; }).join('').slice(0, 2) : 'BF') + '</span></button>' +
     '<div class="head"><span class="phone"><b>Today</b></span><span class="wide"><b>' + GYM + '</b><span>' + roleWord + '</span></span></div>' +
     '<div class="search"><span class="tip">Search  /</span><button type="button" data-act="toast" data-arg="Find a person: the live search. Not drawn here." aria-label="Find a person">' + J_('search') + '</button></div>' +
-    '<div class="face"><span title="Your account">' + (KINDS[TR.who] ? KINDS[TR.who].ini : { owner: 'DL', desk: 'PS', coach: 'CO', trainer: 'NR' }[TR.who]) + '</span></div>' +
+    '<div class="face"><span title="Your account">' + (TR.who === 'catalog' ? 'DL' : KINDS[TR.who] ? KINDS[TR.who].ini : { owner: 'DL', desk: 'PS', coach: 'CO', trainer: 'NR' }[TR.who]) + '</span></div>' +
     '<nav class="band" aria-label="Sections"><ul>' + menu.map(function (id) {
       var here = id === 'today';
       return '<li><button type="button" class="sect"' + (here ? ' aria-current="page"' : ' data-act="toast" data-arg="' + WORD[id] + ' is its own screen (live). Not drawn here."') + '>' + J_(ICO[id], '', here) + '<span>' + WORD[id] + '</span></button></li>';
@@ -1083,7 +1095,67 @@ var KINDS = {
     leadsBlock(), trainerMoney('this month · 31 clients on a plan', '$4,650')
   ]; } }
 };
+/* ===== Widget catalog (Labs): three shapes — Number (small), List (narrow, tall), Wide (graphs and the roster) ===== */
+function cwW(shape, title, status, body, note, more) {
+  return '<section class="wg w-' + shape + '"><div class="dbh"><h4>' + title + '<span class="szb">' + { n: 'NUMBER', l: 'LIST', w: 'WIDE' }[shape] + '</span>' + stt(status) + '</h4>' + (more ? '<button type="button" class="dmore" data-act="toast" data-arg="' + esc(more[1]) + '">' + more[0] + ' ›</button>' : '') + '</div>' + body + (note ? '<p class="prop">' + note + '</p>' : '') + '</section>';
+}
+function cwN(n, s, d, dn) { return '<div class="fig"><span class="n">' + n + '</span></div><div class="nsub">' + s + (d ? ' <span class="dl' + (dn ? ' dn' : '') + '">' + d + '</span>' : '') + '</div>'; }
+function cwR(av, name, sub, tag, tc, act, ring) { return '<div class="item row"><span class="av' + (ring ? ' ' + ring : '') + '">' + av + '</span><span class="t"><b>' + name + '</b><span class="s">' + (tag ? '<i class="tag ' + (tc || 'grey') + '">' + tag + '</i>' : '') + sub + '</span></span>' + (act ? '<button type="button" class="tact" data-act="toast" data-arg="' + esc(act) + '.">' + act + ' ›</button>' : '') + '</div>'; }
+function cwT(t, a, b, cls) { return '<div class="nx ' + (cls || '') + '"><span><span class="t">' + t + '</span>' + a + (cls === 'nowr' ? ' <span class="nowpill">Now</span>' : '') + '</span><span class="r">' + b + '</span></div>'; }
+function bars2(cur, prev, labels, hi) {
+  if (hi == null) hi = cur.length - 1;
+  var mx = Math.max.apply(null, cur.concat(prev));
+  return '<div class="b2">' + cur.map(function (v, i) { return '<div class="bc"><div class="bp"><i class="pv" style="height:' + (prev[i] / mx * 100) + '%"></i><i class="cv' + (i === hi ? ' last' : '') + '" style="height:' + (v / mx * 100) + '%"></i></div><span>' + labels[i] + '</span></div>'; }).join('') + '</div><div class="leg2"><span><i class="cv"></i>This week</span><span><i class="pv"></i>Last week</span></div>';
+}
+function line(pts, labels) {
+  var mx = Math.max.apply(null, pts), w = 600, h = 110, st = w / (pts.length - 1);
+  var p = pts.map(function (v, i) { return (i * st).toFixed(1) + ',' + (h - v / mx * (h - 8)).toFixed(1); }).join(' ');
+  return '<svg class="ln" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none"><polyline points="' + p + '" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="bl">' + labels.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>';
+}
+function catalogPage() {
+  var d = ['M', 'T', 'W', 'Th', 'F', 'S', 'Su'];
+  var nums = [
+    cwW('n', 'Needs you', 'live', cwN('7', 'need you · 3 past due'), 'Tasks (live). Can’t be removed; color only here.', ['All 7', 'Tasks.']),
+    cwW('n', 'Here today', 'ready', cwN('39', 'checked in · 2 walk-ins', '+6 vs last Thu')),
+    cwW('n', 'Money', 'ready', cwN('$1,860', 'this week', '+12% vs last week'), 'Owner and admin only.'),
+    cwW('n', 'New people', 'ready', '<div class="tri"><div><b>6</b><span>leads</span></div><div><b>2</b><span>trials</span></div><div><b>3</b><span>members</span></div></div><div class="nsub">this week</div>'),
+    cwW('n', 'Attendance', 'ready', cwN('81%', 'classes full this week', '−4 pts', 1)),
+    cwW('n', 'Business page', 'waits', cwN('48', 'visits yesterday · 3 sign-ups this week'), 'PHO-671 — Business page numbers (designed).'),
+    cwW('n', 'At risk', 'waits', cwN('5', 'haven’t come in 10 days'), 'PHO-424.'),
+    cwW('n', 'Renewals', 'ready', cwN('4', 'packs or plans ending in 7 days')),
+    cwW('n', 'Results', 'ready', cwN('9', 'scores since yesterday · 2 new bests'))
+  ];
+  var lists = [
+    cwW('l', 'Needs you', 'live', cwR('CM', 'Carlos Méndez', 'November unpaid', 'PAST DUE', 'red', 'Collect') + cwR('IR', 'Isabel Rivera', 'Booked 6:30 · waiver', 'TO SIGN', 'red', 'Send link') + cwR('LO', 'Luis Ortiz', 'Signed up yesterday', 'NEW LEAD', 'blue', 'Message'), 'Tasks (live).', ['All 7', 'Tasks.']),
+    cwW('l', 'Classes today', 'live', cwT('5:30 PM', 'CrossFit', '12 of 14 in', 'nowr') + cwT('6:30 PM', 'CrossFit', 'full') + cwT('7:30 PM', 'Mobility', '4 of 12'), '', ['All 6', 'Schedule › Day.']),
+    cwW('l', 'My classes and sessions', 'waits', cwT('12:00 PM', 'CrossFit', 'done · 8', 'past') + cwT('5:30 PM', 'CrossFit', '12 of 14 in', 'nowr') + cwT('7:00 PM', '1:1 · Nora', 'Day 15'), 'PHO-609 — Host; 1:1s need PHO-365.', ['Week', 'Schedule › Week, mine.']),
+    cwW('l', 'Coverage', 'waits', cwR('', 'Sat 9:00 AM · CrossFit', 'José is off', 'NO COACH', 'red', 'Find cover') + cwR('', 'Mon 6:00 AM · CrossFit', 'Carmen covering for José', '', '', ''), 'PHO-609 — Host.'),
+    cwW('l', 'Today’s workout', 'ready', '<div class="wod"><span class="trk">CrossFit</span><b>A. Back Squat 5×5 @ 75%</b><b>B. Fran ★ 21-15-9</b><span>Thrusters · Pull-ups · Cap 10:00</span></div>', '', ['Edit', 'Workout editor.']),
+    cwW('l', 'Results', 'ready', cwR('NE', 'Nora · Fran 4:52', 'Was 5:10', 'NEW BEST', 'grey', 'Feedback') + cwR('JC', 'Javier · Fran 7:41', 'Modified', '', '', 'Feedback'), '', ['All 9', 'Scores since yesterday.']),
+    cwW('l', 'New people', 'ready', cwR('GV', 'Gabriela Vega', 'Business page · 3:12 PM', 'LEAD', 'blue', 'Message') + cwR('LO', 'Luis Ortiz', 'Day 4 of 14 · came Tue', 'TRIAL', 'blue', 'Message', 'r-trial') + cwR('AC', 'Ana Colón', 'Bought Unlimited Monday', 'MEMBER', 'blue', '', 'r-new'), 'Leads, trials and new members in one list, newest first; the tag says which. Trials: PHO-664.', ['All 11', 'People › New.']),
+    cwW('l', 'Renewals coming', 'ready', cwR('LP', 'Lucía Pagán', '10-class pack · used today', '1 LEFT', 'grey', 'Message') + cwR('KM', 'Kevin Marrero', 'Plan ends Sunday', 'PLAN ENDS', 'grey', 'Next block') + cwR('MR', 'María Rivera', 'Stopped renewal · ends Jan 8', 'ENDING', 'grey', 'Open'), 'Packs running out, plans ending, renewals stopped: the next sale, before she leaves.', ['All 4', 'People › Renewals.']),
+    cwW('l', 'Members at risk', 'waits', cwR('JO', 'Joel Ortiz', 'Last came Nov 26 · was 3× a week', '14 DAYS', 'grey', 'Message') + cwR('LV', 'Lía Vega', 'Last came Nov 30', '10 DAYS', 'grey', 'Message'), 'The Radar, PHO-424.', ['All 5', 'The Radar.']),
+    cwW('l', 'Milestones', 'ready', cwR('SF', 'Sofía Fuentes', 'Tonight’s 5:30', '100TH CLASS', 'grey', 'Congratulate') + cwR('RT', 'Rafa Torres', 'Today', 'BIRTHDAY', 'grey', 'Message') + cwR('AC', 'Ana Colón', 'Joined 1 year ago', '1 YEAR', 'grey', 'Message'), 'Attendance counts and join dates are in the app; a birthday needs a date of birth, which the app may not ask for.'),
+    cwW('l', 'Key events', 'ready', '<div class="item"><span>Paola corrected a payment for Carlos Méndez</span><span class="s">2:14 PM</span></div><div class="item"><span>María Rivera stopped her renewal</span><span class="s">11:02 AM</span></div><div class="item"><span>José cancelled the 7:30 AM</span><span class="s">9:30 AM · 3 told</span></div>', '', ['All 9', 'The day’s events.'])
+  ];
+  var wides = [
+    cwW('w', 'Next up', 'ready', '<div class="now"><div class="tabs"><span class="on">CrossFit · 14</span><span>Open Gym · 6</span></div><div class="nh"><span class="ptr">6:30 PM</span><b>CrossFit</b><span class="stx">José · in 50 min · 14 of 16</span></div><div class="strip">' +
+      [['TM', 'Tomás', 'vis'], ['IR', 'Isabel', 'owe'], ['GV', 'Gabriela', 'trial'], ['OD', 'Omar', ''], ['BS', 'Bea', 'new'], ['HV', 'Hugo', ''], ['SF', 'Sofía', ''], ['RT', 'Rafa', ''], ['PV', 'Pedro', ''], ['IL', 'Iris', '']].map(function (f) { return face(f[0], f[1], f[2], 0); }).join('') + '<span class="fl more"><span class="fav">+4</span><span class="w">All 14</span></span></div>' + legend() + '</div>',
+      'Two classes in one slot become tabs, each with its count, so neither roster is hidden. Past 3 in a slot it falls back to Classes today. Faces and rings: PHO-426.', ['Schedule', 'Schedule.']),
+    cwW('w', 'Attendance', 'ready', '<div class="fig"><span class="n">197</span></div><div class="nsub">check-ins so far this week · 81% full <span class="dl">+12 vs this point last week</span></div>' + bars2([46, 52, 38, 61, 0, 0, 0], [40, 48, 42, 55, 44, 35, 20], d, 3), 'Dark bars are this week, today in black; light bars last week. Friday to Sunday not yet.'),
+    cwW('w', 'Money', 'ready', '<div class="fig"><span class="n">$7,940</span></div><div class="nsub">this month <span class="dl">+$620 vs November to date</span></div>' + line([5.2, 5.6, 5.1, 6.0, 6.4, 6.1, 6.8, 7.0, 6.6, 7.3, 7.6, 7.9], ['Jan', '', '', 'Apr', '', '', 'Jul', '', '', 'Oct', '', 'Dec']), 'Twelve months of income. Owner and admin only; totals, never one person’s amount.'),
+    cwW('w', 'New people', 'ready', '<div class="tri wide"><div><b>6</b><span>leads</span></div><div><b>2</b><span>trials</span></div><div><b>3</b><span>members</span></div><div><b>38%</b><span>leads to members, 90 days</span></div></div>' + bars2([3, 5, 2, 4, 6, 3, 6, 6], [1, 2, 1, 2, 3, 1, 2, 3], ['Oct 19', '', '', 'Nov 9', '', '', 'Nov 30', 'Dec 7']).replace('This week', 'Leads').replace('Last week', 'Became members'), 'The funnel by week. The conversion rate is PHO-297’s report.'),
+    cwW('w', 'Business page', 'waits', '<div class="fig"><span class="n">1,240</span><span class="s">visits in 30 days · 41 sign-ups</span></div>' + line([30, 42, 38, 51, 44, 60, 48, 52, 70, 64, 58, 75, 68, 80], ['Nov 27', '', '', '', '', '', '', '', '', '', '', '', '', 'Today']), 'PHO-671 — Business page numbers.')
+  ];
+  return '<div class="scroll"><div class="dash"><div class="dtop"><div><span class="caps">Labs · Today</span><h1>Widget catalog</h1></div></div>' +
+    '<div class="banner">' + J_('bulletin', 's') + '<span><b>Bulletin</b> · Closed Dec 24 and 25. Open Gym only on Dec 31.</span><span class="s">until Jan 1 · members see it on Home</span><button type="button" class="tact" data-act="toast" data-arg="Change or end it.">Change ›</button></div>' +
+    '<p class="prop note">Three shapes, by what the widget holds. <b>Number</b>: one figure and its change, one third wide, short. <b>List</b>: rows, one third wide, 3 rows then All, never wide. <b>Wide</b>: graphs and the roster, two thirds or full. A widget may come in more than one shape (Money is a number or a graph). The Bulletin is not a widget: it sits on top while it is up, and leaves when it ends. Messages are left out (not supported).</p>' +
+    '<h3 class="ch">Numbers <span>one third · short</span></h3><div class="cg">' + nums.join('') + '</div>' +
+    '<h3 class="ch">Lists <span>one third · tall · never wide</span></h3><div class="cg">' + lists.join('') + '</div>' +
+    '<h3 class="ch">Wide <span>two thirds · graphs and the roster</span></h3><div class="cg">' + wides.join('') + '</div></div></div>';
+}
 function todayPage() {
+  if (TR.who === 'catalog') return catalogPage();
   var w = TR.who, wide = window.innerWidth >= 1000, h, K = KINDS[w];
   var hello = K ? 'Good evening, ' + K.me : { owner: 'Good evening, Daniel', desk: 'Good evening, Paola', coach: 'Good evening, Carmen', trainer: 'Good evening, Nico' }[w];
   var tpl = K ? K.tpl : { owner: 'g333', desk: 'g23', coach: 'g23', trainer: 'g23' }[w];
@@ -1326,7 +1398,7 @@ if (q.get('sub') === 'visits') { S.sub = 'visits'; if (S.open === 'none') S.open
 if (q.get('callpos') === 'center') S.callpos = 'center';
 if (q.get('sub') === 'training') { S.sub = 'training'; if (S.open === 'none') S.open = 'panel'; }
 TITLES.book = 'Book ' + ME.first;
-TR.who = ['desk', 'coach', 'trainer', 'yoga', 'dance', 'martial', 'virtual'].indexOf(q.get('who')) > -1 ? q.get('who') : 'owner'; if (TR.who === 'trainer') GYM = 'Ruiz Training'; if (KINDS[TR.who]) GYM = KINDS[TR.who].gym; S.role = TR.who === 'desk' ? 'desk' : 'owner';
+TR.who = ['desk', 'coach', 'trainer', 'yoga', 'dance', 'martial', 'virtual', 'catalog'].indexOf(q.get('who')) > -1 ? q.get('who') : 'owner'; if (TR.who === 'trainer') GYM = 'Ruiz Training'; if (KINDS[TR.who]) GYM = KINDS[TR.who].gym; S.role = TR.who === 'desk' ? 'desk' : 'owner';
 lastPhone = window.innerWidth < 600 || window.innerHeight < 500;
 draw();
 if (q.get('manage') === '1' && S.open !== 'none') { S.mp = { on: 'plan', step: 'menu' }; draw(); }
