@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Today, by role: front desk, owner, coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Geist, system-ui, sans-serif; color: #111; background: #ecece9; }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 24px; }
+  h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -.02em; }
+  .sub { margin: 0 0 18px; color: #4a4a48; max-width: 80ch; }
+  .spec { background: #fff; border-radius: 16px; padding: 20px 24px; margin-bottom: 20px; max-width: 1100px; }
+  .spec h2 { margin: 18px 0 8px; font-size: 17px; } .spec h2:first-child { margin-top: 0; }
+  .spec ol, .spec ul { margin: 0; padding-left: 20px; } .spec li { margin-bottom: 7px; }
+  .spec .alt { color: #5c5c59; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 1px 6px; border-radius: 5px; color: #fff; vertical-align: 1px; }
+  .t-new { background: #2F6FD6; } .t-ext { background: #8A5A00; } .t-un { background: #6B6B68; } .t-fork { background: #A8261B; }
+  .bar { position: sticky; top: 0; z-index: 5; background: #ecece9; padding: 10px 0; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .seg { display: inline-flex; background: #dcdcd7; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: none; height: 34px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 14px; color: #3a3a38; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  h3.row { margin: 22px 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5c5c59; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+  .grid.lap { grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); }
+  .cell p { margin: 0 0 6px; font-size: 13.5px; font-weight: 600; } .cell p span { font-weight: 400; color: #5c5c59; }
+  .scr { position: relative; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 6px 20px rgba(0,0,0,.06); }
+  .lap .scr { border-radius: 10px; }
+  .scr iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  .cell a { font-size: 12.5px; color: #2F6FD6; }
+  .staff { background: #fff; border-radius: 16px; padding: 16px; max-width: 460px; border: 1px solid #e8e8e5; }
+  .staff .r { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #f0f0ed; font-size: 15px; } .staff .r:first-of-type { border-top: 0; }
+  .staff .r span { color: #5c5c59; white-space: nowrap; } .staff .r.new b { outline: 2px dashed #2F6FD6; outline-offset: 2px; border-radius: 4px; }
+  .staff h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #4a4a48; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Today, by role: front desk, owner and coach</h1>
+  <p class="sub">What Today can be, from what the app already holds. Barrio Fitness, Thursday at 5:40 PM: the 5:30 PM is running, the 6:30 PM is full. Each block says <b>LIVE</b> (built today), <b>READY</b> (its data is in the app, only the block is new) or <b>WAITS</b> (needs another card first). Every frame is the same working page; the role starts the set, and each person can still switch blocks off in Customize (REQ_dashboard req 1).</p>
+  <section class="spec">
+    <h2>The blocks, by role (in this order)</h2>
+    <ul>
+      <li><b>Front desk:</b> Bulletin (read) · <b>Next class</b>, its roster with Check in and tags (Trial, New member, Visitor; Owes and To sign in red) · Needs you · New sign-ups today · Today's classes · Who's here now.</li>
+      <li><b>Owner:</b> Bulletin (Change) · Needs you (with stopped renewals) · <b>How it's going</b>: yesterday, this week, new leads, new members, by how they paid, and the Radar line · Today's classes · New faces this week · Today's key events · Business page (off by default).</li>
+      <li><b>Coach:</b> My classes today · <b>Your next class</b>, its roster with health notes · Today's workout, with Edit · Scores to look at, with Feedback · 1:1 sessions today.</li>
+    </ul>
+    <h2>Rules it keeps</h2>
+    <ul>
+      <li>No block shows one person's amount (§16 rule 4): Owes says <i>past due</i>, never how much; money is totals only, and only for the owner.</li>
+      <li>The desk never sees How it's going, My classes or Today's workout; a coach never How it's going (REQ_dashboard req 1).</li>
+      <li>A block with nothing in it isn't drawn (§16 rule 13; Never 5): no <i>1:1 sessions</i> until 1:1 times exist.</li>
+      <li>Tags and colors as ruled: blue welcomes (Trial, New member), grey outline Visitor, red only what the desk must act on.</li>
+    </ul>
+    <h2>What each READY or WAITS block needs</h2>
+    <ul>
+      <li><b>Next class / Your next class:</b> the roster's check-in, on Today; tags from PHO-426; health notes from PHO-72.</li>
+      <li><b>Who's here now, 10 came:</b> PHO-409, from check-ins.</li>
+      <li><b>How it's going:</b> money's totals and lead counts (in the app); the Radar line waits on PHO-424.</li>
+      <li><b>New faces, New sign-ups today, Key events, Today's workout, Scores to look at:</b> reads of data that exists.</li>
+      <li><b>My classes today:</b> the Host, PHO-609. <b>1:1 sessions:</b> PHO-365. <b>Business page:</b> PHO-671. <b>Trial tag:</b> PHO-664. <b>To sign Task:</b> PHO-451.</li>
+    </ul>
+  </section>
+  <h3 class="row">Laptop · 1280 wide</h3>
+  <div class="grid lap" id="lap"></div>
+  <h3 class="row">Phone · 390 wide</h3>
+  <div class="grid" id="phone"></div>
+<script>
+const ROLES = [['desk', 'Front desk', 'Paola'], ['owner', 'Owner', 'Daniel'], ['coach', 'Coach', 'Carmen']];
+function cells(w, el) {
+  el.innerHTML = ROLES.map(([who, t, n]) => `<div class="cell"><p>${t} <span>${n}</span></p><div class="scr" data-w="${w}" data-h="${w > 500 ? 1800 : 2400}"><iframe title="${t}" src="../today-roles/frame.html?who=${who}" width="${w}" height="${w > 500 ? 1800 : 2400}"></iframe></div><a href="frame.html?who=${who}" target="_blank" rel="noopener">Open full size</a></div>`).join('');
+}
+function fit() { document.querySelectorAll('.scr').forEach(b => { const w = +b.dataset.w, h = +b.dataset.h, k = b.clientWidth / w; b.querySelector('iframe').style.transform = `scale(${k})`; b.style.height = Math.round(h * k) + 'px'; }); }
+function draw() { cells(PHONE, 390, document.getElementById('phone')); cells(LAP, 1280, document.getElementById('lap')); fit(); }
+document.getElementById('lang').onclick = e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.v; document.querySelectorAll('#lang button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); };
+addEventListener('resize', fit);
+draw();
+
+function draw() { cells(1280, document.getElementById('lap')); cells(390, document.getElementById('phone')); fit(); }
+addEventListener('resize', fit);
+draw();
+</script>
+</div>
+</body>
+</html>
