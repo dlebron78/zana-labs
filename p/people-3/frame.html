@@ -479,6 +479,15 @@ function plansCard() {
   });
   return h + '</ul><button type="button" class="wrow" data-act="sub" data-arg="wallet"><span class="wt"><b>Wallet &amp; payments</b><span>Visa •• 4242</span></span>' + J_('go') + '</button></section>';
 }
+function bookBody() {
+    var mine = P3.bookings.map(function (x) { return x.id; });
+    return '<div class="segx" role="group" aria-label="Book into"><button type="button" aria-pressed="true">A class</button><button type="button" disabled aria-pressed="false">A 1:1</button></div><p style="margin:-6px 0 0;font-size:14px;color:var(--t3)">1:1 times come with PHO-365.</p>' +
+      CLASSES.map(function (d) { return '<span class="bkday">' + d.day + '</span>' + d.rows.map(function (r) {
+        var booked = mine.indexOf(r.id) >= 0, full = r.open === 0;
+        var st = booked ? '<span class="st" style="color:var(--done)">' + J_('done', 's', true) + 'Booked</span>' : full ? '<span class="st" style="color:var(--t3)">Full</span>' : '<span class="st" style="color:var(--t3)">' + (r.open <= 3 ? r.open + ' left' : 'Open') + '</span>';
+        return '<button type="button" class="bkrow" data-act="bookpick" data-arg="' + r.id + '"' + (booked || full ? ' disabled' : '') + '><span class="tm">' + r.t + '</span><span class="bt"><b>' + r.n + '</b><span>' + (r.c ? r.c + ' · ' : '') + 'covered by ' + esc(planNow().name) + '</span></span>' + st + '</button>'; }).join(''); }).join('') +
+      '<p class="prop">Inside her panel, not over it [PHO-665, Daniel 2026-12-09: <i>“A: three sizes, tasks inside the panel”</i>]: Book replaces the panel’s content, ‹ María at the top takes her back exactly where she was, and the panel’s edge never moves. On a phone it is the same full-screen step. Her week ahead, by day; one tap books her, and Undo takes it back. Each row says what covers it (her week’s cover_code); a class nothing covers still books and says Not covered, since Book never blocks (scheduling req 2). A full class says Full until the Waitlist (PHO-396). Spots show only at 3 or fewer, as on the Business page. A 1:1 greys in place with its line until 1:1 times exist (PHO-365). The lead card’s Book (Book a trial class, Rebook trial, Book a class) opens this same panel.</p>';
+}
 function nextCard() {
   var b = P3.bookings;
   if (!b.length) return '';
@@ -659,8 +668,9 @@ function trainingPage() {
 }
 
 /* ---------- her pages (people/PersonPages.tsx): inside the panel on a laptop, Wallet its own full page ---------- */
-var TITLES = { visits: 'Visits', training: 'Training', wallet: 'Wallet & payments', documents: 'Documents', notes: 'Notes', timeline: 'Timeline', details: 'Details' };
+var TITLES = { book: 'Book', visits: 'Visits', training: 'Training', wallet: 'Wallet & payments', documents: 'Documents', notes: 'Notes', timeline: 'Timeline', details: 'Details' };
 function subPage(sub) {
+  if (sub === 'book') return '<div class="new n590" style="display:flex;flex-direction:column;gap:12px">' + bookBody() + '</div>';
   if (sub === 'visits') return '<div class="new n590" style="display:flex;flex-direction:column;gap:12px"><div class="listcard">' + [['CrossFit · 6:00 PM', 'Mon, Dec 7 · checked in at the desk'], ['CrossFit · 6:00 PM', 'Fri, Dec 4 · checked in from the roster'], ['Open Gym · 9:00 AM', 'Sat, Nov 28 · checked in at the desk'], ['CrossFit · 6:00 PM', 'Wed, Nov 25 · checked in from the roster']].map(function (e) { return '<div class="lrow"><span class="rtext"><b>' + e[0] + '</b><span>' + e[1] + '</span></span></div>'; }).join('') + '</div><p class="prop">Every check-in, newest first, read from check-ins (a booking she never came to is not a visit). The card’s numbers come from the same list: this month, her last visit, and her weekly average over the last 8 weeks.</p></div>';
   if (sub === 'documents') return documentsPage();
   if (sub === 'wallet') return walletPage();
@@ -818,14 +828,7 @@ function askHtml() {
 function dialogHtml() {
   var k = S.dlg.k, p = planNow(), t = '', sub = '', b = '', side = false;
   if (k === 'book') {
-    side = false; t = 'Book ' + ME.first; sub = 'Pick a class';
-    var mine = P3.bookings.map(function (x) { return x.id; });
-    b = '<div class="segx" role="group" aria-label="Book into"><button type="button" aria-pressed="true">A class</button><button type="button" disabled aria-pressed="false">A 1:1</button></div><p style="margin:-6px 0 0;font-size:14px;color:var(--t3)">1:1 times come with PHO-365.</p>' +
-      CLASSES.map(function (d) { return '<span class="bkday">' + d.day + '</span>' + d.rows.map(function (r) {
-        var booked = mine.indexOf(r.id) >= 0, full = r.open === 0;
-        var st = booked ? '<span class="st" style="color:var(--done)">' + J_('done', 's', true) + 'Booked</span>' : full ? '<span class="st" style="color:var(--t3)">Full</span>' : '<span class="st" style="color:var(--t3)">' + (r.open <= 3 ? r.open + ' left' : 'Open') + '</span>';
-        return '<button type="button" class="bkrow" data-act="bookpick" data-arg="' + r.id + '"' + (booked || full ? ' disabled' : '') + '><span class="tm">' + r.t + '</span><span class="bt"><b>' + r.n + '</b><span>' + (r.c ? r.c + ' · ' : '') + 'covered by ' + esc(planNow().name) + '</span></span>' + st + '</button>'; }).join(''); }).join('') +
-      '<p class="prop">A centered modal on a laptop, the same sheet on a phone [Daniel, 2026-12-09: <i>“book should probably be a center modal”</i>; §16 rule 17 keeps staff screens in the side panel, so this needs an amendment, as the week picker got]. Opened from her side panel, a second side panel would stack on the first. Her week ahead, by day; one tap books her, and Undo takes it back. Each row says what covers it (her week’s cover_code); a class nothing covers still books and says Not covered, since Book never blocks (scheduling req 2). A full class says Full until the Waitlist (PHO-396). Spots show only at 3 or fewer, as on the Business page. A 1:1 greys in place with its line until 1:1 times exist (PHO-365). The lead card’s Book (Book a trial class, Rebook trial, Book a class) opens this same panel.</p>';
+    b = bookBody(); t = 'Book ' + ME.first;
   } else if (k === 'cancel') {
     t = 'Cancel it'; sub = 'María · ' + p.name;
     b = '<p style="margin:0;font-size:15px;color:var(--field-label)">Access ends today and what is left goes to zero. Nothing more is charged for it. Classes already booked stand, and the payment is not refunded. This can’t be undone.</p><button type="button" class="btn risky lg full hold" id="hold"><i></i><span>Hold to cancel</span></button>';
@@ -872,10 +875,10 @@ function draw() {
   else if (wantPage) {
     var backWord = S.sub ? 'Back' : 'Back to the list';
     inner = '<div class="scroll"><section class="fullpage" aria-label="' + (S.sub ? TITLES[S.sub] : ME.name) + '"><div style="display:flex;align-items:center;gap:8px"><button type="button" class="back" data-act="' + (S.sub ? 'subback' : 'closepanel') + '">' + J_('back') + backWord + '</button><span class="sp"></span>' + (S.sub ? '' : '<button type="button" class="ibtn" id="menubtn" data-act="menu" aria-label="More">' + J_('more') + '</button>') + '</div>' +
-      (S.sub ? '<h1 style="margin:0;font-size:28px;font-weight:700;letter-spacing:var(--tracking-title)">' + TITLES[S.sub] + '</h1>' + (S.sub === 'training' ? '<p style="margin:-10px 0 0;font-size:15px;color:var(--t3)">María Rivera · trains with Carmen Ortiz</p>' : '') + '<div class="' + (S.sub === 'training' ? 'new n626' : 'live') + '" style="display:flex;flex-direction:column;gap:16px">' + subPage(S.sub) + '</div>' : profile('page')) + '</section></div>';
+      (S.sub ? '<h1 style="margin:0;font-size:28px;font-weight:700;letter-spacing:var(--tracking-title)">' + TITLES[S.sub] + '</h1>' + (S.sub === 'training' ? '<p style="margin:-10px 0 0;font-size:15px;color:var(--t3)">María Rivera · trains with Carmen Ortiz</p>' : '') + '<div class="' + (S.sub === 'training' ? 'new n626' : S.sub === 'book' || S.sub === 'visits' ? '' : 'live') + '" style="display:flex;flex-direction:column;gap:16px">' + subPage(S.sub) + '</div>' : profile('page')) + '</section></div>';
   } else {
     inner = (phone ? '' : peopleList()) + '<aside class="panel" aria-label="' + (S.sub ? TITLES[S.sub] : ME.name) + '">' + panelBar() + '<div class="pbody" id="pbody">' +
-      (S.sub ? '<h2 style="margin:0;font-size:20px;font-weight:700">' + TITLES[S.sub] + '</h2><div class="live" style="display:flex;flex-direction:column;gap:16px">' + subPage(S.sub) + '</div>' : profile('panel')) + '</div></aside>';
+      (S.sub ? '<h2 style="margin:0;font-size:20px;font-weight:700">' + TITLES[S.sub] + '</h2><div class="' + (S.sub === 'book' || S.sub === 'visits' ? '' : 'live') + '" style="display:flex;flex-direction:column;gap:16px">' + subPage(S.sub) + '</div>' : profile('panel')) + '</div></aside>';
   }
   var keep = document.querySelector('#pbody, .fullpage') ? (document.getElementById('pbody') || document.querySelector('.scroll')).scrollTop : 0;
   document.getElementById('app').innerHTML = shell(inner);
@@ -938,12 +941,12 @@ function toast(t, undo) { S.toast = { t: t, undo: undo || null }; clearTimeout(t
 
 /* ---------- acts ---------- */
 var ACT = {
-  book: function () { S.dlg = { k: 'book' }; S.dlgShown = false; S.keepScroll = true; },
+  book: function () { S.sub = 'book'; S.menu = null; },
   bookpick: function (a) {
     var r = null, day = ''; CLASSES.forEach(function (d) { d.rows.forEach(function (x) { if (x.id === a) { r = x; day = d.day; } }); });
     var sh = day.replace('Thursday', 'Thu').replace('Friday', 'Fri').replace('Saturday', 'Sat');
     P3.bookings.push({ id: r.id, d: sh, t: r.t, n: r.n, c: r.c }); r.open -= 1;
-    S.dlg = null; S.keepScroll = true;
+    S.sub = null; S.dlg = null;
     toast(ME.first + ' is booked · ' + sh + ' · ' + r.t + ' ' + r.n, function () { P3.bookings = P3.bookings.filter(function (x) { return x.id !== a; }); r.open += 1; });
   },
 
@@ -1073,10 +1076,11 @@ if (q.get('changes') === '1') S.changes = true;
 if (q.get('ec') === '0') P3.ec = false;
 if (q.get('booked') === '0') P3.bookings = [];
 if (q.get('person') === 'coach') { P3.coach = true; ME = { name: 'Carmen Ortiz', first: 'Carmen', initials: 'CO', phone: '(787) 555-0131', email: 'carmen.ortiz@example.com', since: 'Mar 2025', joined: 'Mar 1, 2025' }; P3.bookings = [{ id: 'k1', d: 'Sat, Dec 12', t: '9:00 AM', n: 'Open Gym', c: '' }]; }
-if (q.get('book') === '1') S.dlg = { k: 'book' };
+if (q.get('book') === '1') { S.sub = 'book'; if (S.open === 'none') S.open = 'panel'; }
 if (q.get('sub') === 'visits') { S.sub = 'visits'; if (S.open === 'none') S.open = 'panel'; }
 if (q.get('callpos') === 'center') S.callpos = 'center';
 if (q.get('sub') === 'training') { S.sub = 'training'; if (S.open === 'none') S.open = 'panel'; }
+TITLES.book = 'Book ' + ME.first;
 lastPhone = window.innerWidth < 600 || window.innerHeight < 500;
 draw();
 if (q.get('manage') === '1' && S.open !== 'none') { S.mp = { on: 'plan', step: 'menu' }; draw(); }
