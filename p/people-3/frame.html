@@ -481,10 +481,11 @@ function plansCard() {
 }
 function nextCard() {
   var b = P3.bookings;
+  if (!b.length) return '';
   return '<section class="card new n590" aria-label="Next"><div class="ctitle"><span class="cmark">' + J_('calendar') + '</span><h3>Next</h3>' + '<button type="button" class="btn second md" data-act="book">Book</button>' + '</div>' +
     (b.length ? b.slice(0, 3).map(function (x) { return '<div class="nrow"><span class="when">' + esc(x.d) + '</span><span class="nt"><b>' + esc(x.t) + ' · ' + esc(x.n) + '</b><span>' + (x.c ? 'with ' + esc(x.c) : 'No coach') + '</span></span><button type="button" class="tlink" data-act="toast" data-arg="Opens this class’s roster, where she can be checked in or her booking cancelled (live). Not drawn here.">Roster</button></div>'; }).join('') + (b.length > 3 ? '<div style="align-self:flex-start"><button type="button" class="tlink" data-act="toast" data-arg="All her upcoming bookings (pretend).">All ' + b.length + '</button></div>' : '')
       : '<p style="margin:0;font-size:15px;color:var(--t3)">Nothing booked.</p>') +
-    '<p class="prop">Her next bookings, soonest first, up to 3, from person_bookings. Book (here and beside Call and Message) books her into a class without leaving her page: Carmen calls the desk on Tuesday for Thursday’s 6 PM. Roster opens the class, as from the Schedule. “with Carmen Ortiz” needs the Host (PHO-609 / PHO-331); until then the line shows the class type only. Nothing booked reads as plain words, never an empty box.</p></section>';
+    '<p class="prop">Her next bookings, soonest first, up to 3, from person_bookings. Book (here and beside Call and Message) books her into a class without leaving her page: Carmen calls the desk on Tuesday for Thursday’s 6 PM. Roster opens the class, as from the Schedule. “with Carmen Ortiz” needs the Host (PHO-609 / PHO-331); until then the line shows the class type only. With nothing booked the card isn’t drawn; Book stays beside Call and Message.</p></section>';
 }
 function visitsCard() {
   return '<section class="card new n590" aria-label="Visits"><button type="button" data-act="sub" data-arg="visits" style="display:flex;flex-direction:column;gap:4px;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer">' +
@@ -496,7 +497,7 @@ function ecCard() {
   var body = P3.ec ? '<div class="nrow"><span class="nt"><b>Luis Rivera</b><span>(787) 555-0177</span></span><button type="button" class="btn second md" data-act="toast" data-arg="Call: the live Call card, for this number (pretend).">' + J_('call', 's') + 'Call</button></div>'
     : '<div class="nrow"><span class="nt"><b style="font-weight:500;color:var(--t3)">None on file</b><span>Ask for one at her next visit.</span></span><button type="button" class="btn second md" data-act="sub" data-arg="details">Add</button></div>';
   return '<section class="card new n590" aria-label="Emergency contact"><div class="ctitle"><span class="cmark">' + J_('health') + '</span><h3>Emergency contact</h3>' + (P3.ec ? '<button type="button" class="btn second md" data-act="sub" data-arg="details">Edit</button>' : '') + '</div>' + body +
-    '<p class="prop">On her page only, never on a list row (it sits with health notes). It is the one she set in her app or staff entered: a Person-level default (GAP_MAP 9), the same field as PHO-660; a business’s own override for her stays deferred. Every staff role that can open her page sees it, since the desk is who calls in an emergency (for PHO-660’s Decide to confirm).</p></section>';
+    '<p class="prop">Kept when empty, on purpose: <i>None on file</i> is a gap the desk should fill, so it says so, with Add. On her page only, never on a list row (it sits with health notes). It is the one she set in her app or staff entered: a Person-level default (GAP_MAP 9), the same field as PHO-660; a business’s own override for her stays deferred. Every staff role that can open her page sees it, since the desk is who calls in an emergency (for PHO-660’s Decide to confirm).</p></section>';
 }
 function coachCard() {
   var wk = [['Mon', '6:00 AM', 'CrossFit'], ['Mon', '5:30 PM', 'CrossFit'], ['Wed', '12:00 PM', 'CrossFit'], ['Wed', '5:30 PM', 'CrossFit'], ['Thu', '6:00 PM', 'CrossFit'], ['Fri', '6:30 PM', 'CrossFit']];
@@ -817,14 +818,14 @@ function askHtml() {
 function dialogHtml() {
   var k = S.dlg.k, p = planNow(), t = '', sub = '', b = '', side = false;
   if (k === 'book') {
-    side = true; t = 'Book ' + ME.first; sub = 'Pick a class';
+    side = false; t = 'Book ' + ME.first; sub = 'Pick a class';
     var mine = P3.bookings.map(function (x) { return x.id; });
     b = '<div class="segx" role="group" aria-label="Book into"><button type="button" aria-pressed="true">A class</button><button type="button" disabled aria-pressed="false">A 1:1</button></div><p style="margin:-6px 0 0;font-size:14px;color:var(--t3)">1:1 times come with PHO-365.</p>' +
       CLASSES.map(function (d) { return '<span class="bkday">' + d.day + '</span>' + d.rows.map(function (r) {
         var booked = mine.indexOf(r.id) >= 0, full = r.open === 0;
         var st = booked ? '<span class="st" style="color:var(--done)">' + J_('done', 's', true) + 'Booked</span>' : full ? '<span class="st" style="color:var(--t3)">Full</span>' : '<span class="st" style="color:var(--t3)">' + (r.open <= 3 ? r.open + ' left' : 'Open') + '</span>';
         return '<button type="button" class="bkrow" data-act="bookpick" data-arg="' + r.id + '"' + (booked || full ? ' disabled' : '') + '><span class="tm">' + r.t + '</span><span class="bt"><b>' + r.n + '</b><span>' + (r.c ? r.c + ' · ' : '') + 'covered by ' + esc(planNow().name) + '</span></span>' + st + '</button>'; }).join(''); }).join('') +
-      '<p class="prop">Staff screens keep the side panel (rule 17). Her week ahead, by day; one tap books her, and Undo takes it back. Each row says what covers it (her week’s cover_code); a class nothing covers still books and says Not covered, since Book never blocks (scheduling req 2). A full class says Full until the Waitlist (PHO-396). Spots show only at 3 or fewer, as on the Business page. A 1:1 greys in place with its line until 1:1 times exist (PHO-365). The lead card’s Book (Book a trial class, Rebook trial, Book a class) opens this same panel.</p>';
+      '<p class="prop">A centered modal on a laptop, the same sheet on a phone [Daniel, 2026-12-09: <i>“book should probably be a center modal”</i>; §16 rule 17 keeps staff screens in the side panel, so this needs an amendment, as the week picker got]. Opened from her side panel, a second side panel would stack on the first. Her week ahead, by day; one tap books her, and Undo takes it back. Each row says what covers it (her week’s cover_code); a class nothing covers still books and says Not covered, since Book never blocks (scheduling req 2). A full class says Full until the Waitlist (PHO-396). Spots show only at 3 or fewer, as on the Business page. A 1:1 greys in place with its line until 1:1 times exist (PHO-365). The lead card’s Book (Book a trial class, Rebook trial, Book a class) opens this same panel.</p>';
   } else if (k === 'cancel') {
     t = 'Cancel it'; sub = 'María · ' + p.name;
     b = '<p style="margin:0;font-size:15px;color:var(--field-label)">Access ends today and what is left goes to zero. Nothing more is charged for it. Classes already booked stand, and the payment is not refunded. This can’t be undone.</p><button type="button" class="btn risky lg full hold" id="hold"><i></i><span>Hold to cancel</span></button>';
@@ -842,7 +843,7 @@ function dialogHtml() {
       '<p style="margin:0;font-size:15px;color:var(--t2)">Signed · ' + x.sig.at + ' · ' + (x.sig.where === 'desk' ? 'at the front desk of ' + GYM : x.sig.where === 'paper' ? 'on paper' : 'in the Zana app') + '</p></div>' +
       '<button type="button" class="btn second lg full" data-act="toast" data-arg="Saved ' + x.id + '-v' + x.version + '-signed.pdf (pretend)">' + J_('export', 's') + 'Download</button>';
   }
-  return '<div class="scrim' + (side ? ' side' : '') + (S.dlgShown ? ' still' : '') + '" data-act="scrim"><div class="dlg live" role="dialog" aria-modal="true" aria-label="' + esc(t) + '"><span class="grab" aria-hidden="true"></span><div class="dh"><div><h2>' + esc(t) + '</h2>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div>' + (side ? '<button type="button" class="ibtn" data-act="dlgclose" aria-label="Close">' + J_('close', 's') + '</button>' : '') + '</div>' + b + '</div></div>';
+  return '<div class="scrim' + (side ? ' side' : '') + (S.dlgShown ? ' still' : '') + '" data-act="scrim"><div class="dlg live" role="dialog" aria-modal="true" aria-label="' + esc(t) + '"><span class="grab" aria-hidden="true"></span><div class="dh"><div><h2>' + esc(t) + '</h2>' + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div>' + (side || k === 'book' ? '<button type="button" class="ibtn" data-act="dlgclose" aria-label="Close">' + J_('close', 's') + '</button>' : '') + '</div>' + b + '</div></div>';
 }
 
 /* ---------- the panel's ⋯ (PersonView.tsx) ---------- */
