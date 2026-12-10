@@ -1024,12 +1024,12 @@ function trainerMoney(sub, n) {
 function rowsB(title, size, status, items, more, note, cls) {
   return blk(title, size, status, items.map(function (r) {
     return '<div class="item row"><span class="av' + (r[6] ? ' ' + r[6] : '') + '">' + r[0] + '</span><span class="t"><b>' + r[1] + '</b><span class="s">' + (r[3] ? '<i class="tag ' + (r[4] || 'grey') + '">' + r[3] + '</i>' : '') + r[2] + '</span></span>' + (r[5] ? '<button type="button" class="tact" data-act="toast" data-arg="' + esc(r[5]) + '.">' + r[5] + ' ›</button>' : '') + '</div>';
-  }).join(''), more, note, cls);
+  }).join(''), more, cls, note);
 }
 function listB(title, size, status, items, more, note) {
   return blk(title, size, status, items.map(function (c) {
     return '<div class="nx ' + (c[3] || '') + '"><span><span class="t">' + c[0] + '</span>' + c[1] + (c[3] === 'nowr' ? ' <span class="nowpill">Now</span>' : '') + (c[4] ? '<span class="sub">' + c[4] + '</span>' : '') + '</span><span class="r">' + c[2] + '</span></div>';
-  }).join(''), more, note);
+  }).join(''), more, '', note);
 }
 function nowG(o) {
   var body = '<div class="now"><div class="nh"><span class="ptr">' + o.time + '</span><b>' + o.name + '</b><span class="stx">' + o.sub + '</span></div><div class="deck">' + o.deck + '</div>' +
