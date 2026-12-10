@@ -390,6 +390,25 @@ body:not(.mark) [class^="st-"]{display:none}
 @media (max-width:999px){.cg{grid-template-columns:1fr}.w-w{grid-column:auto}}
 .home{font-size:12px;color:var(--t3);margin-top:10px}.home b{color:var(--t2);font-weight:600}
 .ms{flex-wrap:wrap;row-gap:10px}.jl{display:flex;gap:6px;height:34px;align-items:flex-end;margin-top:4px}.jl div{flex:1;display:flex;gap:2px;align-items:flex-end;justify-content:center;height:100%}.jl i{width:35%;border-radius:2px 2px 0 0}
+.kn{display:flex;flex-direction:column;gap:4px;flex:1}.cg.nums{align-items:stretch}.cg.nums .wg{display:flex;flex-direction:column}.cg.nums .spk{margin-top:auto;padding-top:8px;height:44px}.kv1{display:flex;align-items:center;gap:10px}
+.kbig{font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.kbig.xl{font-size:56px}
+.kcap{font-size:13px;color:var(--t3)}.kcap .rd{font-weight:600}
+.dp{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--ink);background:var(--fill);border-radius:999px;padding:2px 8px;white-space:nowrap;vertical-align:middle}
+.spk{width:100%;height:36px;margin-top:8px;color:var(--ink);display:block}.spk .ar,.area .ar{fill:var(--ink);opacity:.06}
+.tri3{display:flex;gap:22px}.tri3>div{display:flex;flex-direction:column}
+.hero{display:grid;grid-template-columns:minmax(170px,auto) 1fr;gap:28px;align-items:start;margin:4px 0 6px}.hl{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.hs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px;border-left:1px solid var(--row-line);padding-left:24px}.hs>div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.hk{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}.hs b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}.hd{font-size:12px;color:var(--t3)}
+.ch2{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--t3);margin:18px 0 6px;padding-top:12px;border-top:1px solid var(--row-line)}
+.ch2 .lg{text-transform:none;letter-spacing:0;font-weight:500;display:flex;align-items:center;gap:6px}.ch2 .lg i{width:10px;height:10px;border-radius:2px;display:inline-block;margin-left:6px}
+.area{position:relative;color:var(--ink)}.area svg{width:100%;height:150px;display:block;overflow:visible}.area .gl{stroke:var(--row-line);stroke-dasharray:2 4;vector-effect:non-scaling-stroke}
+.area .dot{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%);box-shadow:0 0 0 3px var(--card)}
+.yl{position:absolute;inset:0;pointer-events:none}.yl span{position:absolute;left:0;transform:translateY(-120%);font-size:10.5px;color:var(--t4,#999)}
+.dv{display:flex;gap:8px;height:90px}.dc{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative}.dc::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;border-top:1px solid var(--row-line)}
+.dh{height:50%;display:flex;justify-content:center;align-items:flex-start}.dh.up{align-items:flex-end}.dh i{display:block;width:55%}.dc i.u{background:var(--ink);border-radius:3px 3px 0 0}.dc i.d{background:#cfcac1;border-radius:0 0 3px 3px}
+.dc i em{position:absolute;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;color:var(--t3);opacity:0}.dc:hover i em{opacity:1}.dc i.u em{bottom:100%}.dc i.d em{top:100%}
+.ch2 .lg i.u{background:var(--ink)}.ch2 .lg i.d{background:#cfcac1}
+@media (max-width:999px){.hero{grid-template-columns:1fr}.hs{border-left:0;padding-left:0;grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body class="mark">
@@ -1100,7 +1119,7 @@ var KINDS = {
 /* ===== Widget catalog (Labs): three shapes — Number (small), List (narrow, tall), Wide (graphs and the roster) ===== */
 var SEC = { 'Needs you': 'Today only', 'Here today': 'Schedule', 'Money': 'Money', 'New people': 'People · Marketing', 'Attendance': 'Schedule', 'Business page': 'Marketing', 'At risk': 'People', 'Renewals': 'People', 'Results': 'Training', 'Classes today': 'Schedule', 'My classes and sessions': 'Schedule', 'Coverage': 'Schedule', 'Today’s workout': 'Training', 'Renewals coming': 'People', 'Members at risk': 'People', 'Milestones': 'People', 'Key events': 'Today only', 'Next up': 'Schedule', 'Members': 'People', 'Membership': 'People' };
 function cwW(shape, title, status, body, note, more) {
-  return '<section class="wg w-' + shape + '"><div class="dbh"><h4>' + title + '<span class="szb">' + { n: 'NUMBER', l: 'LIST', w: 'WIDE' }[shape] + '</span>' + stt(status) + '</h4>' + (more ? '<button type="button" class="dmore" data-act="toast" data-arg="' + esc(more[1]) + '">' + more[0] + ' ›</button>' : '') + '</div>' + body + '<div class="home">Also on: <b>' + (SEC[title] || '—') + '</b></div>' + (note ? '<p class="prop">' + note + '</p>' : '') + '</section>';
+  return '<section class="wg w-' + shape + '"><div class="dbh"><h4>' + title + '<span class="szb">' + { n: 'NUMBER', l: 'LIST', w: 'WIDE' }[shape] + '</span>' + stt(status) + '</h4>' + (more ? '<button type="button" class="dmore" data-act="toast" data-arg="' + esc(more[1]) + '">' + more[0] + ' ›</button>' : '') + '</div>' + body + (note ? '<p class="prop">' + note + '</p>' : '') + '</section>';
 }
 function cwN(n, s, d, dn) { return '<div class="fig"><span class="n">' + n + '</span></div><div class="nsub">' + s + (d ? ' <span class="dl' + (dn ? ' dn' : '') + '">' + d + '</span>' : '') + '</div>'; }
 function cwR(av, name, sub, tag, tc, act, ring) { return '<div class="item row"><span class="av' + (ring ? ' ' + ring : '') + '">' + av + '</span><span class="t"><b>' + name + '</b><span class="s">' + (tag ? '<i class="tag ' + (tc || 'grey') + '">' + tag + '</i>' : '') + sub + '</span></span>' + (act ? '<button type="button" class="tact" data-act="toast" data-arg="' + esc(act) + '.">' + act + ' ›</button>' : '') + '</div>'; }
@@ -1123,19 +1142,48 @@ function cwLine2(pts, up, dn, labels) {
     '<div class="jl">' + up.map(function (u, i) { return '<div><i class="cv" style="height:' + (u / bm * 100) + '%"></i><i class="pv" style="height:' + (dn[i] / bm * 100) + '%"></i></div>'; }).join('') + '</div>' +
     '<div class="bl">' + labels.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div><div class="leg2"><span><i style="background:var(--ink);height:2px"></i>Members</span><span><i class="cv"></i>Joined</span><span><i class="pv"></i>Lapsed</span></div>';
 }
+function cwSpark(pts, area) {
+  var mx = Math.max.apply(null, pts), mn = Math.min.apply(null, pts), w = 200, h = 36, st = w / (pts.length - 1), r = (mx - mn) || 1;
+  var xy = pts.map(function (v, i) { return [i * st, h - 3 - (v - mn) / r * (h - 8)]; });
+  var p = xy.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ');
+  return '<svg class="spk" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none"><polygon points="0,' + h + ' ' + p + ' ' + w + ',' + h + '" class="ar"/><polyline points="' + p + '" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
+}
+function cwDelta(d, up) { return d ? '<span class="dp">' + (up === false ? '▼' : up === 0 ? '' : '▲') + ' ' + d + '</span>' : ''; }
+function cwK(n, cap, d, up, spark) { return '<div class="kn"><div class="kv1"><span class="kbig">' + n + '</span>' + cwDelta(d, up) + '</div><div class="kcap">' + cap + '</div>' + (spark ? cwSpark(spark) : '') + '</div>'; }
+function cwHero(n, cap, d, up, stats) {
+  return '<div class="hero"><div class="hl"><span class="kbig xl">' + n + '</span><div class="kcap">' + cap + '</div>' + cwDelta(d, up) + '</div><div class="hs">' + stats.map(function (x) {
+    return '<div><span class="hk">' + x[0] + '</span><b>' + x[1] + '</b>' + (x[2] ? '<span class="hd">' + x[2] + '</span>' : '') + '</div>'; }).join('') + '</div></div>';
+}
+function cwArea(pts, labels, fmt, ticks) {
+  var w = 640, h = 150, pl = 0, top = 10, mx = Math.max.apply(null, pts), mn = Math.min.apply(null, pts), pad = (mx - mn) * .25 || 1;
+  mx += pad; mn -= pad; var st = w / (pts.length - 1);
+  var Y = function (v) { return top + (h - top - 4) * (1 - (v - mn) / (mx - mn)); };
+  var p = pts.map(function (v, i) { return (i * st).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' ');
+  var g = (ticks || []).map(function (t) { return '<line x1="0" x2="' + w + '" y1="' + Y(t) + '" y2="' + Y(t) + '" class="gl"/>'; }).join('');
+  var yl = (ticks || []).map(function (t) { return '<span style="top:' + (Y(t) / h * 100) + '%">' + fmt(t) + '</span>'; }).join('');
+  var lx = (pts.length - 1) * st, ly = Y(pts[pts.length - 1]);
+  return '<div class="area"><svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' + g + '<polygon points="0,' + h + ' ' + p + ' ' + w + ',' + h + '" class="ar"/><polyline points="' + p + '" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>' +
+    '<i class="dot" style="left:100%;top:' + (ly / h * 100) + '%"></i><div class="yl">' + yl + '</div></div><div class="bl">' + labels.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>';
+}
+function cwDiv(up, dn, labels) {
+  var m = Math.max.apply(null, up.concat(dn));
+  return '<div class="dv">' + up.map(function (u, i) { return '<div class="dc"><div class="dh up"><i class="u" style="height:' + (u / m * 100) + '%"></i></div><div class="dh"><i class="d" style="height:' + (dn[i] / m * 100) + '%"></i></div></div>'; }).join('') + '</div>' +
+    '<div class="bl">' + labels.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>';
+}
+
 function catalogPage() {
   var d = ['M', 'T', 'W', 'Th', 'F', 'S', 'Su'];
   var nums = [
-    cwW('n', 'Needs you', 'live', cwN('7', 'need you · 3 past due'), 'Tasks (live). Can’t be removed; color only here.', ['All 7', 'Tasks.']),
-    cwW('n', 'Here today', 'ready', cwN('39', 'checked in · 2 walk-ins', '+6 vs last Thu')),
-    cwW('n', 'Money', 'ready', cwN('$1,860', 'this week', '+12% vs last week'), 'Owner and admin only.'),
-    cwW('n', 'New people', 'ready', '<div class="tri"><div><b>6</b><span>leads</span></div><div><b>2</b><span>trials</span></div><div><b>3</b><span>members</span></div></div><div class="nsub">this week</div>'),
-    cwW('n', 'Attendance', 'ready', cwN('81%', 'classes full this week', '−4 pts', 1)),
-    cwW('n', 'Business page', 'waits', cwN('48', 'visits yesterday · 3 sign-ups this week'), 'PHO-671 — Business page numbers (designed).'),
-    cwW('n', 'At risk', 'waits', cwN('5', 'haven’t come in 10 days'), 'PHO-424.'),
-    cwW('n', 'Members', 'ready', cwN('112', 'members · 23 other clients', '+4 this month'), 'Member is a status from member-granting products; a client on a non-member pack counts as a client.'),
-    cwW('n', 'Renewals', 'ready', cwN('4', 'packs or plans ending in 7 days')),
-    cwW('n', 'Results', 'ready', cwN('9', 'scores since yesterday · 2 new bests'))
+    cwW('n', 'Needs you', 'live', cwK('7', 'need you · <b class="rd">3 past due</b>'), '', ['All 7', 'Tasks.']),
+    cwW('n', 'Here today', 'ready', cwK('39', 'checked in · 2 walk-ins', '6 vs last Thu', true, [22, 30, 28, 35, 33, 31, 39])),
+    cwW('n', 'Money', 'ready', cwK('$1,860', 'this week', '12% vs last week', true, [1.4, 1.6, 1.5, 1.7, 1.6, 1.66, 1.86])),
+    cwW('n', 'New people', 'ready', '<div class="kn"><div class="tri3"><div><span class="kbig">6</span><span class="kcap">leads</span></div><div><span class="kbig">2</span><span class="kcap">trials</span></div><div><span class="kbig">3</span><span class="kcap">members</span></div></div><div class="kcap">this week ' + cwDelta('2 vs last week', true) + '</div></div>'),
+    cwW('n', 'Attendance', 'ready', cwK('81%', 'of spots filled this week', '4 pts', false, [84, 86, 83, 88, 85, 81])),
+    cwW('n', 'Business page', 'waits', cwK('48', 'visits yesterday · 3 sign-ups this week', '9 vs Tue', true, [30, 42, 38, 51, 44, 39, 48]), 'PHO-671 — Business page numbers.'),
+    cwW('n', 'At risk', 'waits', cwK('5', 'paying, no visit in 10 days', '1 vs last week', false), 'PHO-424.'),
+    cwW('n', 'Members', 'ready', cwK('112', 'members · 23 other clients', '4 this month', true, [96, 98, 101, 99, 103, 104, 102, 105, 106, 108, 108, 112])),
+    cwW('n', 'Renewals', 'ready', cwK('4', 'packs or plans ending in 7 days')),
+    cwW('n', 'Results', 'ready', cwK('9', 'scores since yesterday · 2 new bests'))
   ];
   var lists = [
     cwW('l', 'Needs you', 'live', cwR('CM', 'Carlos Méndez', 'November unpaid', 'PAST DUE', 'red', 'Collect') + cwR('IR', 'Isabel Rivera', 'Booked 6:30 · waiver', 'TO SIGN', 'red', 'Send link') + cwR('LO', 'Luis Ortiz', 'Signed up yesterday', 'NEW LEAD', 'blue', 'Message'), 'Tasks (live).', ['All 7', 'Tasks.']),
@@ -1151,21 +1199,22 @@ function catalogPage() {
     cwW('l', 'Key events', 'ready', '<div class="item"><span>Paola corrected a payment for Carlos Méndez</span><span class="s">2:14 PM</span></div><div class="item"><span>María Rivera stopped her renewal</span><span class="s">11:02 AM</span></div><div class="item"><span>José cancelled the 7:30 AM</span><span class="s">9:30 AM · 3 told</span></div>', '', ['All 9', 'The day’s events.'])
   ];
   var wides = [
-    cwW('w', 'Membership', 'ready', '<div class="tri wide ms"><div><b>112</b><span>members</span></div><div><b>23</b><span>other clients</span></div><div><b>14</b><span>open leads</span></div><div><b>9</b><span>new this month</span></div><div><b>6</b><span>ending</span></div><div><b>5</b><span>lapsed this month</span></div><div><b class="dl">+4</b><span>net this month</span></div></div>' +
-      cwLine2([96, 98, 101, 99, 103, 104, 102, 105, 106, 108, 108, 112], [6, 5, 7, 4, 8, 6, 5, 7, 6, 7, 5, 9], [4, 3, 4, 6, 4, 5, 7, 4, 5, 5, 5, 5], ['Jan', '', '', 'Apr', '', '', 'Jul', '', '', 'Oct', '', 'Dec']),
-      'The line is members at each month’s end; bars below are joined (dark) and lapsed (light). <b>Words are canon:</b> Member, Client, Lead, Lapsed (30 days after her last plan or pack ends). <b>Ending</b> is a member who stopped her renewal and is still active: a display label, needs a naming check. <b>At risk</b> (still paying, not coming) is the Radar, PHO-424, and stays its own widget.', ['People', 'Opens People.']),
+    cwW('w', 'Membership', 'ready', cwHero('112', 'members', '4 this month', true, [['Other clients', '23', 'on a pack or drop-in'], ['Open leads', '14', '3 this week'], ['New', '9', 'this month'], ['Ending', '6', 'stopped renewal'], ['Lapsed', '5', 'this month'], ['Kept', '96%', 'members, 90 days']]) +
+      '<div class="ch2"><span>Members, last 12 months</span></div>' + cwArea([96, 98, 101, 99, 103, 104, 102, 105, 106, 108, 108, 112], ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], function (t) { return t; }, [95, 105, 115]) +
+      '<div class="ch2"><span>Joined and lapsed, by month</span><span class="lg"><i class="u"></i>Joined <i class="d"></i>Lapsed</span></div>' + cwDiv([6, 5, 7, 4, 8, 6, 5, 7, 6, 7, 5, 9], [4, 3, 4, 6, 4, 5, 7, 4, 5, 5, 5, 5], ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D']),
+      'Canon words: Member, Client, Lead, Lapsed (a client 30 days after her last plan or pack ends). <b>Ending</b> (stopped renewal, still active) needs a name. <b>Kept</b> = members on day 1 of the 90 days still members today. No status color: deltas are ink.', ['People', 'Opens People.']),
     cwW('w', 'Next up', 'ready', '<div class="now"><div class="tabs"><span class="on">CrossFit · 14</span><span>Open Gym · 6</span></div><div class="nh"><span class="ptr">6:30 PM</span><b>CrossFit</b><span class="stx">José · in 50 min · 14 of 16</span></div><div class="strip">' +
       [['TM', 'Tomás', 'vis'], ['IR', 'Isabel', 'owe'], ['GV', 'Gabriela', 'trial'], ['OD', 'Omar', ''], ['BS', 'Bea', 'new'], ['HV', 'Hugo', ''], ['SF', 'Sofía', ''], ['RT', 'Rafa', ''], ['PV', 'Pedro', ''], ['IL', 'Iris', '']].map(function (f) { return face(f[0], f[1], f[2], 0); }).join('') + '<span class="fl more"><span class="fav">+4</span><span class="w">All 14</span></span></div>' + legend() + '</div>',
       'Two classes in one slot become tabs, each with its count, so neither roster is hidden. Past 3 in a slot it falls back to Classes today. Faces and rings: PHO-426.', ['Schedule', 'Schedule.']),
-    cwW('w', 'Attendance', 'ready', '<div class="fig"><span class="n">197</span></div><div class="nsub">check-ins so far this week · 81% full <span class="dl">+12 vs this point last week</span></div>' + bars2([46, 52, 38, 61, 0, 0, 0], [40, 48, 42, 55, 44, 35, 20], d, 3), 'Dark bars are this week, today in black; light bars last week. Friday to Sunday not yet.'),
-    cwW('w', 'Money', 'ready', '<div class="fig"><span class="n">$7,940</span></div><div class="nsub">this month <span class="dl">+$620 vs November to date</span></div>' + line([5.2, 5.6, 5.1, 6.0, 6.4, 6.1, 6.8, 7.0, 6.6, 7.3, 7.6, 7.9], ['Jan', '', '', 'Apr', '', '', 'Jul', '', '', 'Oct', '', 'Dec']), 'Twelve months of income. Owner and admin only; totals, never one person’s amount.'),
-    cwW('w', 'New people', 'ready', '<div class="tri wide"><div><b>6</b><span>leads</span></div><div><b>2</b><span>trials</span></div><div><b>3</b><span>members</span></div><div><b>38%</b><span>leads to members, 90 days</span></div></div>' + bars2([3, 5, 2, 4, 6, 3, 6, 6], [1, 2, 1, 2, 3, 1, 2, 3], ['Oct 19', '', '', 'Nov 9', '', '', 'Nov 30', 'Dec 7']).replace('This week', 'Leads').replace('Last week', 'Became members'), 'The funnel by week. The conversion rate is PHO-297’s report.'),
-    cwW('w', 'Business page', 'waits', '<div class="fig"><span class="n">1,240</span><span class="s">visits in 30 days · 41 sign-ups</span></div>' + line([30, 42, 38, 51, 44, 60, 48, 52, 70, 64, 58, 75, 68, 80], ['Nov 27', '', '', '', '', '', '', '', '', '', '', '', '', 'Today']), 'PHO-671 — Business page numbers.')
+    cwW('w', 'Attendance', 'ready', cwHero('197', 'check-ins so far this week', '12 vs this point last week', true, [['Filled', '81%', 'of spots'], ['Busiest', 'Thu 6:30 PM', 'full 4 weeks running'], ['Quietest', 'Wed noon', '5 of 14 avg']]) + bars2([46, 52, 38, 61, 0, 0, 0], [40, 48, 42, 55, 44, 35, 20], d, 3), 'Dark bars are this week, today in black; light bars last week. Friday to Sunday not yet.'),
+    cwW('w', 'Money', 'ready', cwHero('$7,940', 'this month so far', '$620 vs November to date', true, [['Memberships', '$6,120', '77%'], ['Packs', '$1,410', '18%'], ['Drop-ins and other', '$410', '5%']]) + '<div class="ch2"><span>Income, last 12 months</span></div>' + cwArea([5.2, 5.6, 5.1, 6.0, 6.4, 6.1, 6.8, 7.0, 6.6, 7.3, 7.6, 7.9], ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], function (t) { return '$' + t + 'k'; }, [5, 6, 7, 8]), 'Twelve months of income. Owner and admin only; totals, never one person’s amount.'),
+    cwW('w', 'New people', 'ready', cwHero('38%', 'of leads became members, last 90 days', '5 pts', true, [['Leads', '6', 'this week'], ['Trials', '2', 'running'], ['New members', '3', 'this week']]) + bars2([3, 5, 2, 4, 6, 3, 6, 6], [1, 2, 1, 2, 3, 1, 2, 3], ['Oct 19', '', '', 'Nov 9', '', '', 'Nov 30', 'Dec 7']).replace('This week', 'Leads').replace('Last week', 'Became members'), 'The funnel by week. The conversion rate is PHO-297’s report.'),
+    cwW('w', 'Business page', 'waits', cwHero('1,240', 'visits, last 30 days', '18% vs the 30 before', true, [['Sign-ups', '41', '3.3% of visits'], ['Top source', 'Instagram', '46% of visits']]) + '<div class="ch2"><span>Visits a day</span></div>' + cwArea([30, 42, 38, 51, 44, 60, 48, 52, 70, 64, 58, 75, 68, 80], ['Nov 27', '', '', '', '', '', '', '', '', '', '', '', '', 'Today'], function (t) { return t; }, [40, 60, 80]), 'PHO-671 — Business page numbers.')
   ];
   return '<div class="scroll"><div class="dash"><div class="dtop"><div><span class="caps">Labs · Today</span><h1>Widget catalog</h1></div></div>' +
     '<div class="banner">' + J_('bulletin', 's') + '<span><b>Bulletin</b> · Closed Dec 24 and 25. Open Gym only on Dec 31.</span><span class="s">until Jan 1 · members see it on Home</span><button type="button" class="tact" data-act="toast" data-arg="Change or end it.">Change ›</button></div>' +
     '<p class="prop note">Every widget has a home section and shows there too (People, Marketing, Money, Schedule, Training); Today is where a person picks the ones she wants in one place. Needs you and Key events live only on Today. Three shapes, by what the widget holds. <b>Number</b>: one figure and its change, one third wide, short. <b>List</b>: rows, one third wide, 3 rows then All, never wide. <b>Wide</b>: graphs and the roster, two thirds or full. A widget may come in more than one shape (Money is a number or a graph). The Bulletin is not a widget: it sits on top while it is up, and leaves when it ends. Messages are left out (not supported).</p>' +
-    '<h3 class="ch">Numbers <span>one third · short</span></h3><div class="cg">' + nums.join('') + '</div>' +
+    '<h3 class="ch">Numbers <span>one third · short</span></h3><div class="cg nums">' + nums.join('') + '</div>' +
     '<h3 class="ch">Lists <span>one third · tall · never wide</span></h3><div class="cg">' + lists.join('') + '</div>' +
     '<h3 class="ch">Wide <span>two thirds · graphs and the roster</span></h3><div class="cg">' + wides.join('') + '</div></div></div>';
 }
