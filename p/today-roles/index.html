@@ -73,7 +73,7 @@
 <script>
 const ROLES = [['desk', 'Front desk', 'Paola'], ['owner', 'Owner', 'Daniel'], ['coach', 'Coach', 'Carmen']];
 function cells(w, el) {
-  el.innerHTML = ROLES.map(([who, t, n]) => `<div class="cell"><p>${t} <span>${n}</span></p><div class="scr" data-w="${w}" data-h="${w > 500 ? 1800 : 2400}"><iframe title="${t}" src="../today-roles/frame.html?who=${who}" width="${w}" height="${w > 500 ? 1800 : 2400}"></iframe></div><a href="frame.html?who=${who}" target="_blank" rel="noopener">Open full size</a></div>`).join('');
+  el.innerHTML = ROLES.map(([who, t, n]) => `<div class="cell"><p>${t} <span>${n}</span></p><div class="scr" data-w="${w}" data-h="${w > 500 ? 1500 : 2600}"><iframe title="${t}" src="../today-roles/frame.html?who=${who}" width="${w}" height="${w > 500 ? 1500 : 2600}"></iframe></div><a href="frame.html?who=${who}" target="_blank" rel="noopener">Open full size</a></div>`).join('');
 }
 function fit() { document.querySelectorAll('.scr').forEach(b => { const w = +b.dataset.w, h = +b.dataset.h, k = b.clientWidth / w; b.querySelector('iframe').style.transform = `scale(${k})`; b.style.height = Math.round(h * k) + 'px'; }); }
 addEventListener('resize', fit);

@@ -311,7 +311,7 @@ body.mark .chg.tb::after{top:auto;bottom:-22px;right:0}
 .tr-fb{background:var(--fill);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}.tr-fb span{display:block;font-size:12px;font-weight:600;color:var(--t3);margin-bottom:2px}
 @media (max-width:879px){.tr-cols{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:599px){.tr-week{border-radius:0!important;margin:0 -16px;border-left:0!important;border-right:0!important}.tr-pill{height:56px}}
-.today{max-width:760px;margin:0 auto;padding:24px 24px 96px;display:flex;flex-direction:column;gap:16px}
+.today{max-width:1240px;margin:0 auto;padding:24px 24px 96px;display:flex;flex-direction:column;gap:16px}
 .thead{display:flex;align-items:flex-end;gap:12px}.thead>div{flex:1}.thead h1{margin:4px 0 0;font-size:30px;font-weight:700;letter-spacing:var(--tracking-title)}
 .tgrid{display:flex;flex-direction:column;gap:16px}
 .tb{position:relative}.tb .ctitle h3{flex:1}
@@ -332,6 +332,9 @@ body:not(.mark) [class^="st-"]{display:none}
 @media (max-width:599px){.today{padding:16px 16px 96px}.thead h1{font-size:24px}.nrow .when{width:64px}.fill{display:none}}
 .nrow .tg{flex:none!important;width:auto!important;display:inline-flex!important;font-size:12px!important;margin-left:4px}.nrow .nt .tg.wel{color:var(--welcome)}.nrow .nt .tg.red{color:var(--risky-text)}.nrow .nt .tg.vis{color:var(--t2)}.nrow .nt .tg.hn{color:var(--ink)}.nrow .tg.in{color:var(--done)}.nrow .tg.now{color:#fff}.nrow .nt>b{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
 .nrow .tg{flex-direction:row!important;white-space:nowrap!important;line-height:1}.nrow .when{white-space:nowrap}
+.tcols{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}.tcol{display:flex;flex-direction:column;gap:16px}
+.ttop .tb{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:12px 16px}.ttop .tb .ctitle{flex:none}.ttop .tb .ctitle h3{flex:none}.ttop .tb>p:not(.prop){margin:0!important;flex:1;min-width:240px}
+.tcol .kpis{grid-template-columns:1fr 1fr}
 </style>
 </head>
 <body class="mark">
@@ -996,12 +999,17 @@ function leadsBlock() {
 function todayPage() {
   var w = TR.who, b = [];
   var hello = { owner: 'Good evening, Daniel', desk: 'Good evening, Paola', coach: 'Good evening, Carmen' }[w];
-  if (w === 'owner') b = [bulletinBlock(true), needsBlock('owner'), goingBlock(), classesBlock(false), newBlock(), eventsBlock(), pageBlock()];
-  if (w === 'desk') b = [bulletinBlock(false), rosterBlock('desk'), needsBlock('desk'), leadsBlock(), classesBlock(false), hereBlock()];
-  if (w === 'coach') b = [classesBlock(true), rosterBlock('coach'), wodBlock(), resultsBlock(), oneBlock()];
+  var L = [], R = [], top = '';
+  if (w === 'owner') { top = bulletinBlock(true); L = [needsBlock('owner'), classesBlock(false), eventsBlock()]; R = [goingBlock(), newBlock(), pageBlock()]; }
+  if (w === 'desk') { top = bulletinBlock(false); L = [rosterBlock('desk'), classesBlock(false)]; R = [needsBlock('desk'), hereBlock(), leadsBlock()]; }
+  if (w === 'coach') { L = [rosterBlock('coach'), wodBlock()]; R = [classesBlock(true), resultsBlock(), oneBlock()]; }
+  var wide = window.innerWidth >= 1000;
+  var order = { owner: [0, 'r0', 1, 'r1', 2, 'r2'], desk: [0, 'r0', 'r1', 'r2', 1], coach: ['r0', 0, 1, 'r1', 'r2'] }[w];
+  var grid = wide ? '<div class="tcols"><div class="tcol">' + L.join('') + '</div><div class="tcol">' + R.join('') + '</div></div>'
+    : '<div class="tgrid">' + order.map(function (k) { return typeof k === 'number' ? L[k] : R[+k.slice(1)]; }).join('') + '</div>';
   return '<div class="scroll"><div class="today"><div class="thead"><div><span class="caps">' + NOW + '</span><h1>' + hello + '</h1></div><button type="button" class="btn second md" data-act="toast" data-arg="Customize Today: switch blocks on or off for you (live).">' + J_('customize', 's') + 'Customize</button></div>' +
     '<p class="prop note">' + { owner: 'The owner’s morning (or evening) in ten seconds: what needs her, how the business is doing, today’s classes, who’s new, and what happened.', desk: 'The desk’s running screen: the next class with its check-ins, what needs the desk, today’s new leads, the day’s classes.', coach: 'The coach’s day: her classes, the next roster with notes she should know, today’s workout, scores to look at.' }[w] + ' <b>LIVE</b> is built today, <b>READY</b> has its data in the app and needs only the block, <b>WAITS</b> needs another card first.</p>' +
-    '<div class="tgrid">' + b.join('') + '</div></div></div>';
+    (top ? '<div class="ttop">' + top + '</div>' : '') + grid + '</div></div>';
 }
 function draw() {
   document.body.classList.toggle('mark', S.mark);
