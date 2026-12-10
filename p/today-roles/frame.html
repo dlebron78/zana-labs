@@ -388,6 +388,8 @@ body:not(.mark) [class^="st-"]{display:none}
 .ln{width:100%;height:110px;margin-top:12px;color:var(--ink);display:block}
 .tabs{display:flex;gap:6px;margin-bottom:10px}.tabs span{font-size:13px;font-weight:600;padding:5px 10px;border-radius:8px;background:var(--fill);color:var(--t2)}.tabs span.on{background:var(--ink);color:#fff}
 @media (max-width:999px){.cg{grid-template-columns:1fr}.w-w{grid-column:auto}}
+.home{font-size:12px;color:var(--t3);margin-top:10px}.home b{color:var(--t2);font-weight:600}
+.ms{flex-wrap:wrap;row-gap:10px}.jl{display:flex;gap:6px;height:34px;align-items:flex-end;margin-top:4px}.jl div{flex:1;display:flex;gap:2px;align-items:flex-end;justify-content:center;height:100%}.jl i{width:35%;border-radius:2px 2px 0 0}
 </style>
 </head>
 <body class="mark">
@@ -1096,8 +1098,9 @@ var KINDS = {
   ]; } }
 };
 /* ===== Widget catalog (Labs): three shapes — Number (small), List (narrow, tall), Wide (graphs and the roster) ===== */
+var SEC = { 'Needs you': 'Today only', 'Here today': 'Schedule', 'Money': 'Money', 'New people': 'People · Marketing', 'Attendance': 'Schedule', 'Business page': 'Marketing', 'At risk': 'People', 'Renewals': 'People', 'Results': 'Training', 'Classes today': 'Schedule', 'My classes and sessions': 'Schedule', 'Coverage': 'Schedule', 'Today’s workout': 'Training', 'Renewals coming': 'People', 'Members at risk': 'People', 'Milestones': 'People', 'Key events': 'Today only', 'Next up': 'Schedule', 'Members': 'People', 'Membership': 'People' };
 function cwW(shape, title, status, body, note, more) {
-  return '<section class="wg w-' + shape + '"><div class="dbh"><h4>' + title + '<span class="szb">' + { n: 'NUMBER', l: 'LIST', w: 'WIDE' }[shape] + '</span>' + stt(status) + '</h4>' + (more ? '<button type="button" class="dmore" data-act="toast" data-arg="' + esc(more[1]) + '">' + more[0] + ' ›</button>' : '') + '</div>' + body + (note ? '<p class="prop">' + note + '</p>' : '') + '</section>';
+  return '<section class="wg w-' + shape + '"><div class="dbh"><h4>' + title + '<span class="szb">' + { n: 'NUMBER', l: 'LIST', w: 'WIDE' }[shape] + '</span>' + stt(status) + '</h4>' + (more ? '<button type="button" class="dmore" data-act="toast" data-arg="' + esc(more[1]) + '">' + more[0] + ' ›</button>' : '') + '</div>' + body + '<div class="home">Also on: <b>' + (SEC[title] || '—') + '</b></div>' + (note ? '<p class="prop">' + note + '</p>' : '') + '</section>';
 }
 function cwN(n, s, d, dn) { return '<div class="fig"><span class="n">' + n + '</span></div><div class="nsub">' + s + (d ? ' <span class="dl' + (dn ? ' dn' : '') + '">' + d + '</span>' : '') + '</div>'; }
 function cwR(av, name, sub, tag, tc, act, ring) { return '<div class="item row"><span class="av' + (ring ? ' ' + ring : '') + '">' + av + '</span><span class="t"><b>' + name + '</b><span class="s">' + (tag ? '<i class="tag ' + (tc || 'grey') + '">' + tag + '</i>' : '') + sub + '</span></span>' + (act ? '<button type="button" class="tact" data-act="toast" data-arg="' + esc(act) + '.">' + act + ' ›</button>' : '') + '</div>'; }
@@ -1112,6 +1115,14 @@ function line(pts, labels) {
   var p = pts.map(function (v, i) { return (i * st).toFixed(1) + ',' + (h - v / mx * (h - 8)).toFixed(1); }).join(' ');
   return '<svg class="ln" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none"><polyline points="' + p + '" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="bl">' + labels.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>';
 }
+function cwLine2(pts, up, dn, labels) {
+  var mx = Math.max.apply(null, pts), mn = Math.min.apply(null, pts) - 4, w = 600, h = 90, st = w / (pts.length - 1);
+  var p = pts.map(function (v, i) { return (i * st).toFixed(1) + ',' + (h - (v - mn) / (mx - mn) * (h - 8)).toFixed(1); }).join(' ');
+  var bm = Math.max.apply(null, up.concat(dn));
+  return '<svg class="ln" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" style="height:90px"><polyline points="' + p + '" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>' +
+    '<div class="jl">' + up.map(function (u, i) { return '<div><i class="cv" style="height:' + (u / bm * 100) + '%"></i><i class="pv" style="height:' + (dn[i] / bm * 100) + '%"></i></div>'; }).join('') + '</div>' +
+    '<div class="bl">' + labels.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div><div class="leg2"><span><i style="background:var(--ink);height:2px"></i>Members</span><span><i class="cv"></i>Joined</span><span><i class="pv"></i>Lapsed</span></div>';
+}
 function catalogPage() {
   var d = ['M', 'T', 'W', 'Th', 'F', 'S', 'Su'];
   var nums = [
@@ -1122,6 +1133,7 @@ function catalogPage() {
     cwW('n', 'Attendance', 'ready', cwN('81%', 'classes full this week', '−4 pts', 1)),
     cwW('n', 'Business page', 'waits', cwN('48', 'visits yesterday · 3 sign-ups this week'), 'PHO-671 — Business page numbers (designed).'),
     cwW('n', 'At risk', 'waits', cwN('5', 'haven’t come in 10 days'), 'PHO-424.'),
+    cwW('n', 'Members', 'ready', cwN('112', 'members · 23 other clients', '+4 this month'), 'Member is a status from member-granting products; a client on a non-member pack counts as a client.'),
     cwW('n', 'Renewals', 'ready', cwN('4', 'packs or plans ending in 7 days')),
     cwW('n', 'Results', 'ready', cwN('9', 'scores since yesterday · 2 new bests'))
   ];
@@ -1139,6 +1151,9 @@ function catalogPage() {
     cwW('l', 'Key events', 'ready', '<div class="item"><span>Paola corrected a payment for Carlos Méndez</span><span class="s">2:14 PM</span></div><div class="item"><span>María Rivera stopped her renewal</span><span class="s">11:02 AM</span></div><div class="item"><span>José cancelled the 7:30 AM</span><span class="s">9:30 AM · 3 told</span></div>', '', ['All 9', 'The day’s events.'])
   ];
   var wides = [
+    cwW('w', 'Membership', 'ready', '<div class="tri wide ms"><div><b>112</b><span>members</span></div><div><b>23</b><span>other clients</span></div><div><b>14</b><span>open leads</span></div><div><b>9</b><span>new this month</span></div><div><b>6</b><span>ending</span></div><div><b>5</b><span>lapsed this month</span></div><div><b class="dl">+4</b><span>net this month</span></div></div>' +
+      cwLine2([96, 98, 101, 99, 103, 104, 102, 105, 106, 108, 108, 112], [6, 5, 7, 4, 8, 6, 5, 7, 6, 7, 5, 9], [4, 3, 4, 6, 4, 5, 7, 4, 5, 5, 5, 5], ['Jan', '', '', 'Apr', '', '', 'Jul', '', '', 'Oct', '', 'Dec']),
+      'The line is members at each month’s end; bars below are joined (dark) and lapsed (light). <b>Words are canon:</b> Member, Client, Lead, Lapsed (30 days after her last plan or pack ends). <b>Ending</b> is a member who stopped her renewal and is still active: a display label, needs a naming check. <b>At risk</b> (still paying, not coming) is the Radar, PHO-424, and stays its own widget.', ['People', 'Opens People.']),
     cwW('w', 'Next up', 'ready', '<div class="now"><div class="tabs"><span class="on">CrossFit · 14</span><span>Open Gym · 6</span></div><div class="nh"><span class="ptr">6:30 PM</span><b>CrossFit</b><span class="stx">José · in 50 min · 14 of 16</span></div><div class="strip">' +
       [['TM', 'Tomás', 'vis'], ['IR', 'Isabel', 'owe'], ['GV', 'Gabriela', 'trial'], ['OD', 'Omar', ''], ['BS', 'Bea', 'new'], ['HV', 'Hugo', ''], ['SF', 'Sofía', ''], ['RT', 'Rafa', ''], ['PV', 'Pedro', ''], ['IL', 'Iris', '']].map(function (f) { return face(f[0], f[1], f[2], 0); }).join('') + '<span class="fl more"><span class="fav">+4</span><span class="w">All 14</span></span></div>' + legend() + '</div>',
       'Two classes in one slot become tabs, each with its count, so neither roster is hidden. Past 3 in a slot it falls back to Classes today. Faces and rings: PHO-426.', ['Schedule', 'Schedule.']),
@@ -1149,7 +1164,7 @@ function catalogPage() {
   ];
   return '<div class="scroll"><div class="dash"><div class="dtop"><div><span class="caps">Labs · Today</span><h1>Widget catalog</h1></div></div>' +
     '<div class="banner">' + J_('bulletin', 's') + '<span><b>Bulletin</b> · Closed Dec 24 and 25. Open Gym only on Dec 31.</span><span class="s">until Jan 1 · members see it on Home</span><button type="button" class="tact" data-act="toast" data-arg="Change or end it.">Change ›</button></div>' +
-    '<p class="prop note">Three shapes, by what the widget holds. <b>Number</b>: one figure and its change, one third wide, short. <b>List</b>: rows, one third wide, 3 rows then All, never wide. <b>Wide</b>: graphs and the roster, two thirds or full. A widget may come in more than one shape (Money is a number or a graph). The Bulletin is not a widget: it sits on top while it is up, and leaves when it ends. Messages are left out (not supported).</p>' +
+    '<p class="prop note">Every widget has a home section and shows there too (People, Marketing, Money, Schedule, Training); Today is where a person picks the ones she wants in one place. Needs you and Key events live only on Today. Three shapes, by what the widget holds. <b>Number</b>: one figure and its change, one third wide, short. <b>List</b>: rows, one third wide, 3 rows then All, never wide. <b>Wide</b>: graphs and the roster, two thirds or full. A widget may come in more than one shape (Money is a number or a graph). The Bulletin is not a widget: it sits on top while it is up, and leaves when it ends. Messages are left out (not supported).</p>' +
     '<h3 class="ch">Numbers <span>one third · short</span></h3><div class="cg">' + nums.join('') + '</div>' +
     '<h3 class="ch">Lists <span>one third · tall · never wide</span></h3><div class="cg">' + lists.join('') + '</div>' +
     '<h3 class="ch">Wide <span>two thirds · graphs and the roster</span></h3><div class="cg">' + wides.join('') + '</div></div></div>';
