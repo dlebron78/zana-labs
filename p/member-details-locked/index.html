@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>A member edits her own details (PHO-660)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Geist, system-ui, sans-serif; color: #111; background: #ecece9; }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 24px; }
+  h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -.02em; }
+  .sub { margin: 0 0 18px; color: #4a4a48; max-width: 80ch; }
+  .spec { background: #fff; border-radius: 16px; padding: 20px 24px; margin-bottom: 20px; max-width: 1100px; }
+  .spec h2 { margin: 18px 0 8px; font-size: 17px; } .spec h2:first-child { margin-top: 0; }
+  .spec ol, .spec ul { margin: 0; padding-left: 20px; } .spec li { margin-bottom: 7px; }
+  .spec .alt { color: #5c5c59; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 1px 6px; border-radius: 5px; color: #fff; vertical-align: 1px; }
+  .t-new { background: #2F6FD6; } .t-ext { background: #8A5A00; } .t-un { background: #6B6B68; } .t-fork { background: #A8261B; }
+  .bar { position: sticky; top: 0; z-index: 5; background: #ecece9; padding: 10px 0; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .seg { display: inline-flex; background: #dcdcd7; border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: none; height: 34px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 14px; color: #3a3a38; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  h3.row { margin: 22px 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5c5c59; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+  .grid.lap { grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); }
+  .cell p { margin: 0 0 6px; font-size: 13.5px; font-weight: 600; } .cell p span { font-weight: 400; color: #5c5c59; }
+  .scr { position: relative; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 6px 20px rgba(0,0,0,.06); }
+  .lap .scr { border-radius: 10px; }
+  .scr iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  .cell a { font-size: 12.5px; color: #2F6FD6; }
+  .staff { background: #fff; border-radius: 16px; padding: 16px; max-width: 460px; border: 1px solid #e8e8e5; }
+  .staff .r { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #f0f0ed; font-size: 15px; } .staff .r:first-of-type { border-top: 0; }
+  .staff .r span { color: #5c5c59; white-space: nowrap; } .staff .r.new b { outline: 2px dashed #2F6FD6; outline-offset: 2px; border-radius: 4px; }
+  .staff h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #4a4a48; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>A member edits her own details · PHO-660, and adds her child · PHO-511 · LOCKED 2026-12-09</h1>
+  <p class="sub">Nora Echevarría, a member of Barrio Fitness, changes her name, phone, email and emergency contact herself. Every frame below is the same working page (<a href="frame.html">open it alone</a>): tap Your details, open a row, type something wrong, change the email. Phone frames are 390 wide; laptop frames are 1280 wide, shown smaller.</p>
+
+  <section class="spec">
+    <h2>Decisions (my pick first, then the alternative)</h2>
+    <ol>
+      <li><b>Where: a Your details row on Me, right under her face, opening a sheet</b> (bottom sheet on a phone, side panel on a laptop, the same piece her plan row opens). Inside it, one row per detail, each opening in place, one at a time, like Your account's rows. Your account stays as it is: photo, password, shortcut bar, places, language, sign out. Her photo stays there, at the top of Your account.
+        <span class="alt">Alternative: the rows inside Your account. Faster to build, but members look for "me" on Me, and Your account is the place for how she signs in, not who she is.</span></li>
+      <li><b>Name: one field, "Your name".</b> <span class="tag t-fork">FORK</span> The brief asks for first and last. That contradicts REQ_clients_identity req 5, <i>THE NAME IS ONE FIELD</i> [Daniel, 2026-08-16; GAP_MAP 49]: Spanish names carry two surnames, so a two-box form asks for a split it can't read. The design follows the rule. To split it is a supersede, logged, in a Decide; otherwise drop the ask.</li>
+      <li><b>Email: a code to the new address, and the old one stays in force until she enters it.</b> The row shows <i>Waiting for code</i>, and the line says until when she still signs in with the old address. The code lasts 10 minutes, as every sign-in code does. <i>Keep my current email</i> drops the change. An address that already signs in to another Zana account is refused in words, since a sign-in address belongs to one account. Once she confirms, Zana tells the old address that the email changed.
+        <span class="alt">Alternative: change it at once with no code. Simpler, but one typo locks her out of her own sign-in.</span></li>
+      <li><b>Emergency contact: a phone, with a name, optional.</b> Empty, the row reads <i>Optional</i> with Add. If she adds one, the phone is required; the name is strongly expected but not forced. Remove takes it off, with Undo.</li>
+      <li><b>No address at launch.</b> Nothing the app does today needs it.
+        <span class="alt">Alternative: add it later as one more row, when a business needs it (billing, waivers that ask for it).</span></li>
+      <li><b>Her details are hers, at every business.</b> She is one person across businesses, so the sheet says once: <i>What you change here changes at every business you belong to.</i> The rule already puts her contact details on her, written only by her own screen or at creation (req 14). <span class="tag t-fork">DECIDE</span> What happens then to the staff's edit of her name, phone and email is GAP_MAP 68, still open: close it for a member who signs in (my pick: staff ask her, or she does it at the desk on her own phone), narrow it to the business's own copy, or leave both open with the last edit winning (what the rule exists to refuse).</li>
+      <li><b>Staff see that she changed something, not what it was:</b> a Timeline line on her person page, <i>Nora changed her phone · Dec 9</i>, and the current value where it always shows. No old or new value in the event (events reference, never contain).
+        <span class="alt">Alternative: no line at all; the value just changes.</span></li>
+      <li><b>Nothing jumps.</b> The row she taps stays where it is; only the space under it grows. Each field has one line under it that holds the hint and, when she gets something wrong, the refusal in the hint's place, so an error never moves anything. Saving folds the row and shows a toast with Undo.</li>
+    </ol>
+    <h2>What's new, what extends</h2>
+    <ul>
+      <li><span class="tag t-ext">EXTENDS</span> <b>Me</b> (PR 451): one row, Your details, under her face. Nothing on Me is replaced.</li>
+      <li><span class="tag t-new">NEW</span> <b>The Your details sheet</b>: Name, Phone, Email (with the code step), Emergency contact.</li>
+      <li><span class="tag t-un">UNCHANGED</span> <b>Your account</b>: her photo stays first there. Nothing added.</li>
+      <li><span class="tag t-ext">EXTENDS</span> <b>The server</b>: <code>PUT /me/name</code> exists but only gives a name where she has none ("this door names, it never corrects"); correcting needs a new door. Phone, email (with its code) and emergency contact are new. <span class="tag t-fork">DECIDE</span> The emergency contact is a new noun: GLOSSARY row and where it lives (on her, so it travels to every business, and which staff read it).</li>
+    </ul>
+    <h2>Spanish (Puerto Rico, tú)</h2>
+    <ul>
+      <li>Your details / Tus datos · Name / Nombre · Your name / Tu nombre · Phone / Teléfono · Email / Correo electrónico · You sign in with this / Con este entras</li>
+      <li>New email / Correo nuevo · Send code / Enviar código · Waiting for code / Esperando el código · Code / Código · Confirm / Confirmar · Send a new code / Enviar otro código · Keep my current email / Quedarme con mi correo de ahora</li>
+      <li>Emergency contact / Contacto de emergencia · Their name / Su nombre · Their phone / Su teléfono · Optional / Opcional · Add / Añadir · Edit / Editar · Remove / Quitar · Save / Guardar · Cancel / Cancelar · Undo / Deshacer</li>
+      <li>Refusals: Enter 10 digits, like (787) 555-0100. / Escribe 10 dígitos, como (787) 555-0100. · That email needs an @ and a domain, like nora@example.com. / A ese correo le falta la @ y el dominio, como nora@example.com. · That email already signs in to another Zana account. Use a different one. / Ese correo ya se usa para entrar a otra cuenta de Zana. Usa otro. · That code doesn't match… / Ese código no coincide…</li>
+    </ul>
+  </section>
+
+  <div class="bar"><b>Language</b><div class="seg" id="lang"><button type="button" data-v="en" aria-pressed="true">English</button><button type="button" data-v="es" aria-pressed="false">Español</button></div><span style="font-size:13px;color:#5c5c59">Sample people only: Nora Echevarría (the member) and Ana (her emergency contact). example.com addresses and 555-01xx numbers.</span></div>
+
+  <h3 class="row">Phone · 390 wide</h3>
+  <div class="grid" id="phone"></div>
+  <h3 class="row">Laptop · 1280 wide</h3>
+  <div class="grid lap" id="lap"></div>
+  <section class="spec" style="margin-top:28px">
+    <h2>Family · PHO-511: a parent adds her child from the app</h2>
+    <ol>
+      <li><b>A Family section on Me, under Your details.</b> Each child is one row: name, age, and <i>Book for Sofía</i> (Schedule opens booking for her, the piece now on PHO-528). With no child yet, one line says what it's for, and <b>+ Add a child</b>. <span class="alt">Alternative: a Family tab, as the Nov 17 design had. One child doesn't earn a tab.</span></li>
+      <li><b>What she enters:</b> their name (one field), date of birth (month, day, year boxes, since a birthday is years back and a calendar is slow for that), and a tick: <i>I'm Sofía's parent or legal guardian.</i> The date of birth is required, as the rule requires it for every child added by staff (identity req 6).</li>
+      <li><b>Can the business contact the child directly? No, by default:</b> <i>No, send it all to me</i>. The rule says a minor is reached directly only once a guardian consents, off by default, recorded as hers with when (identity req 6). She can change it later.</li>
+      <li><b>Added at once, no approval by the desk.</b> She's a signed-in member, and every act is on the record as hers; custody disputes are the business's call (the rule leaves them to the operator). <span class="alt">Alternative: the desk approves each child first. Safer against a stranger adding a child, but a parent at 9 PM can't book Saturday's kids class.</span></li>
+      <li><b>Her child's waiver comes next.</b> If the business has a Required Document, the new row says <i>Sofía needs a waiver signed</i> with <b>Sign it</b>, which opens the signing that already exists for a dependent.</li>
+      <li><span class="tag t-fork">DECIDE</span> The rule today says only staff add a child, and a parent adding her own was deferred to "the final front end's join flow" [Daniel, 2026-10-08, on PHO-35]. That trigger has fired, so this needs a Decide to turn it on, with picks 2 to 4.</li>
+    </ol>
+  </section>
+  <h3 class="row">Family · phone</h3>
+  <div class="grid" id="famphone"></div>
+  <h3 class="row">Family · laptop</h3>
+  <div class="grid lap" id="famlap"></div>
+  <h3 class="row">What staff see on her person page (pick)</h3>
+  <div class="staff"><h4>Timeline</h4>
+    <div class="r new"><b>Nora changed her phone</b><span>Dec 9</span></div>
+    <div class="r new"><b>Nora changed her email</b><span>Dec 9</span></div>
+    <div class="r"><b>Checked in to CrossFit</b><span>Dec 7</span></div>
+    <div class="r"><b>Paid $89.00 for Unlimited</b><span>Dec 8</span></div>
+  </div>
+</div>
+<script>
+const PHONE = [
+  ['me', 'Me', 'the new row, under her face'],
+  ['menoec', 'Me, no emergency contact', 'the row says so'],
+  ['empty', 'Empty', 'no emergency contact yet'],
+  ['ecadd', 'Adding an emergency contact', ''],
+  ['editing', 'Editing', 'Phone open, the rest stays put'],
+  ['saved', 'Saved', 'the toast, with Undo'],
+  ['badphone', 'Invalid phone', 'the refusal in the hint’s place'],
+  ['bademail', 'Invalid email', ''],
+  ['taken', 'Email already in use', 'another account signs in with it'],
+  ['waiting', 'Email waiting for its code', 'the old address still works'],
+  ['badcode', 'Wrong code', ''],
+  ['waitclosed', 'Waiting, row closed', 'what she sees if she comes back'],
+  ['account', 'Your account', 'unchanged; her photo stays here'],
+];
+const FAM = [
+  ['me', 'Me, no child yet', 'the Family section, with + Add a child'],
+  ['addkid', 'Add a child', 'empty'],
+  ['addkidfill', 'Add a child', 'filled in'],
+  ['addkidbad', 'Missing pieces', 'date of birth and the guardian tick'],
+  ['kidadded', 'Added', 'her waiver comes next'],
+  ['family', 'Me with Sofía', 'Book for Sofía'],
+];
+const FAMLAP = [['addkidfill', 'Add a child', 'the side panel'], ['family', 'Me with Sofía', '']];
+const LAP = [['editing', 'Editing', 'the side panel'], ['waiting', 'Email waiting for its code', ''], ['badphone', 'Invalid phone', ''], ['account', 'Your account', 'unchanged']];
+let lang = 'en';
+function cells(list, w, el) {
+  el.innerHTML = list.map(([st, t, n]) => `<div class="cell"><p>${t} <span>${n}</span></p><div class="scr" data-w="${w}" data-h="${w > 500 ? 900 : 844}"><iframe title="${t}" scrolling="no" src="frame.html?state=${st}&lang=${lang}&id=${st}-${w}" width="${w}" height="${w > 500 ? 900 : 844}"></iframe></div><a href="frame.html?state=${st}&lang=${lang}" target="_blank" rel="noopener">Open full size</a></div>`).join('');
+}
+function fit() { document.querySelectorAll('.scr').forEach(b => { const w = +b.dataset.w, h = +b.dataset.h, k = b.clientWidth / w; b.querySelector('iframe').style.transform = `scale(${k})`; b.style.height = Math.round(h * k) + 'px'; }); }
+function draw() { cells(PHONE, 390, document.getElementById('phone')); cells(LAP, 1280, document.getElementById('lap')); cells(FAM, 390, document.getElementById('famphone')); cells(FAMLAP, 1280, document.getElementById('famlap')); fit(); }
+document.getElementById('lang').onclick = e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.v; document.querySelectorAll('#lang button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); };
+addEventListener('resize', fit);
+draw();
+</script>
+</body>
+</html>
