@@ -438,7 +438,7 @@ body:not(.mark) [class^="st-"]{display:none}
 .sw{width:42px;height:26px;border-radius:999px;background:#d6d3cc;border:0;position:relative;cursor:pointer;flex:none}.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}.sw.on{background:var(--ink)}.sw.on i{left:19px}.sw.lock{opacity:.45;cursor:default}
 .cuc{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}.ccard{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:12px;border:0;background:var(--fill);font:inherit;font-size:13px;cursor:pointer;text-align:left}.ccard.on{background:var(--card);box-shadow:0 0 0 2px var(--ink)}
 .sws{display:flex}.sws i{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 2px var(--card)}.sws i+i{margin-left:-6px}
-.cnote{font-size:13px;color:var(--t2);margin:10px 0 10px}.cnote.warn{color:var(--t2);background:var(--fill);border-radius:10px;padding:8px 10px}
+.cnote{font-size:13px;color:var(--t2);margin:10px 0 10px;min-height:3em}.cnote.warn{color:var(--t2);background:var(--fill);border-radius:10px;padding:8px 10px}
 .cur2 .stick{position:sticky;top:120px}.cur2 h2{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.05em}
 .pv0{background:var(--page,#f4f3f0);border-radius:14px;box-shadow:0 0 0 1px var(--card-edge);padding:10px}.pvb{font-size:11px;color:var(--t3);background:var(--card);border-radius:8px;padding:6px 8px;margin-bottom:8px;display:flex;gap:6px;align-items:center}
 .pvg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;grid-auto-flow:dense}.pvw{background:var(--card);border-radius:8px;box-shadow:0 0 0 1px var(--card-edge);padding:6px 7px;display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -1355,7 +1355,7 @@ window.cuSet = cuSet; window.cuColor = cuColor; window.cuReset = cuReset;
 function cuChart() { var c = COLORS.filter(function (x) { return x[0] === CU.color; })[0]; return (CU.color === 'gym' || CU.color === 'green') ? '#4338ca' : c[2]; }
 function cuRow(w) {
   var st = CU[w[0]], always = w[0] === 'needs';
-  return '<div class="cur' + (st.on ? '' : ' off') + '"><div class="cut"><b>' + w[1] + '</b><span class="s">' + w[2] + (w[6] !== 'live' ? ' · ' + stt(w[6]) : '') + (w[7] ? ' · ' + w[7] : '') + '</span></div>' +
+  return '<div class="cur' + (st.on ? '' : ' off') + '"><div class="cut"><b>' + w[1] + '</b><span class="s">' + [w[6] !== 'live' ? stt(w[6]) : '', w[7]].filter(Boolean).join(' · ') + '</span></div>' +
     (w[3].length > 1 ? '<div class="seg" role="radiogroup" aria-label="' + w[1] + ' shape">' + w[3].map(function (s) { return '<button type="button" role="radio" aria-checked="' + (st.shape === s) + '" class="' + (st.shape === s ? 'on' : '') + '"' + (st.on ? '' : ' disabled') + ' onclick="cuSet(\'' + w[0] + '\',\'shape\',\'' + s + '\')">' + SHAPEW[s] + '</button>'; }).join('') + '</div>' : '<span class="seg1">' + SHAPEW[w[3][0]] + '</span>') +
     (always ? '<span class="sw on lock" title="Always on"><i></i></span>' : '<button type="button" role="switch" aria-checked="' + st.on + '" aria-label="Show ' + w[1] + '" class="sw' + (st.on ? ' on' : '') + '" onclick="cuSet(\'' + w[0] + '\',\'on\')"><i></i></button>') + '</div>';
 }
