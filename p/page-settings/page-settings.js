@@ -452,6 +452,7 @@ function mapView() {
     '<li><b>The cover photo moves from Brand to Top of page</b>: it is the hero’s photo (or the band under Classes of the day), so it sits beside the hero it belongs to.</li>' +
     '<li><b>“Your words” is split</b>: headline and line under it go to Top of page; the statement and each section heading go into that section’s own card in Sections. The About switch and its statement are now in one card, so “About is off, Turn on About” is no longer needed across cards.</li>' +
     '<li><b>“What shows” is named Sections</b>, the word the card and the page already use; each section is a card in the page’s order, with Always shown where it cannot be hidden.</li>' +
+    '<li><b>Switching tabs never moves the tab bar</b>: it stays stuck at the top while you scroll, a tab tapped there starts right under it, and <b>tapping the tab you are already on scrolls smoothly back to the top of its content</b>, the bar staying stuck, as iOS tab bars do.</li>' +
     '<li><b>Each tab carries a count</b> of its unpublished changes, so a change made on another tab is never lost from sight.</li></ul></div>' +
     '<div class="qs"><h2>Questions for Daniel</h2><ol>' +
     '<li><b>Slideshow and Class tabs in every style?</b> Today Calm and Mono offer only Photo. Drawn: all three styles offer both new kinds.</li>' +
@@ -566,6 +567,12 @@ document.addEventListener('click', function (e) {
   var el = e.target.closest('[data-act]'); if (!el) return;
   if (el.tagName === 'INPUT') { ACT[el.getAttribute('data-act')](); draw(); return; }
   e.preventDefault();
+  /* The tab she is already on, tapped again: back up to the top of its content, the bar staying stuck (as iOS tab bars do). */
+  if (el.getAttribute('data-act') === 'tab' && el.getAttribute('data-arg') === V.tab) {
+    var mn = document.getElementById('main'), rest = mn ? barRest(mn) : 0;
+    if (mn && mn.scrollTop > rest) mn.scrollTo({ top: rest, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    return;
+  }
   var f = ACT[el.getAttribute('data-act')];
   if (f) { f(el.getAttribute('data-arg')); draw(); }
 });
