@@ -398,6 +398,19 @@ body.mark .gs::after{content:"GUESS";position:absolute;top:-10px;right:10px;back
 .wordpre{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:var(--page);font-size:15px}
 .wordpre .es{color:var(--t3)}
 @media (max-width:599px),(max-height:499px){.shead .acts .btn i{display:none}}
+/* Daniel's 2026-12-10 answers */
+body.mark .prop.note.dan{background:#E8F4EC;border-color:#BFE0CA;color:#1d4d2e}
+body.mark .prop.note.dan::before{content:"DANIEL · 2026-12-10 ";color:var(--done)}
+/* the members' app (surface 11) */
+.mapp{flex:1;display:flex;flex-direction:column;max-width:440px;margin:0 auto;width:100%;background:var(--page);border-left:1px solid var(--line);border-right:1px solid var(--line);min-height:0}
+.mtop{flex:none;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}.mtop b{font-size:18px}
+.mbody{flex:1;overflow-y:auto;padding:12px 16px 40px;display:flex;flex-direction:column;gap:8px}
+.mrow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--card-edge);border-radius:14px;padding:10px 12px}
+.mrow .tm{width:64px;font-size:14px;color:var(--t3);font-variant-numeric:tabular-nums;flex:none}
+.mrow .rtext>span.with{font-size:14px;color:var(--t2);font-weight:600}
+.mtabs{flex:none;display:flex;justify-content:space-around;height:60px;align-items:center;background:var(--card);border-top:1px solid var(--line)}
+.mtabs span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--t3)}.mtabs span.on{color:var(--ink);font-weight:600}
+@media (max-width:599px){.mapp{border:0;max-width:none}}
 </style>
 </head>
 <body class="mark">
@@ -440,7 +453,7 @@ var SERIES = [
   { id: 's1', act: 'cf', days: [0,1,2,3,4], min: 360, len: 60, cap: 16, coaches: ['car'] },
   { id: 's2', act: 'cf', days: [0,1,2,3,4], min: 420, len: 60, cap: 16, coaches: ['lui'] },
   { id: 's3', act: 'og', days: [0,1,2,3,4], min: 720, len: 120, cap: 20, coaches: [] },
-  { id: 's4', act: 'cf', days: [0,1,2,3,4], min: 1050, len: 60, cap: 20, coaches: ['lui','gab'] },
+  { id: 's4', act: 'cf', days: [0,1,2,3,4], min: 1050, len: 75, cap: 20, coaches: ['lui','gab'] },
   { id: 's5', act: 'oly', days: [1,3], min: 1110, len: 75, cap: 10, coaches: ['mar'] },
   { id: 's6', act: 'cf', days: [5], min: 540, len: 60, cap: 20, coaches: ['car'] },
   { id: 's7', act: 'yoga', days: [5], min: 630, len: 60, cap: 14, coaches: ['sof'] },
@@ -451,9 +464,10 @@ var AVAIL = { car: { 4: [540, 780], 5: [720], 7: [600, 660] }, lui: { 3: [960], 
 
 function fresh() {
   return {
-    s: P.get('s') || 'week', role: P.get('role') || 'owner', word: P.get('word') || 'coach', custom: 'Instructor', customEs: 'Instructor',
+    s: P.get('s') || 'week', role: P.get('role') || 'owner', coach: P.get('coach') || 'car',
+    away: {}, gone: {}, awaySel: null, checked: {}, show: { s1: 'everyone', s4: 'everyone' }, mf: null, mview: 'app', sub10: 'car', word: P.get('word') || 'coach', custom: 'Instructor', customEs: 'Instructor',
     device: 'laptop', mark: P.get('mark') !== '0',
-    q: { alert: P.get('alert') || 'a', pull: P.get('pull') || 'a', claim: P.get('claim') || 'a', who: P.get('who') || 'a' },
+    q: { alert: P.get('alert') || 'a', pull: P.get('pull') || 'a', claim: 'a', who: 'a' },
     wk: 0, view: 'week', filter: null, pday: 3, panel: null, dlg: null, menu: null, toast: null, dm: false,
     sub3: 'today', sub7: 'type', sub9: 'maria', hw: 'car', hwk: 0, r2day: 1, r2wk: 1, r2pick: null, lk: 's1|0|2', ledEdit: null,
     req: { cf: true, oly: true, yoga: true, og: false },
@@ -498,19 +512,24 @@ function wl() { return W().toLowerCase(); }
 function Wp() { var w = W(); return /(s|sh|ch|x)$/i.test(w) ? w + 'es' : w + 's'; }
 function noW() { return 'No ' + wl(); }
 function aOrAn(w) { return /^[aeiou]/i.test(w) ? 'an' : 'a'; }
-function ME() { return S.role === 'coach' ? 'car' : S.role === 'desk' ? 'sof' : S.role === 'admin' ? 'raf' : 'ana'; }
-function canAssign() { return S.role === 'owner' || S.role === 'admin' || (S.role === 'desk' && S.q.who === 'a'); }
+function ME() { return S.role === 'coach' ? S.coach : S.role === 'desk' ? 'sof' : S.role === 'admin' ? 'raf' : 'ana'; }
+function canAssign() { return true; } /* owner, admin, front desk and every coach: Daniel 2026-12-10, answer 2 */
+function staffOn() { return STAFF.filter(function (x) { return !S.gone[x.id]; }); }
+function isAway(id, a) { return !!(S.away[id] && S.away[id].indexOf(a) >= 0); }
+function absOf(c) { return c.wk * 7 + c.day; }
 function roleName(r) { return { owner: 'Owner', admin: 'Admin', desk: 'Front desk', coach: 'Coach' }[r]; }
 function booked(c) { if (c.one) return 1; var n = (c.sid.charCodeAt(1) * 7 + c.day * 5 + c.wk * 3) % 9; return Math.max(3, Math.min(c.cap, c.cap - n)); }
 
 /* every class of a week, with its coaches: the repeat's, or the date's own */
 function seriesOf(id) { for (var i = 0; i < SERIES.length; i++) if (SERIES[i].id === id) return SERIES[i]; }
 function cls(k) {
-  if (k.charAt(0) === 'o') { for (var i = 0; i < S.ones.length; i++) if (S.ones[i].k === k) { var o = S.ones[i]; return { k: k, one: true, act: o.act, wk: o.wk, day: o.day, min: o.min, len: o.len, cap: 1, coaches: [o.coach], base: [o.coach], changed: false, who: o.who }; } return null; }
+  if (k.charAt(0) === 'o') { for (var i = 0; i < S.ones.length; i++) if (S.ones[i].k === k) { var o = S.ones[i], off = (S.gone[o.coach] && hrs(o.wk, o.day, o.min) >= 0) || isAway(o.coach, o.wk * 7 + o.day); return { k: k, one: true, act: o.act, wk: o.wk, day: o.day, min: o.min, len: o.len, cap: 1, coaches: off ? [] : [o.coach], raw: [o.coach], base: [o.coach], changed: false, who: o.who, awayOff: isAway(o.coach, o.wk * 7 + o.day) ? [o.coach] : [] }; } return null; }
   var p = k.split('|'), s = seriesOf(p[0]), wk = +p[1], day = +p[2];
   var base = S.seriesCoaches[s.id];
   var has = Object.prototype.hasOwnProperty.call(S.ovr, k);
-  return { k: k, sid: s.id, act: s.act, wk: wk, day: day, min: s.min, len: s.len, cap: s.cap, coaches: has ? S.ovr[k] : base, base: base, changed: has };
+  var raw = has ? S.ovr[k] : base, fut = hrs(wk, day, s.min) >= 0, a = wk * 7 + day;
+  var co = raw.filter(function (id) { return !isAway(id, a) && !(S.gone[id] && fut); });
+  return { k: k, sid: s.id, act: s.act, wk: wk, day: day, min: s.min, len: s.len, cap: s.cap, coaches: co, raw: raw, awayOff: raw.filter(function (id) { return isAway(id, a); }), goneOff: fut ? raw.filter(function (id) { return S.gone[id]; }) : [], base: base.filter(function (id) { return !(S.gone[id] && fut); }), changed: has };
 }
 function weekClasses(wk) {
   var out = [];
@@ -544,14 +563,16 @@ function busyWith(id, c) {
 /* ---------- the strip: surfaces, device, role, word ---------- */
 var SURF = [
   ['week', '1 · Staffing week'], ['repeat', '2 · Repeating class'], ['alert', '3 · No ' + 'coach alert'], ['home', '4 · My schedule'],
-  ['flows', '5 · Pull out · Take'], ['book', '6 · Book a 1:1'], ['settings', '7 · Switch · word'], ['ledby', '8 · Led by'], ['people', '9 · People 3']
+  ['flows', '5 · Pull out · Take'], ['book', '6 · Book a 1:1'], ['settings', '7 · Switch · word'], ['ledby', '8 · Led by'], ['people', '9 · People 3'],
+  ['away', '10 · Time off · leaving'], ['member', '11 · Members see']
 ];
 function stripHtml() {
   var h = '<div class="top"><b>The Host</b><span class="ev">PHO-609 · evidence for the Decide, never law</span><span class="sub">Who coaches a class: every surface, Daniel’s 2026-12-10 direction</span><span class="sp"></span>' +
     '<span class="seg devsw" role="group" aria-label="Device"><button type="button" data-act="device" data-v="laptop" aria-pressed="' + (S.device === 'laptop') + '">Laptop</button><button type="button" data-act="device" data-v="phone" aria-pressed="' + (S.device === 'phone') + '">Phone</button></span>' +
-    '<span class="seg" role="group" aria-label="Signed in as">' + ['owner', 'admin', 'desk', 'coach'].map(function (r) { return '<button type="button" data-act="role" data-v="' + r + '" aria-pressed="' + (S.role === r) + '">' + roleName(r) + '</button>'; }).join('') + '</span></div>';
+    '<span class="seg" role="group" aria-label="Signed in as">' + ['owner', 'admin', 'desk', 'coach'].map(function (r) { return '<button type="button" data-act="role" data-v="' + r + '" aria-pressed="' + (S.role === r) + '">' + roleName(r) + '</button>'; }).join('') + '</span>' +
+    (S.role === 'coach' ? '<span class="seg" role="group" aria-label="Which coach">' + ['car', 'lui'].map(function (c) { return '<button type="button" data-act="coachme" data-v="' + c + '" aria-pressed="' + (S.coach === c) + '">' + first(c) + '</button>'; }).join('') + '</span>' : '') + '</div>';
   h += '<div class="row">' + SURF.map(function (x) { return '<button type="button" class="sch" data-act="go" data-v="' + x[0] + '" aria-pressed="' + (S.s === x[0]) + '">' + x[1].replace('No coach', noW()) + '</button>'; }).join('') +
-    '<button type="button" class="sch ql" data-act="dm">Open questions · 4</button></div>';
+    '<button type="button" class="sch ql" data-act="dm">Open questions · 2 · Answers</button></div>';
   return h;
 }
 
@@ -560,7 +581,7 @@ var SECT = [['today', 'Today', 'house'], ['schedule', 'Schedule', 'calendar-blan
 function sectionOf() {
   if (S.s === 'alert') return S.sub3 === 'today' ? 'today' : 'schedule';
   if (S.s === 'home' || S.s === 'flows') return 'today';
-  if (S.s === 'book' || S.s === 'people') return 'people';
+  if (S.s === 'book' || S.s === 'people' || S.s === 'away') return 'people';
   if (S.s === 'settings') return S.sub7 === 'type' ? 'schedule' : 'settings';
   return 'schedule';
 }
@@ -601,8 +622,11 @@ function ccard(c) {
   var who;
   if (g) who = '<span>' + (req(c) ? (alertOn(c) ? ic('warning', 's', true) + ' ' + noW() : '<span class="nocoach">' + noW() + '</span>') : '<span class="nocoach">' + noW() + ' · not needed</span>') + '</span>';
   else who = ledBy(c).map(function (id) { return '<span><i class="mini">' + ini(id) + '</i>' + esc(nm(id)) + '</span>'; }).join('');
-  var tag = '';
-  if (S.ledby[c.k]) tag = '<span class="tag">Led by, corrected</span>';
+  var tag = '', dbl = c.coaches.filter(function (id) { return busyWith(id, c); });
+  if (dbl.length && !pst) tag += '<span class="tag" style="color:var(--amber);font-style:normal;font-weight:600">' + ic('warning', 's') + ' ' + esc(first(dbl[0])) + ' is on two</span>';
+  if (c.awayOff && c.awayOff.length) tag += '<span class="tag">' + esc(first(c.awayOff[0])) + ' away · cover asked</span>';
+  else if (c.goneOff && c.goneOff.length) tag += '<span class="tag">' + esc(first(c.goneOff[0])) + ' left</span>';
+  if (S.ledby[c.k]) tag += '<span class="tag">Led by, corrected</span>';
   else if (c.changed && !g) tag = '<span class="tag">This date only</span>';
   else if (c.one) tag = '<span class="tag">1:1 · ' + esc(c.who) + '</span>';
   return '<button type="button" class="' + cl + '" data-act="open" data-k="' + c.k + '"><span class="t">' + fm(c.min) + '</span><span class="a">' + dot(c.act) + '<span>' + cname(c) + '</span></span><span class="who">' + who + '</span>' + tag + '</button>';
@@ -644,7 +668,7 @@ function vWeek() {
       STAFF.filter(function (x) { return load[x.id]; }).map(function (x) { return '<button type="button" class="ld" data-act="filter" data-v="' + x.id + '" aria-pressed="' + (S.filter === x.id) + '"><i class="mini">' + ini(x.id) + '</i>' + esc(x.name) + ' <b>' + load[x.id] + '</b></button>'; }).join('') +
       '</div><p class="fine">Tap a name to see only their classes. Any staff member can ' + wl() + ': Sofía Cruz is front desk and teaches Saturday Yoga.</p></section>';
   }
-  h += q('who');
+  h += '<p class="prop note dan">Daniel, 2026-12-10: coaches can add or remove themselves and other ' + Wp().toLowerCase() + ' on a class, so the overlay works the same signed in as Coach. Open to every ' + wl() + ' today; it may become a permission later. A ' + wl() + ' on two overlapping classes gets a warning, and it’s allowed.</p>';
   h += '<p class="guess-note">The overlay is its own tab, ' + Wp() + ', beside Day and Week, rather than a layer switched on over Week. Each card is a class; a dashed card is a 1:1. The red outline is the louder state inside 24 hours.</p>';
   h += '</div>';
   return h;
@@ -658,39 +682,43 @@ function panelHtml() {
   var me = ME(), e = S.panel.edit, pst = past(c);
   var h = '<aside class="panel cpanel" aria-label="Class"><div class="pbar"><button type="button" class="back" data-act="close">' + ic('x') + '</button><span class="sp"></span><button type="button" class="ibtn" aria-label="More">' + ic('dots-three') + '</button></div><div class="pbody">';
   h += '<div class="ptitle"><b>' + dot(c.act) + cname(c) + '</b><span>' + dl(c.wk, c.day) + ' · ' + fm(c.min) + ' · ' + c.len + ' min' + (c.one ? ' · 1:1 with ' + esc(c.who) : ' · ' + booked(c) + ' of ' + c.cap + ' booked') + '</span></div>';
-  if (alertOn(c) && !e) h += '<div class="alertbar new">' + ic('warning', '', true) + '<span>' + noW() + (urgent(c) ? ' and it starts in ' + Math.round(hrs(c.wk, c.day, c.min)) + ' hours.' : ' yet.') + (S.pulled[c.k] ? ' ' + esc(first(S.pulled[c.k])) + ' pulled out.' : '') + '</span></div>';
+  if (alertOn(c) && !e) h += '<div class="alertbar new">' + ic('warning', '', true) + '<span>' + noW() + (urgent(c) ? ' and it starts in ' + Math.round(hrs(c.wk, c.day, c.min)) + ' hours.' : ' yet.') + (S.pulled[c.k] ? ' ' + esc(first(S.pulled[c.k])) + ' pulled out.' : '') + (c.awayOff && c.awayOff.length ? ' ' + esc(nm(c.awayOff[0])) + ' is away; the other ' + Wp().toLowerCase() + ' were asked to cover.' : '') + (c.goneOff && c.goneOff.length ? ' ' + esc(nm(c.goneOff[0])) + ' left the staff.' : '') + '</span></div>';
   if (!e) {
     h += '<section class="card new"><div class="ctitle"><h3>' + (pst ? 'Led by' : (c.coaches.length > 1 ? Wp() : W())) + '</h3>' + (canAssign() && !pst ? '<button type="button" class="tlink" data-act="edit">' + (c.coaches.length ? 'Change' : 'Assign') + '</button>' : '') + '</div>';
     var list = pst ? ledBy(c) : c.coaches;
     if (!list.length) h += '<p class="fine">' + (req(c) ? 'Nobody yet. This class type requires ' + aOrAn(wl()) + ' ' + wl() + '.' : 'Nobody. ' + ACT[c.act].name + ' doesn’t require ' + aOrAn(wl()) + ' ' + wl() + '.') + '</p>';
-    h += list.map(function (id) { return '<div class="coachrow"><span class="av">' + ini(id) + '</span><div class="rtext"><b>' + esc(nm(id)) + '</b><span>' + st(id).role + (c.changed && !pst ? ' · this date only' : '') + '</span></div>' + (canAssign() && !pst ? '<button type="button" class="tlink" data-act="swap" data-v="' + id + '">Swap</button>' : '') + '</div>'; }).join('');
+    h += list.map(function (id) { var bw = !pst && busyWith(id, c); return '<div class="coachrow"><span class="av">' + ini(id) + '</span><div class="rtext"><b>' + esc(nm(id)) + '</b><span>' + st(id).role + (c.changed && !pst ? ' · this date only' : '') + '</span>' + (bw ? '<span style="color:var(--amber);font-weight:600">' + ic('warning', 's') + ' Also on ' + fm(bw.min) + ' ' + cname(bw) + '. Allowed.</span>' : '') + '</div>' + (canAssign() && !pst ? '<button type="button" class="tlink" data-act="swap" data-v="' + id + '">Swap</button>' : '') + '</div>'; }).join('');
     if (c.coaches.length > 1 && !pst) h += '<p class="fine">' + Wp() + ' are equal: no lead.</p>';
     if (c.changed && !pst && !c.one) h += '<p class="fine">Every week: ' + (c.base.length ? esc(names(c.base)) : noW()) + '. <button type="button" class="tlink" data-act="revert" style="height:auto">Back to every week</button></p>';
     if (pst) h += '<p class="fine">' + (S.ledby[c.k] ? 'Scheduled: ' + esc(names(c.coaches)) + '. ' : 'As scheduled. ') + '<button type="button" class="tlink" data-act="toled" style="height:auto">Edit this class</button></p>';
     /* the coach's own acts */
     if (S.role === 'coach' && !pst && !c.one) {
       if (c.coaches.indexOf(me) >= 0) h += '<button type="button" class="btn second md" data-act="pull" data-k="' + c.k + '">' + ic('sign-out', 's') + ' Pull out</button>';
-      else if (gap(c)) h += S.q.claim === 'a' ? '<button type="button" class="btn main md" data-act="claim" data-k="' + c.k + '">Take this class</button>' : '<button type="button" class="btn second md" data-act="claim" data-k="' + c.k + '">Ask to take it</button>';
+      else if (!isAway(me, absOf(c))) h += '<button type="button" class="btn ' + (gap(c) ? 'main' : 'second') + ' md" data-act="claim" data-k="' + c.k + '">' + (gap(c) ? 'Take this class' : 'Join as ' + wl()) + '</button>';
     }
     h += '</section>';
-    if (S.role === 'coach' && !canAssign() && !pst) h += '<p class="fine">' + Wp() + ' can’t assign others; the owner, admin' + (S.q.who === 'a' ? ' and front desk' : '') + ' can.</p>';
+    if (S.role === 'coach' && !pst) h += '<p class="prop note dan">Daniel, 2026-12-10: a ' + wl() + ' can add or remove themselves and other ' + Wp().toLowerCase() + ' here, as the owner, admin and front desk can. Open to every ' + wl() + ' today; it may become a permission later.</p>';
     if (!c.one) {
-      var n = booked(c);
-      h += '<section class="card live"><div class="ctitle"><h3>Booked · ' + n + '</h3></div><div class="rost">' + MEMBERS.slice(0, n).map(function (m) { return '<div class="lrow"><span class="av">' + m.split(' ').map(function (x) { return x[0]; }).join('') + '</span><div class="rtext"><b>' + m + '</b></div></div>'; }).join('') + '</div></section>';
+      var n = booked(c), today = absOf(c) === NOWD || pst, mineCls = ledBy(c).indexOf(me) >= 0, canIn = today && (S.role !== 'coach' || mineCls);
+      h += '<section class="card live"><div class="ctitle"><h3>Booked · ' + n + '</h3>' + (canIn ? '<button type="button" class="btn second md" data-act="toast" data-v="Opens Log results for this class, as Staff has it today.">Log results</button>' : '') + '</div><div class="rost">' + MEMBERS.slice(0, n).map(function (m, i) { var ck = S.checked[c.k + '#' + i]; return '<div class="lrow"><span class="av">' + m.split(' ').map(function (x) { return x[0]; }).join('') + '</span><div class="rtext"><b>' + m + '</b></div>' + (canIn ? (ck ? '<button type="button" class="pill green" data-act="checkin" data-v="' + i + '" style="border:0;cursor:pointer">Checked in</button>' : '<button type="button" class="btn second sm" data-act="checkin" data-v="' + i + '">Check in</button>') : '') + '</div>'; }).join('') + '</div>' +
+        (S.role === 'coach' && canIn ? '<p class="prop note dan">Daniel, 2026-12-10: in a class they ' + wl() + ', a ' + wl() + ' checks people in and logs results, as Staff can today.</p>' : '') +
+        (S.role === 'coach' && today && !mineCls ? '<p class="fine">Check-in and results are for the ' + Wp().toLowerCase() + ' of this class.</p>' : '') + '</section>';
     }
   } else {
     /* assigning */
     h += '<section class="card new"><div class="ctitle"><h3>' + Wp() + '</h3></div><div class="chips">' + (e.list.length ? e.list.map(function (id) { return '<span class="cchip"><i class="mini">' + ini(id) + '</i>' + esc(nm(id)) + '<button type="button" aria-label="Remove" data-act="erem" data-v="' + id + '">' + ic('x', 's') + '</button></span>'; }).join('') : '<span class="fine">' + noW() + '</span>') + '</div>';
-    h += '<div class="pickl" role="group" aria-label="Staff">' + STAFF.map(function (x) {
-      var on = e.list.indexOf(x.id) >= 0, b = busyWith(x.id, c);
-      return '<button type="button" role="checkbox" aria-checked="' + on + '" data-act="etog" data-v="' + x.id + '"><span class="ck">' + (on ? ic('check', 's', true) : '') + '</span><span class="av">' + ini(x.id) + '</span><span class="rtext"><b>' + esc(x.name) + '</b><span' + (b ? ' class="warn"' : '') + '>' + x.role + (b ? ' · teaching ' + fm(b.min) + ' ' + cname(b) : '') + '</span></span></button>';
+    h += '<div class="pickl" role="group" aria-label="Staff">' + staffOn().map(function (x) {
+      var on = e.list.indexOf(x.id) >= 0, b = busyWith(x.id, c), aw = isAway(x.id, absOf(c));
+      return '<button type="button" role="checkbox" aria-checked="' + on + '" data-act="etog" data-v="' + x.id + '"><span class="ck">' + (on ? ic('check', 's', true) : '') + '</span><span class="av">' + ini(x.id) + '</span><span class="rtext"><b>' + esc(x.name) + '</b><span' + (b || aw ? ' class="warn"' : '') + '>' + x.role + (aw ? ' · away this date' : b ? ' · also on ' + fm(b.min) + ' ' + cname(b) + ', allowed' : '') + '</span></span></button>';
     }).join('') + '</div><p class="fine">Pick one or more: ' + Wp().toLowerCase() + ' of a class are equal. Any staff member can ' + wl() + '.</p></section>';
     if (!c.one) h += '<div class="field new"><span>Change it for</span><span class="seg" role="group"><button type="button" data-act="escope" data-v="date" aria-pressed="' + (e.scope === 'date') + '">This date only</button><button type="button" data-act="escope" data-v="every" aria-pressed="' + (e.scope === 'every') + '">Every ' + DWL[c.day] + '</button></span></div>';
     var add = e.list.filter(function (id) { return c.coaches.indexOf(id) < 0; }), rem = c.coaches.filter(function (id) { return e.list.indexOf(id) < 0; });
     var r = [];
     if (add.length) r.push('<b>' + esc(names(add)) + '</b> will be told ' + (add.length > 1 ? 'they’re' : 'they’re') + ' on it.');
     if (rem.length) r.push('<b>' + esc(names(rem)) + '</b> will be told ' + (rem.length > 1 ? 'they’re' : 'they’re') + ' off it.');
+    add.forEach(function (id) { var bw = busyWith(id, c); if (bw) r.push('<b>' + esc(nm(id)) + '</b> is also on ' + fm(bw.min) + ' ' + cname(bw) + ' then. That’s allowed.'); });
     if (!e.list.length && req(c)) r.push('It will show <b>' + noW() + '</b> in red.');
+    if ((add.length || rem.length) && !c.one) r.push('The people booked aren’t told; the class shows the new name.');
     if (e.scope === 'every') r.push('Every ' + DWL[c.day] + ' at ' + fm(c.min) + ' from now on; a date changed on its own keeps its own.');
     if (r.length) h += '<p class="reach new">' + r.join(' ') + '</p>';
   }
@@ -713,7 +741,9 @@ function vRepeat() {
   h += '<div class="field new"><span>' + (co.length > 1 ? Wp() : W()) + '</span><div class="chips">' + (co.length ? co.map(function (id) { return '<span class="cchip"><i class="mini">' + ini(id) + '</i>' + esc(nm(id)) + (canAssign() ? '<button type="button" aria-label="Remove" data-act="srem" data-v="' + id + '">' + ic('x', 's') + '</button>' : '') + '</span>'; }).join('') : '<span class="fine" style="color:var(--risky-text);font-weight:600">' + noW() + '</span>') + '</div>' +
     (canAssign() ? '<button type="button" class="tlink" data-act="r2pick" data-v="every">+ Add ' + wl() + '</button>' : '') +
     (S.r2pick === 'every' ? pickList(co, 'stog') : '') +
-    '<span class="fine">Every weekday class at 6:00 AM gets ' + (co.length > 1 ? 'these' : 'this') + ' ' + (co.length > 1 ? Wp().toLowerCase() : wl()) + '. A date changed on its own keeps its own.</span></div></section>';
+    '<span class="fine">Every weekday class at 6:00 AM gets ' + (co.length > 1 ? 'these' : 'this') + ' ' + (co.length > 1 ? Wp().toLowerCase() : wl()) + '. A date changed on its own keeps its own.</span></div>' +
+    '<div class="field new"><span>Who sees the ' + wl() + '</span><span class="seg" role="group"><button type="button" data-act="show" data-v="members" aria-pressed="' + (S.show.s1 !== 'everyone') + '">Members only</button><button type="button" data-act="show" data-v="everyone" aria-pressed="' + (S.show.s1 === 'everyone') + '">Everyone, public schedule too</button></span><span class="fine">' + (S.show.s1 === 'everyone' ? 'Anyone on your public schedule reads “with ' + esc(names(co) || 'Carmen Ortiz') + '”.' : 'Members read “with ' + esc(names(co) || 'Carmen Ortiz') + '” in their app; the public schedule shows the class alone.') + ' <button type="button" class="tlink" data-act="go" data-v="member" style="height:auto">See it</button></span></div></section>' +
+    '<p class="prop note dan">Daniel, 2026-12-10: showing the ' + wl() + ' to members only or to everyone is a class setting.</p>';
   h += '<p class="prop note">The ' + wl() + ' is a field of the repeating class, the way length and spots are; the Every week view of the staffing week shows the same field for every repeating class at once.</p>';
   h += '</div><div>';
   /* one date */
@@ -735,14 +765,14 @@ function vRepeat() {
   return h;
 }
 function pickList(cur, act) {
-  return '<div class="pickl" style="margin-top:6px">' + STAFF.map(function (x) { var on = cur.indexOf(x.id) >= 0; return '<button type="button" role="checkbox" aria-checked="' + on + '" data-act="' + act + '" data-v="' + x.id + '"><span class="ck">' + (on ? ic('check', 's', true) : '') + '</span><span class="av">' + ini(x.id) + '</span><span class="rtext"><b>' + esc(x.name) + '</b><span>' + x.role + '</span></span></button>'; }).join('') + '</div>';
+  return '<div class="pickl" style="margin-top:6px">' + staffOn().map(function (x) { var on = cur.indexOf(x.id) >= 0; return '<button type="button" role="checkbox" aria-checked="' + on + '" data-act="' + act + '" data-v="' + x.id + '"><span class="ck">' + (on ? ic('check', 's', true) : '') + '</span><span class="av">' + ini(x.id) + '</span><span class="rtext"><b>' + esc(x.name) + '</b><span>' + x.role + '</span></span></button>'; }).join('') + '</div>';
 }
 
 /* ---------- 3 · no coach: Today, the Schedule's day, the roster, what needs you ---------- */
 function tasksHtml() {
   var g = gapsAhead();
   var hot = g.filter(loud), cold = g.filter(function (c) { return !loud(c); });
-  var row = function (c, red) { return '<div class="task new"><span class="tic' + (red ? ' red' : '') + '">' + ic('user-circle-plus', 's') + '</span><div class="rtext"><b>' + noW() + ': ' + cname(c) + ', ' + rel(c.wk, c.day).toLowerCase().replace(/^today$/, 'tonight') + ' ' + fm(c.min) + '</b><span' + (red ? ' class="rd"' : '') + '>' + (S.pulled[c.k] ? esc(nm(S.pulled[c.k])) + ' pulled out · ' : '') + booked(c) + ' booked</span></div>' + (canAssign() ? '<button type="button" class="btn ' + (red ? 'main' : 'second') + ' sm" data-act="open" data-k="' + c.k + '">Assign</button>' : (S.role === 'coach' && S.q.claim === 'a' ? '<button type="button" class="btn second sm" data-act="claim" data-k="' + c.k + '">Take it</button>' : '')) + '</div>'; };
+  var row = function (c, red) { return '<div class="task new"><span class="tic' + (red ? ' red' : '') + '">' + ic('user-circle-plus', 's') + '</span><div class="rtext"><b>' + noW() + ': ' + cname(c) + ', ' + relL(c.wk, c.day).replace(/^today$/, 'tonight') + ' ' + fm(c.min) + '</b><span' + (red ? ' class="rd"' : '') + '>' + (S.pulled[c.k] ? esc(nm(S.pulled[c.k])) + ' pulled out · ' : c.awayOff && c.awayOff.length ? esc(nm(c.awayOff[0])) + ' away · ' : c.goneOff && c.goneOff.length ? esc(nm(c.goneOff[0])) + ' left · ' : '') + booked(c) + ' booked</span></div>' + '<button type="button" class="btn ' + (red ? 'main' : 'second') + ' sm" data-act="open" data-k="' + c.k + '">Assign</button>' + '</div>'; };
   return '<section class="card"><div class="ctitle"><h3>What needs you</h3></div><div>' + hot.map(function (c) { return row(c, true); }).join('') +
     '<div class="task live"><span class="tic red">' + ic('credit-card', 's') + '</span><div class="rtext"><b>Collect from José Colón</b><span class="rd">Past due · Unlimited</span></div><button type="button" class="btn second sm">Collect</button></div>' +
     '<div class="task live"><span class="tic">' + ic('file-text', 's') + '</span><div class="rtext"><b>Paola Méndez · To sign</b><span>Waiver</span></div></div>' +
@@ -754,7 +784,7 @@ function vAlert() {
     h += '<div class="pagebody"><p class="greet">Good afternoon, ' + first(ME()) + '</p>';
     h += '<div class="seg" role="group" aria-label="Labs: which screen"><button type="button" data-act="sub3" data-v="today" aria-pressed="true">Today</button><button type="button" data-act="sub3" data-v="day" aria-pressed="false">Schedule › Day</button><button type="button" data-act="sub3" data-v="roster" aria-pressed="false">The roster</button></div>';
     var hot = gapsAhead().filter(loud);
-    if (hot.length) h += '<div class="alertbar new">' + ic('warning', '', true) + '<span>' + cname(hot[0]) + ' ' + rel(hot[0].wk, hot[0].day).toLowerCase().replace(/^today$/, 'tonight') + ' at ' + fm(hot[0].min) + ' has no ' + wl() + '. ' + booked(hot[0]) + ' booked.' + (hot.length > 1 ? ' And ' + (hot.length - 1) + ' more.' : '') + '</span>' + (canAssign() ? '<button type="button" class="btn main sm" data-act="open" data-k="' + hot[0].k + '">Assign</button>' : '') + '</div>';
+    if (hot.length) h += '<div class="alertbar new">' + ic('warning', '', true) + '<span>' + cname(hot[0]) + ' ' + relL(hot[0].wk, hot[0].day).replace(/^today$/, 'tonight') + ' at ' + fm(hot[0].min) + ' has no ' + wl() + '. ' + booked(hot[0]) + ' booked.' + (hot.length > 1 ? ' And ' + (hot.length - 1) + ' more.' : '') + '</span>' + (canAssign() ? '<button type="button" class="btn main sm" data-act="open" data-k="' + hot[0].k + '">Assign</button>' : '') + '</div>';
     h += '<div class="two"><div><section class="card"><div class="ctitle"><h3>Classes today</h3><button type="button" class="tlink" data-act="sub3" data-v="day">All</button></div><div>' + dayClasses(0, NOWD).map(function (c) {
       var g = gap(c), al = alertOn(c), pst = past(c);
       return '<div class="trow' + (pst ? ' done' : '') + '"><span class="tm">' + fm(c.min) + '</span><div class="rtext"><b>' + dot(c.act) + ' ' + cname(c) + '</b><span' + (al ? ' class="rd"' : '') + '>' + (g ? (req(c) ? noW() : noW() + ' · not needed') : withLine(ledBy(c))) + ' · ' + booked(c) + ' booked</span></div>' + (al ? '<span class="pill red new">' + noW() + '</span>' : '') + '<button type="button" class="ibtn" data-act="open" data-k="' + c.k + '" aria-label="Open">' + ic('caret-right') + '</button></div>';
@@ -775,14 +805,14 @@ function vAlert() {
 }
 
 /* ---------- 4 and 5 · the coach's Home: My schedule; pulling out, taking a class ---------- */
-function mine(id) {
+function mine(id) { /* the classes and 1:1s this person runs, next 7 days */
   var out = [];
   [0, 1].forEach(function (wk) { weekClasses(wk).forEach(function (c) { var a = wk * 7 + c.day; if (a >= NOWD && a <= NOWD + 6 && c.coaches.indexOf(id) >= 0 && !past(c)) out.push(c); }); });
   return out;
 }
 function openFor() {
   var out = [];
-  [0, 1].forEach(function (wk) { weekClasses(wk).forEach(function (c) { var a = wk * 7 + c.day; if (a >= NOWD && a <= NOWD + 6 && gap(c) && req(c) && !c.one && !past(c)) out.push(c); }); });
+  [0, 1].forEach(function (wk) { weekClasses(wk).forEach(function (c) { var a = wk * 7 + c.day; if (a >= NOWD && a <= NOWD + 6 && gap(c) && req(c) && !c.one && !past(c) && !isAway(ME(), a) && (c.raw || []).indexOf(ME()) < 0) out.push(c); }); });
   return out;
 }
 function myScheduleCard(id) {
@@ -806,8 +836,9 @@ function myScheduleCard(id) {
 function openCard() {
   var o = openFor();
   if (!o.length) return '<section class="card new"><div class="ctitle"><span class="cmark">' + ic('hand', 's') + '</span><h3>Open classes</h3></div><p class="fine">Every class has ' + aOrAn(wl()) + ' ' + wl() + '.</p></section>';
-  return '<section class="card new"><div class="ctitle"><span class="cmark risky">' + ic('hand', 's') + '</span><h3>Open classes · ' + o.length + '</h3></div><p class="fine">No ' + wl() + ' yet. ' + (S.q.claim === 'a' ? 'Take one and it’s yours.' : 'Ask, and the owner or admin says yes.') + '</p><div>' + o.map(function (c) {
-    return '<div class="trow"><span class="tm">' + fm(c.min) + '</span><div class="rtext"><b>' + dot(c.act) + ' ' + cname(c) + '</b><span>' + rel(c.wk, c.day) + ' · ' + booked(c) + ' booked</span></div><button type="button" class="btn second sm" data-act="claim" data-k="' + c.k + '">' + (S.q.claim === 'a' ? 'Take it' : 'Ask') + '</button></div>';
+  return '<section class="card new"><div class="ctitle"><span class="cmark risky">' + ic('hand', 's') + '</span><h3>Open classes · ' + o.length + '</h3></div><p class="fine">No ' + wl() + ' yet. Take one and it’s yours.</p><div>' + o.map(function (c) {
+    var why = c.awayOff && c.awayOff.length ? 'Cover request: ' + esc(nm(c.awayOff[0])) + ' is away · ' : S.pulled[c.k] ? esc(first(S.pulled[c.k])) + ' pulled out · ' : c.goneOff && c.goneOff.length ? esc(first(c.goneOff[0])) + ' left · ' : '';
+    return '<div class="trow"><span class="tm">' + fm(c.min) + '</span><div class="rtext"><b>' + dot(c.act) + ' ' + cname(c) + '</b><span>' + rel(c.wk, c.day) + ' · ' + why + booked(c) + ' booked</span></div><button type="button" class="btn second sm" data-act="claim" data-k="' + c.k + '">Take it</button></div>';
   }).join('') + '</div></section>';
 }
 function bellCard() {
@@ -816,12 +847,12 @@ function bellCard() {
   }).join('') + '</div></section>';
 }
 function vHome(flows) {
-  var id = 'car';
-  var h = '<div class="pagebody"><p class="greet">Good afternoon, Carmen</p>';
+  var id = S.role === 'coach' ? S.coach : 'car';
+  var h = '<div class="pagebody"><p class="greet">Good afternoon, ' + esc(first(id)) + '</p>';
   if (S.role !== 'coach') h += '<p class="prop note">This is Carmen Ortiz’s Home: she’s a coach. Signed in as ' + roleName(S.role) + ', Home is the business’s Today (surface 3); switch to Coach above to act as Carmen.</p>';
   if (flows) h += '<p class="prop note">Try it: on My schedule, tap ⋯ on Friday’s 6:00 AM CrossFit, then Pull out. Or take tonight’s Olympic Lifting from Open classes. The right column shows what the owner and admin get.</p>';
   h += '<div class="two"><div>' + myScheduleCard(id) + (flows ? '' : '<section class="card live"><div class="ctitle"><span class="cmark">' + ic('lightning', 's') + '</span><h3>Today’s workout</h3></div><p class="fine">CrossFit · Thursday: Back squat 5-5-5, then “Helen”.</p></section>') + '</div><div>' + openCard() + (flows ? bellCard() : '') + '</div></div>';
-  if (flows) h += q('pull') + q('claim');
+  if (flows) h += q('pull') + '<p class="prop note dan">Daniel, 2026-12-10: the other ' + Wp().toLowerCase() + ' take an open class themselves, as Take it does; there’s no asking. The people booked get no notice of a sub at launch: the class shows the new name.</p>';
   else h += '<p class="guess-note">My schedule sits first on a ' + wl() + '’s Today, above Today’s workout, and covers the next 7 days. Its ⋯ holds Open the roster and Pull out. Open classes shows only when a class needs ' + aOrAn(wl()) + ' ' + wl() + '.</p>';
   h += '</div>';
   return h;
@@ -838,7 +869,7 @@ function vBook() {
     return h;
   }
   h += '<section class="card"><div class="ctitle"><h3>What</h3></div><div class="chips">' + ['pt', 'as'].map(function (a) { return '<button type="button" class="chip" role="radio" aria-checked="' + (b.svc === a) + '" data-act="b11svc" data-v="' + a + '">' + ACT[a].name + '</button>'; }).join('') + '</div></section>';
-  h += '<section class="card new"><div class="ctitle"><h3>With</h3><span class="pill grey">Required</span></div><div class="pickl" role="radiogroup">' + STAFF.filter(function (x) { return AVAIL[x.id]; }).map(function (x) {
+  h += '<section class="card new"><div class="ctitle"><h3>With</h3><span class="pill grey">Required</span></div><div class="pickl" role="radiogroup">' + staffOn().filter(function (x) { return AVAIL[x.id]; }).map(function (x) {
     var on = b.coach === x.id, days = Object.keys(AVAIL[x.id]).map(Number).sort(function (a, z) { return a - z; });
     return '<button type="button" role="radio" aria-checked="' + on + '" data-act="b11coach" data-v="' + x.id + '"><span class="ck" style="border-radius:50%">' + (on ? ic('check', 's', true) : '') + '</span><span class="av">' + ini(x.id) + '</span><span class="rtext"><b>' + esc(x.name) + '</b><span>Next open: ' + rel(Math.floor(days[0] / 7), days[0] % 7) + ' ' + fm(AVAIL[x.id][days[0]][0]) + '</span></span></button>';
   }).join('') + '</div><p class="fine">Ana, Rafael, Sofía and Marcos haven’t set open times for 1:1s.</p></section>';
@@ -938,6 +969,7 @@ function weekCard(id) {
     else if (sch && !ledMe) items.push({ c: c, s: 'Covered by ' + esc(names(led)), on: false });
     else if (!sch && ledMe) items.push({ c: c, s: 'Covered for ' + esc(names(c.coaches)), on: true });
     else if (p) items.push({ c: c, s: 'Pulled out', on: false, red: true });
+    else if ((c.raw || []).indexOf(id) >= 0 && isAway(id, absOf(c))) items.push({ c: c, s: 'Away · cover asked', on: false, red: !c.coaches.length && req(c) });
     else if (baseMe && c.changed) items.push({ c: c, s: esc(names(c.coaches) || noW()) + ' on this date', on: false });
   });
   var n = items.filter(function (i) { return i.on && !i.c.one; }).length, n1 = items.filter(function (i) { return i.on && i.c.one; }).length;
@@ -956,6 +988,74 @@ function weekCard(id) {
   return h;
 }
 
+/* ---------- 10 · time off, and leaving (Daniel 2026-12-10, answers 4 and 6) ---------- */
+function awayHits(id, days) {
+  var out = [];
+  [0, 1].forEach(function (wk) { weekClasses(wk).forEach(function (c) { if (days.indexOf(absOf(c)) >= 0 && (c.raw || []).indexOf(id) >= 0 && !past(c)) out.push(c); }); });
+  return out;
+}
+function leaveHits(id) {
+  var out = [];
+  [0, 1].forEach(function (wk) { weekClasses(wk).forEach(function (c) { if ((c.raw || []).indexOf(id) >= 0 && !past(c)) out.push(c); }); });
+  return out;
+}
+function vAway() {
+  var id = S.sub10, x = st(id), gone = S.gone[id];
+  var h = focusHead('People', 'topeople', esc(x.name), gone ? '' : '<button type="button" class="btn second hd">Message</button>', 'Staff · ' + x.role + (gone ? ' · removed from staff today' : ''));
+  h += '<div class="pagebody" style="max-width:760px"><div class="chips">' + STAFF.filter(function (y) { return y.id !== 'ana'; }).map(function (y) { return '<button type="button" class="chip sm" role="radio" aria-checked="' + (id === y.id) + '" data-act="sub10" data-v="' + y.id + '">' + esc(y.name) + (S.gone[y.id] ? ' · removed' : '') + '</button>'; }).join('') + '</div>';
+  if (gone) {
+    h += '<section class="card new"><div class="ctitle"><span class="cmark risky">' + ic('user-minus', 's') + '</span><h3>Removed from staff</h3><button type="button" class="tlink" data-act="unleave">Put back</button></div><p class="fine">Their future classes went unassigned. Those that require ' + aOrAn(wl()) + ' ' + wl() + ' show ' + noW() + ' and sit in What needs you. Past classes keep them as who led them.</p></section>';
+    h += '<p class="prop note dan">Daniel, 2026-12-10: removing a staff member makes their future classes unassigned, and the alert fires.</p></div>';
+    return h;
+  }
+  var mineAway = S.away[id] || [];
+  h += '<section class="card new"><div class="ctitle"><span class="cmark">' + ic('airplane-tilt', 's') + '</span><h3>Time off</h3>' + (S.awaySel ? '' : '<button type="button" class="btn second md" data-act="awaystart">Mark away</button>') + '</div>';
+  if (!mineAway.length && !S.awaySel) h += '<p class="fine">Not away on any date ahead.</p>';
+  h += mineAway.map(function (a) { return '<div class="coachrow"><div class="rtext"><b>Away ' + dl(Math.floor(a / 7), a % 7) + '</b><span>' + (function (n) { return n + ' class' + (n === 1 ? '' : 'es') + ' on cover'; })(awayHits(id, [a]).length) + '</span></div><button type="button" class="tlink" data-act="awayback" data-v="' + a + '">Back that day</button></div>'; }).join('');
+  if (S.awaySel) {
+    h += '<div class="field"><span>Which dates</span><div class="dpills">' + [3, 4, 5, 6, 7, 8, 9].map(function (a) { var wk = Math.floor(a / 7), d = a % 7, on = S.awaySel.indexOf(a) >= 0; return '<button type="button" data-act="awaytog" data-v="' + a + '" aria-pressed="' + on + '"><span class="dw">' + DW[d] + '</span><span class="dn">' + dd(wk, d).getDate() + '</span></button>'; }).join('') + '</div></div>';
+    var hit = awayHits(id, S.awaySel), others = staffOn().filter(function (y) { return y.role === 'Coach' && y.id !== id; });
+    if (S.awaySel.length) h += '<p class="reach">' + (hit.length ? '<b>' + hit.length + ' class' + (hit.length === 1 ? '' : 'es') + '</b> on those dates go to <b>' + noW() + '</b>' + (hit.some(req) ? ', in red where ' + aOrAn(wl()) + ' ' + wl() + ' is required' : '') + ': ' + hit.map(function (c) { return DW[c.day] + ' ' + fm(c.min) + ' ' + cname(c); }).join(', ') + '. A cover request goes to <b>' + esc(names(others.map(function (y) { return y.id; }))) + '</b>; any of them can take it. Ana and Rafael are told. The people booked aren’t told.' : 'No classes on those dates.') + '</p>';
+    h += '<div class="acts2"><button type="button" class="btn second md" data-act="awaycancel">Cancel</button><button type="button" class="btn main md" data-act="awaysave"' + (S.awaySel.length ? '' : ' disabled') + '>Mark away</button></div>';
+  }
+  h += '</section>';
+  h += '<p class="prop note dan">Daniel, 2026-12-10: mark ' + aOrAn(wl()) + ' ' + wl() + ' away for some dates; their classes go to ' + noW() + ' and a cover request goes to the other ' + Wp().toLowerCase() + ', who can take it. Sign in as Coach › Luis to see it in his Open classes.</p>';
+  h += weekCard(id);
+  h += '<section class="card new" style="border-color:var(--risky-edge)"><div class="ctitle"><span class="cmark risky">' + ic('user-minus', 's') + '</span><h3>Remove from staff</h3></div><p class="fine">' + (function (n) { return n + ' future class' + (n === 1 ? '' : 'es') + ' would go unassigned.'; })(leaveHits(id).length) + '</p><button type="button" class="btn risky md" data-act="leave" style="align-self:flex-start">Remove ' + esc(first(id)) + ' from staff</button></section>';
+  h += '<p class="guess-note">Time off sits on the staff member’s own page, beside their week; who can mark it is my guess: the person themself, the owner and the admin. Removing from staff is drawn here for the demo; on the app it’s in People › Staff.</p></div>';
+  return h;
+}
+function leaveDlg() {
+  var id = S.dlg.k, hit = leaveHits(id), rq = hit.filter(req);
+  return '<div class="scrim" data-act="scrim"><div class="dlg new" role="dialog"><div class="dh"><div><h2>Remove ' + esc(nm(id)) + ' from staff?</h2><span class="sub">' + st(id).role + '</span></div></div>' +
+    '<p class="reach">' + (hit.length ? '<b>' + hit.length + ' future class' + (hit.length === 1 ? '' : 'es') + '</b> become unassigned' + (rq.length ? '; <b>' + rq.length + '</b> require ' + aOrAn(wl()) + ' ' + wl() + ' and will show <b>' + noW() + '</b> in red and in What needs you' : '') + '. ' : 'No future classes. ') + 'Past classes keep them as who led them. They can’t sign in to staff any more.</p>' +
+    '<div class="acts2"><button type="button" class="btn second md" data-act="undlg">Keep them</button><button type="button" class="btn main md" data-act="doleave">Remove</button></div></div></div>';
+}
+
+/* ---------- 11 · what members see: the coach, and filtering by coach (Daniel 2026-12-10, answer 1) ---------- */
+function memberShell() {
+  var pub = S.mview === 'public';
+  var list = [];
+  [0, 1].forEach(function (wk) { weekClasses(wk).forEach(function (c) { var a = absOf(c); if (!c.one && !past(c) && a <= NOWD + 4) list.push(c); }); });
+  if (!pub && S.mf) list = list.filter(function (c) { return c.coaches.indexOf(S.mf) >= 0; });
+  var shown = function (c) { return !pub || S.show[c.sid] === 'everyone'; };
+  var h = '<div class="mapp"><div class="mtop"><b>' + (pub ? GYM + ' · Schedule' : 'Schedule') + '</b>' + (pub ? '<span class="pill grey">Public</span>' : '<span class="av">MR</span>') + '</div><div class="mbody">';
+  h += '<div class="seg" role="group" aria-label="Labs: which view"><button type="button" data-act="mview" data-v="app" aria-pressed="' + !pub + '">María’s app</button><button type="button" data-act="mview" data-v="public" aria-pressed="' + pub + '">The public schedule</button></div>';
+  if (!pub) h += '<div class="chips new" role="group" aria-label="Filter by ' + wl() + '"><button type="button" class="chip sm" aria-checked="' + !S.mf + '" data-act="mf" data-v="">All ' + Wp().toLowerCase() + '</button>' + staffOn().filter(function (y) { return y.role === 'Coach' || y.id === 'sof'; }).map(function (y) { return '<button type="button" class="chip sm" aria-checked="' + (S.mf === y.id) + '" data-act="mf" data-v="' + y.id + '">' + esc(y.name) + '</button>'; }).join('') + '</div>';
+  var last = -1;
+  list.forEach(function (c) {
+    var a = absOf(c);
+    if (a !== last) { h += '<div class="caps" style="margin-top:8px">' + rel(c.wk, c.day) + '</div>'; last = a; }
+    var line = shown(c) && c.coaches.length ? '<span class="with">' + withLine(c.coaches) + '</span>' : '';
+    h += '<div class="mrow"><span class="tm">' + fm(c.min) + '</span><div class="rtext"><b>' + dot(c.act) + ' ' + cname(c) + '</b>' + line + '<span>' + c.len + ' min</span></div><button type="button" class="btn second sm">' + (pub ? 'Sign up' : 'Book') + '</button></div>';
+  });
+  if (!list.length) h += '<p class="fine">No classes with ' + esc(nm(S.mf)) + ' in the next 5 days.</p>';
+  h += '<p class="prop note dan">Daniel, 2026-12-10: who sees the ' + wl() + ' is a class setting, members only or everyone (set on the repeating class, surface 2). Members can filter classes by ' + wl() + '. Here 6:00 AM and 5:30 PM CrossFit show it to everyone; the rest to members only. No ' + wl() + ' set: the line is left out.</p>';
+  h += '<p class="guess-note">The filter is in the members’ app only; the public schedule has none. A class with no ' + wl() + ' shows no line to members. Default for a new class: members only.</p>';
+  h += '</div>' + (pub ? '' : '<nav class="mtabs"><span>' + ic('house') + 'Home</span><span class="on">' + ic('calendar-blank') + 'Schedule</span><span>' + ic('user') + 'Me</span></nav>') + '</div>';
+  return h;
+}
+
 /* ---------- dialogs: pull out, take a class ---------- */
 function dlgHtml() {
   if (S.menu) {
@@ -963,7 +1063,8 @@ function dlgHtml() {
     return '<div class="popdim" data-act="unmenu" style="display:block;background:transparent"></div><div class="menu" style="left:' + S.menu.x + 'px;top:' + S.menu.y + 'px"><div class="mh">' + cname(c0) + ' · ' + rel(c0.wk, c0.day) + ' ' + fm(c0.min) + '</div><button type="button" class="mi" data-act="open" data-k="' + c0.k + '"><b>Open the roster</b><span>' + booked(c0) + ' booked</span></button><button type="button" class="mi" data-act="pull" data-k="' + c0.k + '"><b>Pull out</b><span>Ana and Rafael are told</span></button></div>';
   }
   if (!S.dlg) return '';
-  var c = cls(S.dlg.k), me = 'car', h = '';
+  if (S.dlg.type === 'leave') return leaveDlg();
+  var c = cls(S.dlg.k), me = ME(), h = '';
   if (S.dlg.type === 'pull') {
     var others = c.coaches.filter(function (x) { return x !== me; }), inside = urgent(c), ask = S.q.pull === 'b' && inside;
     h += '<div class="dh"><div><h2>' + (ask ? 'Ask to pull out of ' : 'Pull out of ') + cname(c) + '?</h2><span class="sub">' + dl(c.wk, c.day) + ' · ' + fm(c.min) + ' · ' + booked(c) + ' booked</span></div></div>';
@@ -973,14 +1074,15 @@ function dlgHtml() {
     if (!ask) {
       if (others.length) r.push('<b>' + esc(names(others)) + '</b> stays on it.');
       else if (req(c)) r.push('It shows <b>' + noW() + '</b> in red until someone takes it; other ' + Wp().toLowerCase() + ' can take it.');
-      r.push('The ' + booked(c) + ' people booked aren’t told.');
+      r.push('The ' + booked(c) + ' people booked aren’t told; the class shows the new name.');
     }
     h += '<p class="reach">' + r.join(' ') + '</p><label class="field"><span>Why (optional)</span><input class="in" data-in="why" placeholder="Ana sees this"></label>';
     h += '<div class="acts2"><button type="button" class="btn second md" data-act="undlg">Keep it</button><button type="button" class="btn main md" data-act="dopull">' + (ask ? 'Ask Ana' : 'Pull out') + '</button></div>';
   } else {
-    var askc = S.q.claim === 'b';
+    var askc = false;
     h += '<div class="dh"><div><h2>' + (askc ? 'Ask to take ' : 'Take ') + cname(c) + '?</h2><span class="sub">' + dl(c.wk, c.day) + ' · ' + fm(c.min) + ' · ' + booked(c) + ' booked</span></div></div>';
-    h += '<p class="reach">' + (askc ? '<b>Ana Torres</b> and <b>Rafael Medina</b> get your ask; it’s yours once one says yes.' : 'It’s yours at once. <b>Ana Torres</b> and <b>Rafael Medina</b> will be told.') + '</p>';
+    var bw2 = busyWith(me, c);
+    h += '<p class="reach">' + (askc ? '<b>Ana Torres</b> and <b>Rafael Medina</b> get your ask; it’s yours once one says yes.' : 'It’s yours at once. <b>Ana Torres</b> and <b>Rafael Medina</b> will be told. The people booked aren’t told; the class shows your name.') + (bw2 ? ' You’re also on ' + fm(bw2.min) + ' ' + cname(bw2) + ' then. That’s allowed.' : '') + '</p>';
     h += '<div class="acts2"><button type="button" class="btn second md" data-act="undlg">Not now</button><button type="button" class="btn main md" data-act="doclaim">' + (askc ? 'Ask' : 'Take it') + '</button></div>';
   }
   return '<div class="scrim" data-act="scrim"><div class="dlg new" role="dialog">' + h + '</div></div>';
@@ -991,16 +1093,24 @@ function dmHtml() {
   return '<h3>Labs · PHO-609 <span class="subt">the Host, every surface</span></h3>' +
     '<div class="g"><span class="l">Marks</span><div class="sg"><button type="button" data-act="mark" aria-pressed="' + S.mark + '">Show marks</button><button type="button" data-act="reset">Start over</button></div></div>' +
     '<div class="g"><span class="l">The word (surface 7)</span><div class="sg">' + [['coach', 'Coach'], ['host', 'Host'], ['own', 'Instructor']].map(function (o) { return '<button type="button" data-act="word" data-v="' + o[0] + '" aria-pressed="' + (S.word === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
-    '<div class="g"><span class="l">Open questions · Daniel rules</span>' + q('alert') + q('pull') + q('claim') + q('who') + '</div>' +
-    '<div class="g"><span class="l">Marks</span><ul><li><b>Blue, NEW · PHO-609:</b> what the Host adds.</li><li><b>Grey, LIVE TODAY:</b> what ships now (rosters, attendance, tasks).</li><li><b>Purple, GUESS:</b> where Daniel’s direction left me guessing.</li><li><b>Amber:</b> the four open questions, my pick first. Each switch changes the screens.</li></ul></div>' +
-    '<div class="g"><span class="l">Held</span><ul><li>A client’s own ' + wl() + ' (a coach of record): held by Daniel, 2026-12-10. Not drawn.</li></ul></div>';
+    '<div class="g"><span class="l">Open questions · Daniel rules</span>' + q('alert') + q('pull') + '</div>' +
+    '<div class="g"><span class="l">Answered · Daniel, 2026-12-10 (direction, not yet a ruling)</span><ul>' +
+    '<li><b>Showing the ' + wl() + ':</b> a class setting, members only or everyone (surface 2); members filter by ' + wl() + ' (11).</li>' +
+    '<li><b>' + Wp() + ' add or remove themselves and others</b> (1, the class panel). Open to ' + Wp().toLowerCase() + ' today; may become a permission. Replaces the Claiming and Who assigns questions.</li>' +
+    '<li><b>No notice to members about a sub</b> at launch; the class shows the new name.</li>' +
+    '<li><b>Time off:</b> mark a ' + wl() + ' away for dates; their classes go to ' + noW() + ' and a cover request goes to the other ' + Wp().toLowerCase() + ' (10).</li>' +
+    '<li><b>Double-booking:</b> warn, allow (try Luis on Thursday’s Olympic Lifting).</li>' +
+    '<li><b>Leaving:</b> a removed staff member’s future classes go unassigned and alert (10).</li>' +
+    '<li><b>In their own class:</b> check-in and results, as Staff today (sign in as Coach, open a class Carmen runs today).</li></ul></div>' +
+    '<div class="g"><span class="l">Marks</span><ul><li><b>Blue, NEW · PHO-609:</b> what the Host adds.</li><li><b>Grey, LIVE TODAY:</b> what ships now (rosters, attendance, tasks).</li><li><b>Purple, GUESS:</b> where Daniel’s direction left me guessing.</li><li><b>Amber:</b> the two open questions left, my pick first. Each switch changes the screens. <b>Labs notes marked Daniel</b> carry his 2026-12-10 answers.</li></ul></div>' +
+    '<div class="g"><span class="l">Held</span><ul><li>A client’s own ' + wl() + ' (a coach of record): held by Daniel, 2026-12-10. Not drawn.</li><li>Pay per class, and ' + wl() + ' bios on the Business page: held until after launch, cards in Backlog. Not drawn.</li></ul></div>';
 }
 
 /* ---------- draw ---------- */
 var stage = document.getElementById('stage'), strip = document.getElementById('strip'), layer = document.getElementById('layer'), dm = document.getElementById('dm'), fab = document.getElementById('fab');
 var lastSrc = '';
 function frameSrc() {
-  return location.pathname + '?embed=1&s=' + S.s + '&role=' + S.role + '&word=' + S.word + '&alert=' + S.q.alert + '&pull=' + S.q.pull + '&claim=' + S.q.claim + '&who=' + S.q.who + (S.mark ? '' : '&mark=0');
+  return location.pathname + '?embed=1&s=' + S.s + '&role=' + S.role + '&coach=' + S.coach + '&word=' + S.word + '&alert=' + S.q.alert + '&pull=' + S.q.pull + (S.mark ? '' : '&mark=0');
 }
 function content() {
   switch (S.s) {
@@ -1012,6 +1122,7 @@ function content() {
     case 'settings': return vSettings();
     case 'ledby': return vLedby();
     case 'people': return vPeople();
+    case 'away': return vAway();
     default: return vWeek();
   }
 }
@@ -1026,7 +1137,7 @@ function draw(keepScroll) {
     stage.className = 'stage'; lastSrc = '';
     var sc = document.getElementById('scroll'), top = sc && keepScroll ? sc.scrollTop : 0;
     var pb = stage.querySelector('.pbody'), ptop = pb && keepScroll ? pb.scrollTop : 0;
-    stage.innerHTML = shell(content());
+    stage.innerHTML = S.s === 'member' ? memberShell() : shell(content());
     var sc2 = document.getElementById('scroll'); if (sc2) sc2.scrollTop = top;
     var pb2 = stage.querySelector('.pbody'); if (pb2) pb2.scrollTop = ptop;
   }
@@ -1054,6 +1165,30 @@ document.addEventListener('click', function (ev) {
     case 'go': go(v); keep = false; break;
     case 'device': S.device = v; break;
     case 'role': S.role = v; if (S.panel) S.panel.edit = null; break;
+    case 'coachme': S.coach = v; break;
+    case 'checkin': var ckk = S.panel.k + '#' + v; S.checked[ckk] = !S.checked[ckk]; break;
+    case 'show': S.show.s1 = v; break;
+    case 'mf': S.mf = v || null; break;
+    case 'mview': S.mview = v; S.mf = null; break;
+    case 'sub10': S.sub10 = v; S.awaySel = null; break;
+    case 'awaystart': S.awaySel = []; break;
+    case 'awaytog': var av = +v, ai = S.awaySel.indexOf(av); if (ai >= 0) S.awaySel.splice(ai, 1); else S.awaySel.push(av); S.awaySel.sort(function (x, y) { return x - y; }); break;
+    case 'awaycancel': S.awaySel = null; break;
+    case 'awaysave':
+      var who = S.sub10, hit = awayHits(who, S.awaySel);
+      S.away[who] = (S.away[who] || []).concat(S.awaySel).filter(function (x, i, arr) { return arr.indexOf(x) === i; }).sort(function (x, y) { return x - y; });
+      S.notes.unshift({ who: nm(who), text: 'is away ' + S.awaySel.map(function (a) { return dl(Math.floor(a / 7), a % 7); }).join(', ') + '.', extra: hit.length + ' class' + (hit.length === 1 ? '' : 'es') + ' need' + (hit.length === 1 ? 's' : '') + ' cover; the other ' + Wp().toLowerCase() + ' were asked.', when: 'Just now', red: !!hit.length, fresh: true, k: hit.length ? hit[0].k : null });
+      toast(esc(first(who)) + ' is away. ' + hit.length + ' class' + (hit.length === 1 ? '' : 'es') + ' went to ' + noW() + '; a cover request went out.');
+      S.awaySel = null; break;
+    case 'awayback': S.away[S.sub10] = (S.away[S.sub10] || []).filter(function (x) { return x !== +v; }); break;
+    case 'leave': S.dlg = { type: 'leave', k: S.sub10 }; break;
+    case 'doleave':
+      var lv = S.dlg.k, lh = leaveHits(lv);
+      S.gone[lv] = true;
+      S.notes.unshift({ who: nm(lv), text: 'was removed from staff.', extra: lh.length + ' future class' + (lh.length === 1 ? '' : 'es') + ' now ' + noW().toLowerCase() + '.', when: 'Just now', red: true, fresh: true, k: lh.length ? lh[0].k : null });
+      toast(esc(nm(lv)) + ' was removed. ' + lh.length + ' future class' + (lh.length === 1 ? '' : 'es') + ' went unassigned.');
+      S.dlg = null; break;
+    case 'unleave': delete S.gone[S.sub10]; break;
     case 'dm': S.dm = !S.dm; break;
     case 'mark': S.mark = !S.mark; break;
     case 'reset': var d = S.device; S = fresh(); S.device = d; seriesReset(); keep = false; break;
@@ -1115,13 +1250,13 @@ document.addEventListener('click', function (ev) {
     case 'dopull':
       var pc = cls(S.dlg.k), why = (document.querySelector('[data-in=why]') || {}).value || '';
       if (S.q.pull === 'b' && urgent(pc)) {
-        S.notes.unshift({ who: 'Carmen Ortiz', text: 'asks to pull out of ' + cname(pc) + ', ' + dl(pc.wk, pc.day) + ', ' + fm(pc.min) + '.', extra: (why ? '“' + why + '” ' : '') + 'Yes or No.', when: 'Just now', red: true, fresh: true });
+        S.notes.unshift({ who: nm(ME()), text: 'asks to pull out of ' + cname(pc) + ', ' + dl(pc.wk, pc.day) + ', ' + fm(pc.min) + '.', extra: (why ? '“' + why + '” ' : '') + 'Yes or No.', when: 'Just now', red: true, fresh: true });
         toast('Asked. You stay on it until Ana says yes.');
       } else {
-        S.ovr[pc.k] = pc.coaches.filter(function (x) { return x !== 'car'; });
-        S.pulled[pc.k] = 'car';
+        S.ovr[pc.k] = pc.coaches.filter(function (x) { return x !== ME(); });
+        S.pulled[pc.k] = ME();
         var left = S.ovr[pc.k];
-        S.notes.unshift({ who: 'Carmen Ortiz', text: 'pulled out of ' + cname(pc) + ', ' + dl(pc.wk, pc.day) + ', ' + fm(pc.min) + '.', extra: (why ? '“' + why + '” ' : '') + (left.length ? esc(names(left)) + ' stays on it.' : noW() + ' now.'), k: pc.k, when: 'Just now', red: !left.length, fresh: true });
+        S.notes.unshift({ who: nm(ME()), text: 'pulled out of ' + cname(pc) + ', ' + dl(pc.wk, pc.day) + ', ' + fm(pc.min) + '.', extra: (why ? '“' + why + '” ' : '') + (left.length ? esc(names(left)) + ' stays on it.' : noW() + ' now.'), k: pc.k, when: 'Just now', red: !left.length, fresh: true });
         toast('You’re off ' + cname(pc) + ', ' + relL(pc.wk, pc.day) + ' ' + fm(pc.min) + '. Ana and Rafael were told.');
       }
       S.dlg = null; S.panel = null; break;
@@ -1131,8 +1266,8 @@ document.addEventListener('click', function (ev) {
         S.notes.unshift({ who: 'Carmen Ortiz', text: 'asks to take ' + cname(cc) + ', ' + dl(cc.wk, cc.day) + ', ' + fm(cc.min) + '.', extra: 'Yes or No.', when: 'Just now', red: true, fresh: true });
         toast('Asked. Ana and Rafael will answer.');
       } else {
-        S.ovr[cc.k] = ['car'];
-        S.notes.unshift({ who: 'Carmen Ortiz', text: 'took ' + cname(cc) + ', ' + dl(cc.wk, cc.day) + ', ' + fm(cc.min) + '.', extra: 'Every class that day has ' + aOrAn(wl()) + ' ' + wl() + '.', when: 'Just now', red: false, fresh: true });
+        S.ovr[cc.k] = cc.coaches.concat([ME()]);
+        S.notes.unshift({ who: nm(ME()), text: 'took ' + cname(cc) + ', ' + dl(cc.wk, cc.day) + ', ' + fm(cc.min) + '.', extra: 'Every class that day has ' + aOrAn(wl()) + ' ' + wl() + '.', when: 'Just now', red: false, fresh: true });
         toast('It’s yours: ' + cname(cc) + ', ' + relL(cc.wk, cc.day) + ' ' + fm(cc.min) + '. Ana and Rafael were told.');
       }
       S.dlg = null; S.panel = null; break;
