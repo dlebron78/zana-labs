@@ -415,26 +415,27 @@ function shell(inner) {
     '<nav class="band" aria-label="Sections"><ul>' + menu.map(function (id) { return '<li><span class="sect"' + (id === 'marketing' ? ' aria-current="page"' : '') + '>' + ic(ICO[id], '', id === 'marketing') + '<span>' + WORD[id] + '</span></span></li>'; }).join('') + '</ul></nav>' +
     '<div class="main" id="main">' + inner + '</div></div>';
 }
-/* On a phone, while anything is unpublished, Publish is pinned at the foot (kit/StickyFoot); ES “3 cambios sin publicar · Publicar”. */
+/* The one Publish [Daniel, 2026-12-11]: while anything is unpublished, pinned at the foot (kit/StickyFoot): along the bottom of the
+   settings column on a laptop, never over the preview; at the window's foot on a phone. ES “3 cambios sin publicar · Publicar”. */
 function unpublished() { return TABS.reduce(function (n, x) { return n + diffCount(x.keys); }, 0); }
-function pubRow() {
+function pubRow(where) {
   var n = unpublished();
-  return '<div class="pubrow" id="pubrow"' + (n ? '' : ' hidden') + '><span>' + n + (n === 1 ? ' change' : ' changes') + ' not published</span><button type="button" class="btn main md" data-act="publish">Publish</button></div>';
+  return '<div class="pubrow ' + where + '"' + (n ? '' : ' hidden') + '><span>' + n + (n === 1 ? ' change' : ' changes') + ' not published</span><button type="button" class="btn main md" data-act="publish">Publish</button></div>';
 }
 function customizer() {
   var t = TABS.filter(function (x) { return x.id === V.tab; })[0];
   var body = { look: tabLook, top: tabTop, sections: tabSections, links: tabLinks, pages: tabPages }[V.tab]();
   var ch = styleChanges();
-  var head = '<div class="titler"><div class="tt"><h1>Your public page</h1><p>The style sets the defaults. You change only what you need, each setting within limits, and you can always go back.</p></div><button type="button" class="btn main md" data-act="publish">Publish</button></div>' +
+  var head = '<div class="titler"><div class="tt"><h1>Your public page</h1><p>The style sets the defaults. You change only what you need, each setting within limits, and you can always go back.</p></div></div>' +
     '<p class="sum"><span>' + GYM + ' uses the ' + STYLE_NAME[S.style] + ' style ' + (ch ? 'with ' + ch + (ch === 1 ? ' change' : ' changes') : 'as it comes') + '.</span>' + (ch ? '<button type="button" data-act="resetAll">Reset all to style defaults</button>' : '') + '</p>';
   var tabs = '<div id="tabmark" aria-hidden="true" style="margin-bottom:-14px"></div><div class="tabsbar" id="tabsbar"><div class="scrollline" aria-hidden="true"><span id="scrollfill"></span></div><div class="tabrow"><div class="tabs" role="tablist" aria-label="Your public page">' + TABS.map(function (x) {
     var n = diffCount(x.keys);
     return '<button type="button" role="tab" class="tab" aria-selected="' + (x.id === V.tab) + '" data-act="tab" data-arg="' + x.id + '" lang="en">' + x.n + (n ? '<span class="count" title="Changes not yet published">' + n + '</span>' : '') + '</button>';
-  }).join('') + '</div><button type="button" class="upb" id="upb" hidden data-act="up" aria-label="Back to the top of ' + esc(t.n) + '">' + ic('arrow-up', '', true) + '</button></div></div><p class="tabhelp">' + t.help + '</p>';
+  }).join('') + '</div></div></div><p class="tabhelp">' + t.help + '</p>';
   return '<div class="cz" data-view="' + V.view + '"><button type="button" class="backl" data-act="toast" data-arg="Back to Marketing › Your public page. Leaving with changes asks Publish, Keep editing or Discard, as today.">' + ic('caret-left') + 'Your public page</button>' +
-    '<div class="two"><div class="scol">' + head + tabs + '<div role="tabpanel" id="tabpanel" style="display:flex;flex-direction:column;gap:14px">' + body + '</div></div>' +
+    '<div class="two"><div class="scol">' + head + tabs + '<div role="tabpanel" id="tabpanel" style="display:flex;flex-direction:column;gap:14px">' + body + '</div>' + pubRow('in-col') + '</div>' +
     '<aside class="pcol" id="pcol">' + previewPane() + '</aside></div>' +
-    '<nav class="czfoot" aria-label="Preview">' + pubRow() + seg('Preview', [['settings', 'Settings'], ['preview', 'Preview']], V.view, 'view', true) + '</nav></div>';
+    '<nav class="czfoot" aria-label="Preview">' + pubRow('in-foot') + seg('Preview', [['settings', 'Settings'], ['preview', 'Preview']], V.view, 'view', true) + '</nav></div>';
 }
 
 /* ---------- Where it went: today's 14 cards, every control, and its tab here ---------- */
@@ -471,7 +472,7 @@ function mapView() {
     '<li><b>“Your words” is split</b>: headline and line under it go to Top of page; the statement and each section heading go into that section’s own card in Sections. The About switch and its statement are now in one card, so “About is off, Turn on About” is no longer needed across cards.</li>' +
     '<li><b>“What shows” is named Sections</b>, the word the card and the page already use; each section is a card in the page’s order, with Always shown where it cannot be hidden.</li>' +
     '<li><b>Switching tabs never moves the tab bar</b>: it stays stuck at the top while you scroll, a tab tapped there starts right under it, and <b>tapping the tab you are already on scrolls smoothly back to the top of its content</b>, the bar staying stuck, as iOS tab bars do.</li>' +
-    '<li><b>Daniel, 2026-12-11:</b> a thin line above the stuck tab bar fills as you scroll down the tab (it shows where you are; it is not tappable), and a <b>↑</b> at the bar’s right end appears about a screen down and takes you back to the tab’s top. <b>On a phone, Publish is pinned at the foot</b> while anything is unpublished, “3 changes not published · Publish” (ES “3 cambios sin publicar · Publicar”), and gone with nothing to publish; on a laptop it stays in the head. <b>The Pages tab picks the page with a Page dropdown</b> (ES “Página”) once there are 2 or 3, with Add a page beside it until there are 3. No Save button or draft versions: a later card.</li>' +
+    '<li><b>Daniel, 2026-12-11:</b> a thin line above the stuck tab bar fills as you scroll down the tab (it shows where you are; it is not tappable), and tapping the tab you are on takes you back to its top. <b>Publish is pinned at the foot, on a laptop and a phone</b>, while anything is unpublished: “3 changes not published · Publish” (ES “3 cambios sin publicar · Publicar”), along the bottom of the settings column on a laptop (never over the preview) and at the window’s foot on a phone; gone with nothing to publish, and the only Publish on the screen. The settings end its height plus a gap lower while it shows, and a focused field scrolls above it, so nothing hides behind it. <b>The Pages tab picks the page with a Page dropdown</b> (ES “Página”) once there are 2 or 3, with Add a page beside it until there are 3. No Save button or draft versions: a later card.</li>' +
     '<li><b>Each tab carries a count</b> of its unpublished changes, so a change made on another tab is never lost from sight.</li></ul></div>' +
     '<div class="qs"><h2>Daniel’s answers, 2026-12-11: “Yes, all four”</h2><ol>' +
     '<li><b>Slideshow and Class tabs are offered in every style</b>, Calm and Mono included (today they offer only Photo).</li>' +
@@ -522,7 +523,8 @@ function draw() {
 }
 var pvTimer;
 function light() {
-  var pr = document.getElementById('pubrow'); if (pr) pr.outerHTML = pubRow();
+  document.querySelectorAll('.pubrow').forEach(function (pr) { pr.outerHTML = pubRow(pr.classList.contains('in-col') ? 'in-col' : 'in-foot'); });
+  clear();
   /* While she types: the preview, the counts and the summary, never the field she is in. */
   clearTimeout(pvTimer);
   pvTimer = setTimeout(function () {
@@ -588,7 +590,7 @@ document.addEventListener('click', function (e) {
   if (el.tagName === 'INPUT') { ACT[el.getAttribute('data-act')](); draw(); return; }
   e.preventDefault();
   /* The tab she is already on, tapped again: back up to the top of its content, the bar staying stuck (as iOS tab bars do). */
-  if (el.getAttribute('data-act') === 'up' || el.getAttribute('data-act') === 'tab' && el.getAttribute('data-arg') === V.tab) {
+  if (el.getAttribute('data-act') === 'tab' && el.getAttribute('data-arg') === V.tab) {
     var mn = document.getElementById('main'), rest = mn ? barRest(mn) : 0;
     if (mn && mn.scrollTop > rest) mn.scrollTo({ top: rest, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     return;
@@ -624,16 +626,35 @@ setInterval(function () {
   }
 }, 5500);
 
-/* The line fills as she scrolls down the tab; the ↑ shows once she is about a screen down it. */
+/* Nothing hides behind the Publish bar [Daniel: "make sure the configs can't get hidden behind the button"]: while it shows,
+   the column ends its height plus a gap lower, and a focused field scrolls clear of it (and of the stuck tab bar). */
+function clear() {
+  var main = document.getElementById('main'), cz = document.querySelector('.cz'); if (!main || !cz) return;
+  var col = document.querySelector('.pubrow.in-col'), foot = document.querySelector('.czfoot'), tb = document.getElementById('tabsbar');
+  var colOn = col && !col.hidden && col.offsetHeight > 0, footOn = foot && foot.offsetHeight > 0;
+  var gap = 16, bottom = colOn ? col.offsetHeight + 12 + gap : footOn ? foot.offsetHeight + gap : gap;
+  cz.style.paddingBottom = (footOn ? foot.offsetHeight + gap : 40) + 'px';
+  main.style.scrollPaddingBottom = bottom + 'px';
+  main.style.scrollPaddingTop = (tb ? tb.offsetHeight + 8 : 0) + 'px';
+}
+document.addEventListener('focusin', function (e) {
+  /* A field she lands on sits above the bar, never under it. */
+  var el = e.target; if (!el.matches || !el.matches('input,select,textarea,[contenteditable]')) return;
+  var main = document.getElementById('main'); if (!main) return;
+  setTimeout(function () {
+    var r = el.getBoundingClientRect(), m = main.getBoundingClientRect(), pad = parseFloat(main.style.scrollPaddingBottom) || 0;
+    var over = r.bottom - (m.bottom - pad); if (over > 0) main.scrollTop += over;
+  }, 0);
+});
+/* The line fills as she scrolls down the tab. */
 function track() {
-  var main = document.getElementById('main'), fill = document.getElementById('scrollfill'), up = document.getElementById('upb');
+  var main = document.getElementById('main'), fill = document.getElementById('scrollfill');
   if (!main || !fill) return;
   var rest = barRest(main), down = Math.max(0, main.scrollTop - rest), room = main.scrollHeight - main.clientHeight - rest;
   fill.style.width = (room > 0 ? Math.min(100, down / room * 100) : 0) + '%';
-  if (up) up.hidden = down < main.clientHeight * 0.9;
 }
 document.addEventListener('scroll', track, true);
 var drawOnce = draw;
-draw = function () { drawOnce(); track(); };
+draw = function () { drawOnce(); clear(); track(); };
 draw();
 })();
