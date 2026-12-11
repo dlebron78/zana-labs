@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Film hero: three ways · Zana Labs</title>
+<style>
+  :root { --brand: #d7262b; --ink: #fff; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: -apple-system, "SF Pro Text", Inter, system-ui, sans-serif; background: #111; color: #eee; }
+  .intro { max-width: 860px; margin: 0 auto; padding: 32px 20px 8px; }
+  .intro h1 { font-size: 22px; font-weight: 700; }
+  .intro p { color: #aaa; font-size: 15px; line-height: 1.5; margin-top: 8px; }
+  .controls { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .controls button { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid #444; background: #1c1c1c; color: #eee; cursor: pointer; }
+  .controls button[aria-pressed="true"] { background: #eee; color: #111; }
+  .label { max-width: 860px; margin: 36px auto 10px; padding: 0 20px; }
+  .label h2 { font-size: 17px; font-weight: 700; }
+  .label p { color: #aaa; font-size: 14px; line-height: 1.5; margin-top: 4px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; }
+  .tag.free { background: #1f4d2b; color: #9be3ae; }
+  .tag.cost { background: #4d3a1f; color: #f0c98a; }
+
+  /* The hero frame, as the page draws it */
+  .hero { position: relative; height: min(78vh, 640px); overflow: hidden; background: #000; color: var(--ink); }
+  .hero .layer { position: absolute; inset: 0; }
+  .hero img, .hero video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,.05) 35%, rgba(0,0,0,.65) 100%); pointer-events: none; }
+  .bar { position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 16px 22px; font-weight: 700; font-size: 17px; }
+  .bar .logo { width: 30px; height: 30px; border-radius: 8px; background: var(--brand); display: grid; place-items: center; font-size: 15px; }
+  .bar .book { margin-left: auto; background: var(--brand); color: #fff; font-size: 14px; padding: 8px 16px; border-radius: 999px; }
+  .copy { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 0 22px 34px; max-width: 760px; }
+  .copy h3 { font-size: clamp(34px, 6vw, 64px); line-height: 1.02; font-weight: 800; letter-spacing: -0.02em; }
+  .copy p { margin-top: 10px; font-size: 17px; opacity: .9; }
+  .copy .cta { display: inline-block; margin-top: 18px; background: var(--brand); color: #fff; font-weight: 700; padding: 12px 22px; border-radius: 999px; }
+
+  /* A: slow-zoom slideshow (Ken Burns), pure CSS + a timer */
+  .kb .slide { opacity: 0; transition: opacity 1.6s ease; }
+  .kb .slide.on { opacity: 1; }
+  .kb .slide img { transform: scale(1.0) translate(0,0); }
+  .kb .slide.on img { animation: kb 7.5s ease-out forwards; }
+  .kb .slide:nth-child(2n).on img { animation-name: kb2; }
+  @keyframes kb  { from { transform: scale(1.0) translate(0,0); } to { transform: scale(1.14) translate(-2%, -1.5%); } }
+  @keyframes kb2 { from { transform: scale(1.14) translate(2%, 1%); } to { transform: scale(1.0) translate(0,0); } }
+
+  /* B: slideshow with class tabs */
+  .tabs-hero .slide { opacity: 0; transition: opacity .9s ease; }
+  .tabs-hero .slide.on { opacity: 1; }
+  .tabs { position: absolute; z-index: 4; left: 22px; right: 22px; bottom: 22px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .tabs button { font: inherit; font-size: 14px; font-weight: 600; color: #fff; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.35); padding: 8px 14px; border-radius: 999px; cursor: pointer; position: relative; overflow: hidden; backdrop-filter: blur(6px); }
+  .tabs button.on { background: #fff; color: #111; }
+  .tabs button .fill { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--brand); width: 0; }
+  .tabs button.on .fill { animation: fill 5s linear forwards; }
+  @keyframes fill { to { width: 100%; } }
+  .tabs-hero .copy { bottom: 64px; }
+  .tabs-hero .copy .when { font-size: 15px; font-weight: 600; opacity: .95; margin-top: 8px; }
+
+  /* Reduced motion: the first still, nothing moves */
+  body.still .kb .slide.on img, body.still .tabs button.on .fill { animation: none; }
+  body.still .slide { transition: none; }
+
+  .note { max-width: 860px; margin: 40px auto 60px; padding: 0 20px; color: #aaa; font-size: 14px; line-height: 1.6; }
+  .note b { color: #eee; }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>Film hero: three ways</h1>
+  <p>The same Barrio page top, drawn three ways. A and B use only photos the owner already uploads; C is a real clip, which needs the server to convert it.</p>
+  <div class="controls">
+    <button id="still" aria-pressed="false">Reduced motion: off</button>
+  </div>
+</div>
+
+<!-- A -->
+<div class="label">
+  <h2>A. Slow-zoom slideshow <span class="tag free">no video · no server work</span></h2>
+  <p>Four photos, each slowly zooming and drifting, fading into the next every 6 seconds. CSS and a small timer.</p>
+</div>
+<section class="hero kb" id="kb">
+  <div class="layer slide on"><img src="../gym-page/img/box-floor.jpg" alt=""></div>
+  <div class="layer slide"><img src="../gym-page/img/box-ropes.jpg" alt=""></div>
+  <div class="layer slide"><img src="../gym-page/img/gym-spin.jpg" alt=""></div>
+  <div class="layer slide"><img src="../gym-page/img/box-rig.jpg" alt=""></div>
+  <div class="bar"><span class="logo">B</span>Barrio Fitness<span class="book">Book</span></div>
+  <div class="copy">
+    <h3>Train hard.<br>Belong here.</h3>
+    <p>Strength, conditioning and spin in Santurce.</p>
+    <span class="cta">See this week's classes</span>
+  </div>
+</section>
+
+<!-- B -->
+<div class="label">
+  <h2>B. Slideshow with class tabs <span class="tag free">no video · no server work</span></h2>
+  <p>One photo per class type; the tabs name the classes and show when each runs next. It advances every 5 seconds, or tap a tab.</p>
+</div>
+<section class="hero tabs-hero" id="tabs">
+  <div class="layer slide on" data-i="0"><img src="../gym-page/img/box-rig.jpg" alt=""></div>
+  <div class="layer slide" data-i="1"><img src="../gym-page/img/gym-spin.jpg" alt=""></div>
+  <div class="layer slide" data-i="2"><img src="../gym-page/img/yoga-class.jpg" alt=""></div>
+  <div class="layer slide" data-i="3"><img src="../gym-page/img/trainer-client.jpg" alt=""></div>
+  <div class="bar"><span class="logo">B</span>Barrio Fitness<span class="book">Book</span></div>
+  <div class="copy">
+    <h3 id="tabTitle">Strength</h3>
+    <p class="when" id="tabWhen">Next: today 6:30 PM · with Carmen</p>
+  </div>
+  <div class="tabs" id="tabBtns">
+    <button class="on"><span>Strength</span><span class="fill"></span></button>
+    <button><span>Spin</span><span class="fill"></span></button>
+    <button><span>Yoga</span><span class="fill"></span></button>
+    <button><span>1:1 Training</span><span class="fill"></span></button>
+  </div>
+</section>
+
+<!-- C -->
+<div class="label">
+  <h2>C. Real clip <span class="tag cost">server converts the clip</span></h2>
+  <p>A silent 10-second loop, muted, plays inline on phones. The still shows first; reduced motion keeps the still.</p>
+</div>
+<section class="hero" id="vid">
+  <div class="layer"><video id="clip" src="../page-concepts/media/film-wide.mp4" poster="../page-concepts/media/film-wide.jpg" muted loop playsinline autoplay></video></div>
+  <div class="bar"><span class="logo">B</span>Barrio Fitness<span class="book">Book</span></div>
+  <div class="copy">
+    <h3>Train hard.<br>Belong here.</h3>
+    <p>Strength, conditioning and spin in Santurce.</p>
+    <span class="cta">See this week's classes</span>
+  </div>
+</section>
+
+<div class="note">
+  <b>What each needs.</b> A: the owner picks 3–5 page photos (the photo upload already exists). B: a photo on each class type, plus the next-class line the schedule already knows. C: clip upload, a 10-second / no-sound check, and conversion on the worker. A and B could ship without C; C can be added later as one more hero choice.
+</div>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let still = reduce.matches;
+  const stillBtn = document.getElementById('still');
+  const clip = document.getElementById('clip');
+  function setStill(v) {
+    still = v;
+    document.body.classList.toggle('still', v);
+    stillBtn.setAttribute('aria-pressed', String(v));
+    stillBtn.textContent = 'Reduced motion: ' + (v ? 'on' : 'off');
+    if (v) { clip.pause(); clip.currentTime = 0; clip.removeAttribute('autoplay'); clip.load(); }
+    else { clip.play().catch(() => {}); }
+  }
+  stillBtn.onclick = () => setStill(!still);
+  setStill(still);
+
+  // A: rotate slides
+  const kb = [...document.querySelectorAll('#kb .slide')];
+  let k = 0;
+  setInterval(() => {
+    if (still) return;
+    kb[k].classList.remove('on');
+    k = (k + 1) % kb.length;
+    // restart the zoom on the incoming slide
+    const img = kb[k].querySelector('img'); img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
+    kb[k].classList.add('on');
+  }, 6000);
+
+  // B: tabs
+  const classes = [
+    { t: 'Strength', w: 'Next: today 6:30 PM · with Carmen' },
+    { t: 'Spin', w: 'Next: tomorrow 6:00 AM · with Diego' },
+    { t: 'Yoga', w: 'Next: Saturday 9:00 AM · with Sofía' },
+    { t: '1:1 Training', w: 'Book a time that suits you' },
+  ];
+  const slides = [...document.querySelectorAll('#tabs .slide')];
+  const btns = [...document.querySelectorAll('#tabBtns button')];
+  let t = 0, timer;
+  function show(i) {
+    slides[t].classList.remove('on'); btns[t].classList.remove('on');
+    t = i;
+    slides[t].classList.add('on');
+    const b = btns[t]; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+    document.getElementById('tabTitle').textContent = classes[t].t;
+    document.getElementById('tabWhen').textContent = classes[t].w;
+  }
+  function loop() { clearInterval(timer); timer = setInterval(() => { if (!still) show((t + 1) % slides.length); }, 5000); }
+  btns.forEach((b, i) => b.onclick = () => { show(i); loop(); });
+  loop();
+</script>
+</body>
+</html>
