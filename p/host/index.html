@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Host: who coaches a class (PHO-609 mockup)</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+<style>
+/* ---------- the kit's tokens and pieces, copied from p/staff-person (Phoenix main 988c736) ---------- */
+/* ---------- the kit's tokens (frontend/src/tokens.css on Phoenix main 988c736), the ones this page uses ---------- */
+:root{
+  --font:'Geist','Geist Variable',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ink:#111111;--on-ink:#ffffff;--t2:#4a4a48;--t3:#5c5c59;--t4:#8a8a86;--line:#e8e8e5;--row-line:#f0f0ed;--card:#ffffff;--card-edge:#e8e8e5;--page:#f5f5f3;
+  --fill:#f0f0ed;--fill-hover:#e4e4e0;--fill-pressed:#d8d8d3;--main-hover:#2e2e2c;
+  --risky:#fde8e6;--risky-text:#a8261b;--risky-hover:#fad7d3;--risky-soft:#fdf1ef;--risky-edge:#f6d3ce;
+  --done:#17663a;--done-soft:#e4f5e8;--welcome:#1f4fb8;--welcome-soft:#e5eeff;
+  --field-label:#3a3a38;--field-edge:#dadad6;--field-quiet:#fafaf8;--unusable:#ecece9;--unusable-text:#9a9a96;
+  --frame:#0e0e0e;--frame-text:#ffffff;--frame-rest:#a3a3a0;--frame-selected:rgba(255,255,255,.13);--frame-rule:rgba(255,255,255,.14);--tile:#ffffff;--tile-text:#0e0e0e;
+  --row-selected:#eceef2;
+  --tap:44px;--button-large:44px;--button-header:40px;--button-medium:36px;--button-small:32px;--icon-button:36px;
+  --card-radius:16px;--radius-drop:20px;--pill-radius:7px;--person-pill:24px;--page-row:60px;
+  --head-height:64px;--bar-height:56px;--band-width:clamp(88px,calc(2.5vw + 70px),96px);--band-item:64px;--band-item-w:76px;
+  --person-panel:520px;--person-page-width:1060px;--panel-bar:60px;--contacts-max:520px;
+  --pop-box:420px;--pop-shadow:0 24px 60px rgba(17,17,17,.24);--pop-dim:rgba(17,17,17,.38);--pop-pad:20px;--dialog-box:460px;--shadow-float:0 16px 40px rgba(17,17,17,.35);
+  --tracking-title:-0.03em;--tracking-caps:.06em;
+  --t13:13px;--t14:14px;--t15:15px;--t16:16px;--t18:18px;--t20:20px;--t28:28px;
+  --new:#2F6FD6;--amber:#8A5A00;--ambersoft:#FBF1DC;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);color:var(--ink);background:var(--page);-webkit-font-smoothing:antialiased;font-size:var(--t15)}
+button{font-family:inherit;color:inherit}
+.ph,.ph-bold{font-size:20px;line-height:1}
+.ph.s,.ph-bold.s{font-size:16px}
+
+/* ---------- the staff shell (Shell.tsx): the dark band on a laptop, the bar on a phone ---------- */
+.shell{display:grid;height:100dvh;grid-template-columns:var(--band-width) minmax(0,1fr) auto auto;grid-template-rows:var(--head-height) minmax(0,1fr);grid-template-areas:'tile head search face' '. main main main';position:relative}
+.frame{grid-row:1/-1;grid-column:1/2;background:var(--frame)}
+.headline{grid-row:1;grid-column:2/-1;background:var(--card);border-bottom:1px solid var(--line)}
+.tile{grid-area:tile;z-index:2;display:flex;align-items:center;justify-content:center;align-self:center;margin:auto;border:0;background:none;padding:0;cursor:pointer}
+.tile span{width:44px;height:44px;border-radius:12px;background:var(--tile);color:var(--tile-text);display:grid;place-items:center;font-size:13px;font-weight:700}
+.head{grid-area:head;z-index:2;display:flex;align-items:center;min-width:0;padding:0 16px 0 24px}
+.head .wide{display:flex;flex-direction:column;gap:2px;min-width:0}.head .wide b{font-size:15px;font-weight:600}.head .wide span{font-size:13px;color:var(--t3)}
+.head .phone{display:none}
+.search{grid-area:search;z-index:2;display:flex;align-items:center;gap:16px}
+.search .tip{font-size:15px;font-weight:500;color:var(--t3);white-space:nowrap}
+.search button{width:44px;height:44px;border-radius:10px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer}
+.face{grid-area:face;z-index:2;display:flex;align-items:center;margin:auto 24px auto 16px}
+.face span{width:40px;height:40px;border-radius:50%;background:#d9d3c9;color:var(--ink);display:grid;place-items:center;font-size:14px;font-weight:600}
+.band{grid-column:1;grid-row:2;z-index:2;display:flex;flex-direction:column;align-items:center;padding-top:20px;overflow-y:auto}
+.band ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sect{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:var(--band-item-w);height:var(--band-item);border-radius:14px;border:0;background:transparent;color:var(--frame-rest);font-size:12px;line-height:1.25;cursor:pointer;font-weight:500}
+.sect:hover{color:var(--frame-text)}.sect[aria-current=page]{background:var(--frame-selected);color:var(--frame-text);font-weight:600}
+.sect .ph,.sect .ph-bold{font-size:22px}
+.main{grid-area:main;min-height:0;min-width:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.scroll{flex:1;min-height:0;overflow-y:auto}
+@media (max-width:599px),(max-height:499px){
+  :root{--t13:15px}
+  .shell{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:var(--bar-height) minmax(0,1fr);grid-template-areas:'tile head search face' 'main main main main'}
+  .frame{grid-row:1;grid-column:1/-1}.headline,.band,.head .wide,.search .tip{display:none}
+  .tile{margin:auto 0 auto 10px;width:44px;height:44px}.tile span{width:32px;height:32px;border-radius:9px;font-size:11px}
+  .head{padding:0}.head .phone{display:flex;align-items:center;min-width:0}.head .phone b{padding:0 8px;font-size:20px;font-weight:700;color:var(--frame-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .search button{color:var(--frame-text)}
+  .face{margin:auto 10px auto 0}.face span{width:32px;height:32px;font-size:12px}
+}
+
+/* ---------- People, behind the panel (People.tsx, a sketch of its list only) ---------- */
+.people{padding:24px 32px 48px;display:flex;flex-direction:column;gap:16px;max-width:1180px}
+.people h1{margin:0;font-size:28px;font-weight:700;letter-spacing:var(--tracking-title)}
+.ptabs{display:flex;gap:6px}.ptabs span{height:36px;padding:0 14px;border-radius:10px;display:inline-flex;align-items:center;font-size:15px;font-weight:600;color:var(--t3)}.ptabs span.on{background:var(--ink);color:#fff}
+.ptable{background:var(--card);border:1px solid var(--card-edge);border-radius:var(--card-radius);overflow:hidden}
+.prow{display:grid;grid-template-columns:minmax(180px,1.4fr) 1fr 1fr 1fr;gap:12px;align-items:center;min-height:56px;padding:0 16px;border-top:1px solid var(--row-line);font-size:15px;cursor:pointer;background:transparent;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
+.prow.headr{min-height:40px;font-size:13px;font-weight:600;color:var(--t3);border-top:0;cursor:default}
+.prow.sel{background:var(--row-selected)}
+.prow .who{display:flex;align-items:center;gap:10px;font-weight:600}.av{width:30px;height:30px;border-radius:50%;background:#e9e3da;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+.prow .q{color:var(--t3)}.prow .rd{color:var(--risky-text);font-weight:600}
+@media (max-width:599px),(max-height:499px){.people{padding:16px}.prow{grid-template-columns:1fr auto}.prow>*:nth-child(3),.prow>*:nth-child(4){display:none}}
+
+/* ---------- the person panel (PersonView.tsx): over the right of the table; the whole screen under the bar on a phone ---------- */
+.panel{position:absolute;top:0;right:0;bottom:0;width:var(--person-panel);max-width:100%;background:var(--page);box-shadow:-16px 0 40px rgba(17,17,17,.1);display:flex;flex-direction:column;z-index:20;border-left:1px solid var(--line)}
+.pbar{height:var(--panel-bar);flex:none;display:flex;align-items:center;gap:6px;padding:0 12px 0 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.back{display:inline-flex;align-items:center;gap:4px;height:var(--tap);border:0;background:none;padding:0;font-size:15px;font-weight:600;color:var(--field-label);cursor:pointer;min-width:0;white-space:nowrap}
+.pos{font-size:14px;padding:0 4px;color:var(--ink);white-space:nowrap}
+.ibtn{position:relative;width:var(--icon-button);height:var(--icon-button);flex:none;border-radius:9px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;padding:0;color:var(--ink)}
+.ibtn:hover{background:var(--field-quiet)}.ibtn[disabled]{opacity:.35;cursor:default}
+.sp{flex:1}
+.pbody{flex:1;min-height:0;overflow-y:auto;padding:16px 20px 40px;display:flex;flex-direction:column;gap:16px}
+.wideonly{display:inline-flex}
+@media (max-width:599px),(max-height:499px){
+  .panel{width:100%;border-left:0;box-shadow:none}
+  .pbar{height:52px;background:var(--page);border-bottom:0}
+  .ibtn{width:44px;height:44px;border-color:transparent;background:transparent}
+  .wideonly{display:none}
+  .pbody{padding:4px 16px 40px}
+}
+/* the full page: the same cards, two columns */
+.fullpage{max-width:var(--person-page-width);margin:0 auto;padding:16px 32px 48px;display:flex;flex-direction:column;gap:16px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.cols>div{display:flex;flex-direction:column;gap:16px;min-width:0}
+@media (max-width:879px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:599px),(max-height:499px){.fullpage{padding:8px 16px 40px}}
+
+/* ---------- the kit's pieces (kit/Card.tsx, kit/Pill.tsx, people/pieces.tsx, components/ui/buttonLook.ts) ---------- */
+.card{display:flex;flex-direction:column;gap:12px;border:1px solid var(--card-edge);border-radius:var(--card-radius);padding:16px;background:var(--card)}
+.card.problem{border-color:var(--risky-edge);background:var(--risky-soft)}
+.ctitle{display:flex;align-items:center;gap:10px}
+.cmark{width:32px;height:32px;border-radius:50%;background:var(--fill);display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--ink)}
+.cmark.risky{background:var(--risky);color:var(--risky-text)}
+.ctitle h3,.caps{margin:0;flex:1;min-width:0;font-size:13px;font-weight:600;letter-spacing:var(--tracking-caps);text-transform:uppercase;color:var(--t2)}
+.pill{display:inline-flex;align-items:center;gap:4px;height:var(--person-pill);padding:0 8px;border-radius:var(--pill-radius);font-size:13px;font-weight:600;white-space:nowrap;flex:none}
+.pill.green{background:var(--done-soft);color:var(--done)}.pill.grey{background:var(--fill);color:var(--t2)}.pill.state{background:var(--fill);color:var(--ink)}.pill.red{background:var(--risky);color:var(--risky-text)}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;white-space:nowrap;font-weight:600;cursor:pointer;flex:none;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.main{background:var(--ink);color:var(--on-ink)}.btn.main:hover{background:var(--main-hover)}
+.btn.second{background:var(--fill);color:var(--ink)}.btn.second:hover{background:var(--fill-hover)}
+.btn.white{background:var(--card);color:var(--ink)}.btn.white:hover{background:var(--fill-hover)}
+.btn.risky{background:var(--risky);color:var(--risky-text)}
+.btn.lg{height:var(--button-large);border-radius:12px;padding:0 20px;font-size:16px}
+.btn.md{height:var(--button-medium);border-radius:10px;padding:0 16px;font-size:15px}
+.btn.hd{height:var(--button-header);border-radius:10px;padding:0 16px;font-size:15px}
+.btn.sm{height:var(--button-small);border-radius:8px;padding:0 12px;font-size:14px}
+.btn.full{width:100%}
+.btn[disabled]{pointer-events:none;background:var(--unusable);color:var(--unusable-text)}
+.tlink{display:inline-flex;align-items:center;height:var(--tap);border:0;background:none;padding:0;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:15px}
+.tlink.large{font-size:15px}
+.gorow{display:flex;align-items:center;gap:10px;min-height:var(--tap);width:100%;border:0;background:transparent;padding:0;text-align:left;cursor:pointer}
+.gorow .gt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gorow .gt .caps{flex:none}.gorow .gt b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alert{padding:12px 14px;border-radius:12px;background:var(--risky-soft);border:1px solid var(--risky-edge);color:var(--risky-text);font-size:15px;font-weight:600}
+.listcard{list-style:none;margin:0;padding:0 16px;background:var(--card);border:1px solid var(--card-edge);border-radius:var(--card-radius);display:flex;flex-direction:column}
+.lrow{display:flex;align-items:center;gap:12px;min-height:var(--page-row);padding:8px 0;border-bottom:1px solid var(--row-line);flex-wrap:wrap}
+.lrow:last-child{border-bottom:0}
+.rtext{flex:1 1 12rem;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rtext b{font-size:15px;font-weight:600;overflow-wrap:anywhere}.rtext span{font-size:13px;color:var(--t3)}.rtext span.rd{color:var(--risky-text)}
+.rtext button.ttl{display:inline-flex;align-items:center;align-self:flex-start;min-height:var(--tap);border:0;background:none;padding:0;font-size:15px;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;cursor:pointer;text-align:left}
+.field{display:flex;flex-direction:column;gap:6px}.field>span{font-size:14px;font-weight:600;color:var(--field-label)}
+.in{height:48px;width:100%;border:1px solid var(--field-edge);border-radius:12px;background:var(--card);padding:0 14px;font-family:inherit;font-size:16px;color:var(--ink)}
+.in:focus{outline:none;border:2px solid var(--ink);padding:0 13px}
+textarea.in{height:auto;padding:12px 14px;min-height:88px}
+.fine{font-size:13px;color:var(--t3);margin:0}
+.pagesec{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.empty{border:1px solid var(--card-edge);border-radius:var(--card-radius);background:var(--card);padding:14px 16px;font-size:14px;color:var(--t3)}
+
+/* the face (kit/Avatar.tsx · PhotoField.tsx FacePick) */
+.bigface{position:relative;flex:none;width:56px;height:56px;border-radius:50%;background:#e9e3da;display:grid;place-items:center;font-size:20px;font-weight:600;cursor:pointer}
+.bigface .cam{position:absolute;top:-4px;right:-4px;width:24px;height:24px;border-radius:50%;border:2px solid var(--card);background:var(--fill);display:grid;place-items:center}
+.bigface .cam .ph{font-size:13px}
+.bigface.ring{box-shadow:0 0 0 2px var(--page),0 0 0 4px var(--risky-text)}
+.bigface .word{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:var(--risky-text);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:5px;white-space:nowrap}
+
+/* ---------- the Manage card (ManagePlan.tsx, kit/PlanChoice.tsx, people/pieces.tsx Popover): a popover on a laptop, a sheet on a phone ---------- */
+.mbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:var(--fill);color:var(--ink);font-weight:600;cursor:pointer;height:var(--button-medium);border-radius:10px;padding:0 12px;font-size:15px;flex:none}
+.mbtn:hover{background:var(--fill-hover)}.alone .mbtn{width:100%;height:var(--button-large);border-radius:12px;padding:0 16px;font-size:16px}
+.holds{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.holds li{display:flex;gap:12px}.holds li.alone{flex-direction:column}.holds li:not(.alone){align-items:center}
+.hn{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.hn .nm{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.hn .nm b{font-size:16px;font-weight:600}.alone .hn .nm b{font-size:20px;font-weight:700}
+.hn .ln{font-size:14px;color:var(--t3)}.alone .hn .ln{font-size:15px}
+.wrow{margin:0 -16px -16px;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 16px;border:0;border-top:1px solid var(--row-line);border-radius:0 0 var(--card-radius) var(--card-radius);background:transparent;text-align:left;cursor:pointer}
+.wrow:hover{background:var(--field-quiet)}.wrow .wt{flex:1;display:flex;flex-direction:column}.wrow .wt b{font-size:15px;font-weight:600}.wrow .wt span{font-size:14px;color:var(--t3)}
+.popdim{position:fixed;inset:0;z-index:55;background:var(--pop-dim);display:none;animation:fade .16s ease}
+.pop{position:fixed;z-index:56;width:var(--pop-box);max-width:calc(100vw - 24px);display:flex;flex-direction:column;gap:14px;overflow-y:auto;background:var(--card);border-radius:var(--card-radius);box-shadow:var(--pop-shadow);padding:var(--pop-pad);animation:pop .16s ease}
+.pop.still{animation:none}
+.grab{display:none;width:40px;height:4px;border-radius:999px;background:var(--fill-pressed);align-self:center;flex:none}
+.phead{display:flex;flex-direction:column;gap:4px}.phead b{font-size:20px;font-weight:700}.phead span.l{font-size:14px;color:var(--t3)}
+.pchoices{display:flex;flex-direction:column;gap:8px}
+.pc{display:flex;flex-direction:column;gap:2px;width:100%;border:1px solid var(--line);border-radius:12px;background:transparent;padding:14px 16px;text-align:left;cursor:pointer}
+.pc:hover:not([disabled]){background:var(--fill)}.pc[disabled]{cursor:default}
+.pc b{font-size:16px;font-weight:600;color:var(--ink)}.pc span{font-size:14px;color:var(--t3)}
+.pc.risky b{color:var(--risky-text)}.pc[disabled] b{color:var(--t4)}
+.chc{display:flex;flex-direction:column;gap:2px;width:100%;min-height:56px;justify-content:center;border:0;border-radius:12px;background:transparent;padding:6px 4px;text-align:left;cursor:pointer}
+.chc:hover{background:var(--page)}.chc b{font-size:16px;font-weight:600}.chc.risky b{color:var(--risky-text)}.chc span{font-size:13px;color:var(--t4)}
+.krule{border-top:1px solid var(--row-line);margin:2px 0}
+.pform{display:flex;flex-direction:column;gap:14px}.acts2{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.pick{display:flex;flex-direction:column;gap:4px}
+.pickrow{display:flex;align-items:center;gap:8px;min-height:var(--tap);width:100%;border:0;border-radius:8px;background:transparent;padding:0 12px;text-align:left;font-size:15px;cursor:pointer}
+.pickrow:hover{background:var(--field-quiet)}.pickrow[aria-checked=true]{background:var(--fill);font-weight:600}.pickrow .pr{margin-left:auto;color:var(--t3);font-weight:500}
+.sayline{margin:0;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;font-weight:600}
+.quiet{margin:0;border-radius:12px;background:var(--field-quiet);padding:12px;font-size:15px;color:var(--t2)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+@media (max-width:599px),(max-height:499px){
+  .popdim{display:block}
+  .pop{left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-width:none;max-height:85dvh!important;border-radius:var(--radius-drop) var(--radius-drop) 0 0;box-shadow:var(--shadow-float);padding:10px 18px calc(26px + env(safe-area-inset-bottom,0px));animation:rise .2s ease}
+  .grab{display:block}
+}
+/* the centered dialog (pieces.tsx CenterDialog) and the sheet (Sheet): centered, or a bottom sheet on a phone */
+.scrim{position:fixed;inset:0;z-index:60;background:var(--pop-dim);display:flex;align-items:center;justify-content:center;padding:24px;animation:fade .16s ease}
+.dlg{width:var(--dialog-box);max-width:100%;max-height:88dvh;overflow-y:auto;background:var(--card);border-radius:var(--card-radius);box-shadow:var(--pop-shadow);padding:var(--pop-pad);display:flex;flex-direction:column;gap:14px;animation:pop .16s ease}
+.dlg .dh{display:flex;align-items:flex-start;gap:8px}.dlg .dh>div{flex:1;display:flex;flex-direction:column;gap:4px}.dlg h2{margin:0;font-size:20px;font-weight:700}.dlg .sub{font-size:14px;color:var(--t3)}
+.scrim.side{justify-content:flex-end;align-items:stretch;padding:0}.scrim.side .dlg{width:440px;max-height:none;border-radius:var(--radius-drop) 0 0 var(--radius-drop);animation:slide .2s ease}
+.scrim.still,.scrim.still .dlg{animation:none}
+@media (max-width:599px),(max-height:499px){.scrim,.scrim.side{align-items:flex-end;padding:0}.dlg,.scrim.side .dlg{width:100%;max-height:85dvh;border-radius:var(--radius-drop) var(--radius-drop) 0 0;padding-bottom:calc(26px + env(safe-area-inset-bottom,0px));animation:rise .2s ease}}
+.hold{position:relative;overflow:hidden}.hold i{position:absolute;inset:0 auto 0 0;width:0;background:rgba(168,38,27,.18)}.hold.go i{width:100%;transition:width 1s linear}.hold span{position:relative}
+.ktick{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;cursor:pointer}.ktick input{width:20px;height:20px;margin:1px 0 0;accent-color:#111;flex:none}
+.words{border:1px solid var(--card-edge);border-radius:12px;background:var(--page);padding:16px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+/* ---------- Labs marks ---------- */
+body.mark .live{outline:2px dashed #9A9A96;outline-offset:3px;border-radius:16px;position:relative}
+body.mark .live::after{content:"LIVE TODAY (UNCHANGED)";position:absolute;top:-10px;left:12px;background:#6B6B68;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:5px;z-index:3;pointer-events:none}
+body.mark .pop .live::after{left:auto;right:12px}
+body.mark .new{outline:2px dashed var(--new);outline-offset:3px;border-radius:12px;position:relative}
+body.mark .new::after{content:"NEW · PHO-570";position:absolute;top:-10px;right:10px;background:var(--new);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:5px;z-index:3;pointer-events:none}
+.prop{display:none}
+body.mark .prop{display:block;margin:0;padding:10px 12px;border-radius:10px;background:var(--ambersoft);color:#5c4100;font-size:13.5px;line-height:1.45;border:1px solid #F0DDB2}
+body.mark .prop::before{content:"PROPOSED ";font-weight:800;letter-spacing:.06em;font-size:11px;color:var(--amber)}
+body.mark .prop.note::before{content:"LABS NOTE "}
+body.mark .chg{outline:2px dashed #8A3FD1;outline-offset:3px;border-radius:12px;position:relative}
+body.mark .chg::after{content:"CHANGE · Daniel 2026-12-09";position:absolute;top:-10px;right:10px;background:#8A3FD1;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:5px;z-index:3;pointer-events:none}
+body.mark .chg.tl::after{right:auto;left:10px}
+body.mark .chg.tb::after{top:auto;bottom:-22px;right:0}
+.dl{display:flex;flex-direction:column}.dl .dr{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--row-line);font-size:15px}.dl .dr:first-child{border-top:0}.dl .dr span{color:var(--t3)}.dl .dr b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.labsbox{margin-top:8px;border:1px dashed #9A9A96;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;background:#fff}
+.labsbox h3{margin:0;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--amber)}
+.fab{position:fixed;z-index:80;right:12px;bottom:12px;height:40px;padding:0 14px;border-radius:999px;border:0;background:#2F6FD6;color:#fff;font-size:14px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+@media (max-width:599px),(max-height:499px){.fab{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px));right:100px;height:32px;padding:0 12px;font-size:13px}}
+.dm{position:fixed;z-index:81;right:12px;bottom:60px;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 80px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.22);padding:14px;display:grid;gap:12px;font-size:14px}
+@media (max-width:599px),(max-height:499px){.dm{bottom:auto;top:calc(52px + env(safe-area-inset-top,0px));right:8px}}
+.dm[hidden]{display:none}
+.dm h3{margin:0;font-size:15px}.dm .subt{color:var(--t3);font-size:12.5px;font-weight:500}
+.dm .g{display:grid;gap:6px}.dm .l{font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--t3);text-transform:uppercase}
+.dm .sg{display:flex;flex-wrap:wrap;gap:6px}
+.dm .sg button{border:1px solid var(--line);background:#fff;border-radius:999px;min-height:32px;padding:0 12px;font-size:13.5px;font-weight:600;cursor:pointer}
+.dm .sg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.dm a{color:var(--new);font-weight:600}
+.dm ul{margin:0;padding-left:18px;display:grid;gap:4px;color:var(--t2)}
+.chip{height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--field-edge);background:var(--card);font-size:15px;font-weight:600;cursor:pointer}.chip[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.menu{position:fixed;z-index:58;width:300px;max-width:calc(100vw - 24px);background:var(--card);border-radius:var(--card-radius);box-shadow:var(--pop-shadow);padding:8px;display:flex;flex-direction:column;gap:2px}
+.menu .mh{padding:8px 10px 6px;font-size:15px;font-weight:700}
+.mi{display:flex;flex-direction:column;gap:1px;min-height:var(--tap);justify-content:center;border:0;border-radius:10px;background:transparent;padding:8px 10px;text-align:left;cursor:pointer}
+.mi:hover{background:var(--fill)}.mi b{font-size:15px;font-weight:600}.mi span{font-size:13px;color:var(--t3)}
+@media (max-width:599px),(max-height:499px){.menu{left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-width:none;border-radius:var(--radius-drop) var(--radius-drop) 0 0;padding:12px 12px calc(20px + env(safe-area-inset-bottom,0px))}}
+.toast{position:fixed;z-index:90;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;font-size:15px;box-shadow:var(--shadow-float)}
+.toast button{border:0;background:none;color:#fff;font-weight:700;text-decoration:underline;cursor:pointer;font-size:15px}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:translateY(-4px)}}@keyframes rise{from{transform:translateY(24px);opacity:.5}}@keyframes slide{from{transform:translateX(24px);opacity:.5}}
+.chip.sm{height:32px;padding:0 12px;font-size:14px}
+
+/* ---------- this page: the Labs strip over the app, the phone frame ---------- */
+html,body{height:100%}
+body{display:flex;flex-direction:column}
+.strip{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);font-size:13px;z-index:70}
+.strip .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.strip .top b{font-size:14px}.strip .top .sub{color:var(--t3)}
+.strip .ev{background:var(--ambersoft);color:#5c4100;border:1px solid #F0DDB2;border-radius:6px;padding:2px 8px;font-weight:700;font-size:12px}
+.strip .row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.strip .row::-webkit-scrollbar{display:none}
+.sch{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;height:30px;padding:0 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;color:var(--t2)}
+.sch[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.sch.ql{border-color:#F0DDB2;background:var(--ambersoft);color:#5c4100}
+.strip .sp{flex:1}
+.stage{flex:1;min-height:0;position:relative;display:flex}
+.stage>.shell{flex:1;height:100%}
+.stage.phonebox{align-items:center;justify-content:center;background:#e9e9e6;padding:16px;overflow:auto}
+.device{width:390px;height:min(800px,100%);flex:none;border:10px solid #111;border-radius:40px;overflow:hidden;background:#000;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.device iframe{width:100%;height:100%;border:0;display:block;background:var(--page)}
+body.embed .strip,body.embed .fab{display:none}
+@media (max-width:599px){.strip{padding:8px 10px}.strip .top .sub,.strip .devsw{display:none}}
+
+/* marks: NEW · PHO-609 in blue, GUESS in purple, OPEN QUESTION in amber */
+.new::after{content:"NEW · PHO-609"!important}
+body:not(.mark) .q,body:not(.mark) .guess-note{display:none!important}
+body.mark .gs{outline:2px dashed #8A3FD1;outline-offset:3px;border-radius:12px;position:relative}
+body.mark .gs::after{content:"GUESS";position:absolute;top:-10px;right:10px;background:#8A3FD1;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:5px;z-index:3;pointer-events:none}
+.q{margin:0;padding:10px 12px;border-radius:10px;background:var(--ambersoft);color:#5c4100;font-size:13.5px;line-height:1.45;border:1px solid #F0DDB2}
+.q::before{content:"OPEN QUESTION ";font-weight:800;letter-spacing:.06em;font-size:11px;color:var(--amber)}
+.q b{color:#3d2b00}
+.q .qopts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.q .qopts button{border:1px solid #E5C98A;background:#fff;border-radius:999px;min-height:28px;padding:0 10px;font-size:12.5px;font-weight:600;cursor:pointer;color:#5c4100}
+.q .qopts button[aria-pressed=true]{background:#5c4100;border-color:#5c4100;color:#fff}
+.guess-note{margin:0;padding:10px 12px;border-radius:10px;background:#F3EAFB;color:#4b2273;font-size:13.5px;line-height:1.45;border:1px solid #DCC6F1}
+.guess-note::before{content:"GUESS ";font-weight:800;letter-spacing:.06em;font-size:11px;color:#8A3FD1}
+
+/* ---------- the section head (kit/SectionHead.tsx, rule 28): small bar, and focused once drilled in ---------- */
+.shead{position:sticky;top:0;z-index:5;background:var(--page);display:flex;align-items:center;gap:16px;min-height:60px;padding:8px 32px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.shead h1{margin:0;font-size:20px;font-weight:700;letter-spacing:var(--tracking-title)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs button{height:36px;padding:0 12px;border-radius:10px;border:0;background:none;font-size:15px;font-weight:600;color:var(--t3);cursor:pointer;white-space:nowrap}
+.tabs button[aria-current=page]{background:var(--fill);color:var(--ink)}
+.shead .acts{margin-left:auto;display:flex;gap:8px;align-items:center}
+.fhead{display:flex;flex-direction:column;gap:2px;padding:8px 32px 12px;border-bottom:1px solid var(--line);background:var(--page)}
+.fhead .bk{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;height:36px;border:0;background:none;padding:0;font-size:14px;font-weight:600;color:var(--t3);cursor:pointer}
+.fhead .nm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fhead .nm h1{margin:0;font-size:24px;font-weight:700;letter-spacing:var(--tracking-title)}
+.fhead .nm .acts{margin-left:auto;display:flex;gap:8px}
+.fhead .facts{font-size:14px;color:var(--t3)}
+.pagebody{padding:16px 32px 64px;display:flex;flex-direction:column;gap:16px;max-width:1240px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}.two>div{display:flex;flex-direction:column;gap:16px;min-width:0}
+.two.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:879px){.two,.two.even{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:599px),(max-height:499px){
+  .shead{padding:8px 16px;gap:8px}.shead h1{display:none}.shead .tabs{order:2;flex-basis:100%}.shead .acts{margin-left:auto}
+  .fhead{padding:4px 16px 10px}.fhead .nm h1{font-size:20px}
+  .pagebody{padding:12px 16px 64px}
+}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--fill);flex-wrap:wrap}
+.seg button{height:32px;padding:0 12px;border:0;border-radius:8px;background:none;font:inherit;font-size:14px;color:var(--t2);cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wkarrows{display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:600}
+.redsum{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:var(--risky);color:var(--risky-text);font-size:14px;font-weight:600;border:0;cursor:pointer}
+.oksum{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:var(--done-soft);color:var(--done);font-size:14px;font-weight:600}
+
+/* ---------- the staffing week (NEW): every class with its coaches, gaps in red ---------- */
+.wgrid{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:8px;overflow-x:auto}
+.wcol{display:flex;flex-direction:column;gap:6px;min-width:0}
+.wday{display:flex;align-items:baseline;gap:6px;padding:4px 4px 2px;font-size:13px;color:var(--t3)}.wday b{font-size:15px;color:var(--ink)}
+.wday.today b{background:var(--ink);color:#fff;border-radius:6px;padding:0 6px}
+.cc{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;border:1px solid var(--card-edge);background:var(--card);border-radius:12px;padding:8px 10px;cursor:pointer;font:inherit;color:inherit;position:relative}
+.cc:hover{border-color:var(--field-edge);background:var(--field-quiet)}
+.cc .t{font-size:12.5px;color:var(--t3);font-variant-numeric:tabular-nums}
+.cc .a{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;min-width:0}.cc .a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc .who{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--t2)}
+.cc .who span{display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{width:18px;height:18px;border-radius:50%;background:#e9e3da;display:inline-grid;place-items:center;font-size:9px;font-weight:700;color:var(--ink);flex:none}
+.cc .tag{font-size:11.5px;color:var(--t3);font-style:italic}
+.cc.gap{border-color:var(--risky-edge);background:var(--risky-soft)}
+.cc.gap .who{color:var(--risky-text);font-weight:700}
+.cc.gap.loud{box-shadow:0 0 0 2px var(--risky-text) inset}
+.cc.past{opacity:.6}
+.cc.one{border-style:dashed}
+.cc.dim{opacity:.28}
+.cc.mine{box-shadow:0 0 0 2px var(--ink) inset}
+.nocoach{color:var(--t4);font-style:italic;font-weight:500}
+.load{display:flex;flex-wrap:wrap;gap:8px}
+.load .ld{display:flex;align-items:center;gap:8px;border:1px solid var(--card-edge);background:var(--card);border-radius:12px;padding:8px 12px;font-size:14px;cursor:pointer}
+.load .ld[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.load .ld b{font-variant-numeric:tabular-nums}
+.dpills{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.dpills button{flex:1 0 44px;height:56px;border:0;border-radius:12px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;cursor:pointer;position:relative}
+.dpills button .dw{font-size:12px;color:var(--t3)}.dpills button .dn{font-size:16px;font-weight:600}
+.dpills button[aria-pressed=true]{background:var(--ink);color:#fff}.dpills button[aria-pressed=true] .dw{color:#fff}
+.dpills button .rdot{position:absolute;top:6px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--risky-text)}
+.phonelist{display:none}
+@media (max-width:599px),(max-height:499px){.wgrid{display:none}.phonelist{display:flex;flex-direction:column;gap:8px}}
+
+/* the class panel: the staff side panel (rule 17) */
+.cpanel .pbody{gap:14px}
+.ptitle{display:flex;flex-direction:column;gap:4px}.ptitle b{font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px}.ptitle span{font-size:14px;color:var(--t3)}
+.coachrow{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--row-line)}
+.coachrow:last-child{border-bottom:0}
+.coachrow .rtext{flex:1}
+.pickl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pickl button{display:flex;align-items:center;gap:10px;min-height:52px;border:0;border-top:1px solid var(--row-line);background:var(--card);padding:6px 12px;text-align:left;font:inherit;cursor:pointer}
+.pickl button:first-child{border-top:0}
+.pickl button:hover{background:var(--field-quiet)}
+.pickl button .rtext b{font-size:15px}.pickl button .rtext span{font-size:13px}
+.pickl button .ck{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--field-edge);display:grid;place-items:center;flex:none;color:#fff}
+.pickl button[aria-checked=true] .ck{background:var(--ink);border-color:var(--ink)}
+.pickl button .warn{color:var(--amber)}
+.reach{margin:0;padding:12px;border-radius:12px;background:var(--fill);font-size:14px;line-height:1.45}
+.reach b{font-weight:600}
+.pfoot{flex:none;display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line);background:var(--card)}
+.alertbar{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--risky-soft);border:1px solid var(--risky-edge);color:var(--risky-text);font-size:15px;font-weight:600;flex-wrap:wrap}
+.alertbar .ph{font-size:20px}.alertbar span{flex:1;min-width:12rem}
+.alertbar.quietish{background:var(--card);border-color:var(--risky-edge)}
+
+/* Today, what needs you, rosters */
+.greet{margin:0;font-size:28px;font-weight:700;letter-spacing:var(--tracking-title)}
+.trow{display:flex;align-items:center;gap:12px;min-height:60px;border-bottom:1px solid var(--row-line);padding:8px 0;flex-wrap:wrap}
+.trow:last-child{border-bottom:0}
+.trow .tm{width:72px;font-size:14px;color:var(--t3);font-variant-numeric:tabular-nums;flex:none}
+.trow.now .tm{color:var(--ink);font-weight:700}
+.trow.done{opacity:.55}
+.task{display:flex;align-items:center;gap:12px;min-height:60px;border-bottom:1px solid var(--row-line);padding:8px 0}
+.task:last-child{border-bottom:0}
+.tic{width:32px;height:32px;border-radius:50%;background:var(--fill);display:grid;place-items:center;flex:none}
+.tic.red{background:var(--risky);color:var(--risky-text)}
+.rost{display:flex;flex-direction:column}
+.rost .lrow{min-height:52px}
+.switchrow{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--row-line)}
+.switchrow .rtext b{font-size:16px}
+.sw{width:48px;height:28px;border-radius:999px;border:0;background:var(--fill-pressed);position:relative;cursor:pointer;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
+.sw[aria-checked=true]{background:var(--ink)}.sw[aria-checked=true]::after{left:23px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.cchip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 6px 0 6px;border-radius:999px;background:var(--fill);font-size:15px;font-weight:600}
+.cchip button{width:26px;height:26px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;cursor:pointer}
+.cchip button:hover{background:var(--fill-hover)}
+.daychips{display:flex;gap:6px;flex-wrap:wrap}
+.daychips span{height:36px;min-width:44px;padding:0 10px;border-radius:10px;border:1px solid var(--field-edge);display:inline-grid;place-items:center;font-size:14px;font-weight:600;background:var(--card)}
+.daychips span.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.fakein{height:48px;width:100%;border:1px solid var(--field-edge);border-radius:12px;background:var(--card);padding:0 14px;display:flex;align-items:center;font-size:16px;justify-content:space-between}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:599px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.bell{display:flex;flex-direction:column}
+.bell .n{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--row-line);font-size:14px;line-height:1.4}
+.bell .n:first-child{border-top:0}
+.bell .n .rtext span{font-size:12.5px}
+.bell .n.fresh{animation:pop .3s ease}
+.slot{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--field-edge);background:var(--card);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.slot[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.bigline{font-size:17px;font-weight:600}
+.with{color:var(--t2)}
+.struck{text-decoration:line-through;color:var(--t4)}
+.wordpre{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:var(--page);font-size:15px}
+.wordpre .es{color:var(--t3)}
+@media (max-width:599px),(max-height:499px){.shead .acts .btn i{display:none}}
+</style>
+</head>
+<body class="mark">
+<div class="strip" id="strip"></div>
+<div class="stage" id="stage"></div>
+<div id="layer"></div>
+<button type="button" class="fab" id="fab" aria-expanded="false" aria-controls="dm">Labs</button>
+<div class="dm" id="dm" hidden></div>
+<script>
+(function () {
+'use strict';
+var P = new URLSearchParams(location.search);
+var EMBED = P.get('embed') === '1';
+if (EMBED) document.body.classList.add('embed');
+
+/* ---------- the business: Barrio Fitness, this week Mon Dec 7 to Sun Dec 13, 2026; now is Thu Dec 10, 2:10 PM ---------- */
+var GYM = 'Barrio Fitness';
+var NOWD = 3, NOWM = 14 * 60 + 10;
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var DW = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var DWL = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+var STAFF = [
+  { id: 'ana', name: 'Ana Torres', role: 'Owner' },
+  { id: 'raf', name: 'Rafael Medina', role: 'Admin' },
+  { id: 'sof', name: 'Sofía Cruz', role: 'Front desk' },
+  { id: 'car', name: 'Carmen Ortiz', role: 'Coach' },
+  { id: 'lui', name: 'Luis Vega', role: 'Coach' },
+  { id: 'gab', name: 'Gabriela Ríos', role: 'Coach' },
+  { id: 'mar', name: 'Marcos Díaz', role: 'Coach' }
+];
+var ACT = {
+  cf: { name: 'CrossFit', color: '#A0784A' },
+  oly: { name: 'Olympic Lifting', color: '#8E6A93' },
+  yoga: { name: 'Yoga', color: '#B08A2E' },
+  og: { name: 'Open Gym', color: '#B0703A' },
+  pt: { name: '60-min PT', color: '#6F5A86', one: true },
+  as: { name: '30-min Assessment', color: '#6F5A86', one: true }
+};
+var SERIES = [
+  { id: 's1', act: 'cf', days: [0,1,2,3,4], min: 360, len: 60, cap: 16, coaches: ['car'] },
+  { id: 's2', act: 'cf', days: [0,1,2,3,4], min: 420, len: 60, cap: 16, coaches: ['lui'] },
+  { id: 's3', act: 'og', days: [0,1,2,3,4], min: 720, len: 120, cap: 20, coaches: [] },
+  { id: 's4', act: 'cf', days: [0,1,2,3,4], min: 1050, len: 60, cap: 20, coaches: ['lui','gab'] },
+  { id: 's5', act: 'oly', days: [1,3], min: 1110, len: 75, cap: 10, coaches: ['mar'] },
+  { id: 's6', act: 'cf', days: [5], min: 540, len: 60, cap: 20, coaches: ['car'] },
+  { id: 's7', act: 'yoga', days: [5], min: 630, len: 60, cap: 14, coaches: ['sof'] },
+  { id: 's8', act: 'yoga', days: [6], min: 600, len: 60, cap: 14, coaches: ['gab'] }
+];
+var MEMBERS = ['María Rivera','Diego Santos','Paola Méndez','José Colón','Valeria Ortiz','Andrés Ruiz','Camila Torres','Javier Morales','Lucía Ramos','Mateo Figueroa','Isabel Vargas','Ricardo Soto','Elena Castro','Tomás Rivera','Natalia Cruz','Gabriel Pérez','Adriana López','Samuel Ortiz'];
+var AVAIL = { car: { 4: [540, 780], 5: [720], 7: [600, 660] }, lui: { 3: [960], 4: [600, 840], 8: [540] }, gab: { 4: [480, 720], 6: [660], 9: [600] } };
+
+function fresh() {
+  return {
+    s: P.get('s') || 'week', role: P.get('role') || 'owner', word: P.get('word') || 'coach', custom: 'Instructor', customEs: 'Instructor',
+    device: 'laptop', mark: P.get('mark') !== '0',
+    q: { alert: P.get('alert') || 'a', pull: P.get('pull') || 'a', claim: P.get('claim') || 'a', who: P.get('who') || 'a' },
+    wk: 0, view: 'week', filter: null, pday: 3, panel: null, dlg: null, menu: null, toast: null, dm: false,
+    sub3: 'today', sub7: 'type', sub9: 'maria', hw: 'car', hwk: 0, r2day: 1, r2wk: 1, r2pick: null, lk: 's1|0|2', ledEdit: null,
+    req: { cf: true, oly: true, yoga: true, og: false },
+    ovr: { 's1|0|1': ['lui'], 's5|0|3': [], 's7|0|5': [] },
+    pulled: { 's5|0|3': 'mar', 's7|0|5': 'sof' },
+    ledby: {},
+    ones: [
+      { k: 'o1', act: 'pt', wk: 0, day: 4, min: 600, len: 60, coach: 'car', who: 'María Rivera' },
+      { k: 'o2', act: 'pt', wk: 0, day: 2, min: 960, len: 60, coach: 'lui', who: 'Diego Santos' },
+      { k: 'o3', act: 'as', wk: 0, day: 5, min: 690, len: 30, coach: 'gab', who: 'Paola Méndez' }
+    ],
+    notes: [
+      { who: 'Marcos Díaz', text: 'pulled out of Olympic Lifting, Thu Dec 10, 6:30 PM.', extra: 'No coach now.', k: 's5|0|3', when: 'Yesterday, 8:12 PM', red: true },
+      { who: 'Sofía Cruz', text: 'pulled out of Yoga, Sat Dec 12, 10:30 AM.', extra: '“Family trip.” No coach now.', k: 's7|0|5', when: 'Tue, 4:40 PM', red: true }
+    ],
+    b11: { svc: 'pt', coach: null, day: null, time: null, booked: null },
+    seriesCoaches: null
+  };
+}
+var S = fresh();
+function seriesReset() { S.seriesCoaches = {}; SERIES.forEach(function (s) { S.seriesCoaches[s.id] = s.coaches.slice(); }); }
+seriesReset();
+
+/* ---------- helpers ---------- */
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function ic(name, cls, bold) { return '<i class="' + (bold ? 'ph-bold' : 'ph') + ' ph-' + name + (cls ? ' ' + cls : '') + '" aria-hidden="true"></i>'; }
+function fm(min) { var h = Math.floor(min / 60), m = min % 60; var ap = h >= 12 ? 'PM' : 'AM'; var h12 = h % 12 === 0 ? 12 : h % 12; return h12 + ':' + (m < 10 ? '0' : '') + m + ' ' + ap; }
+function dd(wk, day) { return new Date(2026, 11, 7 + wk * 7 + day); }
+function dl(wk, day) { var x = dd(wk, day); return DW[(day % 7 + 7) % 7] + ', ' + MON[x.getMonth()] + ' ' + x.getDate(); }
+function dshort(wk, day) { var x = dd(wk, day); return MON[x.getMonth()] + ' ' + x.getDate(); }
+function relL(wk, day) { var r = rel(wk, day); return /^(Today|Tomorrow|Yesterday)$/.test(r) ? r.toLowerCase() : r; }
+function rel(wk, day) { var a = wk * 7 + day; if (a === NOWD) return 'Today'; if (a === NOWD + 1) return 'Tomorrow'; if (a === NOWD - 1) return 'Yesterday'; return dl(wk, day); }
+function hrs(wk, day, min) { return ((wk * 7 + day) * 1440 + min - (NOWD * 1440 + NOWM)) / 60; }
+function st(id) { for (var i = 0; i < STAFF.length; i++) if (STAFF[i].id === id) return STAFF[i]; return { id: id, name: id, role: '' }; }
+function nm(id) { return st(id).name; }
+function first(id) { return nm(id).split(' ')[0]; }
+function ini(id) { var p = nm(id).split(' '); return p[0][0] + (p[1] ? p[1][0] : ''); }
+function names(list) { if (!list.length) return ''; if (list.length === 1) return nm(list[0]); return list.slice(0, -1).map(nm).join(', ') + ' and ' + nm(list[list.length - 1]); }
+function withLine(list) { return list.length ? 'with ' + names(list) : ''; }
+function W() { return S.word === 'host' ? 'Host' : S.word === 'own' ? (S.custom || 'Coach') : 'Coach'; }
+function wl() { return W().toLowerCase(); }
+function Wp() { var w = W(); return /(s|sh|ch|x)$/i.test(w) ? w + 'es' : w + 's'; }
+function noW() { return 'No ' + wl(); }
+function aOrAn(w) { return /^[aeiou]/i.test(w) ? 'an' : 'a'; }
+function ME() { return S.role === 'coach' ? 'car' : S.role === 'desk' ? 'sof' : S.role === 'admin' ? 'raf' : 'ana'; }
+function canAssign() { return S.role === 'owner' || S.role === 'admin' || (S.role === 'desk' && S.q.who === 'a'); }
+function roleName(r) { return { owner: 'Owner', admin: 'Admin', desk: 'Front desk', coach: 'Coach' }[r]; }
+function booked(c) { if (c.one) return 1; var n = (c.sid.charCodeAt(1) * 7 + c.day * 5 + c.wk * 3) % 9; return Math.max(3, Math.min(c.cap, c.cap - n)); }
+
+/* every class of a week, with its coaches: the repeat's, or the date's own */
+function seriesOf(id) { for (var i = 0; i < SERIES.length; i++) if (SERIES[i].id === id) return SERIES[i]; }
+function cls(k) {
+  if (k.charAt(0) === 'o') { for (var i = 0; i < S.ones.length; i++) if (S.ones[i].k === k) { var o = S.ones[i]; return { k: k, one: true, act: o.act, wk: o.wk, day: o.day, min: o.min, len: o.len, cap: 1, coaches: [o.coach], base: [o.coach], changed: false, who: o.who }; } return null; }
+  var p = k.split('|'), s = seriesOf(p[0]), wk = +p[1], day = +p[2];
+  var base = S.seriesCoaches[s.id];
+  var has = Object.prototype.hasOwnProperty.call(S.ovr, k);
+  return { k: k, sid: s.id, act: s.act, wk: wk, day: day, min: s.min, len: s.len, cap: s.cap, coaches: has ? S.ovr[k] : base, base: base, changed: has };
+}
+function weekClasses(wk) {
+  var out = [];
+  SERIES.forEach(function (s) { s.days.forEach(function (d) { out.push(cls(s.id + '|' + wk + '|' + d)); }); });
+  S.ones.forEach(function (o) { if (o.wk === wk) out.push(cls(o.k)); });
+  out.sort(function (a, b) { return a.day - b.day || a.min - b.min; });
+  return out;
+}
+function dayClasses(wk, day) { return weekClasses(wk).filter(function (c) { return c.day === day; }); }
+function ledBy(c) { return S.ledby[c.k] || c.coaches; }
+function req(c) { return c.one || !!S.req[c.act]; }
+function past(c) { return hrs(c.wk, c.day, c.min) < 0; }
+function urgent(c) { var h = hrs(c.wk, c.day, c.min); return h >= 0 && h <= 24; }
+function gap(c) { return !c.coaches.length; }
+function alertOn(c) { return gap(c) && req(c) && !past(c) && (S.q.alert !== 'c' || urgent(c)); }
+function loud(c) { return alertOn(c) && (S.q.alert === 'b' || urgent(c)); }
+function gapsAhead() { var out = []; [0, 1].forEach(function (wk) { weekClasses(wk).forEach(function (c) { if (alertOn(c)) out.push(c); }); }); return out; }
+function cname(c) { return ACT[c.act].name; }
+function dot(act) { return '<i class="dot" style="background:' + ACT[act].color + '"></i>'; }
+function when(c) { return rel(c.wk, c.day) + ' · ' + fm(c.min); }
+function busyWith(id, c) {
+  var hit = null;
+  dayClasses(c.wk, c.day).forEach(function (o) {
+    if (o.k === c.k || hit) return;
+    if (o.coaches.indexOf(id) < 0) return;
+    if (o.min < c.min + c.len && c.min < o.min + o.len) hit = o;
+  });
+  return hit;
+}
+
+/* ---------- the strip: surfaces, device, role, word ---------- */
+var SURF = [
+  ['week', '1 · Staffing week'], ['repeat', '2 · Repeating class'], ['alert', '3 · No ' + 'coach alert'], ['home', '4 · My schedule'],
+  ['flows', '5 · Pull out · Take'], ['book', '6 · Book a 1:1'], ['settings', '7 · Switch · word'], ['ledby', '8 · Led by'], ['people', '9 · People 3']
+];
+function stripHtml() {
+  var h = '<div class="top"><b>The Host</b><span class="ev">PHO-609 · evidence for the Decide, never law</span><span class="sub">Who coaches a class: every surface, Daniel’s 2026-12-10 direction</span><span class="sp"></span>' +
+    '<span class="seg devsw" role="group" aria-label="Device"><button type="button" data-act="device" data-v="laptop" aria-pressed="' + (S.device === 'laptop') + '">Laptop</button><button type="button" data-act="device" data-v="phone" aria-pressed="' + (S.device === 'phone') + '">Phone</button></span>' +
+    '<span class="seg" role="group" aria-label="Signed in as">' + ['owner', 'admin', 'desk', 'coach'].map(function (r) { return '<button type="button" data-act="role" data-v="' + r + '" aria-pressed="' + (S.role === r) + '">' + roleName(r) + '</button>'; }).join('') + '</span></div>';
+  h += '<div class="row">' + SURF.map(function (x) { return '<button type="button" class="sch" data-act="go" data-v="' + x[0] + '" aria-pressed="' + (S.s === x[0]) + '">' + x[1].replace('No coach', noW()) + '</button>'; }).join('') +
+    '<button type="button" class="sch ql" data-act="dm">Open questions · 4</button></div>';
+  return h;
+}
+
+/* ---------- the shell (Shell.tsx) ---------- */
+var SECT = [['today', 'Today', 'house'], ['schedule', 'Schedule', 'calendar-blank'], ['people', 'People', 'users'], ['training', 'Training', 'barbell'], ['money', 'Money', 'currency-dollar'], ['settings', 'Settings', 'gear-six']];
+function sectionOf() {
+  if (S.s === 'alert') return S.sub3 === 'today' ? 'today' : 'schedule';
+  if (S.s === 'home' || S.s === 'flows') return 'today';
+  if (S.s === 'book' || S.s === 'people') return 'people';
+  if (S.s === 'settings') return S.sub7 === 'type' ? 'schedule' : 'settings';
+  return 'schedule';
+}
+function shell(content) {
+  var sec = sectionOf(), me = ME();
+  var secName = SECT.filter(function (x) { return x[0] === sec; })[0][1];
+  return '<div class="shell"><div class="frame"></div><div class="headline"></div>' +
+    '<button type="button" class="tile" aria-label="' + GYM + '"><span>BF</span></button>' +
+    '<div class="head"><div class="wide"><b>' + GYM + '</b><span>' + esc(nm(me)) + ' · ' + roleName(S.role) + '</span></div><div class="phone"><b>' + secName + '</b></div></div>' +
+    '<div class="search"><span class="tip">Search people</span><button type="button" aria-label="Search">' + ic('magnifying-glass') + '</button></div>' +
+    '<div class="face"><span>' + ini(me) + '</span></div>' +
+    '<nav class="band"><ul>' + SECT.map(function (x) { return '<li><button type="button" class="sect" data-act="sect" data-v="' + x[0] + '"' + (x[0] === sec ? ' aria-current="page"' : '') + '>' + ic(x[2]) + x[1] + '</button></li>'; }).join('') + '</ul></nav>' +
+    '<main class="main"><div class="scroll" id="scroll">' + content + '</div>' + panelHtml() + '</main></div>';
+}
+function smallHead(title, tabs, cur, acts) {
+  return '<div class="shead"><h1>' + title + '</h1><div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button"' + (t[0] === cur ? ' aria-current="page"' : '') + ' data-act="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>';
+}
+function focusHead(back, backAct, title, acts, facts) {
+  return '<div class="fhead"><button type="button" class="bk" data-act="' + backAct + '">' + ic('caret-left', 's') + ' ' + back + '</button><div class="nm"><h1>' + title + '</h1><button type="button" class="ibtn" aria-label="More">' + ic('dots-three') + '</button>' + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>' + (facts ? '<div class="facts">' + facts + '</div>' : '') + '</div>';
+}
+function schedTabs() { return [['day', 'Day'], ['week', 'Week'], ['coaches', Wp()], ['types', 'Class types']]; }
+function Q(key, title, opts, extra) {
+  return '<div class="q"><b>' + title + '</b>' + (extra ? ' ' + extra : '') + '<div class="qopts">' + opts.map(function (o) { return '<button type="button" data-act="q" data-k="' + key + '" data-v="' + o[0] + '" aria-pressed="' + (S.q[key] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+}
+var QS = {
+  alert: ['When does a class with no ' + 'coach alert?', [['a', 'Right away; louder inside 24 hours (pick)'], ['b', 'Right away, the same everywhere'], ['c', 'Only inside 24 hours']]],
+  pull: ['When can a coach pull out?', [['a', 'Any time before the class; owner and admin told (pick)'], ['b', 'Inside 24 hours they ask the owner']]],
+  claim: ['Can a coach take an open class?', [['a', 'Yes, it’s theirs at once (pick)'], ['b', 'They ask; the owner or admin says yes']]],
+  who: ['Who assigns coaches?', [['a', 'Owner, admin and front desk (pick)'], ['b', 'Owner and admin only']]]
+};
+function q(key) { var x = QS[key]; return Q(key, x[0].replace(/coach/g, wl()), x[1].map(function (o) { return [o[0], o[1].replace(/coach/g, wl())]; })); }
+
+/* ---------- 1 · the staffing week ---------- */
+function ccard(c) {
+  var me = ME(), g = gap(c), pst = past(c);
+  var cl = 'cc' + (c.one ? ' one' : '') + (g && alertOn(c) ? ' gap' : '') + (loud(c) ? ' loud' : '') + (pst ? ' past' : '') +
+    (S.filter && c.coaches.indexOf(S.filter) < 0 ? ' dim' : '') + (S.role === 'coach' && c.coaches.indexOf(me) >= 0 ? ' mine' : '');
+  var who;
+  if (g) who = '<span>' + (req(c) ? (alertOn(c) ? ic('warning', 's', true) + ' ' + noW() : '<span class="nocoach">' + noW() + '</span>') : '<span class="nocoach">' + noW() + ' · not needed</span>') + '</span>';
+  else who = ledBy(c).map(function (id) { return '<span><i class="mini">' + ini(id) + '</i>' + esc(nm(id)) + '</span>'; }).join('');
+  var tag = '';
+  if (S.ledby[c.k]) tag = '<span class="tag">Led by, corrected</span>';
+  else if (c.changed && !g) tag = '<span class="tag">This date only</span>';
+  else if (c.one) tag = '<span class="tag">1:1 · ' + esc(c.who) + '</span>';
+  return '<button type="button" class="' + cl + '" data-act="open" data-k="' + c.k + '"><span class="t">' + fm(c.min) + '</span><span class="a">' + dot(c.act) + '<span>' + cname(c) + '</span></span><span class="who">' + who + '</span>' + tag + '</button>';
+}
+function vWeek() {
+  var list = S.view === 'every' ? null : weekClasses(S.wk);
+  var h = smallHead('Schedule', schedTabs(), 'coaches', canAssign() ? '<button type="button" class="btn main hd" data-act="go" data-v="repeat">' + ic('plus', 's', true) + ' New class</button>' : '');
+  h += '<div class="pagebody">';
+  var gaps = (list || []).filter(alertOn);
+  h += '<div class="toolbar new">' +
+    '<span class="seg" role="group"><button type="button" data-act="view" data-v="week" aria-pressed="' + (S.view === 'week') + '">This week</button><button type="button" data-act="view" data-v="every" aria-pressed="' + (S.view === 'every') + '">Every week</button></span>';
+  if (S.view === 'week') {
+    h += '<span class="wkarrows"><button type="button" class="ibtn" data-act="wk" data-v="-1"' + (S.wk === 0 ? ' disabled' : '') + ' aria-label="Last week">' + ic('caret-left') + '</button>' + dshort(S.wk, 0) + ' – ' + dshort(S.wk, 6) + '<button type="button" class="ibtn" data-act="wk" data-v="1"' + (S.wk === 1 ? ' disabled' : '') + ' aria-label="Next week">' + ic('caret-right') + '</button></span>';
+    h += gaps.length ? '<button type="button" class="redsum" data-act="open" data-k="' + gaps[0].k + '">' + ic('warning', 's', true) + ' ' + gaps.length + ' class' + (gaps.length > 1 ? 'es need' : ' needs') + ' ' + aOrAn(wl()) + ' ' + wl() + '</button>' : '<span class="oksum">' + ic('check', 's', true) + ' Every class has ' + aOrAn(wl()) + ' ' + wl() + '</span>';
+  }
+  h += '</div>';
+  if (S.view === 'every') {
+    h += '<p class="prop note">Every week is the repeat tool: the ' + wl() + ' set on each repeating class. A change here moves every week; a date changed on its own (This week) keeps its own ' + wl() + '. Click a class to open it.</p>';
+    h += '<div class="wgrid new">' + DW.map(function (d, i) {
+      return '<div class="wcol"><div class="wday"><b>' + d + '</b></div>' + SERIES.filter(function (s) { return s.days.indexOf(i) >= 0; }).map(function (s) {
+        var co = S.seriesCoaches[s.id], gp = !co.length && S.req[s.act];
+        return '<button type="button" class="cc' + (gp ? ' gap' : '') + '" data-act="openrep" data-v="' + s.id + '"><span class="t">' + fm(s.min) + '</span><span class="a">' + dot(s.act) + '<span>' + ACT[s.act].name + '</span></span><span class="who">' + (co.length ? co.map(function (id) { return '<span><i class="mini">' + ini(id) + '</i>' + esc(nm(id)) + '</span>'; }).join('') : '<span>' + (gp ? ic('warning', 's', true) + ' ' + noW() : '<span class="nocoach">' + noW() + ' · not needed</span>') + '</span>') + '</span><span class="tag">Every ' + DWL[i] + '</span></button>';
+      }).join('') + '</div>';
+    }).join('') + '</div>';
+    h += '<div class="phonelist">' + SERIES.map(function (s) { var co = S.seriesCoaches[s.id]; return '<button type="button" class="cc" data-act="openrep" data-v="' + s.id + '"><span class="t">' + s.days.map(function (d) { return DW[d]; }).join(' ') + ' · ' + fm(s.min) + '</span><span class="a">' + dot(s.act) + '<span>' + ACT[s.act].name + '</span></span><span class="who">' + (co.length ? esc(names(co)) : '<span class="nocoach">' + noW() + '</span>') + '</span></button>'; }).join('') + '</div>';
+  } else {
+    h += '<div class="wgrid new">' + DW.map(function (d, i) {
+      var a = S.wk * 7 + i;
+      return '<div class="wcol"><div class="wday' + (a === NOWD ? ' today' : '') + '"><b>' + d + ' ' + dd(S.wk, i).getDate() + '</b></div>' + list.filter(function (c) { return c.day === i; }).map(ccard).join('') + '</div>';
+    }).join('') + '</div>';
+    h += '<div class="phonelist new"><div class="dpills">' + DW.map(function (d, i) {
+      var has = list.some(function (c) { return c.day === i && alertOn(c); });
+      return '<button type="button" data-act="pday" data-v="' + i + '" aria-pressed="' + (S.pday === i) + '"><span class="dw">' + d + '</span><span class="dn">' + dd(S.wk, i).getDate() + '</span>' + (has ? '<i class="rdot"></i>' : '') + '</button>';
+    }).join('') + '</div>' + list.filter(function (c) { return c.day === S.pday; }).map(ccard).join('') + '</div>';
+    /* the load: how many each person coaches this week */
+    var load = {};
+    list.forEach(function (c) { ledBy(c).forEach(function (id) { load[id] = (load[id] || 0) + 1; }); });
+    h += '<section class="card new"><div class="ctitle"><h3>' + Wp() + ' this week</h3>' + (S.filter ? '<button type="button" class="tlink" data-act="filter" data-v="">Show everyone</button>' : '') + '</div><div class="load">' +
+      STAFF.filter(function (x) { return load[x.id]; }).map(function (x) { return '<button type="button" class="ld" data-act="filter" data-v="' + x.id + '" aria-pressed="' + (S.filter === x.id) + '"><i class="mini">' + ini(x.id) + '</i>' + esc(x.name) + ' <b>' + load[x.id] + '</b></button>'; }).join('') +
+      '</div><p class="fine">Tap a name to see only their classes. Any staff member can ' + wl() + ': Sofía Cruz is front desk and teaches Saturday Yoga.</p></section>';
+  }
+  h += q('who');
+  h += '<p class="guess-note">The overlay is its own tab, ' + Wp() + ', beside Day and Week, rather than a layer switched on over Week. Each card is a class; a dashed card is a 1:1. The red outline is the louder state inside 24 hours.</p>';
+  h += '</div>';
+  return h;
+}
+
+/* the class panel: open from any class, on any surface */
+function panelHtml() {
+  if (!S.panel) return '';
+  var c = cls(S.panel.k);
+  if (!c) return '';
+  var me = ME(), e = S.panel.edit, pst = past(c);
+  var h = '<aside class="panel cpanel" aria-label="Class"><div class="pbar"><button type="button" class="back" data-act="close">' + ic('x') + '</button><span class="sp"></span><button type="button" class="ibtn" aria-label="More">' + ic('dots-three') + '</button></div><div class="pbody">';
+  h += '<div class="ptitle"><b>' + dot(c.act) + cname(c) + '</b><span>' + dl(c.wk, c.day) + ' · ' + fm(c.min) + ' · ' + c.len + ' min' + (c.one ? ' · 1:1 with ' + esc(c.who) : ' · ' + booked(c) + ' of ' + c.cap + ' booked') + '</span></div>';
+  if (alertOn(c) && !e) h += '<div class="alertbar new">' + ic('warning', '', true) + '<span>' + noW() + (urgent(c) ? ' and it starts in ' + Math.round(hrs(c.wk, c.day, c.min)) + ' hours.' : ' yet.') + (S.pulled[c.k] ? ' ' + esc(first(S.pulled[c.k])) + ' pulled out.' : '') + '</span></div>';
+  if (!e) {
+    h += '<section class="card new"><div class="ctitle"><h3>' + (pst ? 'Led by' : (c.coaches.length > 1 ? Wp() : W())) + '</h3>' + (canAssign() && !pst ? '<button type="button" class="tlink" data-act="edit">' + (c.coaches.length ? 'Change' : 'Assign') + '</button>' : '') + '</div>';
+    var list = pst ? ledBy(c) : c.coaches;
+    if (!list.length) h += '<p class="fine">' + (req(c) ? 'Nobody yet. This class type requires ' + aOrAn(wl()) + ' ' + wl() + '.' : 'Nobody. ' + ACT[c.act].name + ' doesn’t require ' + aOrAn(wl()) + ' ' + wl() + '.') + '</p>';
+    h += list.map(function (id) { return '<div class="coachrow"><span class="av">' + ini(id) + '</span><div class="rtext"><b>' + esc(nm(id)) + '</b><span>' + st(id).role + (c.changed && !pst ? ' · this date only' : '') + '</span></div>' + (canAssign() && !pst ? '<button type="button" class="tlink" data-act="swap" data-v="' + id + '">Swap</button>' : '') + '</div>'; }).join('');
+    if (c.coaches.length > 1 && !pst) h += '<p class="fine">' + Wp() + ' are equal: no lead.</p>';
+    if (c.changed && !pst && !c.one) h += '<p class="fine">Every week: ' + (c.base.length ? esc(names(c.base)) : noW()) + '. <button type="button" class="tlink" data-act="revert" style="height:auto">Back to every week</button></p>';
+    if (pst) h += '<p class="fine">' + (S.ledby[c.k] ? 'Scheduled: ' + esc(names(c.coaches)) + '. ' : 'As scheduled. ') + '<button type="button" class="tlink" data-act="toled" style="height:auto">Edit this class</button></p>';
+    /* the coach's own acts */
+    if (S.role === 'coach' && !pst && !c.one) {
+      if (c.coaches.indexOf(me) >= 0) h += '<button type="button" class="btn second md" data-act="pull" data-k="' + c.k + '">' + ic('sign-out', 's') + ' Pull out</button>';
+      else if (gap(c)) h += S.q.claim === 'a' ? '<button type="button" class="btn main md" data-act="claim" data-k="' + c.k + '">Take this class</button>' : '<button type="button" class="btn second md" data-act="claim" data-k="' + c.k + '">Ask to take it</button>';
+    }
+    h += '</section>';
+    if (S.role === 'coach' && !canAssign() && !pst) h += '<p class="fine">' + Wp() + ' can’t assign others; the owner, admin' + (S.q.who === 'a' ? ' and front desk' : '') + ' can.</p>';
+    if (!c.one) {
+      var n = booked(c);
+      h += '<section class="card live"><div class="ctitle"><h3>Booked · ' + n + '</h3></div><div class="rost">' + MEMBERS.slice(0, n).map(function (m) { return '<div class="lrow"><span class="av">' + m.split(' ').map(function (x) { return x[0]; }).join('') + '</span><div class="rtext"><b>' + m + '</b></div></div>'; }).join('') + '</div></section>';
+    }
+  } else {
+    /* assigning */
+    h += '<section class="card new"><div class="ctitle"><h3>' + Wp() + '</h3></div><div class="chips">' + (e.list.length ? e.list.map(function (id) { return '<span class="cchip"><i class="mini">' + ini(id) + '</i>' + esc(nm(id)) + '<button type="button" aria-label="Remove" data-act="erem" data-v="' + id + '">' + ic('x', 's') + '</button></span>'; }).join('') : '<span class="fine">' + noW() + '</span>') + '</div>';
+    h += '<div class="pickl" role="group" aria-label="Staff">' + STAFF.map(function (x) {
+      var on = e.list.indexOf(x.id) >= 0, b = busyWith(x.id, c);
+      return '<button type="button" role="checkbox" aria-checked="' + on + '" data-act="etog" data-v="' + x.id + '"><span class="ck">' + (on ? ic('check', 's', true) : '') + '</span><span class="av">' + ini(x.id) + '</span><span class="rtext"><b>' + esc(x.name) + '</b><span' + (b ? ' class="warn"' : '') + '>' + x.role + (b ? ' · teaching ' + fm(b.min) + ' ' + cname(b) : '') + '</span></span></button>';
+    }).join('') + '</div><p class="fine">Pick one or more: ' + Wp().toLowerCase() + ' of a class are equal. Any staff member can ' + wl() + '.</p></section>';
+    if (!c.one) h += '<div class="field new"><span>Change it for</span><span class="seg" role="group"><button type="button" data-act="escope" data-v="date" aria-pressed="' + (e.scope === 'date') + '">This date only</button><button type="button" data-act="escope" data-v="every" aria-pressed="' + (e.scope === 'every') + '">Every ' + DWL[c.day] + '</button></span></div>';
+    var add = e.list.filter(function (id) { return c.coaches.indexOf(id) < 0; }), rem = c.coaches.filter(function (id) { return e.list.indexOf(id) < 0; });
+    var r = [];
+    if (add.length) r.push('<b>' + esc(names(add)) + '</b> will be told ' + (add.length > 1 ? 'they’re' : 'they’re') + ' on it.');
+    if (rem.length) r.push('<b>' + esc(names(rem)) + '</b> will be told ' + (rem.length > 1 ? 'they’re' : 'they’re') + ' off it.');
+    if (!e.list.length && req(c)) r.push('It will show <b>' + noW() + '</b> in red.');
+    if (e.scope === 'every') r.push('Every ' + DWL[c.day] + ' at ' + fm(c.min) + ' from now on; a date changed on its own keeps its own.');
+    if (r.length) h += '<p class="reach new">' + r.join(' ') + '</p>';
+  }
+  h += '</div>';
+  if (e) h += '<div class="pfoot"><button type="button" class="btn second md" data-act="ecancel">Cancel</button><button type="button" class="btn main md" data-act="esave">Save</button></div>';
+  h += '</aside>';
+  return h;
+}
+
+/* ---------- 2 · the repeating class, and one date ---------- */
+function vRepeat() {
+  var s = seriesOf('s1'), co = S.seriesCoaches.s1;
+  var h = focusHead('Schedule', 'tosched', 'CrossFit · weekdays at 6:00 AM', canAssign() ? '<button type="button" class="btn main hd" data-act="toast" data-v="Saved. Every weekday 6:00 AM CrossFit follows.">Save</button>' : '', 'Repeats Mon to Fri · 60 min · 16 spots · Memberships');
+  h += '<div class="pagebody"><div class="two even"><div>';
+  h += '<section class="card"><div class="ctitle"><h3>Every week</h3></div><div class="fgrid">' +
+    '<div class="field"><span>Class type</span><div class="fakein">' + dot('cf') + '&nbsp;CrossFit<span style="flex:1"></span>' + ic('caret-down', 's') + '</div></div>' +
+    '<div class="field"><span>Starts</span><div class="fakein">6:00 AM' + ic('clock', 's') + '</div></div></div>' +
+    '<div class="field"><span>Days</span><div class="daychips">' + DW.map(function (d, i) { return '<span class="' + (s.days.indexOf(i) >= 0 ? 'on' : '') + '">' + d + '</span>'; }).join('') + '</div></div>' +
+    '<div class="fgrid"><div class="field"><span>Length</span><div class="fakein">60 min</div></div><div class="field"><span>Spots</span><div class="fakein">16</div></div></div>';
+  h += '<div class="field new"><span>' + (co.length > 1 ? Wp() : W()) + '</span><div class="chips">' + (co.length ? co.map(function (id) { return '<span class="cchip"><i class="mini">' + ini(id) + '</i>' + esc(nm(id)) + (canAssign() ? '<button type="button" aria-label="Remove" data-act="srem" data-v="' + id + '">' + ic('x', 's') + '</button>' : '') + '</span>'; }).join('') : '<span class="fine" style="color:var(--risky-text);font-weight:600">' + noW() + '</span>') + '</div>' +
+    (canAssign() ? '<button type="button" class="tlink" data-act="r2pick" data-v="every">+ Add ' + wl() + '</button>' : '') +
+    (S.r2pick === 'every' ? pickList(co, 'stog') : '') +
+    '<span class="fine">Every weekday class at 6:00 AM gets ' + (co.length > 1 ? 'these' : 'this') + ' ' + (co.length > 1 ? Wp().toLowerCase() : wl()) + '. A date changed on its own keeps its own.</span></div></section>';
+  h += '<p class="prop note">The ' + wl() + ' is a field of the repeating class, the way length and spots are; the Every week view of the staffing week shows the same field for every repeating class at once.</p>';
+  h += '</div><div>';
+  /* one date */
+  var k = 's1|' + S.r2wk + '|' + S.r2day, c = cls(k);
+  h += '<section class="card new"><div class="ctitle"><h3>One date</h3><span class="wkarrows" style="font-size:14px"><button type="button" class="ibtn" data-act="r2wk" data-v="0"' + (S.r2wk === 0 ? ' disabled' : '') + '>' + ic('caret-left', 's') + '</button>' + dshort(S.r2wk, 0) + ' – ' + dshort(S.r2wk, 4) + '<button type="button" class="ibtn" data-act="r2wk" data-v="1"' + (S.r2wk === 1 ? ' disabled' : '') + '>' + ic('caret-right', 's') + '</button></span></div>' +
+    '<div class="dpills">' + [0, 1, 2, 3, 4].map(function (i) { var x = cls('s1|' + S.r2wk + '|' + i); return '<button type="button" data-act="r2day" data-v="' + i + '" aria-pressed="' + (S.r2day === i) + '"><span class="dw">' + DW[i] + '</span><span class="dn">' + dd(S.r2wk, i).getDate() + '</span>' + (x.changed ? '<i class="rdot" style="background:var(--new)"></i>' : '') + '</button>'; }).join('') + '</div>';
+  h += '<div class="bigline">' + dl(c.wk, c.day) + ' · 6:00 AM CrossFit</div>';
+  if (past(c)) h += '<p class="fine">This class has happened. To say who really led it, use <button type="button" class="tlink" data-act="toled2" data-k="' + k + '" style="height:auto">Led by</button>.</p>';
+  else {
+    h += '<div class="chips">' + (c.coaches.length ? c.coaches.map(function (id) { return '<span class="cchip"><i class="mini">' + ini(id) + '</i>' + esc(nm(id)) + (canAssign() ? '<button type="button" aria-label="Remove" data-act="orem" data-v="' + id + '">' + ic('x', 's') + '</button>' : '') + '</span>'; }).join('') : '<span class="fine" style="color:var(--risky-text);font-weight:600">' + noW() + '</span>') + '</div>';
+    if (canAssign()) h += '<button type="button" class="tlink" data-act="r2pick" data-v="one">+ Add ' + wl() + '</button>' + (S.r2pick === 'one' ? pickList(c.coaches, 'otog') : '');
+    h += c.changed ? '<p class="fine"><b style="color:var(--ink)">Changed for this date.</b> Every week: ' + esc(names(c.base) || noW()) + '. <button type="button" class="tlink" data-act="orevert" style="height:auto">Back to every week</button></p>' : '<p class="fine">As every week. A change here is for this date only.</p>';
+  }
+  h += '</section>';
+  var ch = Object.keys(S.ovr).filter(function (x) { return x.indexOf('s1|') === 0; });
+  h += '<section class="card new"><div class="ctitle"><h3>Dates changed</h3></div>' + (ch.length ? ch.map(function (x) { var c2 = cls(x); return '<div class="coachrow"><div class="rtext"><b>' + dl(c2.wk, c2.day) + '</b><span>' + (c2.coaches.length ? esc(names(c2.coaches)) : noW()) + ' instead of ' + esc(names(c2.base) || noW()) + '</span></div></div>'; }).join('') : '<p class="fine">None. Every date follows the week.</p>') + '</section>';
+  h += '<p class="guess-note">On the app this One date card is the class’s own Edit with “This class only”; it’s drawn beside the repeat here so both show at once. Whether a change to every week also overwrites dates already changed on their own is my guess: it doesn’t.</p>';
+  h += '</div></div></div>';
+  return h;
+}
+function pickList(cur, act) {
+  return '<div class="pickl" style="margin-top:6px">' + STAFF.map(function (x) { var on = cur.indexOf(x.id) >= 0; return '<button type="button" role="checkbox" aria-checked="' + on + '" data-act="' + act + '" data-v="' + x.id + '"><span class="ck">' + (on ? ic('check', 's', true) : '') + '</span><span class="av">' + ini(x.id) + '</span><span class="rtext"><b>' + esc(x.name) + '</b><span>' + x.role + '</span></span></button>'; }).join('') + '</div>';
+}
+
+/* ---------- 3 · no coach: Today, the Schedule's day, the roster, what needs you ---------- */
+function tasksHtml() {
+  var g = gapsAhead();
+  var hot = g.filter(loud), cold = g.filter(function (c) { return !loud(c); });
+  var row = function (c, red) { return '<div class="task new"><span class="tic' + (red ? ' red' : '') + '">' + ic('user-circle-plus', 's') + '</span><div class="rtext"><b>' + noW() + ': ' + cname(c) + ', ' + rel(c.wk, c.day).toLowerCase().replace(/^today$/, 'tonight') + ' ' + fm(c.min) + '</b><span' + (red ? ' class="rd"' : '') + '>' + (S.pulled[c.k] ? esc(nm(S.pulled[c.k])) + ' pulled out · ' : '') + booked(c) + ' booked</span></div>' + (canAssign() ? '<button type="button" class="btn ' + (red ? 'main' : 'second') + ' sm" data-act="open" data-k="' + c.k + '">Assign</button>' : (S.role === 'coach' && S.q.claim === 'a' ? '<button type="button" class="btn second sm" data-act="claim" data-k="' + c.k + '">Take it</button>' : '')) + '</div>'; };
+  return '<section class="card"><div class="ctitle"><h3>What needs you</h3></div><div>' + hot.map(function (c) { return row(c, true); }).join('') +
+    '<div class="task live"><span class="tic red">' + ic('credit-card', 's') + '</span><div class="rtext"><b>Collect from José Colón</b><span class="rd">Past due · Unlimited</span></div><button type="button" class="btn second sm">Collect</button></div>' +
+    '<div class="task live"><span class="tic">' + ic('file-text', 's') + '</span><div class="rtext"><b>Paola Méndez · To sign</b><span>Waiver</span></div></div>' +
+    cold.map(function (c) { return row(c, false); }).join('') + '</div></section>';
+}
+function vAlert() {
+  var h = '';
+  if (S.sub3 === 'today') {
+    h += '<div class="pagebody"><p class="greet">Good afternoon, ' + first(ME()) + '</p>';
+    h += '<div class="seg" role="group" aria-label="Labs: which screen"><button type="button" data-act="sub3" data-v="today" aria-pressed="true">Today</button><button type="button" data-act="sub3" data-v="day" aria-pressed="false">Schedule › Day</button><button type="button" data-act="sub3" data-v="roster" aria-pressed="false">The roster</button></div>';
+    var hot = gapsAhead().filter(loud);
+    if (hot.length) h += '<div class="alertbar new">' + ic('warning', '', true) + '<span>' + cname(hot[0]) + ' ' + rel(hot[0].wk, hot[0].day).toLowerCase().replace(/^today$/, 'tonight') + ' at ' + fm(hot[0].min) + ' has no ' + wl() + '. ' + booked(hot[0]) + ' booked.' + (hot.length > 1 ? ' And ' + (hot.length - 1) + ' more.' : '') + '</span>' + (canAssign() ? '<button type="button" class="btn main sm" data-act="open" data-k="' + hot[0].k + '">Assign</button>' : '') + '</div>';
+    h += '<div class="two"><div><section class="card"><div class="ctitle"><h3>Classes today</h3><button type="button" class="tlink" data-act="sub3" data-v="day">All</button></div><div>' + dayClasses(0, NOWD).map(function (c) {
+      var g = gap(c), al = alertOn(c), pst = past(c);
+      return '<div class="trow' + (pst ? ' done' : '') + '"><span class="tm">' + fm(c.min) + '</span><div class="rtext"><b>' + dot(c.act) + ' ' + cname(c) + '</b><span' + (al ? ' class="rd"' : '') + '>' + (g ? (req(c) ? noW() : noW() + ' · not needed') : withLine(ledBy(c))) + ' · ' + booked(c) + ' booked</span></div>' + (al ? '<span class="pill red new">' + noW() + '</span>' : '') + '<button type="button" class="ibtn" data-act="open" data-k="' + c.k + '" aria-label="Open">' + ic('caret-right') + '</button></div>';
+    }).join('') + '</div></section></div><div>' + tasksHtml() + '</div></div>';
+    h += q('alert') + '<p class="fine">Tonight’s Olympic Lifting is inside 24 hours, so it’s loud (the bar on top, first in What needs you). Saturday’s Yoga is further away, so it’s a red pill and a lower task. Open Gym doesn’t require ' + aOrAn(wl()) + ' ' + wl() + ', so it never alerts.</p></div>';
+  } else {
+    h += smallHead('Schedule', schedTabs(), 'day', '') + '<div class="pagebody">';
+    h += '<div class="seg" role="group" aria-label="Labs: which screen"><button type="button" data-act="sub3" data-v="today" aria-pressed="false">Today</button><button type="button" data-act="sub3" data-v="day" aria-pressed="' + (S.sub3 === 'day') + '">Schedule › Day</button><button type="button" data-act="sub3" data-v="roster" aria-pressed="' + (S.sub3 === 'roster') + '">The roster</button></div>';
+    var wcl = weekClasses(0);
+    h += '<div class="dpills">' + DW.map(function (d, i) { var has = wcl.some(function (c) { return c.day === i && alertOn(c); }); return '<button type="button" data-act="pday" data-v="' + i + '" aria-pressed="' + (S.pday === i) + '"><span class="dw">' + d + '</span><span class="dn">' + dd(0, i).getDate() + '</span>' + (has ? '<i class="rdot"></i>' : '') + '</button>'; }).join('') + '</div>';
+    h += '<section class="card"><div class="ctitle"><h3>' + DWL[S.pday] + ', ' + dshort(0, S.pday) + '</h3></div><div>' + dayClasses(0, S.pday).map(function (c) {
+      var al = alertOn(c);
+      return '<div class="trow' + (past(c) ? ' done' : '') + '"><span class="tm">' + fm(c.min) + '</span><div class="rtext"><b>' + dot(c.act) + ' ' + cname(c) + (c.one ? ' · ' + esc(c.who) : '') + '</b><span' + (al ? ' class="rd"' : '') + '>' + (gap(c) ? (req(c) ? noW() : noW() + ' · not needed') : W() + ': ' + esc(names(ledBy(c)))) + (c.one ? '' : ' · ' + booked(c) + ' of ' + c.cap) + '</span></div>' + (al ? '<span class="pill red new">' + noW() + '</span>' : '') + '<button type="button" class="btn second sm" data-act="open" data-k="' + c.k + '">Open</button></div>';
+    }).join('') + '</div></section>';
+    h += '<p class="prop note">The red pill is the same on Schedule › Week and Day, Today and the roster: one word, ' + noW() + ', in the status red. A 1:1 is listed with its person.</p></div>';
+  }
+  return h;
+}
+
+/* ---------- 4 and 5 · the coach's Home: My schedule; pulling out, taking a class ---------- */
+function mine(id) {
+  var out = [];
+  [0, 1].forEach(function (wk) { weekClasses(wk).forEach(function (c) { var a = wk * 7 + c.day; if (a >= NOWD && a <= NOWD + 6 && c.coaches.indexOf(id) >= 0 && !past(c)) out.push(c); }); });
+  return out;
+}
+function openFor() {
+  var out = [];
+  [0, 1].forEach(function (wk) { weekClasses(wk).forEach(function (c) { var a = wk * 7 + c.day; if (a >= NOWD && a <= NOWD + 6 && gap(c) && req(c) && !c.one && !past(c)) out.push(c); }); });
+  return out;
+}
+function myScheduleCard(id) {
+  var list = mine(id), days = {}, order = [];
+  list.forEach(function (c) { var a = c.wk * 7 + c.day; if (!days[a]) { days[a] = []; order.push(a); } days[a].push(c); });
+  var nCls = list.filter(function (c) { return !c.one; }).length, nOne = list.length - nCls;
+  var h = '<section class="card new"><div class="ctitle"><span class="cmark">' + ic('calendar-blank', 's') + '</span><h3>My schedule</h3><button type="button" class="tlink" data-act="hw" data-v="' + id + '">My week</button></div>';
+  h += '<p class="fine">Next 7 days: ' + nCls + ' class' + (nCls === 1 ? '' : 'es') + (nOne ? ', ' + nOne + ' 1:1' + (nOne > 1 ? 's' : '') : '') + '.</p>';
+  if (!order.length) h += '<p class="fine">Nothing in the next 7 days.</p>';
+  order.forEach(function (a) {
+    var wk = Math.floor(a / 7), day = a % 7;
+    h += '<div class="caps" style="margin-top:4px">' + rel(wk, day) + '</div><div>' + days[a].map(function (c) {
+      var others = c.coaches.filter(function (x) { return x !== id; });
+      return '<div class="trow"><span class="tm">' + fm(c.min) + '</span><div class="rtext"><b>' + dot(c.act) + ' ' + cname(c) + (c.one ? ' · ' + esc(c.who) : '') + '</b><span>' + (c.one ? c.len + ' min' : booked(c) + ' booked') + (others.length ? ' · ' + withLine(others) : '') + '</span></div>' +
+        (c.one ? '' : '<button type="button" class="ibtn" data-act="cmenu" data-k="' + c.k + '" aria-label="More">' + ic('dots-three') + '</button>') + '</div>';
+    }).join('') + '</div>';
+  });
+  h += '</section>';
+  return h;
+}
+function openCard() {
+  var o = openFor();
+  if (!o.length) return '<section class="card new"><div class="ctitle"><span class="cmark">' + ic('hand', 's') + '</span><h3>Open classes</h3></div><p class="fine">Every class has ' + aOrAn(wl()) + ' ' + wl() + '.</p></section>';
+  return '<section class="card new"><div class="ctitle"><span class="cmark risky">' + ic('hand', 's') + '</span><h3>Open classes · ' + o.length + '</h3></div><p class="fine">No ' + wl() + ' yet. ' + (S.q.claim === 'a' ? 'Take one and it’s yours.' : 'Ask, and the owner or admin says yes.') + '</p><div>' + o.map(function (c) {
+    return '<div class="trow"><span class="tm">' + fm(c.min) + '</span><div class="rtext"><b>' + dot(c.act) + ' ' + cname(c) + '</b><span>' + rel(c.wk, c.day) + ' · ' + booked(c) + ' booked</span></div><button type="button" class="btn second sm" data-act="claim" data-k="' + c.k + '">' + (S.q.claim === 'a' ? 'Take it' : 'Ask') + '</button></div>';
+  }).join('') + '</div></section>';
+}
+function bellCard() {
+  return '<section class="card new"><div class="ctitle"><span class="cmark">' + ic('bell', 's') + '</span><h3>What Ana and Rafael get</h3></div><p class="fine">The owner’s and the admin’s notifications, as a push and in the bell.</p><div class="bell">' + S.notes.map(function (n, i) {
+    return '<div class="n' + (i === 0 && n.fresh ? ' fresh' : '') + '"><span class="tic' + (n.red ? ' red' : '') + '">' + ic(n.red ? 'warning' : 'check', 's') + '</span><div class="rtext"><b>' + esc(n.who) + ' ' + esc(n.text) + '</b><span>' + (n.extra ? esc(n.extra) + ' · ' : '') + n.when + '</span></div>' + (n.red && n.k && gap(cls(n.k)) ? '<button type="button" class="btn second sm" data-act="open" data-k="' + n.k + '">Assign</button>' : '') + '</div>';
+  }).join('') + '</div></section>';
+}
+function vHome(flows) {
+  var id = 'car';
+  var h = '<div class="pagebody"><p class="greet">Good afternoon, Carmen</p>';
+  if (S.role !== 'coach') h += '<p class="prop note">This is Carmen Ortiz’s Home: she’s a coach. Signed in as ' + roleName(S.role) + ', Home is the business’s Today (surface 3); switch to Coach above to act as Carmen.</p>';
+  if (flows) h += '<p class="prop note">Try it: on My schedule, tap ⋯ on Friday’s 6:00 AM CrossFit, then Pull out. Or take tonight’s Olympic Lifting from Open classes. The right column shows what the owner and admin get.</p>';
+  h += '<div class="two"><div>' + myScheduleCard(id) + (flows ? '' : '<section class="card live"><div class="ctitle"><span class="cmark">' + ic('lightning', 's') + '</span><h3>Today’s workout</h3></div><p class="fine">CrossFit · Thursday: Back squat 5-5-5, then “Helen”.</p></section>') + '</div><div>' + openCard() + (flows ? bellCard() : '') + '</div></div>';
+  if (flows) h += q('pull') + q('claim');
+  else h += '<p class="guess-note">My schedule sits first on a ' + wl() + '’s Today, above Today’s workout, and covers the next 7 days. Its ⋯ holds Open the roster and Pull out. Open classes shows only when a class needs ' + aOrAn(wl()) + ' ' + wl() + '.</p>';
+  h += '</div>';
+  return h;
+}
+
+/* ---------- 6 · booking a 1:1 needs a coach ---------- */
+function vBook() {
+  var b = S.b11;
+  var h = focusHead('María Rivera', 'topeople', 'Book a 1:1', '', 'For María Rivera · Unlimited');
+  h += '<div class="pagebody" style="max-width:760px">';
+  if (b.booked) {
+    var o = b.booked;
+    h += '<section class="card new"><div class="ctitle"><span class="cmark">' + ic('check', 's', true) + '</span><h3>Booked</h3></div><p class="bigline">' + ACT[o.act].name + ' with ' + esc(nm(o.coach)) + '</p><p class="fine">' + dl(o.wk, o.day) + ' · ' + fm(o.min) + '. María and ' + esc(first(o.coach)) + ' were told.</p><div class="acts2" style="justify-content:flex-start"><button type="button" class="btn second md" data-act="go" data-v="people">See it on María’s page</button><button type="button" class="tlink" data-act="b11reset">Book another</button></div></section></div>';
+    return h;
+  }
+  h += '<section class="card"><div class="ctitle"><h3>What</h3></div><div class="chips">' + ['pt', 'as'].map(function (a) { return '<button type="button" class="chip" role="radio" aria-checked="' + (b.svc === a) + '" data-act="b11svc" data-v="' + a + '">' + ACT[a].name + '</button>'; }).join('') + '</div></section>';
+  h += '<section class="card new"><div class="ctitle"><h3>With</h3><span class="pill grey">Required</span></div><div class="pickl" role="radiogroup">' + STAFF.filter(function (x) { return AVAIL[x.id]; }).map(function (x) {
+    var on = b.coach === x.id, days = Object.keys(AVAIL[x.id]).map(Number).sort(function (a, z) { return a - z; });
+    return '<button type="button" role="radio" aria-checked="' + on + '" data-act="b11coach" data-v="' + x.id + '"><span class="ck" style="border-radius:50%">' + (on ? ic('check', 's', true) : '') + '</span><span class="av">' + ini(x.id) + '</span><span class="rtext"><b>' + esc(x.name) + '</b><span>Next open: ' + rel(Math.floor(days[0] / 7), days[0] % 7) + ' ' + fm(AVAIL[x.id][days[0]][0]) + '</span></span></button>';
+  }).join('') + '</div><p class="fine">Ana, Rafael, Sofía and Marcos haven’t set open times for 1:1s.</p></section>';
+  h += '<section class="card"><div class="ctitle"><h3>When</h3></div>';
+  if (!b.coach) h += '<p class="fine">Choose who it’s with to see open times.</p>';
+  else {
+    var av = AVAIL[b.coach];
+    h += Object.keys(av).map(Number).sort(function (a, z) { return a - z; }).map(function (a) {
+      var wk = Math.floor(a / 7), day = a % 7;
+      return '<div class="field"><span>' + rel(wk, day) + '</span><div class="slots">' + av[a].map(function (m) { var on = b.day === a && b.time === m; return '<button type="button" class="slot" data-act="b11time" data-d="' + a + '" data-v="' + m + '" aria-pressed="' + on + '">' + fm(m) + '</button>'; }).join('') + '</div></div>';
+    }).join('');
+  }
+  h += '</section>';
+  var ready = b.coach && b.time !== null;
+  h += '<div class="acts2"><button type="button" class="btn main lg" data-act="b11book"' + (ready ? '' : ' disabled') + '>' + (ready ? 'Book ' + ACT[b.svc].name + ' with ' + esc(first(b.coach)) : b.coach ? 'Choose a time' : 'Choose who it’s with') + '</button></div>';
+  h += '<p class="guess-note">Open times come from each person’s Availability (GLOSSARY: named, unbuilt). Only people with open times are listed; anyone on staff can have them. A 1:1 can’t be booked without someone to run it.</p></div>';
+  return h;
+}
+
+/* ---------- 7 · the class type’s switch, and the business’s word ---------- */
+function vSettings() {
+  var h = '';
+  if (S.sub7 === 'type') {
+    h += smallHead('Schedule', schedTabs(), 'types', canAssign() ? '<button type="button" class="btn main hd">' + ic('plus', 's', true) + ' New class type</button>' : '') + '<div class="pagebody" style="max-width:820px">';
+    h += '<div class="seg" role="group" aria-label="Labs: which screen"><button type="button" data-act="sub7" data-v="type" aria-pressed="true">Class types</button><button type="button" data-act="sub7" data-v="label" aria-pressed="false">Settings › the word</button></div>';
+    h += '<section class="card"><div class="ctitle"><h3>Class types</h3></div>' + ['cf', 'oly', 'yoga', 'og'].map(function (a) {
+      return '<div class="switchrow new"><i class="dot" style="background:' + ACT[a].color + ';margin-top:6px"></i><div class="rtext"><b>' + ACT[a].name + '</b><span>Requires ' + aOrAn(wl()) + ' ' + wl() + '. ' + (S.req[a] ? 'With none, it shows ' + noW() + ' in red and lands in What needs you.' : 'Off: it can run with nobody, as an open gym does.') + '</span></div><button type="button" class="sw" role="switch" aria-checked="' + S.req[a] + '" data-act="req" data-v="' + a + '" aria-label="Requires ' + aOrAn(wl()) + ' ' + wl() + '"></button></div>';
+    }).join('') +
+      '<div class="switchrow new"><i class="dot" style="background:' + ACT.pt.color + ';margin-top:6px"></i><div class="rtext"><b>60-min PT · 30-min Assessment</b><span>1:1s always have ' + aOrAn(wl()) + ' ' + wl() + '. You can’t book one without.</span></div><button type="button" class="sw" role="switch" aria-checked="true" disabled aria-label="Always"></button></div></section>';
+    h += '<p class="guess-note">The switch lives on the class type’s own form, under its length and spots; it’s drawn as a column of the list here so all types show at once. New class types start with it on.</p></div>';
+  } else {
+    h += smallHead('Settings', [['b', 'Business'], ['l', 'Look'], ['p', 'Payments and billing'], ['d', 'Documents'], ['t', 'Tracks'], ['z', 'Zana plan'], ['a', 'Additional settings']], 'a', '') + '<div class="pagebody" style="max-width:820px">';
+    h += '<div class="seg" role="group" aria-label="Labs: which screen"><button type="button" data-act="sub7" data-v="type" aria-pressed="false">Class types</button><button type="button" data-act="sub7" data-v="label" aria-pressed="true">Settings › the word</button></div>';
+    var opts = [['coach', 'Coach', 'Coach'], ['host', 'Host', 'Anfitrión'], ['own', 'Your own word', '']];
+    h += '<section class="card new"><div class="ctitle"><h3>Who runs a class</h3></div><p class="fine">The word your screens, emails and members’ app use for the person running a class or a 1:1.</p><div class="pchoices">' + opts.map(function (o) {
+      return '<button type="button" class="pc" role="radio" aria-checked="' + (S.word === o[0]) + '" data-act="word" data-v="' + o[0] + '" style="' + (S.word === o[0] ? 'border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)' : '') + '"><b>' + o[1] + (o[0] === 'coach' ? ' · the default' : '') + '</b><span>' + (o[2] ? 'Spanish: ' + o[2] : 'In English, then Spanish') + '</span></button>';
+    }).join('') + '</div>';
+    if (S.word === 'own') h += '<div class="fgrid"><label class="field"><span>English</span><input class="in" data-in="custom" value="' + esc(S.custom) + '"></label><label class="field"><span>Spanish</span><input class="in" data-in="customEs" value="' + esc(S.customEs) + '"></label></div>';
+    h += '<div class="wordpre"><span class="caps">How it reads</span><span>6:00 AM CrossFit · ' + W() + ': Carmen Ortiz</span><span>' + noW() + ' · Olympic Lifting, tonight 6:30 PM</span><span class="es">' + (S.word === 'host' ? 'Anfitrión' : S.word === 'own' ? esc(S.customEs || 'Coach') : 'Coach') + ': Carmen Ortiz</span></div></section>';
+    h += '<p class="guess-note">It sits in Additional settings, the home of a small setting (rule 27). “Anfitrión” for Host is my Spanish; a native reader should check it. GLOSSARY rule 1 holds per-business words until a business asks; Daniel’s direction is that ask. In the code it stays Host.</p></div>';
+  }
+  return h;
+}
+
+/* ---------- 8 · Led by, on a started class ---------- */
+function vLedby() {
+  var c = cls(S.lk);
+  var lb = ledBy(c), corrected = !!S.ledby[c.k];
+  var h = focusHead('Schedule', 'tosched', cname(c), canAssign() ? '<button type="button" class="btn main hd" data-act="toast" data-v="Saved.">Save</button>' : '', dl(c.wk, c.day) + ' · ' + fm(c.min) + ' · Ended · ' + booked(c) + ' came');
+  h += '<div class="pagebody"><div class="two"><div>';
+  h += '<section class="card new"><div class="ctitle"><h3>Led by</h3>' + (canAssign() && !S.ledEdit ? '<button type="button" class="tlink" data-act="ledit">Change</button>' : '') + '</div>';
+  if (S.ledEdit) {
+    h += pickList(S.ledEdit, 'ltog') + '<div class="acts2"><button type="button" class="btn second md" data-act="lcancel">Cancel</button><button type="button" class="btn main md" data-act="lsave">Done</button></div>';
+  } else {
+    h += lb.map(function (id) { return '<div class="coachrow"><span class="av">' + ini(id) + '</span><div class="rtext"><b>' + esc(nm(id)) + '</b><span>' + (corrected ? 'Covered' : 'As scheduled') + '</span></div></div>'; }).join('');
+    if (corrected) h += '<p class="fine">Scheduled: ' + esc(names(c.coaches)) + '. Changed by ' + esc(nm(ME())) + ', today. <button type="button" class="tlink" data-act="lreset" style="height:auto">Back to as scheduled</button></p>';
+    else h += '<p class="fine">Someone else covered? Change it, and the record shows who really led it.</p>';
+  }
+  h += '</section>';
+  if (corrected) h += '<p class="reach new">' + esc(names(lb)) + '’s week counts this class; ' + esc(names(c.coaches)) + '’s shows it as <b>Covered by ' + esc(names(lb)) + '</b>. Nobody is told: it’s the record, after the fact.</p>';
+  h += '<p class="guess-note">Who can correct Led by: the same people who assign (owner, admin' + (S.q.who === 'a' ? ', front desk' : '') + '). Not the ' + wl() + ' who covered. Changing it tells nobody.</p>';
+  h += '</div><div><section class="card live"><div class="ctitle"><h3>Who came · ' + booked(c) + '</h3></div><div class="rost">' + MEMBERS.slice(0, booked(c)).map(function (m, i) { return '<div class="lrow"><span class="av">' + m.split(' ').map(function (x) { return x[0]; }).join('') + '</span><div class="rtext"><b>' + m + '</b></div><span class="pill ' + (i === 4 ? 'grey">Didn’t come' : 'green">Came') + '</span></div>'; }).join('') + '</div></section>';
+  h += '<p class="prop note">Attendance is what a started class’s Edit changes today (PHO-602). Led by is the one field added.</p></div></div></div>';
+  return h;
+}
+
+/* ---------- 9 · People 3’s pieces: “with Carmen Ortiz” on a booking, a staff member’s week ---------- */
+function vPeople() {
+  var h = '';
+  var tabs = '<div class="seg" role="group" aria-label="Labs: which screen"><button type="button" data-act="sub9" data-v="maria" aria-pressed="' + (S.sub9 === 'maria') + '">María’s bookings</button><button type="button" data-act="sub9" data-v="staff" aria-pressed="' + (S.sub9 === 'staff') + '">A staff member’s week</button></div>';
+  if (S.sub9 === 'maria') {
+    h += focusHead('People', 'topeople', 'María Rivera', '<button type="button" class="btn main hd" data-act="go" data-v="book">Book</button>', 'Member since Mar 2025 · Unlimited');
+    h += '<div class="pagebody" style="max-width:760px">' + tabs;
+    var bk = ['s1|0|4', 'o1', 's6|0|5', 's5|0|3'];
+    S.ones.forEach(function (o) { if (o.who === 'María Rivera' && bk.indexOf(o.k) < 0) bk.push(o.k); });
+    var list = bk.map(cls).filter(function (c) { return !past(c); }).sort(function (a, b) { return (a.wk * 7 + a.day) - (b.wk * 7 + b.day) || a.min - b.min; });
+    h += '<section class="card new"><div class="ctitle"><span class="cmark">' + ic('calendar-blank', 's') + '</span><h3>Next</h3><button type="button" class="btn second md" data-act="go" data-v="book">Book</button></div><div>' + list.slice(0, 3).map(function (c) {
+      var g = gap(c);
+      return '<div class="trow"><span class="tm">' + DW[c.day] + '</span><div class="rtext"><b>' + fm(c.min) + ' · ' + cname(c) + '</b><span' + (g ? ' class="rd"' : '') + '>' + (g ? noW() : withLine(c.coaches)) + '</span></div><button type="button" class="tlink" data-act="open" data-k="' + c.k + '">Roster</button></div>';
+    }).join('') + (list.length > 3 ? '<button type="button" class="tlink" data-act="toast" data-v="All her upcoming bookings (pretend).">All ' + list.length + '</button>' : '') + '</div></section>';
+    h += '<p class="prop note">People 3’s locked Next card (p/people-3-locked), with the line it was waiting on: “with Carmen Ortiz”, or both names when a class has two ' + Wp().toLowerCase() + ', or ' + noW() + ' in red when nobody is set. Her own app shows the same “with” line.</p></div>';
+  } else {
+    var id = S.hw, x = st(id);
+    h += focusHead('People', 'topeople', esc(x.name), '<button type="button" class="btn second hd">Message</button>', 'Staff · ' + x.role);
+    h += '<div class="pagebody" style="max-width:760px">' + tabs;
+    h += '<div class="chips">' + STAFF.filter(function (y) { return y.id !== 'ana' && y.id !== 'raf'; }).map(function (y) { return '<button type="button" class="chip sm" aria-checked="' + (S.hw === y.id) + '" role="radio" data-act="hw" data-v="' + y.id + '">' + esc(y.name) + '</button>'; }).join('') + '</div>';
+    h += weekCard(id) + '</div>';
+  }
+  return h;
+}
+function weekCard(id) {
+  var wk = S.hwk, items = [];
+  weekClasses(wk).forEach(function (c) {
+    var sch = c.coaches.indexOf(id) >= 0, led = ledBy(c), ledMe = led.indexOf(id) >= 0;
+    var p = S.pulled[c.k] === id, baseMe = !c.one && c.base.indexOf(id) >= 0;
+    if (sch && ledMe) items.push({ c: c, s: S.ledby[c.k] && S.ledby[c.k].length > 1 ? withLine(led.filter(function (z) { return z !== id; })) : (c.one ? esc(c.who) : withLine(c.coaches.filter(function (z) { return z !== id; }))), on: true });
+    else if (sch && !ledMe) items.push({ c: c, s: 'Covered by ' + esc(names(led)), on: false });
+    else if (!sch && ledMe) items.push({ c: c, s: 'Covered for ' + esc(names(c.coaches)), on: true });
+    else if (p) items.push({ c: c, s: 'Pulled out', on: false, red: true });
+    else if (baseMe && c.changed) items.push({ c: c, s: esc(names(c.coaches) || noW()) + ' on this date', on: false });
+  });
+  var n = items.filter(function (i) { return i.on && !i.c.one; }).length, n1 = items.filter(function (i) { return i.on && i.c.one; }).length;
+  var label = id === 'car' || id === 'sof' || id === 'gab' ? 'Her week' : 'His week';
+  var h = '<section class="card new"><div class="ctitle"><span class="cmark">' + ic('calendar-blank', 's') + '</span><h3>' + label + '</h3><span class="wkarrows" style="font-size:14px"><button type="button" class="ibtn" data-act="hwk" data-v="0"' + (wk === 0 ? ' disabled' : '') + '>' + ic('caret-left', 's') + '</button>' + dshort(wk, 0) + ' – ' + dshort(wk, 6) + '<button type="button" class="ibtn" data-act="hwk" data-v="1"' + (wk === 1 ? ' disabled' : '') + '>' + ic('caret-right', 's') + '</button></span></div>';
+  h += '<p class="fine">' + n + ' class' + (n === 1 ? '' : 'es') + (n1 ? ' · ' + n1 + ' 1:1' + (n1 > 1 ? 's' : '') : '') + '</p>';
+  if (!items.length) h += '<p class="fine">Nothing this week.</p>';
+  var lastDay = -1;
+  items.forEach(function (i) {
+    var c = i.c;
+    if (c.day !== lastDay) { h += '<div class="caps" style="margin-top:4px">' + dl(c.wk, c.day) + '</div>'; lastDay = c.day; }
+    h += '<div class="trow' + (past(c) && i.on ? ' done' : '') + '"><span class="tm' + (i.on ? '' : ' struck') + '">' + fm(c.min) + '</span><div class="rtext"><b class="' + (i.on ? '' : 'struck') + '">' + dot(c.act) + ' ' + cname(c) + '</b><span' + (i.red ? ' class="rd"' : '') + '>' + (i.s || (c.one ? '' : booked(c) + ' booked')) + '</span></div><button type="button" class="ibtn" data-act="open" data-k="' + c.k + '" aria-label="Open">' + ic('caret-right') + '</button></div>';
+  });
+  h += '<div class="trow"><div class="rtext"><b>App access</b><span>' + st(id).role + ' · since Mar 2025</span></div><button type="button" class="btn second md" data-act="toast" data-v="Opens Staff, where roles are set (live).">Change</button></div>';
+  h += '</section><p class="prop note">People 3’s locked Her week (p/people-3-locked), filled from the Host: the classes and 1:1s this person runs, Monday to Sunday, past ones quiet. Added here: a date someone else covered, a class they pulled out of, and a date changed on its own, each struck through with why. Any staff member can have one: try Sofía Cruz, front desk.</p>';
+  return h;
+}
+
+/* ---------- dialogs: pull out, take a class ---------- */
+function dlgHtml() {
+  if (S.menu) {
+    var c0 = cls(S.menu.k);
+    return '<div class="popdim" data-act="unmenu" style="display:block;background:transparent"></div><div class="menu" style="left:' + S.menu.x + 'px;top:' + S.menu.y + 'px"><div class="mh">' + cname(c0) + ' · ' + rel(c0.wk, c0.day) + ' ' + fm(c0.min) + '</div><button type="button" class="mi" data-act="open" data-k="' + c0.k + '"><b>Open the roster</b><span>' + booked(c0) + ' booked</span></button><button type="button" class="mi" data-act="pull" data-k="' + c0.k + '"><b>Pull out</b><span>Ana and Rafael are told</span></button></div>';
+  }
+  if (!S.dlg) return '';
+  var c = cls(S.dlg.k), me = 'car', h = '';
+  if (S.dlg.type === 'pull') {
+    var others = c.coaches.filter(function (x) { return x !== me; }), inside = urgent(c), ask = S.q.pull === 'b' && inside;
+    h += '<div class="dh"><div><h2>' + (ask ? 'Ask to pull out of ' : 'Pull out of ') + cname(c) + '?</h2><span class="sub">' + dl(c.wk, c.day) + ' · ' + fm(c.min) + ' · ' + booked(c) + ' booked</span></div></div>';
+    var r = [];
+    if (ask) r.push('It starts in ' + Math.round(hrs(c.wk, c.day, c.min)) + ' hours, so <b>Ana Torres</b> decides. You stay on it until she says yes.');
+    else r.push('<b>Ana Torres</b> (owner) and <b>Rafael Medina</b> (admin) will be told.');
+    if (!ask) {
+      if (others.length) r.push('<b>' + esc(names(others)) + '</b> stays on it.');
+      else if (req(c)) r.push('It shows <b>' + noW() + '</b> in red until someone takes it; other ' + Wp().toLowerCase() + ' can take it.');
+      r.push('The ' + booked(c) + ' people booked aren’t told.');
+    }
+    h += '<p class="reach">' + r.join(' ') + '</p><label class="field"><span>Why (optional)</span><input class="in" data-in="why" placeholder="Ana sees this"></label>';
+    h += '<div class="acts2"><button type="button" class="btn second md" data-act="undlg">Keep it</button><button type="button" class="btn main md" data-act="dopull">' + (ask ? 'Ask Ana' : 'Pull out') + '</button></div>';
+  } else {
+    var askc = S.q.claim === 'b';
+    h += '<div class="dh"><div><h2>' + (askc ? 'Ask to take ' : 'Take ') + cname(c) + '?</h2><span class="sub">' + dl(c.wk, c.day) + ' · ' + fm(c.min) + ' · ' + booked(c) + ' booked</span></div></div>';
+    h += '<p class="reach">' + (askc ? '<b>Ana Torres</b> and <b>Rafael Medina</b> get your ask; it’s yours once one says yes.' : 'It’s yours at once. <b>Ana Torres</b> and <b>Rafael Medina</b> will be told.') + '</p>';
+    h += '<div class="acts2"><button type="button" class="btn second md" data-act="undlg">Not now</button><button type="button" class="btn main md" data-act="doclaim">' + (askc ? 'Ask' : 'Take it') + '</button></div>';
+  }
+  return '<div class="scrim" data-act="scrim"><div class="dlg new" role="dialog">' + h + '</div></div>';
+}
+
+/* ---------- Labs drawer ---------- */
+function dmHtml() {
+  return '<h3>Labs · PHO-609 <span class="subt">the Host, every surface</span></h3>' +
+    '<div class="g"><span class="l">Marks</span><div class="sg"><button type="button" data-act="mark" aria-pressed="' + S.mark + '">Show marks</button><button type="button" data-act="reset">Start over</button></div></div>' +
+    '<div class="g"><span class="l">The word (surface 7)</span><div class="sg">' + [['coach', 'Coach'], ['host', 'Host'], ['own', 'Instructor']].map(function (o) { return '<button type="button" data-act="word" data-v="' + o[0] + '" aria-pressed="' + (S.word === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>' +
+    '<div class="g"><span class="l">Open questions · Daniel rules</span>' + q('alert') + q('pull') + q('claim') + q('who') + '</div>' +
+    '<div class="g"><span class="l">Marks</span><ul><li><b>Blue, NEW · PHO-609:</b> what the Host adds.</li><li><b>Grey, LIVE TODAY:</b> what ships now (rosters, attendance, tasks).</li><li><b>Purple, GUESS:</b> where Daniel’s direction left me guessing.</li><li><b>Amber:</b> the four open questions, my pick first. Each switch changes the screens.</li></ul></div>' +
+    '<div class="g"><span class="l">Held</span><ul><li>A client’s own ' + wl() + ' (a coach of record): held by Daniel, 2026-12-10. Not drawn.</li></ul></div>';
+}
+
+/* ---------- draw ---------- */
+var stage = document.getElementById('stage'), strip = document.getElementById('strip'), layer = document.getElementById('layer'), dm = document.getElementById('dm'), fab = document.getElementById('fab');
+var lastSrc = '';
+function frameSrc() {
+  return location.pathname + '?embed=1&s=' + S.s + '&role=' + S.role + '&word=' + S.word + '&alert=' + S.q.alert + '&pull=' + S.q.pull + '&claim=' + S.q.claim + '&who=' + S.q.who + (S.mark ? '' : '&mark=0');
+}
+function content() {
+  switch (S.s) {
+    case 'repeat': return vRepeat();
+    case 'alert': return vAlert();
+    case 'home': return vHome(false);
+    case 'flows': return vHome(true);
+    case 'book': return vBook();
+    case 'settings': return vSettings();
+    case 'ledby': return vLedby();
+    case 'people': return vPeople();
+    default: return vWeek();
+  }
+}
+function draw(keepScroll) {
+  document.body.classList.toggle('mark', S.mark);
+  if (!EMBED) strip.innerHTML = stripHtml();
+  if (S.device === 'phone' && !EMBED) {
+    stage.className = 'stage phonebox';
+    var src = frameSrc();
+    if (src !== lastSrc || !stage.querySelector('iframe')) { stage.innerHTML = '<div class="device"><iframe title="Phone" src="' + src + '"></iframe></div>'; lastSrc = src; }
+  } else {
+    stage.className = 'stage'; lastSrc = '';
+    var sc = document.getElementById('scroll'), top = sc && keepScroll ? sc.scrollTop : 0;
+    var pb = stage.querySelector('.pbody'), ptop = pb && keepScroll ? pb.scrollTop : 0;
+    stage.innerHTML = shell(content());
+    var sc2 = document.getElementById('scroll'); if (sc2) sc2.scrollTop = top;
+    var pb2 = stage.querySelector('.pbody'); if (pb2) pb2.scrollTop = ptop;
+  }
+  layer.innerHTML = dlgHtml() + (S.toast ? '<div class="toast" role="status">' + S.toast + '</div>' : '');
+  dm.hidden = !S.dm; fab.setAttribute('aria-expanded', String(S.dm));
+  if (S.dm) dm.innerHTML = dmHtml();
+}
+var tt;
+function toast(t) { S.toast = t; clearTimeout(tt); tt = setTimeout(function () { S.toast = null; draw(true); }, 4200); }
+
+function go(s) {
+  S.s = s; S.panel = null; S.dlg = null; S.menu = null; S.r2pick = null; S.ledEdit = null;
+  if ((s === 'home' || s === 'flows') && S.role !== 'coach') S.role = 'coach';
+  if ((s === 'alert' || s === 'book' || s === 'ledby') && S.role === 'coach') S.role = 'owner';
+  if (s === 'alert' && S.sub3 === 'roster') S.panel = { k: 's5|0|3' };
+}
+
+document.addEventListener('click', function (ev) {
+  var t = ev.target.closest('[data-act]');
+  if (!t) return;
+  var a = t.getAttribute('data-act'), v = t.getAttribute('data-v'), k = t.getAttribute('data-k');
+  if (a === 'scrim' && ev.target !== t) return;
+  var keep = true;
+  switch (a) {
+    case 'go': go(v); keep = false; break;
+    case 'device': S.device = v; break;
+    case 'role': S.role = v; if (S.panel) S.panel.edit = null; break;
+    case 'dm': S.dm = !S.dm; break;
+    case 'mark': S.mark = !S.mark; break;
+    case 'reset': var d = S.device; S = fresh(); S.device = d; seriesReset(); keep = false; break;
+    case 'q': S.q[t.getAttribute('data-k')] = v; break;
+    case 'word': S.word = v; break;
+    case 'sect': go(v === 'today' ? (S.role === 'coach' ? 'home' : 'alert') : v === 'people' ? 'people' : v === 'settings' ? 'settings' : 'week'); if (v === 'settings') S.sub7 = 'label'; if (v === 'today') S.sub3 = 'today'; keep = false; break;
+    case 'tab':
+      if (v === 'coaches') go('week'); else if (v === 'types') { go('settings'); S.sub7 = 'type'; } else if (v === 'day') { go('alert'); S.sub3 = 'day'; } else if (v === 'week') { go('week'); S.view = 'week'; } else toast('Labs: only Additional settings is drawn.');
+      keep = false; break;
+    case 'view': S.view = v; break;
+    case 'wk': S.wk = Math.max(0, Math.min(1, S.wk + (+v))); break;
+    case 'pday': S.pday = +v; break;
+    case 'filter': S.filter = v && S.filter !== v ? v : null; break;
+    case 'open': S.menu = null; S.dlg = null; S.panel = { k: k }; break;
+    case 'openrep': go('repeat'); keep = false; break;
+    case 'close': S.panel = null; break;
+    case 'edit': var c = cls(S.panel.k); S.panel.edit = { list: c.coaches.slice(), scope: 'date' }; break;
+    case 'swap': var c1 = cls(S.panel.k); S.panel.edit = { list: c1.coaches.filter(function (x) { return x !== v; }), scope: 'date' }; break;
+    case 'etog': var e = S.panel.edit, i = e.list.indexOf(v); if (i >= 0) e.list.splice(i, 1); else e.list.push(v); break;
+    case 'erem': S.panel.edit.list = S.panel.edit.list.filter(function (x) { return x !== v; }); break;
+    case 'escope': S.panel.edit.scope = v; break;
+    case 'ecancel': S.panel.edit = null; break;
+    case 'esave':
+      var c2 = cls(S.panel.k), ed = S.panel.edit;
+      if (c2.one) { S.ones.forEach(function (o) { if (o.k === c2.k && ed.list.length) o.coach = ed.list[0]; }); }
+      else if (ed.scope === 'every') { S.seriesCoaches[c2.sid] = ed.list.slice(); delete S.ovr[c2.k]; }
+      else S.ovr[c2.k] = ed.list.slice();
+      if (ed.list.length) delete S.pulled[c2.k];
+      S.panel.edit = null;
+      toast('Saved. ' + (ed.list.length ? esc(names(ed.list)) + (ed.list.length > 1 ? ' are' : ' is') + ' on ' + cname(c2) + ', ' + relL(c2.wk, c2.day) + ' ' + fm(c2.min) + '.' : noW() + ' on it now.'));
+      break;
+    case 'revert': delete S.ovr[S.panel.k]; delete S.pulled[S.panel.k]; break;
+    case 'toled': S.lk = S.panel.k; go('ledby'); keep = false; break;
+    case 'toled2': S.lk = k; go('ledby'); keep = false; break;
+    case 'tosched': go('week'); keep = false; break;
+    case 'topeople': go('people'); S.sub9 = 'maria'; keep = false; break;
+    case 'toast': toast(v); break;
+    case 'r2pick': S.r2pick = S.r2pick === v ? null : v; break;
+    case 'r2wk': S.r2wk = +v; break;
+    case 'r2day': S.r2day = +v; S.r2pick = null; break;
+    case 'stog': var sc = S.seriesCoaches.s1, si = sc.indexOf(v); if (si >= 0) sc.splice(si, 1); else sc.push(v); break;
+    case 'srem': S.seriesCoaches.s1 = S.seriesCoaches.s1.filter(function (x) { return x !== v; }); break;
+    case 'otog': case 'orem':
+      var ok = 's1|' + S.r2wk + '|' + S.r2day, oc = cls(ok).coaches.slice(), oi = oc.indexOf(v);
+      if (oi >= 0) oc.splice(oi, 1); else if (a === 'otog') oc.push(v);
+      S.ovr[ok] = oc; break;
+    case 'orevert': delete S.ovr['s1|' + S.r2wk + '|' + S.r2day]; break;
+    case 'sub3': S.sub3 = v; S.panel = v === 'roster' ? { k: 's5|0|3' } : null; if (v !== 'today') S.pday = 3; break;
+    case 'sub7': S.sub7 = v; break;
+    case 'sub9': S.sub9 = v; break;
+    case 'req': S.req[v] = !S.req[v]; break;
+    case 'hw': if (S.s !== 'people') go('people'); S.sub9 = 'staff'; S.hw = v; S.hwk = 0; keep = S.s === 'people'; break;
+    case 'hwk': S.hwk = +v; break;
+    case 'cmenu': var r = t.getBoundingClientRect(); S.menu = { k: k, x: Math.max(8, Math.min(r.right - 300, innerWidth - 308)), y: r.bottom + 6 }; break;
+    case 'unmenu': S.menu = null; break;
+    case 'pull': S.menu = null; S.dlg = { type: 'pull', k: k }; break;
+    case 'claim': S.dlg = { type: 'claim', k: k }; break;
+    case 'undlg': case 'scrim': S.dlg = null; break;
+    case 'dopull':
+      var pc = cls(S.dlg.k), why = (document.querySelector('[data-in=why]') || {}).value || '';
+      if (S.q.pull === 'b' && urgent(pc)) {
+        S.notes.unshift({ who: 'Carmen Ortiz', text: 'asks to pull out of ' + cname(pc) + ', ' + dl(pc.wk, pc.day) + ', ' + fm(pc.min) + '.', extra: (why ? '“' + why + '” ' : '') + 'Yes or No.', when: 'Just now', red: true, fresh: true });
+        toast('Asked. You stay on it until Ana says yes.');
+      } else {
+        S.ovr[pc.k] = pc.coaches.filter(function (x) { return x !== 'car'; });
+        S.pulled[pc.k] = 'car';
+        var left = S.ovr[pc.k];
+        S.notes.unshift({ who: 'Carmen Ortiz', text: 'pulled out of ' + cname(pc) + ', ' + dl(pc.wk, pc.day) + ', ' + fm(pc.min) + '.', extra: (why ? '“' + why + '” ' : '') + (left.length ? esc(names(left)) + ' stays on it.' : noW() + ' now.'), k: pc.k, when: 'Just now', red: !left.length, fresh: true });
+        toast('You’re off ' + cname(pc) + ', ' + relL(pc.wk, pc.day) + ' ' + fm(pc.min) + '. Ana and Rafael were told.');
+      }
+      S.dlg = null; S.panel = null; break;
+    case 'doclaim':
+      var cc = cls(S.dlg.k);
+      if (S.q.claim === 'b') {
+        S.notes.unshift({ who: 'Carmen Ortiz', text: 'asks to take ' + cname(cc) + ', ' + dl(cc.wk, cc.day) + ', ' + fm(cc.min) + '.', extra: 'Yes or No.', when: 'Just now', red: true, fresh: true });
+        toast('Asked. Ana and Rafael will answer.');
+      } else {
+        S.ovr[cc.k] = ['car'];
+        S.notes.unshift({ who: 'Carmen Ortiz', text: 'took ' + cname(cc) + ', ' + dl(cc.wk, cc.day) + ', ' + fm(cc.min) + '.', extra: 'Every class that day has ' + aOrAn(wl()) + ' ' + wl() + '.', when: 'Just now', red: false, fresh: true });
+        toast('It’s yours: ' + cname(cc) + ', ' + relL(cc.wk, cc.day) + ' ' + fm(cc.min) + '. Ana and Rafael were told.');
+      }
+      S.dlg = null; S.panel = null; break;
+    case 'ledit': var lc = cls(S.lk); S.ledEdit = ledBy(lc).slice(); break;
+    case 'ltog': var li = S.ledEdit.indexOf(v); if (li >= 0) S.ledEdit.splice(li, 1); else S.ledEdit.push(v); break;
+    case 'lcancel': S.ledEdit = null; break;
+    case 'lsave':
+      var lc2 = cls(S.lk), same = S.ledEdit.length === lc2.coaches.length && S.ledEdit.every(function (x) { return lc2.coaches.indexOf(x) >= 0; });
+      if (same || !S.ledEdit.length) delete S.ledby[S.lk]; else S.ledby[S.lk] = S.ledEdit.slice();
+      S.ledEdit = null; break;
+    case 'lreset': delete S.ledby[S.lk]; break;
+    case 'b11svc': S.b11.svc = v; break;
+    case 'b11coach': S.b11.coach = v; S.b11.day = null; S.b11.time = null; break;
+    case 'b11time': S.b11.day = +t.getAttribute('data-d'); S.b11.time = +v; break;
+    case 'b11book':
+      var b = S.b11, o = { k: 'o' + (S.ones.length + 1) + 'n', act: b.svc, wk: Math.floor(b.day / 7), day: b.day % 7, min: b.time, len: b.svc === 'pt' ? 60 : 30, coach: b.coach, who: 'María Rivera' };
+      S.ones.push(o); b.booked = o; AVAIL[b.coach][b.day] = AVAIL[b.coach][b.day].filter(function (m) { return m !== b.time; }); break;
+    case 'b11reset': S.b11 = { svc: 'pt', coach: null, day: null, time: null, booked: null }; break;
+    default: return;
+  }
+  draw(keep);
+});
+fab.addEventListener('click', function () { S.dm = !S.dm; draw(true); });
+document.addEventListener('input', function (ev) {
+  var f = ev.target.getAttribute && ev.target.getAttribute('data-in');
+  if (f === 'custom' || f === 'customEs') { S[f] = ev.target.value; if (!EMBED) strip.innerHTML = stripHtml(); var pre = document.querySelector('.wordpre'); if (pre) { var sp = pre.querySelectorAll('span'); sp[1].textContent = '6:00 AM CrossFit · ' + W() + ': Carmen Ortiz'; sp[2].textContent = noW() + ' · Olympic Lifting, tonight 6:30 PM'; sp[3].textContent = (S.customEs || 'Coach') + ': Carmen Ortiz'; } }
+});
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { if (S.dlg || S.menu) { S.dlg = null; S.menu = null; } else if (S.panel) S.panel = null; else return; draw(true); } });
+draw();
+})();
+</script>
+</body>
+</html>
