@@ -409,12 +409,12 @@ function customizer() {
   var ch = styleChanges();
   var head = '<div class="titler"><div class="tt"><h1>Your public page</h1><p>The style sets the defaults. You change only what you need, each setting within limits, and you can always go back.</p></div><button type="button" class="btn main md" data-act="publish">Publish</button></div>' +
     '<p class="sum"><span>' + GYM + ' uses the ' + STYLE_NAME[S.style] + ' style ' + (ch ? 'with ' + ch + (ch === 1 ? ' change' : ' changes') : 'as it comes') + '.</span>' + (ch ? '<button type="button" data-act="resetAll">Reset all to style defaults</button>' : '') + '</p>';
-  var tabs = '<div class="tabsbar"><div class="tabs" role="tablist" aria-label="Your public page">' + TABS.map(function (x) {
+  var tabs = '<div id="tabmark" aria-hidden="true" style="margin-bottom:-14px"></div><div class="tabsbar" id="tabsbar"><div class="tabs" role="tablist" aria-label="Your public page">' + TABS.map(function (x) {
     var n = diffCount(x.keys);
     return '<button type="button" role="tab" class="tab" aria-selected="' + (x.id === V.tab) + '" data-act="tab" data-arg="' + x.id + '" lang="en">' + x.n + (n ? '<span class="count" title="Changes not yet published">' + n + '</span>' : '') + '</button>';
   }).join('') + '</div></div><p class="tabhelp">' + t.help + '</p>';
   return '<div class="cz" data-view="' + V.view + '"><button type="button" class="backl" data-act="toast" data-arg="Back to Marketing › Your public page. Leaving with changes asks Publish, Keep editing or Discard, as today.">' + ic('caret-left') + 'Your public page</button>' +
-    '<div class="two"><div class="scol">' + head + tabs + '<div role="tabpanel" style="display:flex;flex-direction:column;gap:14px">' + body + '</div></div>' +
+    '<div class="two"><div class="scol">' + head + tabs + '<div role="tabpanel" id="tabpanel" style="display:flex;flex-direction:column;gap:14px">' + body + '</div></div>' +
     '<aside class="pcol" id="pcol">' + previewPane() + '</aside></div>' +
     '<nav class="czfoot" aria-label="Preview">' + seg('Preview', [['settings', 'Settings'], ['preview', 'Preview']], V.view, 'view', true) + '</nav></div>';
 }
@@ -437,10 +437,15 @@ var MAP = [
   ['14', 'Effects', [['Fade and rise, Book button follows you, Menu bar change', 'Look › Effects']]],
   ['·', 'Around the cards', [['Title, intro, Publish', 'kept, above the tabs'], ['Summary bar and Reset all to style defaults', 'kept, above the tabs'], ['Refusal alert after Publish', 'kept, above the tabs; a refusal also opens the tab its field is on (NEW)'], ['Preview: Phone · Laptop, Showing: Page · Links list · Content page', 'kept, beside the tabs; Contact & links opens on the Links list, Pages on the content page (NEW)'], ['Phone: Settings · Preview bar at the foot', 'kept'], ['Leave dialog (Publish, Keep editing, Discard) and the kept-draft offer', 'kept, not drawn here']]]
 ];
+/* A row's tab, as a link that opens it with its bar stuck at the top, its content right under it. */
+function toLink(t) {
+  var name = t.split(' › ')[0], tab = TABS.filter(function (x) { return x.n === name; })[0];
+  return tab ? '<button type="button" class="lnk" style="min-height:28px;font-size:14px;text-align:left" data-act="goTab" data-arg="' + tab.id + '">' + esc(t) + '</button>' : esc(t);
+}
 function mapView() {
   return '<div class="map"><h1>Where every control went</h1><p>Today’s customizer draws 14 numbered cards in one column (PageCustomizer.tsx, Groups.tsx on Phoenix main). Here is each control and the tab and card it lands in. Nothing is dropped.</p>' +
     '<table class="mapt"><thead><tr><th>#</th><th>Today’s card</th><th>Control</th><th>Lands in</th></tr></thead><tbody>' +
-    MAP.map(function (g) { return g[2].map(function (r, i) { return '<tr><td class="n">' + (i ? '' : g[0]) + '</td><td class="card0">' + (i ? '' : esc(g[1])) + '</td><td>' + esc(r[0]) + '</td><td class="to">' + esc(r[1]) + '</td></tr>'; }).join(''); }).join('') + '</tbody></table>' +
+    MAP.map(function (g) { return g[2].map(function (r, i) { return '<tr><td class="n">' + (i ? '' : g[0]) + '</td><td class="card0">' + (i ? '' : esc(g[1])) + '</td><td>' + esc(r[0]) + '</td><td class="to">' + toLink(r[1]) + '</td></tr>'; }).join(''); }).join('') + '</tbody></table>' +
     '<div class="qs"><h2>Changed from the brief, and why</h2><ul>' +
     '<li><b>Contact details sit with the Links list</b> (tab “Contact & links”), not with the page address alone: four of the links list’s buttons show only once their detail is filled in, and today that sends her to another card (“Fill in WhatsApp under Contact details”). Now the field is right above the button.</li>' +
     '<li><b>The page address joins them</b>, since the links list’s own address is built from it. That leaves a short last tab, <b>Pages</b>: content pages and the Privacy Policy and Terms, both pages linked from the footer.</li>' +
@@ -462,14 +467,36 @@ function labs() {
     '<label><input type="checkbox" data-act="mark"' + (V.mark ? ' checked' : '') + '> Marks</label><label class="lw"><input type="checkbox" data-act="still"' + (V.still ? ' checked' : '') + '> Less motion</label></div>';
 }
 
+/* Where the tab bar sits in the scroll before it sticks: past it, the bar is stuck at the top. */
+function barRest(main) { var m = document.getElementById('tabmark'); return m ? m.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop : 0; }
 function draw() {
   var main = document.getElementById('main'), top = main ? main.scrollTop : 0;
+  var tabsEl = document.querySelector('.tabs'), tabsLeft = tabsEl ? tabsEl.scrollLeft : 0;
   var si = document.getElementById('scrollin'), stop = si ? si.scrollTop : 0;
   document.body.classList.toggle('nomark', !V.mark);
   document.body.classList.toggle('still', V.still);
   document.getElementById('app').innerHTML = labs() + shell(V.show === 'map' ? mapView() : customizer()) + (V.toast ? '<div class="toast" role="status">' + esc(V.toast) + '</div>' : '');
   document.documentElement.style.setProperty('--labs-h', document.getElementById('labs').offsetHeight + 'px');
-  main = document.getElementById('main'); if (main) main.scrollTop = top;
+  main = document.getElementById('main');
+  var panel = document.getElementById('tabpanel'), bar = document.getElementById('tabsbar');
+  /* The panel is never shorter than the room under the stuck bar, so the bar can always stay stuck. */
+  if (panel && bar && main) panel.style.minHeight = Math.max(0, main.clientHeight - bar.offsetHeight) + 'px';
+  if (main) {
+    var jump = V.tabJump; V.tabJump = null;
+    if (jump && bar) {
+      /* A tab tapped while the bar is stuck keeps it stuck, the new tab starting right under it;
+         above that, nothing moves. From Where it went, the bar lands stuck. */
+      var rest = barRest(main);
+      main.scrollTop = jump === 'stick' || top > rest ? rest : top;
+    } else main.scrollTop = top;
+  }
+  tabsEl = document.querySelector('.tabs');
+  if (tabsEl) {
+    /* The phone's sideways row stays where it was, and shows the chosen tab whole. */
+    tabsEl.scrollLeft = tabsLeft;
+    var on = tabsEl.querySelector('[aria-selected=true]');
+    if (on) { var l = on.offsetLeft - tabsEl.offsetLeft, r = l + on.offsetWidth; if (l < tabsEl.scrollLeft) tabsEl.scrollLeft = l; else if (r > tabsEl.scrollLeft + tabsEl.clientWidth) tabsEl.scrollLeft = r - tabsEl.clientWidth; }
+  }
   fit();
   si = document.getElementById('scrollin'); if (si) si.scrollTop = stop;
 }
@@ -504,7 +531,8 @@ function swap(arr, i, by) { var j = i + by; if (j < 0 || j >= arr.length) return
 var LIB = ['box-ropes', 'box-floor', 'gym-floor', 'yoga-room', 'trainer-client', 'yoga-class', 'gym-spin', 'box-rig'];
 
 var ACT = {
-  tab: function (a) { V.tab = a; V.slideStop = false; V.stopped = null; if (a === 'links') V.target = 'links'; else if (a === 'pages' && S.pages.length) V.target = 'content'; else V.target = 'page'; var m = document.getElementById('main'); if (m) m.scrollTop = 0; },
+  tab: function (a) { V.tab = a; V.slideStop = false; V.stopped = null; if (a === 'links') V.target = 'links'; else if (a === 'pages' && S.pages.length) V.target = 'content'; else V.target = 'page'; V.tabJump = V.tabJump || 'keep'; },
+  goTab: function (a) { V.show = 'proposed'; V.tabJump = 'stick'; ACT.tab(a); },
   show: function (a) { V.show = a; }, view: function (a) { V.view = a; }, device: function (a) { V.device = a; }, target: function (a) { V.target = a; },
   style: function (a) { S.style = a; }, color: function (a) { S.color = a; },
   logo: function (a) { S.logo = a === 'up'; if (a === 'up') toast('A file picker opens. Here, Barrio’s logo comes back.'); },
