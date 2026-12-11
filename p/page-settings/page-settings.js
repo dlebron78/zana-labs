@@ -89,6 +89,7 @@ var V = {
   target: 'page', page: 0, editing: null, stopped: null, slideStop: false, slide: 0, toast: null, mark: U.get('mark') !== '0', still: false
 };
 if (U.get('hero') && HEROES.timetable.indexOf(U.get('hero')) >= 0) S.hero = U.get('hero');
+if (V.tab === 'links') V.target = 'links'; else if (V.tab === 'pages') V.target = 'content';
 
 /* ---------- the five tabs, and which draft keys each holds (for its count of unpublished changes) ---------- */
 var TABS = [
