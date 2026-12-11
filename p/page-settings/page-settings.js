@@ -73,7 +73,9 @@ var S = {
   linksLine: 'Strength, spin and yoga in Santurce.',
   buttons: [{ id: 'book', on: true }, { id: 'prices', on: true }, { id: 'join', on: true }, { id: 'location', on: true }, { id: 'whatsapp', on: true }, { id: 'instagram', on: true }, { id: 'tiktok', on: true }, { id: 'phone', on: false }],
   ownLinks: [{ name: 'Our playlist', url: 'https://open.spotify.com/playlist/barrio' }],
-  pages: [{ key: 'open-house', title: 'Open house', body: '<h2>Saturday, January 10</h2><p>Every class is free all day. Bring a friend, <b>no sign-up</b>.</p>', side: 'Coffee and juice from 9 AM.', hero: 'gym-floor', photo: 'trainer-client' }],
+  pages: [{ key: 'open-house', title: 'Open house', body: '<h2>Saturday, January 10</h2><p>Every class is free all day. Bring a friend, <b>no sign-up</b>.</p>', side: 'Coffee and juice from 9 AM.', hero: 'gym-floor', photo: 'trainer-client' },
+    { key: 'summer-camp', title: 'Summer camp', body: '<h2>Kids 8 to 14, June 15 to July 31</h2><p>Mornings of games, strength basics and swimming. <b>Spots are limited.</b></p>', side: 'Drop-off from 7:30 AM.', hero: 'box-floor', photo: 'coach-man' },
+    { key: 'our-story', title: 'Our story', body: '<h2>Since 2016</h2><p>Barrio started in a garage on Calle Loíza with six friends and one barbell.</p>', side: 'Our first class, 2016.', hero: 'coach-plan', photo: 'coach-woman' }],
   docs: [{ t: 'Privacy Policy', on: true }, { t: 'Terms of Service', on: true }, { t: 'Liability waiver', on: false }]
 };
 var SAVED = copy(S);
@@ -314,8 +316,10 @@ function tabLinks() {
 function tabPages() {
   var pg = S.pages[V.page] || null;
   return card('Content pages', 'Up to 3 pages of your own, such as an event. Each has its own address, and is linked from the footer and the links list, never the menu bar.',
-      (S.pages.length ? seg('Content pages', S.pages.map(function (p, i) { return [String(i), p.title.trim() || 'New page']; }), String(V.page), 'pgPick') : '') +
-      (S.pages.length < 3 ? '<button type="button" class="btn second sm self" data-act="pgAdd">' + ic('plus', 's') + 'Add a page</button>' : '<p class="note">You have 3 pages, the most a business can have.</p>') +
+      /* One page: no picker. Two or three: the kit's select, Page (Página), with Add a page beside it until there are 3 [Daniel, 2026-12-11]. */
+      '<div class="pgpick">' + (S.pages.length > 1 ? '<div class="field"><label for="pgsel">Page</label><select class="in" id="pgsel" data-pick="page">' + S.pages.map(function (p, i) { return '<option value="' + i + '"' + (i === V.page ? ' selected' : '') + '>' + esc(p.title.trim() || 'New page') + '</option>'; }).join('') + '</select></div>' : '') +
+      (S.pages.length < 3 ? '<button type="button" class="btn second md" data-act="pgAdd">' + ic('plus', 's') + 'Add a page</button>' : '') + '</div>' +
+      (S.pages.length >= 3 ? '<p class="note">You have 3 pages, the most a business can have.</p>' : '') +
       (pg ? '<div class="stack" style="gap:16px">' + field('Title', 'pages.' + V.page + '.title', pg.title) +
         '<div class="stack"><h3 class="sub">Hero photo</h3>' + photoPick(pg.hero, 'Upload a photo', 'No photo', 'pgHero') + '<p class="note">The title sits over it.</p></div>' +
         '<div class="stack"><span class="fl" style="font-size:14px;font-weight:600">Text</span><div style="display:flex;gap:4px;flex-wrap:wrap">' + ['Heading', 'Bold', 'Link', 'Plain text'].map(function (t) { return '<button type="button" class="btn second sm">' + t + '</button>'; }).join('') + '</div>' +
@@ -411,20 +415,26 @@ function shell(inner) {
     '<nav class="band" aria-label="Sections"><ul>' + menu.map(function (id) { return '<li><span class="sect"' + (id === 'marketing' ? ' aria-current="page"' : '') + '>' + ic(ICO[id], '', id === 'marketing') + '<span>' + WORD[id] + '</span></span></li>'; }).join('') + '</ul></nav>' +
     '<div class="main" id="main">' + inner + '</div></div>';
 }
+/* On a phone, while anything is unpublished, Publish is pinned at the foot (kit/StickyFoot); ES “3 cambios sin publicar · Publicar”. */
+function unpublished() { return TABS.reduce(function (n, x) { return n + diffCount(x.keys); }, 0); }
+function pubRow() {
+  var n = unpublished();
+  return '<div class="pubrow" id="pubrow"' + (n ? '' : ' hidden') + '><span>' + n + (n === 1 ? ' change' : ' changes') + ' not published</span><button type="button" class="btn main md" data-act="publish">Publish</button></div>';
+}
 function customizer() {
   var t = TABS.filter(function (x) { return x.id === V.tab; })[0];
   var body = { look: tabLook, top: tabTop, sections: tabSections, links: tabLinks, pages: tabPages }[V.tab]();
   var ch = styleChanges();
   var head = '<div class="titler"><div class="tt"><h1>Your public page</h1><p>The style sets the defaults. You change only what you need, each setting within limits, and you can always go back.</p></div><button type="button" class="btn main md" data-act="publish">Publish</button></div>' +
     '<p class="sum"><span>' + GYM + ' uses the ' + STYLE_NAME[S.style] + ' style ' + (ch ? 'with ' + ch + (ch === 1 ? ' change' : ' changes') : 'as it comes') + '.</span>' + (ch ? '<button type="button" data-act="resetAll">Reset all to style defaults</button>' : '') + '</p>';
-  var tabs = '<div id="tabmark" aria-hidden="true" style="margin-bottom:-14px"></div><div class="tabsbar" id="tabsbar"><div class="tabs" role="tablist" aria-label="Your public page">' + TABS.map(function (x) {
+  var tabs = '<div id="tabmark" aria-hidden="true" style="margin-bottom:-14px"></div><div class="tabsbar" id="tabsbar"><div class="scrollline" aria-hidden="true"><span id="scrollfill"></span></div><div class="tabrow"><div class="tabs" role="tablist" aria-label="Your public page">' + TABS.map(function (x) {
     var n = diffCount(x.keys);
     return '<button type="button" role="tab" class="tab" aria-selected="' + (x.id === V.tab) + '" data-act="tab" data-arg="' + x.id + '" lang="en">' + x.n + (n ? '<span class="count" title="Changes not yet published">' + n + '</span>' : '') + '</button>';
-  }).join('') + '</div></div><p class="tabhelp">' + t.help + '</p>';
+  }).join('') + '</div><button type="button" class="upb" id="upb" hidden data-act="up" aria-label="Back to the top of ' + esc(t.n) + '">' + ic('arrow-up', '', true) + '</button></div></div><p class="tabhelp">' + t.help + '</p>';
   return '<div class="cz" data-view="' + V.view + '"><button type="button" class="backl" data-act="toast" data-arg="Back to Marketing › Your public page. Leaving with changes asks Publish, Keep editing or Discard, as today.">' + ic('caret-left') + 'Your public page</button>' +
     '<div class="two"><div class="scol">' + head + tabs + '<div role="tabpanel" id="tabpanel" style="display:flex;flex-direction:column;gap:14px">' + body + '</div></div>' +
     '<aside class="pcol" id="pcol">' + previewPane() + '</aside></div>' +
-    '<nav class="czfoot" aria-label="Preview">' + seg('Preview', [['settings', 'Settings'], ['preview', 'Preview']], V.view, 'view', true) + '</nav></div>';
+    '<nav class="czfoot" aria-label="Preview">' + pubRow() + seg('Preview', [['settings', 'Settings'], ['preview', 'Preview']], V.view, 'view', true) + '</nav></div>';
 }
 
 /* ---------- Where it went: today's 14 cards, every control, and its tab here ---------- */
@@ -439,7 +449,7 @@ var MAP = [
   ['8', 'Contact details', [['WhatsApp, Instagram, TikTok, Phone', 'Contact & links › Contact details']]],
   ['9', 'Prices', [['Featured switch per product (stops at 3)', 'Sections › Prices'], ['Edit: Label, What you get', 'Sections › Prices'], ['Behind See all prices fold; search past 8', 'Sections › Prices (unchanged, not drawn here: Barrio has 5)']]],
   ['10', 'Links list', [['Its address', 'Contact & links › Links list'], ['One line', 'Contact & links › Links list'], ['Zana’s 8 buttons: move up/down, show switch', 'Contact & links › Links list'], ['Your links (up to 3): name, web address, remove, Add a link', 'Contact & links › Links list']]],
-  ['11', 'Content pages', [['Page picker, Add a page', 'Pages › Content pages'], ['Title, Hero photo, Text (Heading, Bold, Link, Plain text), side photo and its text, Delete', 'Pages › Content pages']]],
+  ['11', 'Content pages', [['Page picker (now a Page dropdown with 2 or 3 pages, none with 1), Add a page', 'Pages › Content pages'], ['Title, Hero photo, Text (Heading, Bold, Link, Plain text), side photo and its text, Delete', 'Pages › Content pages']]],
   ['12', 'Privacy Policy and Terms', [['Show each Document in the footer', 'Pages › Privacy Policy and Terms']]],
   ['13', 'Spacing and type size', [['Spacing, Headline size, each with Reset', 'Look › Spacing and type size']]],
   ['14', 'Effects', [['Fade and rise, Book button follows you, Menu bar change', 'Look › Effects']]],
@@ -461,6 +471,7 @@ function mapView() {
     '<li><b>“Your words” is split</b>: headline and line under it go to Top of page; the statement and each section heading go into that section’s own card in Sections. The About switch and its statement are now in one card, so “About is off, Turn on About” is no longer needed across cards.</li>' +
     '<li><b>“What shows” is named Sections</b>, the word the card and the page already use; each section is a card in the page’s order, with Always shown where it cannot be hidden.</li>' +
     '<li><b>Switching tabs never moves the tab bar</b>: it stays stuck at the top while you scroll, a tab tapped there starts right under it, and <b>tapping the tab you are already on scrolls smoothly back to the top of its content</b>, the bar staying stuck, as iOS tab bars do.</li>' +
+    '<li><b>Daniel, 2026-12-11:</b> a thin line above the stuck tab bar fills as you scroll down the tab (it shows where you are; it is not tappable), and a <b>↑</b> at the bar’s right end appears about a screen down and takes you back to the tab’s top. <b>On a phone, Publish is pinned at the foot</b> while anything is unpublished, “3 changes not published · Publish” (ES “3 cambios sin publicar · Publicar”), and gone with nothing to publish; on a laptop it stays in the head. <b>The Pages tab picks the page with a Page dropdown</b> (ES “Página”) once there are 2 or 3, with Add a page beside it until there are 3. No Save button or draft versions: a later card.</li>' +
     '<li><b>Each tab carries a count</b> of its unpublished changes, so a change made on another tab is never lost from sight.</li></ul></div>' +
     '<div class="qs"><h2>Daniel’s answers, 2026-12-11: “Yes, all four”</h2><ol>' +
     '<li><b>Slideshow and Class tabs are offered in every style</b>, Calm and Mono included (today they offer only Photo).</li>' +
@@ -511,6 +522,7 @@ function draw() {
 }
 var pvTimer;
 function light() {
+  var pr = document.getElementById('pubrow'); if (pr) pr.outerHTML = pubRow();
   /* While she types: the preview, the counts and the summary, never the field she is in. */
   clearTimeout(pvTimer);
   pvTimer = setTimeout(function () {
@@ -576,7 +588,7 @@ document.addEventListener('click', function (e) {
   if (el.tagName === 'INPUT') { ACT[el.getAttribute('data-act')](); draw(); return; }
   e.preventDefault();
   /* The tab she is already on, tapped again: back up to the top of its content, the bar staying stuck (as iOS tab bars do). */
-  if (el.getAttribute('data-act') === 'tab' && el.getAttribute('data-arg') === V.tab) {
+  if (el.getAttribute('data-act') === 'up' || el.getAttribute('data-act') === 'tab' && el.getAttribute('data-arg') === V.tab) {
     var mn = document.getElementById('main'), rest = mn ? barRest(mn) : 0;
     if (mn && mn.scrollTop > rest) mn.scrollTo({ top: rest, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     return;
@@ -593,7 +605,7 @@ document.addEventListener('input', function (e) {
   if (path === 'handle') { v = v.toLowerCase().replace(/\s+/g, '-'); if (v !== el.value) el.value = v; }
   set(path, v); light();
 });
-document.addEventListener('change', function (e) { if (e.target.tagName === 'SELECT') { set(e.target.getAttribute('data-bind'), e.target.value); draw(); } });
+document.addEventListener('change', function (e) { if (e.target.getAttribute('data-pick') === 'page') { ACT.pgPick(e.target.value); draw(); return; } if (e.target.tagName === 'SELECT') { set(e.target.getAttribute('data-bind'), e.target.value); draw(); } });
 window.addEventListener('resize', function () { clearTimeout(pvTimer); pvTimer = setTimeout(draw, 120); });
 
 /* The hero's own clock: the slideshow and the class tabs move on without redrawing anything else. */
@@ -612,5 +624,16 @@ setInterval(function () {
   }
 }, 5500);
 
+/* The line fills as she scrolls down the tab; the ↑ shows once she is about a screen down it. */
+function track() {
+  var main = document.getElementById('main'), fill = document.getElementById('scrollfill'), up = document.getElementById('upb');
+  if (!main || !fill) return;
+  var rest = barRest(main), down = Math.max(0, main.scrollTop - rest), room = main.scrollHeight - main.clientHeight - rest;
+  fill.style.width = (room > 0 ? Math.min(100, down / room * 100) : 0) + '%';
+  if (up) up.hidden = down < main.clientHeight * 0.9;
+}
+document.addEventListener('scroll', track, true);
+var drawOnce = draw;
+draw = function () { drawOnce(); track(); };
 draw();
 })();
