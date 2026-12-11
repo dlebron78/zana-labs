@@ -33,7 +33,7 @@ var STYLE_OWN = { timetable: { spacing: 'comfortable', size: 'm', hero: 'today' 
 /* Today: Timetable offers Classes of the day and Photo, the others Photo alone [draft.ts HEROES]. PROPOSED: Slideshow and Class tabs in every style. */
 var HEROES = { timetable: ['today', 'photo', 'slideshow', 'classtabs'], calm: ['photo', 'slideshow', 'classtabs'], mono: ['photo', 'slideshow', 'classtabs'] };
 var HERO_NAME = { today: 'Classes of the day', photo: 'Photo', slideshow: 'Slideshow', classtabs: 'Class tabs' };
-var HERO_LINE = { today: 'No photo. The next classes, ready to book.', photo: 'Your cover photo beside the headline.', slideshow: '3 to 5 photos, each slowly zooming, fading into the next.', classtabs: 'One photo per class, with tabs naming each class and its next time.' };
+var HERO_LINE = { today: 'No photo. The next classes, ready to book.', photo: 'Your cover photo beside the headline.', slideshow: 'Your cover photo, then 2 to 4 more, each slowly zooming, fading into the next.', classtabs: 'One photo per class, with tabs naming each class and its next time.' };
 var HERO_ICON = { today: 'calendar-blank', photo: 'camera', slideshow: 'images', classtabs: 'tabs' };
 var SPACE_NAME = { compact: 'Compact', comfortable: 'Comfortable', airy: 'Airy' };
 var SIZE_NAME = { s: 'Small', m: 'Medium', l: 'Large' };
@@ -58,7 +58,7 @@ var LABELS = { '': 'No label', most_popular: 'Most popular', 'new': 'New', best_
 /* ---------- the draft (draft.ts Draft), what is published, and the screen's own state ---------- */
 var S = {
   style: 'timetable', color: '#0E8F7E', logo: true, spacing: '', size: '', effectsOff: [],
-  hero: '', cover: 'box-rig', slides: ['box-rig', 'gym-spin', 'yoga-class', 'trainer-client'],
+  hero: '', cover: 'box-rig', slides: ['gym-spin', 'yoga-class', 'trainer-client'],
   headline: '', line: '',
   first: '', sectionsOff: [], statement: '', figures: true, words: {},
   scheduleRows: '4', classFilter: true, rowSize: 'default',
@@ -83,7 +83,7 @@ S.hero = 'slideshow';
 var U = new URLSearchParams(location.search);
 var V = {
   show: U.get('show') === 'map' ? 'map' : 'proposed',
-  tab: ['look', 'top', 'sections', 'links', 'pages'].indexOf(U.get('tab')) >= 0 ? U.get('tab') : 'look',
+  tab: ['look', 'top', 'sections', 'links', 'pages'].indexOf(U.get('tab')) >= 0 ? U.get('tab') : 'top',
   view: U.get('view') === 'preview' ? 'preview' : 'settings',
   device: U.get('dev') === 'laptop' ? 'laptop' : 'phone',
   target: 'page', page: 0, editing: null, stopped: null, slideStop: false, slide: 0, toast: null, mark: U.get('mark') !== '0', still: false
@@ -195,19 +195,26 @@ function tabTop() {
       '<p class="note">' + (!S.cover ? 'No cover photo yet.' : h === 'today' ? 'It shows as a wide band right under the classes of the day.' : S.style === 'mono' ? 'It fills the first screen.' : S.style === 'calm' ? 'It sits in a frame beside the headline.' : 'It sits beside the headline.') + '</p>' +
       '<p class="note">A PNG, JPEG or WebP up to 10 MB. It goes up when you publish.</p></div>';
   } else if (h === 'slideshow') {
-    var n = S.slides.length;
+    /* Daniel, 2026-12-11: the cover photo leads, then 2 to 4 more; the fewest is the cover and 2. */
+    var n = S.slides.length, all = (S.cover ? 1 : 0) + n;
     panel = '<hr class="rule"><div class="stack"><h3 class="sub">Slideshow photos' + NEW('NEW · PHO-681') + '</h3>' +
-      '<div class="meter" aria-hidden="true">' + [0, 1, 2, 3, 4].map(function (i) { return '<i class="' + (i < n ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
-      '<p class="note">' + n + ' of 5 photos. A slideshow shows 3 to 5, in this order, each for about 6 seconds.</p>' +
-      '<ol class="slides">' + S.slides.map(function (p, i) {
-        return '<li><img src="' + IMG + p + '.jpg" alt=""><span class="tx"><b>' + (i + 1) + '. ' + esc(PHOTOS[p] || 'Photo') + '</b><small>' + (i === 0 ? 'First on screen' : 'Then this one') + '</small></span>' +
-          '<button type="button" class="btn second icon" aria-label="Move photo ' + (i + 1) + ' up" data-act="slideMove" data-arg="' + i + ':-1"' + (i === 0 ? ' disabled' : '') + '>' + ic('caret-up', 's') + '</button>' +
-          '<button type="button" class="btn second icon" aria-label="Move photo ' + (i + 1) + ' down" data-act="slideMove" data-arg="' + i + ':1"' + (i === n - 1 ? ' disabled' : '') + '>' + ic('caret-down', 's') + '</button>' +
-          '<button type="button" class="lnk" style="margin:0 6px" data-act="slideDel" data-arg="' + i + '" aria-label="Remove photo ' + (i + 1) + '">Remove</button></li>';
+      '<div class="meter" aria-hidden="true">' + [0, 1, 2, 3, 4].map(function (i) { return '<i class="' + (i < all ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+      '<p class="note">Your cover photo leads, then 2 to 4 more, in this order, each for about 6 seconds. ' + all + ' of 5 photos.</p>' +
+      '<ol class="slides">' +
+      '<li>' + (S.cover ? '<img src="' + IMG + S.cover + '.jpg" alt="">' : '<span class="nophoto">' + ic('camera') + '</span>') +
+        '<span class="tx"><b>1. Cover photo</b><small>' + (S.cover ? esc(PHOTOS[S.cover] || 'Photo') + ' · always first' : 'No cover photo yet. Upload one to lead your slideshow.') + '</small></span>' +
+        '<button type="button" class="lnk" style="margin:0 6px" data-act="cover" data-arg="up">' + (S.cover ? 'Change' : 'Upload') + '</button>' +
+        (S.cover ? '<button type="button" class="lnk" style="margin:0 6px" data-act="cover" data-arg="clear" aria-label="Remove cover photo">Remove</button>' : '') + '</li>' +
+      S.slides.map(function (p, i) {
+        var k = i + 2;
+        return '<li><img src="' + IMG + p + '.jpg" alt=""><span class="tx"><b>' + k + '. ' + esc(PHOTOS[p] || 'Photo') + '</b><small>Then this one</small></span>' +
+          '<button type="button" class="btn second icon" aria-label="Move photo ' + k + ' up" data-act="slideMove" data-arg="' + i + ':-1"' + (i === 0 ? ' disabled' : '') + '>' + ic('caret-up', 's') + '</button>' +
+          '<button type="button" class="btn second icon" aria-label="Move photo ' + k + ' down" data-act="slideMove" data-arg="' + i + ':1"' + (i === n - 1 ? ' disabled' : '') + '>' + ic('caret-down', 's') + '</button>' +
+          '<button type="button" class="lnk" style="margin:0 6px" data-act="slideDel" data-arg="' + i + '" aria-label="Remove photo ' + k + '">Remove</button></li>';
       }).join('') + '</ol>' +
-      '<p role="status" class="' + (V.slideStop ? 'help' : 'sr') + '">' + (V.slideStop ? 'A slideshow needs 3 photos. Add one before you remove another.' : '') + '</p>' +
-      (n < 5 ? '<button type="button" class="btn second md self" data-act="slideAdd">' + ic('plus', 's') + 'Add a photo</button>' : '<p class="note">You have 5 photos, the most a slideshow holds.</p>') +
-      '<p class="note">Each photo zooms in slowly and fades into the next. Visitors who ask their phone for less motion see the first photo, still. A PNG, JPEG or WebP up to 10 MB each; they go up when you publish.</p></div>';
+      '<p role="status" class="' + (V.slideStop ? 'help' : 'sr') + '">' + (V.slideStop ? 'A slideshow needs 2 photos after your cover. Add one before you remove another.' : '') + '</p>' +
+      (n < 4 ? '<button type="button" class="btn second md self" data-act="slideAdd">' + ic('plus', 's') + 'Add a photo</button>' : '<p class="note">Your cover and 4 more: the most a slideshow holds.</p>') +
+      '<p class="note">The cover photo is the one Photo and Classes of the day use too; change it here or there. Each photo zooms in slowly and fades into the next. Visitors who ask their phone for less motion see the cover photo, still. A PNG, JPEG or WebP up to 10 MB each; they go up when you publish.</p></div>';
   } else {
     var withP = tabPhotos();
     panel = '<hr class="rule"><div class="stack"><h3 class="sub">Class photos' + NEW('NEW · PHO-681') + '</h3>' +
@@ -335,7 +342,8 @@ function drawPage(w) {
     if (st === 'mono' && S.cover) hero = '<div class="film"><div class="sl on"><img src="' + IMG + S.cover + '.jpg" alt=""></div><div class="cp"><h1 class="hl">' + hl + '</h1>' + ln + book + '</div></div>';
     else hero = '<div class="herobox' + (w === 'laptop' && S.cover ? ' split' : '') + '"><div><h1 class="hl">' + hl + '</h1>' + ln + '<div style="margin-top:18px">' + book + '</div></div>' + (S.cover ? '<img src="' + IMG + S.cover + '.jpg" alt="">' : '') + '</div>';
   } else if (h === 'slideshow') {
-    hero = '<div class="film kb">' + S.slides.map(function (p, i) { return '<div class="sl' + (i === V.slide % S.slides.length ? ' on' : '') + '"><img src="' + IMG + p + '.jpg" alt=""></div>'; }).join('') + '<div class="cp"><h1 class="hl">' + hl + '</h1>' + ln + book + '</div></div>';
+    var show = (S.cover ? [S.cover] : []).concat(S.slides);
+    hero = '<div class="film kb">' + show.map(function (p, i) { return '<div class="sl' + (i === V.slide % show.length ? ' on' : '') + '"><img src="' + IMG + p + '.jpg" alt=""></div>'; }).join('') + '<div class="cp"><h1 class="hl">' + hl + '</h1>' + ln + book + '</div></div>';
   } else {
     var tp = tabPhotos(), k = V.slide % tp.length;
     hero = '<div class="film tb">' + tp.map(function (c, i) { return '<div class="sl' + (i === k ? ' on' : '') + '"><img src="' + IMG + c.photo + '.jpg" alt=""></div>'; }).join('') +
@@ -423,8 +431,8 @@ function customizer() {
 var MAP = [
   ['1', 'Page address', [['Page handle (with taken-handle suggestions, Use …)', 'Contact & links › Page address'], ['The full address, shown under it', 'Contact & links › Page address']]],
   ['2', 'Style', [['Timetable · Calm · Mono tiles', 'Look › Style'], ['“A style also decides…” note', 'Look › Style']]],
-  ['3', 'Brand', [['Brand color: swatches (saved, from your logo, Black, Teal, Violet, Blue)', 'Look › Brand'], ['Any color picker and Hex code', 'Look › Brand'], ['Back to your saved color', 'Look › Brand'], ['Logo: Upload, Remove, Back to your saved logo', 'Look › Brand'], ['Cover photo: Upload, Remove, Back to your saved photo', 'Top of page › Hero (MOVED)']]],
-  ['4', 'Hero (Timetable only)', [['Classes of the day · Photo tiles, Reset to style default', 'Top of page › Hero'], ['NEW: Slideshow, its 3 to 5 photos (add, reorder, remove)', 'Top of page › Hero'], ['NEW: Class tabs, which class types have a photo, links to set the rest', 'Top of page › Hero']]],
+  ['3', 'Brand', [['Brand color: swatches (saved, from your logo, Black, Teal, Violet, Blue)', 'Look › Brand'], ['Any color picker and Hex code', 'Look › Brand'], ['Back to your saved color', 'Look › Brand'], ['Logo: Upload, Remove, Back to your saved logo', 'Look › Brand'], ['Cover photo: Upload, Remove, Back to your saved photo', 'Top of page › Hero (MOVED; it also leads the slideshow)']]],
+  ['4', 'Hero (Timetable only)', [['Classes of the day · Photo tiles, Reset to style default', 'Top of page › Hero'], ['NEW: Slideshow: the cover photo first, then 2 to 4 more (add, reorder, remove)', 'Top of page › Hero'], ['NEW: Class tabs, which class types have a photo, links to set the rest', 'Top of page › Hero']]],
   ['5', 'Your words', [['Headline', 'Top of page › Headline and the line under it'], ['Line under the headline', 'Top of page › Headline and the line under it'], ['Statement (and “About is off… Turn on About”)', 'Sections › About (MOVED)'], ['Section headings: About label', 'Sections › About'], ['Schedule title', 'Sections › Schedule'], ['Classes label, Classes title', 'Sections › Classes'], ['Prices label, Prices title', 'Sections › Prices'], ['Location, Hours, Contact, Affiliations labels', 'Sections › Location and contact']]],
   ['6', 'Sections', [['Menu bar, Hero (locked)', 'Sections › Order (the order line)'], ['Right after the hero: About · Schedule, Reset to default', 'Sections › Order'], ['About on/off and Show the numbers', 'Sections › About'], ['Classes on/off', 'Sections › Classes'], ['Schedule, Prices, Location and contact (locked)', 'each its own card in Sections, marked Always shown']]],
   ['7', 'Schedule', [['Classes before “Show more”', 'Sections › Schedule'], ['Class filter', 'Sections › Schedule'], ['Row size', 'Sections › Schedule'], ['Days shown note', 'Sections › Schedule']]],
@@ -454,12 +462,12 @@ function mapView() {
     '<li><b>“What shows” is named Sections</b>, the word the card and the page already use; each section is a card in the page’s order, with Always shown where it cannot be hidden.</li>' +
     '<li><b>Switching tabs never moves the tab bar</b>: it stays stuck at the top while you scroll, a tab tapped there starts right under it, and <b>tapping the tab you are already on scrolls smoothly back to the top of its content</b>, the bar staying stuck, as iOS tab bars do.</li>' +
     '<li><b>Each tab carries a count</b> of its unpublished changes, so a change made on another tab is never lost from sight.</li></ul></div>' +
-    '<div class="qs"><h2>Questions for Daniel</h2><ol>' +
-    '<li><b>Slideshow and Class tabs in every style?</b> Today Calm and Mono offer only Photo. Drawn: all three styles offer both new kinds.</li>' +
-    '<li><b>Is the slideshow’s first photo the cover photo?</b> Drawn: the slideshow keeps its own 3 to 5 photos, separate from the cover photo, which still serves Photo and Classes of the day.</li>' +
-    '<li><b>Class tabs with fewer than 2 photos:</b> drawn as falling back to the cover photo. And a class type with a photo but no class in the next 7 days is left out. Both are proposals.</li>' +
-    '<li><b>Spanish tab names:</b> Aspecto · Inicio de la página · Secciones · Contacto y enlaces · Páginas. The customizer shows one language at a time, so this page draws English only.</li>' +
-    '<li><b>Default tab:</b> drawn opening on Look. Opening on Top of page instead would put the headline and hero, the most-changed settings, first.</li></ol></div></div>';
+    '<div class="qs"><h2>Daniel’s answers, 2026-12-11: “Yes, all four”</h2><ol>' +
+    '<li><b>Slideshow and Class tabs are offered in every style</b>, Calm and Mono included (today they offer only Photo).</li>' +
+    '<li><b>The slideshow’s first photo is the cover photo</b>, then 2 to 4 more after it: the fewest is the cover and 2, the most the cover and 4. The cover is one photo, shared with Photo and Classes of the day.</li>' +
+    '<li><b>Class tabs</b> fall back to the cover photo with fewer than 2 class types with a photo, and leave out a class type with no class in the next 7 days.</li>' +
+    '<li><b>The screen opens on Top of page</b>, the hero and headline first.</li></ol>' +
+    '<p style="margin:10px 0 0;font-size:14px;color:var(--t2)">Spanish tab names, for the build: Aspecto · Inicio de la página · Secciones · Contacto y enlaces · Páginas. The customizer shows one language at a time, so this page draws English only.</p></div></div>';
 }
 
 function labs() {
@@ -542,8 +550,8 @@ var ACT = {
   hero: function (a) { S.hero = a === 'reset' || a === own().hero ? '' : a; V.slideStop = false; },
   cover: function (a) { S.cover = a === 'up' ? (S.cover === 'box-rig' ? 'gym-floor' : 'box-rig') : null; if (a === 'up') toast('A file picker opens. Here, a sample photo is used.'); },
   slideMove: function (a) { var p = a.split(':'); swap(S.slides, +p[0], +p[1]); V.slideStop = false; },
-  slideDel: function (a) { if (S.slides.length <= 3) { V.slideStop = true; return; } S.slides.splice(+a, 1); V.slideStop = false; },
-  slideAdd: function () { var next = LIB.filter(function (p) { return S.slides.indexOf(p) < 0; })[0]; if (next && S.slides.length < 5) S.slides.push(next); V.slideStop = false; toast('A file picker opens. Here, a sample photo is added.'); },
+  slideDel: function (a) { if (S.slides.length <= 2) { V.slideStop = true; return; } S.slides.splice(+a, 1); V.slideStop = false; },
+  slideAdd: function () { var next = LIB.filter(function (p) { return p !== S.cover && S.slides.indexOf(p) < 0; })[0]; if (next && S.slides.length < 4) S.slides.push(next); V.slideStop = false; toast('A file picker opens. Here, a sample photo is added.'); },
   first: function (a) { S.first = a; },
   secOff: function (a) { var i = S.sectionsOff.indexOf(a); if (i >= 0) S.sectionsOff.splice(i, 1); else S.sectionsOff.push(a); },
   figures: function () { if (S.sectionsOff.indexOf('statement') >= 0) return; S.figures = !S.figures; },
