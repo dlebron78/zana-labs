@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Filter chip styles</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
+<style>
+:root{--ink:#111;--t2:#4a4a46;--t3:#77776f;--t4:#b9b7b0;--line:#e6e6e2;--fill:#efeee9;--page:#f4f3f0;--card:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Geist,Inter,system-ui,sans-serif;background:#e9e7e2;color:var(--ink);-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;padding:28px 24px 90px}h1.t{margin:0;font-size:28px}p.lead{max-width:880px;color:#555;font-size:15px;line-height:1.5}
+.v{margin-top:30px}.vh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.vh b{font-size:17px}.vh span{font-size:14px;color:#555}
+.shot{background:var(--page);border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:18px 26px 22px;display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;font-size:13.5px;line-height:1.45}.pc div{background:#fff;border-radius:10px;padding:10px 12px}.pc b{display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#777;margin-bottom:2px}
+.scr{min-width:0}.cap{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#999;margin-bottom:8px}
+.bar{display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--line)}.bar h3{margin:0;font-size:20px;font-weight:750}.bar .tabs{display:flex;gap:18px}.bar .tabs span{font-size:16px;font-weight:600;color:var(--t2);padding:13px 0;white-space:nowrap}.bar .tabs span.on{color:var(--ink);font-weight:750;box-shadow:inset 0 -3px 0 var(--ink)}
+.f{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rows{margin-top:12px;background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--line)}.rows div{display:flex;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}.rows div:first-child{border-top:0}.rows i{font-style:normal;color:var(--t3)}
+button.x{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0}
+/* 1 C */
+.k1 .x{height:28px;padding:0 11px;border-radius:8px;background:var(--fill);font-size:13px;font-weight:500;color:var(--t2)}.k1 .x.on{background:var(--card);box-shadow:0 0 0 1.5px var(--ink);color:var(--ink);font-weight:650}
+/* 2 segmented for one-of, checks for many */
+.k2 .seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px}.k2 .seg .x{height:26px;padding:0 11px;border-radius:7px;font-size:13px;font-weight:500;color:var(--t3)}.k2 .seg .x.on{background:var(--card);color:var(--ink);font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.k2 .tg{height:28px;padding:0 10px;border-radius:8px;box-shadow:0 0 0 1px var(--line);background:var(--card);font-size:13px;font-weight:500;color:var(--t2);display:inline-flex;align-items:center;gap:6px}.k2 .tg i{width:14px;height:14px;border-radius:4px;box-shadow:0 0 0 1.5px var(--t4);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;color:#fff}.k2 .tg.on{color:var(--ink);font-weight:650}.k2 .tg.on i{background:var(--ink);box-shadow:none}
+/* 3 text filters */
+.k3 .f{gap:16px}.k3 .x{font-size:13.5px;font-weight:500;color:var(--t3);padding:4px 0;position:relative}.k3 .x.on{color:var(--ink);font-weight:650}.k3 .x.on::after{content:"";position:absolute;left:50%;bottom:-3px;width:4px;height:4px;border-radius:50%;background:var(--ink);transform:translateX(-50%)}
+/* 4 dropdown filters */
+.k4 .dd{height:30px;padding:0 10px;border-radius:8px;box-shadow:0 0 0 1px var(--line);background:var(--card);font-size:13px;font-weight:500;color:var(--t2);display:inline-flex;align-items:center;gap:6px}.k4 .dd b{color:var(--ink);font-weight:650}.k4 .tok{height:30px;padding:0 6px 0 10px;border-radius:8px;background:var(--fill);font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:4px}.k4 .tok em{font-style:normal;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;color:var(--t3)}.k4 .add{font-size:13px;font-weight:600;color:var(--t3);padding:0 6px}
+/* 5 count chips, soft fill */
+.k5 .x{height:28px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:550;color:var(--t2);display:inline-flex;align-items:center;gap:6px}.k5 .x em{font-style:normal;font-weight:500;color:var(--t4);font-variant-numeric:tabular-nums}.k5 .x.on{background:#e2e1dc;color:var(--ink);font-weight:650}.k5 .x.on em{color:var(--t2)}
+/* 6 sentence */
+.k6 .sen{font-size:14.5px;color:var(--t3);line-height:2}.k6 .sel{display:inline-flex;align-items:center;gap:4px;color:var(--ink);font-weight:650;border-bottom:1.5px dashed var(--t4);padding:0 2px;cursor:pointer}.k6 .sel:after{content:"▾";font-size:11px;color:var(--t3)}
+@media(max-width:820px){.shot,.pc{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1 class="t">Filter chip styles</h1>
+<p class="lead">Under the locked C tabs. Two kinds of filter on two screens: Money’s date range is <b>pick one</b>; People’s status filter is <b>pick any</b>. A good chip style makes that difference visible. Tap to try.</p>
+<div id="o"></div></main>
+<script>
+var R=['This week','This month','Last 30 days','Last week'],S=[['Members',112],['Trial',2],['Not renewing',6],['Lapsed',5]];
+var st={};for(var k=1;k<=6;k++)st[k]={r:0,s:{0:1}};
+function head(sec,tabs,on){return '<div class="bar"><h3>'+sec+'</h3><div class="tabs">'+tabs.map(function(t,i){return '<span class="'+(i===on?'on':'')+'">'+t+'</span>';}).join('')+'</div></div>';}
+function mrows(){return '<div class="rows"><div><span>3:12 PM · Gabriela Vega</span><i>$150.00</i></div><div><span>2:14 PM · Carlos Méndez</span><i>$129.00</i></div></div>';}
+function prows(k){var any=Object.keys(st[k].s).length;return '<div class="rows"><div><span>Ana Colón</span><i>'+(any?'Members':'All')+' · came today</i></div><div><span>Carlos Méndez</span><i>Unlimited · came Tue</i></div></div>';}
+function r1(k,cls){return R.map(function(r,i){return '<button class="x'+(st[k].r===i?' on':'')+(cls||'')+'" onclick="pr('+k+','+i+')">'+r+'</button>';}).join('');}
+function s1(k,fn){return S.map(function(s,i){return '<button class="x'+(st[k].s[i]?' on':'')+'" onclick="ps('+k+','+i+')">'+(fn?fn(s,i):s[0])+'</button>';}).join('');}
+var O=[
+[1,'1 · C as locked','Soft grey squares; the one you picked is outlined in ink.',function(k){return [r1(k),s1(k)];},'Quiet, already locked with the tabs. One look for every filter.','Pick-one and pick-any look the same, so you can’t tell if tapping Trial adds to Members or replaces it.'],
+[2,'2 · Track for one, checks for many','Pick-one sits in a joined grey track with the picked one raised; pick-any chips carry a little checkbox.',function(k){return ['<span class="seg">'+r1(k)+'</span>',S.map(function(s,i){return '<button class="x tg'+(st[k].s[i]?' on':'')+'" onclick="ps('+k+','+i+')"><i>'+(st[k].s[i]?'✓':'')+'</i>'+s[0]+'</button>';}).join('')];},'Says how it behaves before you tap: the track is one-of, the checks are any-of. Standard and clear.','Two looks to build and keep straight. The track is close to iOS’s segmented control.'],
+[3,'3 · Text filters','No boxes at all: plain words, the picked one in ink with a dot under it.',function(k){return [r1(k),s1(k)];},'The quietest; tabs can never be outweighed. Very editorial, very black-and-white.','Plain words don’t look tappable to everyone. Pick-any needs more than a dot to show three are on.'],
+[4,'4 · Dropdown filters','One button per kind of filter (“This week ▾”, “Status ▾”), and what you picked shows as a removable token. Like Linear or Notion.',function(k){return ['<span class="dd">When: <b>'+R[st[k].r]+'</b> ▾</span><span class="dd">Gathered by: <b>Day</b> ▾</span>','<span class="dd">Status ▾</span>'+S.filter(function(s,i){return st[k].s[i];}).map(function(s){return '<span class="tok">'+s[0]+'<em>×</em></span>';}).join('')+'<button class="x add" onclick="ps('+k+',2)">+ Add filter</button>'];},'Scales to many filters without a row of chips; the row stays short on a phone.','Hides the options one tap deeper. For four date ranges it’s slower than chips you can see.'],
+[5,'5 · Count chips','Rounded, no box at rest; each carries its count in grey. The picked one gets a soft grey fill.',function(k){return [r1(k),s1(k,function(s){return s[0]+'<em>'+s[1]+'</em>';})];},'Counts answer “how many?” before you tap. Lighter than C at rest.','Counts only make sense on People-type filters, not date ranges. Soft fill is a quieter “picked” than C’s outline.'],
+[6,'6 · Sentence filter','The filter reads as a sentence; the underlined words are the choices.',function(k){return ['<div class="sen">Payments from <span class="sel" onclick="pr('+k+',('+st[k].r+'+1)%4)">'+R[st[k].r].toLowerCase()+'</span>, by <span class="sel">day</span></div>','<div class="sen">Showing <span class="sel" onclick="ps('+k+',1)">'+(S.filter(function(s,i){return st[k].s[i];}).map(function(s){return s[0].toLowerCase();}).join(' and ')||'everyone')+'</span>, newest first</div>'];},'Nothing like other SaaS, and it explains itself in words. Takes almost no room.','Slower to change than tapping a visible chip; harder to translate cleanly into Spanish.']
+];
+function draw(){document.getElementById('o').innerHTML=O.map(function(o){var f=o[3](o[0]);return '<section class="v"><div class="vh"><b>'+o[1]+'</b><span>'+o[2]+'</span></div><div class="shot k'+o[0]+'"><div class="scr"><div class="cap">Money › Ledger · pick one</div>'+head('Money',['Overview','Ledger','Owed to you','Products'],1)+'<div class="f">'+f[0]+'</div>'+mrows()+'</div><div class="scr"><div class="cap">People › Clients · pick any</div>'+head('People',['Clients','Leads','Staff'],0)+'<div class="f">'+f[1]+'</div>'+prows(o[0])+'</div></div><div class="pc"><div><b>Good</b>'+o[4]+'</div><div><b>Bad</b>'+o[5]+'</div></div></section>';}).join('');}
+function pr(k,i){st[k].r=i;var y=scrollY;draw();scrollTo(0,y);}
+function ps(k,i){if(st[k].s[i])delete st[k].s[i];else st[k].s[i]=1;var y=scrollY;draw();scrollTo(0,y);}
+draw();
+</script></body></html>
