@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tasks: a color of their own</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
+<style>
+:root{--ink:#111;--t2:#4a4a46;--t3:#77776f;--t4:#b9b7b0;--line:#e6e6e2;--page:#f4f3f0;--card:#fff;--red:#c8331f;--green:#1f7a3f;
+--lw:#f6f8fd;--lb:#dde5f6;--lt:#2f5bb7;--chart:#4338ca;--chart2:#0f5e73}
+.amber{--tw:#fdf8ee;--tb:#f1e3c4;--tm:#b7791f;--tt:#8a5a12}
+.teal{--tw:#f1f9f8;--tb:#cfe7e4;--tm:#1b8a80;--tt:#136b63}
+*{box-sizing:border-box}body{margin:0;font-family:Geist,Inter,system-ui,sans-serif;background:#e9e7e2;color:var(--ink);-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;padding:28px 24px 90px}h1.t{margin:0;font-size:28px}p.lead{max-width:880px;color:#555;font-size:15px;line-height:1.5}
+.sw{display:flex;gap:8px;margin:14px 0 4px}.sw button{border:0;font:inherit;font-size:13.5px;font-weight:600;height:32px;padding:0 14px;border-radius:9px;background:#fff;color:var(--t2);cursor:pointer;box-shadow:0 0 0 1px var(--line)}.sw button.on{background:var(--ink);color:#fff;box-shadow:none}
+.v{margin-top:26px}.vh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.vh b{font-size:17px}.vh span{font-size:14px;color:#555}
+.shot{background:var(--page);border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:20px 24px 24px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.w{background:var(--card);border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:14px 16px 10px;min-width:0}
+.w h4{margin:0 0 8px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px}.w h4 .n{margin-left:auto;font-size:13px;font-weight:650}
+.w.task{background:var(--tw);box-shadow:0 0 0 1px var(--tb)}.w.task h4 svg{color:var(--tm)}.w.task h4 .n{color:var(--tt)}
+.w.lead{background:var(--lw);box-shadow:0 0 0 1px var(--lb)}.w.lead h4 svg{color:var(--lt)}.w.lead h4 .n{color:var(--lt)}
+.r{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(0,0,0,.06)}.r:first-of-type{border-top:0}
+.r .ic{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.task .r .ic,.prof .r .ic,.ic.tk{background:#fff;box-shadow:0 0 0 1.5px var(--tm);color:var(--tm)}
+.r .fc{width:26px;height:26px;border-radius:50%;background:#e4e2dc;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--t2);flex:none}
+.r .tx{min-width:0;flex:1}.r .tx b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r .tx>span{font-size:13px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.k{font-size:11.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin-right:5px}
+.pill{font-size:11px;font-weight:700;letter-spacing:.05em;color:#fff;background:var(--red);border-radius:5px;padding:1px 6px;margin-right:5px}
+.tag{font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--lt);background:#e3eaf9;border-radius:5px;padding:1px 6px;margin-right:5px}
+.tm{font-size:12.5px;color:var(--t3);white-space:nowrap}.act{font-size:13.5px;font-weight:650;white-space:nowrap}
+.r.od .ic,.prof .r.od .ic{box-shadow:0 0 0 1.5px var(--red);color:var(--red)}
+.all{font-size:13px;font-weight:600;color:var(--t2);padding:8px 0 2px}
+.big{font-size:30px;font-weight:750;letter-spacing:-.01em}.sub{font-size:13px;color:var(--t3)}
+.calm{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--t2);padding:18px 0 14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.cap{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#999;margin-bottom:8px}
+.prof{background:var(--card);border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:14px 16px}
+.prof{--x:0}.prof .nm{font-size:18px;font-weight:700}.prof .r{border-top:1px solid var(--line)}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px;font-size:13.5px;line-height:1.45}.pc div{background:#fff;border-radius:10px;padding:10px 12px}.pc b{display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#777;margin-bottom:2px}
+@media(max-width:900px){.grid,.two,.pc{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1 class="t">Tasks: a color of their own</h1>
+<p class="lead">Leads are blue. Tasks get one color too, the same everywhere a task shows: a very light wash on the Needs you widget, a ring icon on each task row, and the count. <b>Red stays for overdue only</b> (the OWES pill and its ring). Charts keep indigo and petrol. Barrio, Tuesday 4 pm, Paola at the desk.</p>
+<div class="sw"><button data-c="amber" class="on">Amber</button><button data-c="teal">Teal</button><button data-c="both">Side by side</button></div>
+<div id="o"></div></main>
+<script>
+var TK='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6.3"/><path d="M5.2 8.2l2 2 3.6-4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var LD='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 13.5c.6-2.6 2.8-4 5.5-4s4.9 1.4 5.5 4" stroke-linecap="round"/><circle cx="8" cy="5.2" r="2.6"/></svg>';
+var RG='<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="5.5"/></svg>';
+var ODI='<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 4.5v4.2"/><path d="M8 11.3v.2"/></svg>';
+function trow(od,name,kind,fact,t,act){return '<div class="r'+(od?' od':'')+'"><span class="ic">'+(od?ODI:RG)+'</span><div class="tx"><b>'+name+'</b><span>'+(od?'<span class="pill">'+kind+'</span>':'<span class="k">'+kind+'</span>')+fact+'</span></div><span class="tm">'+t+'</span><span class="act">'+act+' ›</span></div>';}
+function lrow(ini,name,stage,fact,t){return '<div class="r"><span class="fc">'+ini+'</span><div class="tx"><b>'+name+'</b><span><span class="tag">'+stage+'</span>'+fact+'</span></div><span class="tm">'+t+'</span></div>';}
+function chart(){var a=[38,42,40,47,51,49,56,60,58,64,69,72],b=[12,10,13,11,9,12,10,8,9,7,8,6];function p(d,mx){return d.map(function(v,i){return (i*(260/11)).toFixed(1)+','+(92-v/mx*80).toFixed(1);}).join(' ');}
+return '<svg viewBox="0 0 260 100" width="100%" height="110"><polyline points="'+p(a,80)+'" fill="none" stroke="var(--chart)" stroke-width="2.4"/><polyline points="'+p(b,80)+'" fill="none" stroke="var(--chart2)" stroke-width="2" stroke-dasharray="0"/></svg>';}
+function today(c){return '<div class="'+c+'"><div class="grid">'+
+'<div class="w task"><h4>'+TK+'Needs you<span class="n">3 due</span></h4>'+trow(1,'Carlos Méndez','OWES','November unpaid','3d','Collect')+trow(0,'Isabel Rivera','NO WAIVER','Booked 6:30','2h','Send link')+trow(0,'Laura Vélez','REFUND REQUEST','Part of Oct 12','1h','Review')+'<div class="all">All 3 ›</div></div>'+
+'<div class="w lead"><h4>'+LD+'New leads<span class="n">4</span></h4>'+lrow('GV','Gabriela Vega','NEW LEAD','Not contacted','20m')+lrow('MR','Marcos Ruiz','TRIAL','Thu 6:30','1d')+lrow('AP','Ana Pagán','CONTACTED','Replied','2d')+'<div class="all">All 4 ›</div></div>'+
+'<div class="w"><h4>Members<span class="n" style="color:var(--green)">▲ 12%</span></h4><div class="big">112</div><div class="sub">active · <span style="color:var(--chart)">●</span> joined <span style="color:var(--chart2)">●</span> lapsed</div>'+chart()+'</div>'+
+'</div><div class="two"><div><div class="cap">Nothing due</div><div class="w task"><h4>'+TK+'Needs you<span class="n">0</span></h4><div class="calm"><span style="color:var(--tm);display:inline-flex">'+TK.replace(/15/g,'20')+'</span>Nothing needs you</div></div></div>'+
+'<div><div class="cap">The same task on Carlos’s profile</div><div class="prof"><div class="nm">Carlos Méndez</div><div class="sub" style="margin-bottom:6px">Unlimited · member since 2024</div>'+trow(1,'','OWES','November unpaid','3d','Collect').replace('<b></b>','')+trow(0,'','NO WAIVER','2026 waiver not signed','1d','Send link').replace('<b></b>','')+'</div></div></div></div>';}
+var notes={amber:['Reads as “to do”, warm, and far from blue, indigo, green and red.','Amber can read as “warning”. Kept calm and brownish so it never looks like an alert.'],teal:['Calm, clearly not a status color, nothing alarming about it.','Sits close to petrol, the chart’s second line: next to the Members chart it can look related.']};
+function sec(c,t){return '<section class="v"><div class="vh"><b>'+t+'</b></div><div class="shot">'+today(c)+'<div class="pc"><div><b>Good</b>'+notes[c][0]+'</div><div><b>Risk</b>'+notes[c][1]+'</div></div></div></section>';}
+var cur='amber';function draw(){document.getElementById('o').innerHTML=cur==='both'?sec('amber','Amber')+sec('teal','Teal'):sec(cur,cur==='amber'?'Amber (my pick)':'Teal');
+document.querySelectorAll('.sw button').forEach(function(b){b.className=b.dataset.c===cur?'on':'';});}
+document.querySelectorAll('.sw button').forEach(function(b){b.onclick=function(){cur=b.dataset.c;draw();};});
+var q=new URLSearchParams(location.search).get('c');if(q)cur=q;draw();
+</script></body></html>
