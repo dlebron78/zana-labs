@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lead card in the person panel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
+<style>
+:root{--ink:#111;--t2:#4a4a46;--t3:#77776f;--t4:#b9b7b0;--line:#e8e7e3;--fill:#efeee9;--page:#f5f4f1;--welcome:#2450bf;--welcome-soft:#e6edfb;--risky:#fbe4e2;--risky-text:#b3261e}
+*{box-sizing:border-box}body{margin:0;font-family:Geist,Inter,system-ui,sans-serif;background:#e7e5e0;color:var(--ink);-webkit-font-smoothing:antialiased}
+main{max-width:1200px;margin:0 auto;padding:28px 24px 80px}h1.t{margin:0;font-size:26px}p.lead{max-width:860px;color:#555;font-size:15px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:20px}.opt>b{font-size:17px}.opt>span{display:block;font-size:14px;color:#555;margin:2px 0 10px;line-height:1.45}
+.panel{background:var(--page);border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:18px;width:100%;max-width:520px}.ph{display:flex;align-items:center;gap:12px;margin-bottom:14px}.av{width:44px;height:44px;border-radius:50%;background:#e4ddd2;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--t2)}.ph b{font-size:20px;display:block}.ph span{font-size:13.5px;color:var(--t3)}
+.below{height:58px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--line);margin-top:12px;display:flex;align-items:center;padding:0 16px;font-size:14px;color:var(--t3)}
+.pc{font-size:13.5px;line-height:1.45;background:#fff;border-radius:10px;padding:10px 12px;margin-top:10px;max-width:520px}.pc b{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#777}
+button{font:inherit;cursor:pointer}
+/* today */
+.now{background:var(--welcome-soft);border-radius:18px;box-shadow:0 0 0 1px #c9d7f4;padding:14px 16px}.now .r1{display:flex;align-items:center;gap:10px}.now .tg{background:#fff;color:var(--welcome);font-weight:700;font-size:14px;padding:5px 9px;border-radius:9px}.now .r1 b{font-size:18px}.now .ch{margin-left:auto}.now .st{color:var(--risky-text);font-weight:600;font-size:15px;margin-top:6px}.now .bt{display:flex;gap:8px;margin-top:10px}.now .bt button{border:0;background:#fff;border-radius:10px;padding:9px 14px;font-weight:700;font-size:15px}
+/* shared */
+.card{background:#fff;border-radius:16px;box-shadow:0 0 0 1px var(--line);padding:14px 16px}.tag{font-size:10.5px;font-weight:800;letter-spacing:.05em;border-radius:6px;padding:2px 6px;display:inline-block}.tag.blue{background:var(--welcome-soft);color:var(--welcome)}
+.k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.btn{border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;padding:10px 14px}.btn2{border:0;border-radius:10px;background:var(--fill);color:var(--ink);font-weight:650;font-size:15px;padding:10px 14px}.lnk{border:0;background:none;font-weight:650;font-size:15px;color:var(--ink);padding:10px 6px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--t4)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--risky-text);margin-right:6px;vertical-align:1px}
+/* A */
+.a .r1{display:flex;align-items:center;gap:8px}.a .r1 b{font-size:17px}.a .r1 .ch{margin-left:auto;color:var(--t3)}.a .m{font-size:14.5px;color:var(--t2);margin-top:4px}.a .bt{display:flex;gap:8px;align-items:center;margin-top:12px}
+/* B */
+.b .row{display:flex;align-items:center;gap:12px}.b .row .x{flex:1}.b .row b{font-size:16.5px;display:block}.b .row span{font-size:14px;color:var(--t2)}.b .more{border:0;background:var(--fill);width:38px;height:38px;border-radius:10px;font-weight:800}
+.b{position:relative}.b .menu{position:absolute;right:12px;top:58px;z-index:3;width:220px;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14),0 0 0 1px var(--line);padding:6px}.b .menu div{padding:9px 10px;border-radius:8px;font-size:15px;font-weight:600}.b .menu div:hover{background:var(--fill)}
+/* C */
+.c{padding:0;overflow:hidden}.c .top{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}.c .top b{font-size:15px}.c .top .ago{margin-left:auto;font-size:13.5px;color:var(--t3)}.c .steps{display:grid;grid-template-columns:repeat(3,1fr)}.c .steps button{border:0;background:none;padding:12px 10px;text-align:left;border-left:1px solid var(--line)}.c .steps button:first-child{border-left:0}.c .steps b{display:block;font-size:15px}.c .steps span{font-size:12.5px;color:var(--t3)}.c .steps .on{background:#fafaf8}.c .steps .on b::before{content:"→ ";}
+</style></head><body><main>
+<h1 class="t">Lead card in the person panel</h1>
+<p class="lead">What makes today’s card messy: the whole card is tinted blue, so it shouts like an alert; the blue tag sits on blue; three equal white buttons, so nothing says what to do first; “Any purchase” reads like a heading but is what she asked about; the status is red text, though nothing is broken. Three cleaner versions, same facts.</p>
+<div class="grid">
+<div class="opt"><b>Today</b><span>For reference.</span><div class="panel"><div class="ph"><span class="av">GV</span><div><b>Gabriela Vega</b><span>Lead · signed up Dec 13</span></div></div>
+<div class="now"><div class="r1"><span class="tg">Lead · New</span><b>Any purchase</b><span class="ch">⌄</span></div><div class="st">Not contacted yet · opened Dec 13</div><div class="bt"><button>Message</button><button>Sell</button><button>Book a trial class</button></div></div><div class="below">Her details…</div></div></div>
+
+<div class="opt"><b>A · One next step (my pick)</b><span>White card; the blue lives only in the small tag. What she asked about is a sentence. The next step is the one black button; the others are plain links.</span><div class="panel"><div class="ph"><span class="av">GV</span><div><b>Gabriela Vega</b><span>Lead · signed up Dec 13</span></div></div>
+<div class="card a"><div class="r1"><span class="tag blue">NEW LEAD</span><b>Interested in anything</b><span class="ch">⌄</span></div><div class="m"><span class="dot"></span>Not contacted yet · 0 days</div><div class="bt"><button class="btn">Message</button><button class="lnk">Book a trial</button><button class="lnk">Sell</button></div></div><div class="below">Her details…</div></div>
+<div class="pc"><b>Why</b> One black button per screen (§16 rule 6) answers “what do I do now”. The red dot keeps “not contacted” visible without painting the whole line red. The black button follows the stage: Message → Book a trial → Sell.</div></div>
+
+<div class="opt"><b>B · One line and a menu</b><span>The quietest: one row with the status, one button, and the rest in ⋯.</span><div class="panel"><div class="ph"><span class="av">GV</span><div><b>Gabriela Vega</b><span>Lead · signed up Dec 13</span></div></div>
+<div class="card b"><div class="row"><div class="x"><span class="tag blue">NEW LEAD</span> <b style="display:inline">Interested in anything</b><span style="display:block;margin-top:2px"><span class="dot"></span>Not contacted yet · signed up today</span></div><button class="btn">Message</button><button class="more">⋯</button></div><div class="menu"><div>Book a trial</div><div>Sell</div><div>Log a call</div><div>Mark lost</div></div></div><div class="below">Her details…</div></div>
+<div class="pc"><b>Why</b> Smallest footprint in the panel. Cost: Book a trial and Sell hide one tap deeper.</div></div>
+
+<div class="opt"><b>C · Her path</b><span>The three actions become the lead’s path, in order; the one she’s at is highlighted. Reads as “where is she”, not three random buttons.</span><div class="panel"><div class="ph"><span class="av">GV</span><div><b>Gabriela Vega</b><span>Lead · signed up Dec 13</span></div></div>
+<div class="card c"><div class="top"><span class="tag blue">NEW LEAD</span><b>Interested in anything</b><span class="ago"><span class="dot"></span>Not contacted · 0 days</span></div><div class="steps"><button class="on"><b>Message</b><span>First contact</span></button><button><b>Book a trial</b><span>Free class</span></button><button><b>Sell</b><span>Becomes a member</span></button></div></div><div class="below">Her details…</div></div>
+<div class="pc"><b>Why</b> Teaches the desk the funnel. Cost: taller, and a lead who wants to buy right away skips steps.</div></div>
+</div></main></body></html>
