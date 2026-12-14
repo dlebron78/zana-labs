@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pop-ups: today, proposed, and what maps to what</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="popups.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="cap">Zana · design system · PHO-665</div>
+  <h1>Pop-ups: every one today, the proposed kinds, and what maps to what</h1>
+  <p class="lead">Measured from Phoenix <code>main</code> at <b id="sha"></b> on 2026-12-14 (the card's sweep was at 253cf88, 29 merges earlier). Every width is the code's own number; the drawings put each one on a 1440-wide laptop, scaled down. The proposal is option A, as Daniel picked it on 2026-12-09: three sizes on one shell, tasks inside the panel, a small question may open over a panel, and unsaved work turns the footer into <i>Unsaved changes · Keep editing / Discard</i>.</p>
+  <nav class="jump">
+    <a href="#today">1 · Today</a><a href="#proposed">2 · Proposed</a><a href="#map">3 · What maps to what</a><a href="#questions">Questions</a>
+  </nav>
+
+  <section id="today" class="part">
+    <div class="cap">Part 1</div>
+    <h2>Today: every pop-up as it is</h2>
+    <div class="stats" id="stats"></div>
+    <h3 class="h3">Every width, on a 1440-wide laptop</h3>
+    <p class="intro">Black is the app's left band (96). Side panels are drawn from the right edge, as they open; centered ones in the middle. Same scale for every bar.</p>
+    <div class="ruler" id="rulerSide"></div>
+    <div class="ruler" id="rulerCenter"></div>
+    <div id="groups"></div>
+    <div class="notcounted" id="notcounted"></div>
+  </section>
+
+  <section id="proposed" class="part">
+    <div class="cap">Part 2</div>
+    <h2>Proposed: the kinds under option A</h2>
+    <p class="intro">Each kind at its real size, on a laptop (1440, scaled) and a phone (390, scaled), in the kit's look: the 20 bold title, the 36 × on the right, the body that scrolls, and the footer only when there is an act. The rule beside each is the whole test.</p>
+    <div id="kinds"></div>
+
+    <h3 class="h3" id="nav">Moving inside a panel</h3>
+    <p class="intro">One panel at a time. Anything opened from inside a panel replaces its content, with <b>‹ where it returns</b>, and back restores exactly what was there. The edge never moves. The dashed line marks María's panel edge in every frame.</p>
+    <div id="navs"></div>
+
+    <h3 class="h3">The shared behaviors</h3>
+    <p class="intro">Every kind, the same way. Today, the kit's dialogs and the wizard already do most of these; the shared side panel and the hand-built panels do not (PHO-559).</p>
+    <div class="behaviors" id="behaviors"></div>
+    <div class="phonerow" id="phoneBehaviors"></div>
+  </section>
+
+  <section id="map" class="part">
+    <div class="cap">Part 3</div>
+    <h2>What maps to what</h2>
+    <p class="intro">Each pop-up of Part 1, its kind under option A, its new laptop width and what changes. Rows that only move to the shared shell with no change of size are grouped. <span class="flag">Q</span> marks a question for Daniel below; <span class="flag named">Named</span> marks a consequence the brief already names.</p>
+    <div class="mapsum" id="mapsum"></div>
+    <div class="tablewrap"><table class="maptable" id="maptable"></table></div>
+  </section>
+
+  <section id="questions" class="part">
+    <div class="cap">For Daniel</div>
+    <h2>Questions: what does not map cleanly</h2>
+    <p class="intro">Each with my pick first. Nothing here is decided; the Decide session lands the answers in §16.</p>
+    <div id="qs"></div>
+  </section>
+
+  <p class="foot">Labs page, not canon. Read from code, not run in a browser: a width is the token's laptop value; phone behavior is the token's phone value. Sample people are the usual Labs names.</p>
+</div>
+<script src="popups.js"></script>
+</body>
+</html>
