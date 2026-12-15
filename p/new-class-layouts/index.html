@@ -375,7 +375,44 @@ table.inv{width:100%;border-collapse:collapse;background:#fff;border:1px solid v
 .sum2 .sr{padding:9px 0}
 .ctag{position:absolute;left:2px;z-index:4;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 5px;white-space:nowrap}
 .two>*{min-width:0}.tfi input{width:100%;min-width:0}.dfb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wrap{max-width:1408px}
+/* pass 2: Option A aligned with §16 rule 17 */
+.lapbox{overflow-x:auto;padding-bottom:4px}
+.lap{max-width:none}
+.wk2.scr{overflow-x:auto;overflow-y:hidden;flex:1 1 auto}
+.wk2.scr .wk2h,.wk2.scr .wk2b{flex:none}
+.wk2.scr .wk2b{flex:1 0 auto}
+.wk2.scr .hrs,.wk2.scr .wk2h>div:first-child{position:sticky;left:0;z-index:6;background:var(--card)}
+:root{--zk-gap:16px}
+.abody{gap:var(--zk-gap)}
+.abody .sl,.bbody .sl,.wpkb .sl{margin:0;min-height:0}
+.grp{display:flex;flex-direction:column;gap:10px}
+.q{font-size:20px;font-weight:650;line-height:1.25}
+.qs2{margin:-8px 0 0}
+.apanel .afoot{flex:none;margin:0;padding:12px 20px 14px;border-top:1px solid var(--row);background:var(--card)}
+.afoot .wwhy.inv{display:none}
+.frow{display:flex;gap:10px}.frow .btn{flex:1}
+.ib.lbl{width:auto;padding:0 12px 0 8px;gap:4px;font-weight:600;font-size:14px;display:inline-flex;align-items:center}
+.hint{font-size:13px;color:var(--t3);margin-top:6px;display:block}
+.askdim{position:absolute;inset:0;background:var(--dim);z-index:30}
+.dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:400px;background:var(--card);border-radius:16px;padding:20px;z-index:31;display:flex;flex-direction:column;gap:14px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.ph2 .dlg{width:330px}
+.wpk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:600px;max-height:660px;background:var(--card);border-radius:20px;z-index:31;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.wpkb{padding:4px 20px 12px;display:flex;flex-direction:column;gap:12px}
+.ph2.sheet{background:#77756f}
+.ph2.sheet .sb{color:#fff}
+.peek{height:34px;flex:none;padding:0 22px;color:#fff;opacity:.75;font-weight:700;font-size:17px}
+.psheet{flex:1;min-height:0;background:var(--card);border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.psheet.pop{overflow:visible}
+.grab{width:38px;height:5px;border-radius:3px;background:#d3d2cd;margin:7px auto 0;flex:none}
+.rules table{border-collapse:collapse;width:100%;font-size:13.5px}
+.rules td,.rules th{text-align:left;vertical-align:top;padding:7px 8px;border-top:1px solid var(--row)}
+.rules th{color:var(--t3);font-size:12px;border-top:0}
+.rules td:first-child{font-weight:600;width:170px}.rules td:nth-child(2){width:110px;white-space:nowrap}
+.rules code{font-size:12px;background:var(--fill);border-radius:5px;padding:1px 5px}
+.box2.rules{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.box2.rules h4{margin:0 0 6px;font-size:15px}
+.rules .tag{display:inline-block;height:auto;line-height:1.4;padding:2px 7px;font-size:11px}.box2.rules{max-width:1200px}
+.wrap{max-width:1760px}
 </style>
 </head>
 <body>
@@ -418,9 +455,9 @@ function seed(){let n=0;const e=(date,min,type,coaches,x={})=>({id:'e'+(++n),dat
   return [e(0,7*60,'cf',['Luis']),e(0,10*60,'str',['Marta']),e(0,18*60,'cf',['Carmen']),e(1,7*60,'cf',['Carmen']),e(1,18*60,'cf',['Luis']),
   e(2,10*60,'mob',[]),e(2,18*60,'cf',['Carmen']),e(3,18*60,'pt60',['Luis'],{client:'mr'}),e(4,7*60,'cf',['Luis']),e(4,17*60,'str',['Marta']),e(5,9*60,'mob',['Carmen'])]}
 
-let S={path:Q.get('path')==='group'?'group':'one',show:Q.get('show')||'both',events:seed(),toast:null,nid:100};
+let S={path:Q.get('path')==='group'?'group':'one',show:Q.get('show')||'both',lw:Number(Q.get('w'))||1440,ask:false,events:seed(),toast:null,nid:100};
 let W;
-function wopen(){W={step:'type',type:S.path==='one'?'pt60':'cf',client:null,q:'',coach:[],date:0,time:10*60,len:0,spots:0,days:[],picked:null,ends:null,members:false,link:'',back:null,parent:null,open:null,calM:null,pick:[]};const t=T(W.type);W.len=t.len;W.spots=t.spots;S.toast=null}
+function wopen(){W={step:'type',type:S.path==='one'?'pt60':'cf',client:null,q:'',coach:[],date:0,time:10*60,len:0,spots:0,days:[],picked:null,ends:null,members:false,link:'',where:'in',back:null,parent:null,open:null,calM:null,pick:[]};const t=T(W.type);W.len=t.len;W.spots=t.spots;S.toast=null}
 wopen();
 const wt=()=>T(W.type);const wOne=()=>!!wt().one;
 const ORDER=()=>wOne()?['type','with','coach','when','check']:['type','when','size','coach','book','check'];
@@ -475,6 +512,13 @@ function timeField(){
   return `<div class="fld fw"><label>${L('Time','Hora')}</label><div class="tfi"><input data-f="time" value="${tt(W.time)}" inputmode="numeric" aria-label="${L('Time','Hora')}"><button class="ib" data-act="wheels" aria-expanded="${open}" aria-label="${L('Open the time wheels','Abrir las ruedas de hora')}">${IS('clock')}</button></div>${pop}</div>`;
 }
 const sel=(f,opts,v)=>`<select class="wsel" data-f="${f}">${opts.map(o=>`<option value="${o[0]}"${String(o[0])===String(v)?' selected':''}>${o[1]}</option>`).join('')}</select>`;
+function whereField(){
+  const seg=`<span class="seg2" role="radiogroup" aria-label="${L('Where','Dónde')}">${[['in',L('In person','En persona')],['on',L('Online','En línea')]].map(([v,t])=>`<button class="${W.where===v?'on':''}" data-act="where" data-v="${v}" aria-pressed="${W.where===v}">${t}</button>`).join('')}</span>`;
+  const who=wOne()&&W.client?cOf(W.client).n.split(' ')[0]:null;
+  const link=W.where==='on'?`<div class="fld"><label>${L('Meeting link','Enlace de la reunión')}</label><div class="inp typ"><input data-f="link" value="${esc(W.link)}" placeholder="https://meet.google.com/…"></div><span class="hint">${who?L(`${who} sees this link on her ticket. Staff see it on the class.`,`${who} ve este enlace en su ticket. El personal lo ve en la clase.`):L('Staff see it on the class.','El personal lo ve en la clase.')}</span></div>`:'';
+  return `<div class="fld"><label>${L('Where','Dónde')}</label>${seg}${W.where==='in'?`<span class="hint">${L('At Iron North.','En Iron North.')}</span>`:''}</div>${link}`;
+}
+const whereValue=()=>W.where==='on'?`${L('Online','En línea')} · ${W.link?esc(W.link.replace(/^https?:\/\//,'').replace(/\/$/,'')):L('no link yet','sin enlace aún')}`:`${L('In person','En persona')} · Iron North`;
 const srow=(act,k,v,extra='')=>`<button class="srow" data-act="${act}" ${extra}><span class="k">${k}</span><span class="v">${v}</span>${IS('caret-right')}</button>`;
 
 /* ---- the day strip: kit WeekView's phone shape, read-only, with the new class and its clash ---- */
@@ -497,14 +541,14 @@ function stepContent(o,phone){
   if(st==='type'){
     q=L('What are you adding?','¿Qué vas a agregar?');
     const card=x=>`<label class="cc${W.type===x.id?' on':''}" data-act="type" data-id="${x.id}" style="min-height:${o==='b'?56:64}px;padding:${o==='b'?'10px 14px':'14px 16px'}"><span class="rad"></span><span class="ct"><b>${tn(x)}</b><span>${x.one?`1:1 · ${x.len} min`:`${x.spots===null?L('No limit','Sin límite'):L(`${x.spots} spots`,`${x.spots} cupos`)} · ${x.len} min`} · ${x.track}</span></span></label>`;
-    body=`<div class="sl">1:1</div>${TYPES.filter(x=>x.one).map(card).join('')}<div class="sl">${L('Group classes','Clases grupales')}</div>${TYPES.filter(x=>!x.one).map(card).join('')}`;
+    body=`<div class="grp"><div class="sl">1:1</div>${TYPES.filter(x=>x.one).map(card).join('')}</div><div class="grp"><div class="sl">${L('Group classes','Clases grupales')}</div>${TYPES.filter(x=>!x.one).map(card).join('')}</div>`;
     if(t.track==='Personal Training'&&!t.one)body+=`<p class="note info">${IS('info')}<span>${L('People with a Personal Training pack can book this too.','Las personas con un paquete de Personal Training también pueden reservar esta.')}</span></p>`;
     main=next(false,'');
   } else if(st==='with'){
     q=L(`Who is the ${tn(t)} with?`,`¿Con quién es la ${tn(t)}?`);sub=L('Only staff book a 1:1.','Solo el personal reserva un 1:1.');
     const qq=W.q.trim().toLowerCase();const hits=CLIENTS.filter(c=>!qq||c.n.toLowerCase().includes(qq));
     body=`<div class="inp">${I('magnifying-glass')}<input data-f="q" value="${esc(W.q)}" placeholder="${L('Search name, phone or email','Busca nombre, teléfono o email')}"></div>
-    <div class="list">${hits.map(c=>`<button class="lr${W.client===c.id?' on':''}" ${c.none?'':`data-act="client" data-id="${c.id}"`}><span class="av">${c.i}</span><span class="n"><b>${c.n}</b><span>${L(c.en,c.es)}</span></span>${c.none?`<span class="la">${L('Sell a pack','Vender un paquete')}${IS('caret-right',1)}</span>`:`<span class="mk">${W.client===c.id?I('check',1):''}</span>`}</button>`).join('')}</div>`;
+    <div class="grp"><div class="sl">${L('People','Personas')}</div><div class="list">${hits.map(c=>`<button class="lr${W.client===c.id?' on':''}" ${c.none?'':`data-act="client" data-id="${c.id}"`}><span class="av">${c.i}</span><span class="n"><b>${c.n}</b><span>${L(c.en,c.es)}</span></span>${c.none?`<span class="la">${L('Sell a pack','Vender un paquete')}${IS('caret-right',1)}</span>`:`<span class="mk">${W.client===c.id?I('check',1):''}</span>`}</button>`).join('')}</div></div>`;
     main=next(!W.client,L('Pick who the 1:1 is with.','Elige con quién es la 1:1.'));
   } else if(st==='coach'){
     q=L('Who coaches it?','¿Quién la da?');
@@ -517,6 +561,7 @@ function stepContent(o,phone){
     if(one)body+=`<div class="fld"><label>${L('Length','Duración')}</label>${sel('len',[30,45,60,75,90,120].map(v=>[v,`${v} min`]),W.len)}</div>`;
     else{ if(W.picked){const ov=overlapsInWords(W.picked,W.len);body+=srow('picker',L('Times','Horas'),`${cleanLines(W.picked).join('<br>')}<br><span style="font-size:13px">${perWeekWord(perWeek())}</span>`)+(ov?`<div class="warn">${IS('warning-circle',1)}<span>${L(`${ov} overlap (${W.len} min each)`,`${ov} se superponen (${W.len} min cada una)`)}</span></div>`:'')}
       body+=srow('repeats',L('Repeats','Se repite'),repeatValue())}
+    body+=whereField();
     // A on a laptop has the week itself beside it; everywhere else the day strip stands in for it
     if(o==='b'||phone)body+=dayStrip(o==='b'&&!one&&W.picked?2:3);
     if(o==='a'&&!phone)body+=clashWarn();
@@ -532,8 +577,8 @@ function stepContent(o,phone){
     q=L('Pick the times','Elige las horas');sub=W.pick.length?`${perWeekWord(W.pick.length)} · ${daysInWords(W.pick.map(c=>c.day))}`:L('Tap a time to add a class.','Toca una hora para agregar una clase.');
     let g=`<div class="h"></div>${[0,1,2,3,4,5,6].map(d=>`<div class="h">${dn(d)}</div>`).join('')}`;
     for(let m=6*60;m<=21*60;m+=60)g+=`<div class="t" style="height:${phone?22:24}px">${tt(m)}</div>`+[0,1,2,3,4,5,6].map(d=>{const on=W.pick.some(c=>c.day===d&&c.min===m);return `<button class="c${on?' on':''}" style="height:${phone?22:24}px" data-act="pk" data-d="${d}" data-m="${m}" aria-pressed="${on}">${on?'●':''}</button>`}).join('');
-    body=`<div class="wp">${g}</div>${W.picked?`<button class="btn lg" data-act="onetime">${L('Back to one time','Volver a una hora')}</button>`:''}`;
-    main={label:L('Done','Listo'),off:false,why:''};
+    body=`<div class="wp">${g}</div>`;
+    main={label:L('Done','Listo'),off:false,why:'',sec:W.picked?{act:'onetime',label:L('Back to one time','Volver a una hora')}:null};
   } else if(st==='size'){
     q=L('How long, and how many?','¿Cuánto dura y cuántos caben?');
     body=`<div class="two"><div class="fld"><label>${L('Length','Duración')}</label>${sel('len',[30,45,60,75,90,120].map(v=>[v,`${v} min`]),W.len)}</div>
@@ -554,19 +599,20 @@ function stepContent(o,phone){
     const row=(k,v,s,red)=>`<button class="sr" data-act="jump" data-step="${s}"><span class="k">${k}</span><span class="v"${red?' style="color:var(--red);font-weight:600"':''}>${v}</span>${IS('caret-right')}</button>`;
     const when=W.picked?cleanLines(W.picked).join('<br>'):`${fmtD(W.date)} · ${tt(W.time)}`;
     let rows=row(L('Class type','Tipo de clase'),tn(t),'type');
-    if(one)rows+=row(L('With','Con'),cOf(W.client).n,'with')+row('Coach',W.coach.join(', '),'coach')+row(L('When','Cuándo'),when,'when')+row(L('Length','Duración'),`${W.len} min`,'when');
-    else rows+=row(L('When','Cuándo'),when,'when')+row(L('Repeats','Se repite'),repeatValue(),'repeats')+row(L('Length · spots','Duración · cupos'),`${W.len} min · ${W.spots===null?L('No limit','Sin límite'):W.spots}`,'size')
+    if(one)rows+=row(L('With','Con'),cOf(W.client).n,'with')+row('Coach',W.coach.join(', '),'coach')+row(L('When','Cuándo'),when,'when')+row(L('Length','Duración'),`${W.len} min`,'when')+row(L('Where','Dónde'),whereValue(),'when');
+    else rows+=row(L('When','Cuándo'),when,'when')+row(L('Repeats','Se repite'),repeatValue(),'repeats')+row(L('Where','Dónde'),whereValue(),'when')+row(L('Length · spots','Duración · cupos'),`${W.len} min · ${W.spots===null?L('No limit','Sin límite'):W.spots}`,'size')
       +row(W.coach.length>1?L('Coaches','Coaches'):'Coach',W.coach.length?W.coach.join(', '):L('No coach','Sin coach'),'coach',!W.coach.length)+row(L('Who can book','Quién reserva'),W.members?L('Members only','Solo miembros'):L('Anyone covered','Con cobertura'),'book');
-    rows+=row(L('Meeting link','Enlace'),W.link?esc(W.link.replace(/^https?:\/\//,'').split('/')[0]):`${L('No link','Sin enlace')} · ${L('optional','opcional')}`,'link');
-    body=`<div class="sum sum2">${rows}</div>`+(one?'':`<p class="note" style="margin:0;font-size:13.5px">${L(`${andList(t.covers)} can book ${tn(t)}.`,`${andList(t.covers)} pueden reservar ${tn(t)}.`)} ${t.pub?L('Shown on your public page.','Se ve en tu página pública.'):L('Not public: only staff can book people in.','No es pública: solo el personal puede reservar.')} <button class="tl" style="font-size:13.5px" data-act="noop">${L(`Change ${tn(t)} ›`,`Cambiar ${tn(t)} ›`)}</button></p>`)+clashWarn();
+    body=`<div class="grp"><div class="sl">${L('The class','La clase')}</div><div class="sum sum2">${rows}</div></div>`+(one?'':`<p class="note" style="margin:0;font-size:13.5px">${L(`${andList(t.covers)} can book ${tn(t)}.`,`${andList(t.covers)} pueden reservar ${tn(t)}.`)} ${t.pub?L('Shown on your public page.','Se ve en tu página pública.'):L('Not public: only staff can book people in.','No es pública: solo el personal puede reservar.')} <button class="tl" style="font-size:13.5px" data-act="noop">${L(`Change ${tn(t)} ›`,`Cambiar ${tn(t)} ›`)}</button></p>`)+clashWarn();
     main={label:one?L('Create 1:1','Crear 1:1'):perWeek()>1?L(`Create ${perWeek()} classes`,`Crear ${perWeek()} clases`):L('Create class','Crear clase'),off:false,why:'',create:1};
   }
   return {q,sub,body,main};
 }
 const canBack=()=>W.parent||W.back||ORDER().indexOf(W.step)>0;
+const secBtn=m=>m.sec?`<button class="btn lg" data-act="${m.sec.act}">${m.sec.label}</button>`:'';
 const mainBtn=(m,cls='')=>`<button class="btn pri lg ${cls}" data-act="${m.create?'create':'wnext'}" ${m.off?'disabled':''}>${m.label}</button>`;
 
-/* ---- option A: the 520 side panel, beside the week ---- */
+/* ---- option A: the 520 side panel, over the week, undimmed ---- */
+const STEPNAME=()=>({when:L('When','Cuándo'),check:L('Check and save','Revisar y guardar'),repeats:L('Repeats','Se repite'),picker:L('Times','Horas')});
 function liveStrip(){
   const one=wOne(),t=wt(),ms=mainStep();
   const part=(step,val,ph)=>`<button class="${val?'':'todo'}${ms===step?' here':''}" data-act="jump" data-step="${step}">${val||ph}</button>`;
@@ -575,15 +621,25 @@ function liveStrip(){
   let h=part('type',tn(t),'');
   if(one)h+=part('with',W.client?cOf(W.client).n.split(' ')[0]:'',L('With','Con'))+part('coach',W.coach.join(', '),'Coach')+part('when',passed('when')?when:'',L('When','Cuándo'));
   else h+=part('when',passed('when')?when:'',L('When','Cuándo'))+part('size',passed('size')?`${W.spots===null?L('No limit','Sin límite'):L(`${W.spots} spots`,`${W.spots} cupos`)}`:'',L('Spots','Cupos'))+part('coach',W.coach.join(', '),'Coach');
+  if(W.where==='on'&&passed('when'))h+=part('when',L('Online','En línea'),'');
   return `<div class="live" aria-label="${L('What you’re making','Lo que estás creando')}">${h}</div>`;
 }
 function panelA(phone){
-  const c=stepContent('a',phone);const popc=W.open?' pop':'';
-  const bar=`<div class="abar">${canBack()?`<button class="ib" data-act="wback" aria-label="${L('Back','Atrás')}">${I('caret-left',1)}</button>`:'<span class="sp"></span>'}<span class="nm">${flowName()}</span><button class="ib" data-act="wclose" aria-label="${L('Close','Cerrar')}">${I('x')}</button></div>`;
-  const foot=`<div class="afoot">${mainBtn(c.main)}<p class="wwhy${c.main.off&&c.main.why?'':' inv'}">${c.main.why||'.'}</p></div>`;
-  const inner=`<h2 class="q">${c.q}</h2>${c.sub?`<p class="qs2">${c.sub}</p>`:''}${c.body}`;
-  if(phone)return `${bar}${liveStrip()}<div class="abody${popc}">${inner}</div>${foot}`;
-  return `<div class="apanel${popc}">${bar}${liveStrip()}<div class="abody${popc}">${inner}${foot}</div></div>`;
+  // the week picker for new classes is its own centered tool over the class form (§16 rule 17, Named); on a phone it is a screen in the sheet
+  const pickerOver=!phone&&W.step==='picker';
+  let c,pc=null;
+  if(pickerOver){pc=stepContent('a',false);const keep=W.step;W.step=W.parent||'when';c=stepContent('a',false);W.step=keep}else c=stepContent('a',phone);
+  const popc=W.open?' pop':'';
+  const sub=W.parent||W.back;const ret=W.back?'check':W.parent;
+  const back=sub&&!pickerOver?`<button class="ib lbl" data-act="wback">${I('caret-left',1)}${STEPNAME()[ret]}</button>`:canBack()&&!pickerOver?`<button class="ib" data-act="wback" aria-label="${L('Back','Atrás')}">${I('caret-left',1)}</button>`:'<span class="sp"></span>';
+  const nm=sub&&!pickerOver&&W.parent?STEPNAME()[W.step]||flowName():flowName();
+  const bar=`<div class="abar">${back}<span class="nm">${nm}</span><button class="ib" data-act="wclose" aria-label="${L('Close','Cerrar')}">${I('x')}</button></div>`;
+  const foot=`<div class="afoot">${c.main.sec?`<div class="frow">${secBtn(c.main)}${mainBtn(c.main)}</div>`:mainBtn(c.main)}<p class="wwhy${c.main.off&&c.main.why?'':' inv'}">${c.main.why||'.'}</p></div>`;
+  const inner=`<p class="q">${c.q}</p>${c.sub?`<p class="qs2">${c.sub}</p>`:''}${c.body}`;
+  const ask=S.ask?`<div class="askdim"></div><div class="dlg" role="alertdialog"><p class="q">${wOne()?L('Discard this new 1:1?','¿Descartar esta 1:1 nueva?'):L('Discard this new class?','¿Descartar esta clase nueva?')}</p><p class="qs2" style="margin:0">${L('What you picked so far is lost.','Se pierde lo que elegiste.')}</p><div class="frow"><button class="btn lg" data-act="askno">${L('Keep editing','Seguir editando')}</button><button class="btn pri lg" data-act="askyes">${L('Discard','Descartar')}</button></div></div>`:'';
+  if(phone)return `<div class="peek">${L('Schedule','Horario')}</div><div class="psheet${popc}"><span class="grab" aria-hidden="true"></span>${bar}${liveStrip()}<div class="abody${popc}">${inner}</div>${foot}</div>${ask}`;
+  const wpick=pickerOver?`<div class="askdim"></div><div class="wpk" role="dialog"><div class="bbar"><span class="sp"></span><span class="ch">${L('Pick the times','Elige las horas')}</span><button class="ib" data-act="wback" aria-label="${L('Close','Cerrar')}">${I('x')}</button></div><div class="wpkb">${pc.sub?`<p class="qs2" style="margin:0">${pc.sub}</p>`:''}${pc.body}</div><div class="bfoot"><span class="grow">${secBtn(pc.main)}</span>${mainBtn(pc.main)}</div></div>`:'';
+  return `<div class="apanel${popc}">${bar}${liveStrip()}<div class="abody${popc}">${inner}</div>${foot}</div>${wpick}${ask}`;
 }
 /* ---- option B: Get started's centered wizard, wide layout ---- */
 function frameB(phone){
@@ -595,17 +651,18 @@ function frameB(phone){
   const popc=W.open?' pop':'';
   return `<div class="bbar">${canBack()?`<button class="ib" data-act="wback" aria-label="${L('Back','Atrás')}">${I('caret-left',1)}</button>`:'<span class="sp"></span>'}<span class="ch">${heading}</span><button class="ib" data-act="wclose" aria-label="${L('Close','Cerrar')}">${I('x')}</button></div>
   <div class="prog">${prog}</div>
-  <div class="bbody${popc}"><h2 class="q">${c.q}</h2>${c.sub?`<p class="qs2">${c.sub}</p>`:''}${c.body}</div>
-  <div class="bfoot"><span class="grow"></span><span class="mainw">${mainBtn(c.main)}<small class="${c.main.off&&c.main.why?'':'inv'}">${c.main.why||'.'}</small></span></div>`;
+  <div class="bbody${popc}"><p class="q">${c.q}</p>${c.sub?`<p class="qs2">${c.sub}</p>`:''}${c.body}</div>
+  <div class="bfoot"><span class="grow">${secBtn(c.main)}</span><span class="mainw">${mainBtn(c.main)}<small class="${c.main.off&&c.main.why?'':'inv'}">${c.main.why||'.'}</small></span></div>`;
 }
 
 /* ---- the laptop: Schedule's week ---- */
 function week(o){
-  const open=!!W;const ws=open?W.date-wd(W.date):0;const FROM=6,H=34;
+  const open=!!W;const scr=open&&o==='a';const fullW=S.lw-88-48;const ws=open?W.date-wd(W.date):0;const FROM=6,H=34;
   const os=open?occ().filter(x=>x.date>=ws&&x.date<ws+7):[];const cl=open?clashIds():[];
   const days=[0,1,2,3,4,5,6].map(i=>ws+i);
   let h=`<div class="sh"><h3>${L('Schedule','Horario')}</h3><span class="wkl">${fmtD(ws)} – ${fmtD(ws+6)}</span><button class="btn pri" data-act="newclass">${I('plus',1)}${L('New class','Nueva clase')}</button></div>`;
-  h+=`<div class="wk2"><div class="wk2h"><div></div>${days.map(d=>`<div class="${d===0?'td':''}">${dn(wd(d)).toUpperCase()}<b>${dObj(d).getDate()}</b></div>`).join('')}</div><div class="wk2b"><div class="hrs">${Array.from({length:16},(_,i)=>`<div>${FROM+i}:00</div>`).join('')}</div>`;
+  const focus=open?(clashes().map(x=>x.e.date).find(d=>d>=ws&&d<ws+7)??W.date):0;
+  h+=`<div class="wk2${scr?' scr':''}" ${scr?`data-day="${wd(focus)}" style="width:${S.lw-88-24-520-16}px"`:''}><div class="wk2h"${scr?` style="width:${fullW-2}px"`:''}><div></div>${days.map(d=>`<div class="${d===0?'td':''}">${dn(wd(d)).toUpperCase()}<b>${dObj(d).getDate()}</b></div>`).join('')}</div><div class="wk2b"${scr?` style="width:${fullW-2}px"`:''}><div class="hrs">${Array.from({length:16},(_,i)=>`<div>${FROM+i}:00</div>`).join('')}</div>`;
   days.forEach(d=>{
     const evs=S.events.filter(e=>e.date===d);const gs=os.filter(x=>x.date===d);
     const items=[...evs.map(e=>({s:e.min,e:e.min+e.len,ev:e})),...gs.map(g=>({s:g.min,e:g.min+W.len,g}))].sort((a,b)=>a.s-b.s);
@@ -624,30 +681,53 @@ function week(o){
 function laptop(o){
   const open=!!W;
   const band=`<div class="band"><div class="tile">IN</div><div class="bi">${I('house')}${L('Today','Hoy')}</div><div class="bi on">${I('calendar-blank')}${L('Schedule','Horario')}</div><div class="bi">${I('users')}${L('People','Personas')}</div><div class="bi">${I('currency-dollar')}${L('Money','Dinero')}</div></div>`;
-  const mainCls=open?(o==='a'?' besid':' dim'):'';
+  const mainCls=open&&o==='b'?' dim':'';
   const over=open?(o==='a'?panelA(false):`<div class="bmodal${W.open?' pop':''}" role="dialog">${frameB(false)}</div>`):'';
   const toast=S.toast?`<div class="toast">${S.toast}</div>`:'';
-  return `<div class="lap" id="lap-${o}">${band}<div class="head"><div><b>Iron North</b><br><span>${L('Front desk Ana','Recepción Ana')}</span></div></div><div class="main${mainCls}">${week(o)}</div>${over}${toast}</div>`;
+  return `<div class="lapbox"><div class="lap" id="lap-${o}" style="width:${S.lw}px">${band}<div class="head"><div><b>Iron North</b><br><span>${L('Front desk Ana','Recepción Ana')}</span></div></div><div class="main${mainCls}">${week(o)}</div>${over}${toast}</div></div>`;
 }
 function phone(o){
   const sb=`<div class="sb"><span>9:41</span><span>${IS('cell-signal-full')} ${IS('battery-full')}</span></div>`;
   if(!W)return `<div class="ph2" id="ph-${o}">${sb}<div class="abody"><p class="note">${L('The wizard is closed. Tap New class on the laptop.','El asistente está cerrado. Toca Nueva clase en la laptop.')}</p></div></div>`;
-  return `<div class="ph2${W.open?' pop':''}" id="ph-${o}">${sb}${o==='a'?panelA(true):frameB(true)}</div>`;
+  return `<div class="ph2${W.open?' pop':''}${o==='a'?' sheet':''}" id="ph-${o}">${sb}${o==='a'?panelA(true):frameB(true)}</div>`;
 }
 
 /* ---- what each costs and does worse ---- */
 const tagk=k=>({new:`<span class="tag new">${L('NEW','NUEVO')}</span>`,ext:`<span class="tag ext">${L('EXTENDS','EXTIENDE')}</span>`,live:`<span class="tag live">${L('AS BUILT','YA HECHO')}</span>`,rep:`<span class="tag rep">${L('REPLACES','REEMPLAZA')}</span>`,gap:`<span class="tag gap">${L('KIT GAP','FALTA EN EL KIT')}</span>`})[k];
 function notesA(){return `<div class="box2"><h4>${L('What it costs to build','Lo que cuesta construirla')}</h4><ul>
-<li>${tagk('ext')} ${L('<code>kit/Wizard.tsx</code> <code>shape="panel"</code>: the bar names the flow (<i>New 1:1</i>) instead of the step, and the button follows the step instead of sitting at the panel’s foot. Products’ <i>New product</i> would change with it, or the two panels differ.','<code>kit/Wizard.tsx</code> <code>shape="panel"</code>: la barra nombra el flujo (<i>Nuevo 1:1</i>) y no el paso, y el botón sigue al paso en vez de ir al pie del panel. <i>Nuevo producto</i> cambiaría con él, o los dos paneles difieren.')}</li>
-<li>${tagk('gap')} ${L('<b>The live summary</b> at the top: the kit has no piece for it (closest: <code>Chip</code>, <code>documents/pieces</code> <code>Summary</code>). Flagged, not invented: a new kit piece to agree on.','<b>El resumen en vivo</b> arriba: el kit no tiene pieza para eso (lo más cercano: <code>Chip</code>, <code>Summary</code> de <code>documents/pieces</code>). Se marca, no se inventa: una pieza nueva que acordar.')}</li>
-<li>${tagk('ext')} ${L('<code>kit/Sheet</code> side: a panel that leaves the page undimmed and narrows it beside the panel. Today a side panel dims the page; <code>beside</code> is only for a sheet next to another panel.','<code>kit/Sheet</code> lateral: un panel que deja la página sin oscurecer y la estrecha a su lado. Hoy un panel lateral oscurece; <code>beside</code> es solo para una hoja junto a otro panel.')}</li>
-<li>${tagk('ext')} ${L('<code>kit/WeekView</code> desk shape: a dashed block for the class being made, moving with When, and a red outline on the block it clashes with.','<code>kit/WeekView</code> de escritorio: un bloque punteado para la clase que se crea, que se mueve con Cuándo, y un borde rojo en el bloque con el que choca.')}</li>
-<li>${tagk('live')} ${L('<code>DateField</code>, <code>TimeField</code> popping out (<code>PickerPop</code>), <code>SettingRow</code> for Repeats and Times, <code>ChoiceCard</code>, <code>Chip</code>, <code>Stepper</code>.','<code>DateField</code>, <code>TimeField</code> que salen del contenedor (<code>PickerPop</code>), <code>SettingRow</code> para Se repite y Horas, <code>ChoiceCard</code>, <code>Chip</code>, <code>Stepper</code>.')}</li></ul></div>
+<li>${tagk('ext')} ${L('<code>kit/Wizard.tsx</code> <code>shape="panel"</code>: the bar names the flow (<i>New 1:1</i>) and the step’s question is the only heading. Products’ <i>New product</i> would change with it, or the two panels differ.','<code>kit/Wizard.tsx</code> <code>shape="panel"</code>: la barra nombra el flujo (<i>Nuevo 1:1</i>) y la pregunta del paso es el único título. <i>Nuevo producto</i> cambiaría con él, o los dos paneles difieren.')}</li>
+<li>${tagk('gap')} ${L('<b>The live summary</b> under the bar: no kit piece draws it (closest: <code>Chip</code>). Flagged, not invented: a piece to agree on before a Build.','<b>El resumen en vivo</b> bajo la barra: ninguna pieza del kit lo dibuja (lo más cercano: <code>Chip</code>). Se marca, no se inventa: una pieza que acordar antes de construir.')}</li>
+<li>${tagk('ext')} ${L('<code>kit/Sheet</code> side, over the page <b>without the dim</b>, and <code>kit/WeekView</code> scrolling sideways under it at its normal widths so the chosen day sits left of the panel.','<code>kit/Sheet</code> lateral, sobre la página <b>sin oscurecer</b>, y <code>kit/WeekView</code> desplazándose de lado bajo él, con sus anchos normales, para que el día elegido quede a la izquierda del panel.')}</li>
+<li>${tagk('ext')} ${L('<code>kit/WeekView</code>: a dashed block for the class being made, moving with When, and a red outline and tag on the block it clashes with.','<code>kit/WeekView</code>: un bloque punteado para la clase que se crea, que se mueve con Cuándo, y un borde y una etiqueta rojos en el bloque con el que choca.')}</li>
+<li>${tagk('rep')} ${L('The Meeting link step at the end of Check and save: <b>Where</b> (In person · Online) on the When step, Online revealing the link field.','El paso Enlace al final de Revisar y guardar: <b>Dónde</b> (En persona · En línea) en el paso Cuándo, y En línea muestra el campo del enlace.')}</li>
+<li>${tagk('live')} ${L('<code>DateField</code>, <code>TimeField</code> (<code>PickerPop</code>), <code>Segment</code>, <code>SettingRow</code>, <code>ChoiceCard</code>, <code>Chip</code>, <code>Search</code>, <code>Confirm</code>.','<code>DateField</code>, <code>TimeField</code> (<code>PickerPop</code>), <code>Segment</code>, <code>SettingRow</code>, <code>ChoiceCard</code>, <code>Chip</code>, <code>Search</code>, <code>Confirm</code>.')}</li></ul></div>
 <div class="box2"><h4>${L('What it does worse','Lo que hace peor')}</h4><ul>
-<li>${L('The week shrinks to about 80 px a day beside a 520 panel: blocks show the time and the type, and coaches only on blocks an hour long. Under about 1200 px wide there is no room, and it falls back to dimming the week, losing its main point.','La semana queda en unos 80 px por día junto a un panel de 520: los bloques muestran la hora y el tipo, y el coach solo en bloques de una hora. Por debajo de unos 1200 px no cabe, y vuelve a oscurecer la semana, perdiendo su razón.')}</li>
+<li>${L('The panel covers the right of the week: at 1280 about 3½ days show, at 1440 about 4, at 1680 about 5. The week scrolls to the chosen day, or to the clash, but a repeat on a covered day is out of sight until you scroll.','El panel tapa la derecha de la semana: a 1280 se ven unos 3½ días, a 1440 unos 4, a 1680 unos 5. La semana se desplaza al día elegido, o al choque, pero una repetición en un día tapado no se ve hasta desplazarse.')}</li>
 <li>${L('It shows one week. A class that repeats for 13 weeks shows its first week only.','Muestra una semana. Una clase que se repite 13 semanas solo muestra la primera.')}</li>
-<li>${L('Two ways back (‹ and the summary), so more to test, and a new piece to build and keep.','Dos formas de volver (‹ y el resumen): más que probar, y una pieza nueva que construir y mantener.')}</li>
-<li>${L('The panel scrolls when a step is long (the week picker), so the button can leave the screen.','El panel se desplaza cuando un paso es largo (el selector de semana), y el botón puede salir de la pantalla.')}</li></ul></div>`}
+<li>${L('No dim breaks rule 17 for a form (see the checklist), and the summary is one more piece to build and keep.','Sin oscurecer rompe la regla 17 para un formulario (ver la lista), y el resumen es una pieza más que construir y mantener.')}</li></ul></div>`}
+function rulesA(){
+  const st=k=>({ok:`<span class="tag live">${L('MET','CUMPLE')}</span>`,ex:`<span class="tag rep">${L('NEEDS DANIEL','PIDE A DANIEL')}</span>`,gap:`<span class="tag gap">${L('KIT GAP','FALTA EN EL KIT')}</span>`,na:`<span class="tag ext">${L('N/A','NO APLICA')}</span>`})[k];
+  const r=(rule,k,en,es)=>`<tr><td>${rule}</td><td>${st(k)}</td><td>${L(en,es)}</td></tr>`;
+  return `<div class="box2 rules" id="rules-a"><h4>${L('Design-system check, rule by rule (§16 rule 17, Phoenix main a012b33)','Revisión del sistema de diseño, regla por regla (§16 regla 17, Phoenix main a012b33)')}</h4><table>
+<tr><th>${L('Rule','Regla')}</th><th></th><th>${L('How','Cómo')}</th></tr>
+${r(L('The kind','El tipo'),'ok','Staff working on one thing: the side panel, at its 520 width from <code>tokens.css</code>.','Personal trabajando en una cosa: el panel lateral, con su ancho de 520 de <code>tokens.css</code>.')}
+${r(L('Over the page, dimmed','Sobre la página, oscurecida'),'ex','A form opens over the page with the page dimmed. Here it is left undimmed so the dashed block and the clash show, as Daniel asked. It needs his named exception (as the payment panel’s), or a light dim.','Un formulario se abre sobre la página oscurecida. Aquí queda sin oscurecer para que se vean el bloque punteado y el choque, como pidió Daniel. Necesita su excepción con nombre (como la del panel de pago), o un oscurecido leve.')}
+${r(L('Steps inside the panel','Pasos dentro del panel'),'ok','Repeats is a step inside the panel; its way back names where it returns (<i>‹ When</i>), and so does a row opened from Check and save (<i>‹ Check and save</i>).','Se repite es un paso dentro del panel; su regreso nombra adónde vuelve (<i>‹ Cuándo</i>), y también una fila abierta desde Revisar y guardar (<i>‹ Revisar y guardar</i>).')}
+${r(L('The week picker','El selector de semana'),'ok','<i>Several times a week</i> opens the week picker for new classes as its own centered tool over the panel, the one stack the rule names.','<i>Varias horas a la semana</i> abre el selector de semana como su propia herramienta centrada sobre el panel, la única superposición que la regla nombra.')}
+${r(L('A dialog only asks','Un diálogo solo pregunta'),'ok','× or Escape with picks made asks <i>Discard this new 1:1?</i>, the panel’s own question (<code>Confirm</code>). Never a dialog over a dialog.','× o Escape con algo elegido pregunta <i>¿Descartar esta 1:1 nueva?</i>, la pregunta del propio panel (<code>Confirm</code>). Nunca un diálogo sobre otro.')}
+${r(L('Bar and footer stay put','Barra y pie fijos'),'ok','Only the body scrolls; Next sits in the footer at the panel’s foot. This replaces the earlier “button right under the content”, which the rule rules out.','Solo el cuerpo se desplaza; Siguiente va en el pie del panel. Esto reemplaza el anterior “botón justo bajo el contenido”, que la regla no permite.')}
+${r(L('Pickers on a top layer','Selectores arriba de todo'),'ok','The date and time pickers pop out over the panel (<code>PickerPop</code>), never clipped.','Los selectores de fecha y hora salen sobre el panel (<code>PickerPop</code>), nunca recortados.')}
+${r(L('On a phone','En el teléfono'),'ok','A panel over the page is a bottom sheet nearly the whole height, with its grab handle; the day strip stands in for the week; the footer pads for the home bar.','Un panel sobre la página es una hoja inferior casi a toda altura, con su asa; la tira de días reemplaza la semana; el pie deja espacio para la barra de inicio.')}
+${r(L('(1) One caps label','(1) Una etiqueta en mayúsculas'),'ok','Each kind of thing opens with one caps label: <i>1:1</i> and <i>Group classes</i> on the type step, <i>People</i> over the list, <i>The class</i> over Check and save. Fields keep their own field labels; the question is the wizard’s <code>Question</code>, not a raw heading. <code>SectionLabel</code> is still in <code>documents/pieces.tsx</code>: the first Build moves it into the kit.','Cada tipo de cosa abre con una etiqueta en mayúsculas: <i>1:1</i> y <i>Clases grupales</i> en el tipo, <i>Personas</i> sobre la lista, <i>La clase</i> sobre Revisar y guardar. Los campos guardan sus etiquetas; la pregunta es la <code>Question</code> del asistente, no un título suelto. <code>SectionLabel</code> sigue en <code>documents/pieces.tsx</code>: la primera construcción la mueve al kit.')}
+${r(L('(2) One figure size','(2) Un tamaño de cifra'),'na','No figures in this pop-up. Spots is a stepper, a field.','No hay cifras en este pop-up. Cupos es un contador, un campo.')}
+${r(L('(3) One list row','(3) Una fila de lista'),'gap','The people on <i>With</i> and the rows of Check and save are one row: a name line, a quieter line, the value at the right, as Today’s <code>PersonRows</code> (the face optional). It is not in the kit yet; the first Build moves it there.','Las personas en <i>Con</i> y las filas de Revisar y guardar son una sola fila: una línea con el nombre, una más tenue, el valor a la derecha, como <code>PersonRows</code> de Hoy (la cara opcional). Aún no está en el kit; la primera construcción la mueve.')}
+${r(L('(4) Acts in the footer','(4) Acciones en el pie'),'ok','Next, Create, Done and <i>Back to one time</i> (moved out of the body) sit in the footer. <i>Sell a pack</i> stays on its row (rule 26) and <i>Change CrossFit ›</i> inside its sentence (rule 6).','Siguiente, Crear, Listo y <i>Volver a una hora</i> (sacado del cuerpo) van en el pie. <i>Vender un paquete</i> se queda en su fila (regla 26) y <i>Cambiar CrossFit ›</i> dentro de su frase (regla 6).')}
+${r(L('(5) One gap token','(5) Un solo espacio'),'ok','One token gap between each labelled part; no margins of their own.','Un solo espacio de token entre cada parte con etiqueta; sin márgenes propios.')}
+${r(L('Grey-track switch','Interruptor de pista gris'),'ok','<i>Where</i> (In person · Online) is the kit’s <code>Segment</code>, as are Ends and the repeat days.','<i>Dónde</i> (En persona · En línea) es el <code>Segment</code> del kit, igual que Termina y los días.')}
+${r(L('Rule 18, layout stability','Regla 18, estabilidad'),'ok','Online adds the link field under Where; nothing above it moves, and the footer stays put.','En línea agrega el campo del enlace bajo Dónde; nada encima se mueve, y el pie queda fijo.')}
+${r(L('The live summary','El resumen en vivo'),'gap','No kit piece draws it. Kept because Daniel picked A with it; it needs a piece agreed first.','Ninguna pieza del kit lo dibuja. Se mantiene porque Daniel eligió A con él; necesita una pieza acordada primero.')}
+${r(L('Her link on her ticket','Su enlace en su ticket'),'ok','Online on a 1:1 says Maria sees the link on her ticket (PR 492’s rule, as relayed; not on main a012b33 yet). In person means the business: places are not built, so there is no address picker.','En línea en una 1:1 dice que Maria ve el enlace en su ticket (la regla del PR 492, según se transmitió; aún no está en main a012b33). En persona es el negocio: los lugares no están construidos, así que no hay selector de dirección.')}
+</table></div>`}
 function notesB(){return `<div class="box2"><h4>${L('What it costs to build','Lo que cuesta construirla')}</h4><ul>
 <li>${tagk('live')} ${L('<code>kit/Wizard.tsx</code> wide layout as Get started uses it: 600 × up to 660, header ‹ chapter N OF M ✕, progress by chapter, never scrolls. Nothing new in the frame; the flow only names its chapters (Class · People · Time · Save).','<code>kit/Wizard.tsx</code> en su forma ancha, como la usa Empezar: 600 × hasta 660, encabezado ‹ capítulo N DE M ✕, progreso por capítulo, nunca se desplaza. Nada nuevo en el marco; el flujo solo nombra sus capítulos (Clase · Personas · Hora · Guardar).')}</li>
 <li>${tagk('ext')} ${L('<code>kit/WeekView</code> phone shape (the day strip, then that day as rows), read-only in the When step, with the new class as a dashed row and the clash in red.','<code>kit/WeekView</code> de teléfono (la tira de días y ese día en filas), solo lectura en el paso Cuándo, con la clase nueva como fila punteada y el choque en rojo.')}</li>
@@ -658,7 +738,7 @@ function notesB(){return `<div class="box2"><h4>${L('What it costs to build','Lo
 <li>${L('Opened from a tapped gap on the week, it hides the gap you just tapped.','Abierto desde un hueco tocado en la semana, tapa el hueco que acabas de tocar.')}</li>
 <li>${L('A fixed 660: the group Check and save is full at 7 rows, and the day strip shows 2–3 classes then “+N more”. Anything longer becomes another screen.','Un alto fijo de 660: Revisar y guardar de una clase grupal llena con 7 filas, y la tira muestra 2–3 clases y luego “+N más”. Lo que sea más largo es otra pantalla.')}</li>
 <li>${L('The week picker can’t scroll, so it offers whole hours only (6:00–21:00).','El selector de semana no se puede desplazar, así que solo ofrece horas enteras (6:00–21:00).')}</li></ul></div>`}
-const phoneNote=()=>`<div class="box2"><h4>${L('On a phone','En un teléfono')}</h4><p class="diff" style="margin:0">${L('Both become the full-screen wizard (§16 rule 17; <code>Wizard.tsx</code>’s phone layout), with the day strip standing in for the week, since no week fits. They then differ only at the top: A keeps its live summary and no progress; B keeps its chapter, N OF M and progress bars. A’s button is pinned to the foot on a phone, as B’s is.','Ambas pasan al asistente a pantalla completa (regla 17 del §16; la forma de teléfono de <code>Wizard.tsx</code>), con la tira de días en lugar de la semana, porque no cabe ninguna semana. Entonces solo difieren arriba: A mantiene su resumen en vivo y no tiene progreso; B mantiene su capítulo, N DE M y las barras de progreso. En el teléfono, el botón de A va fijo al pie, como el de B.')}</p></div>`;
+const phoneNote=()=>`<div class="box2"><h4>${L('On a phone','En un teléfono')}</h4><p class="diff" style="margin:0">${L('A, a panel over the page, becomes a bottom sheet nearly the whole height with its grab handle; B, a wizard, takes the whole screen (§16 rule 17). Both show the day strip in place of the week. Past that they differ only at the top: A keeps its live summary; B its chapter, N OF M and progress bars.','A, un panel sobre la página, pasa a una hoja inferior casi a toda altura con su asa; B, un asistente, ocupa toda la pantalla (regla 17 del §16). Ambas muestran la tira de días en lugar de la semana. Fuera de eso solo difieren arriba: A mantiene su resumen en vivo; B su capítulo, N DE M y las barras de progreso.')}</p></div>`;
 
 /* ---- the page ---- */
 function renderPage(){
@@ -666,21 +746,23 @@ function renderPage(){
   const seg=(act,cur,opts)=>`<span class="seg">${opts.map(([v,t])=>`<button data-act="${act}" data-v="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}</span>`;
   const head=`<div class="cap">Labs · PHO-365 · ${L('two layouts for the New class wizard','dos diseños para el asistente Nueva clase')}</div>
   <h1>${L('New class: two layouts to choose from','Nueva clase: dos diseños para elegir')}</h1>
-  <p class="lead">${L('The same flow and data as the 1:1 prototype, in two shapes. Both frames share one state, so a click in either moves both and you can compare them at the same step. Fixed in both: one title per step, no empty column, the calendar visible and whole, rows instead of loose links. This page has no inbox; the prototype pages are left as they are.','El mismo flujo y los mismos datos que el prototipo 1:1, en dos formas. Los dos marcos comparten un estado: un clic en cualquiera mueve ambos y se comparan en el mismo paso. Corregido en ambas: un título por paso, sin columna vacía, el calendario visible y entero, filas en vez de enlaces sueltos. Esta página no tiene bandeja; las páginas del prototipo quedan como están.')}</p>
+  <p class="lead">${L('Daniel picked A, the side panel. This pass keeps the week at its normal widths behind the panel, aligns A with §16 rule 17 and its new <i>What goes inside</i> rules (the checklist under A), and gives the meeting link its place: <b>Where</b> on the When step. Visual polish comes later. B stays below, not picked. Both frames share one state, so a click in either moves both. This page has no inbox; the prototype pages are left as they are.','Daniel eligió A, el panel lateral. Esta pasada deja la semana con sus anchos normales detrás del panel, alinea A con la regla 17 del §16 y sus nuevas reglas <i>Qué va dentro</i> (la lista bajo A), y da su lugar al enlace: <b>Dónde</b> en el paso Cuándo. El pulido visual viene después. B queda abajo, no elegida. Los dos marcos comparten un estado: un clic en cualquiera mueve ambos. Esta página no tiene bandeja; las páginas del prototipo quedan como están.')}</p>
   <div class="toggles"><div><label>${L('Path','Camino')}</label><br>${seg('path',S.path,[['one','1:1'],['group',L('Group class','Clase grupal')]])}</div>
   <div><label>${L('Show','Mostrar')}</label><br>${seg('show',S.show,[['both',L('Both','Ambas')],['a',L('Option A','Opción A')],['b',L('Option B','Opción B')]])}</div>
+  <div><label>${L('Laptop width','Ancho de laptop')}</label><br>${seg('lw',String(S.lw),[['1280','1280'],['1440','1440'],['1680','1680']])}</div>
   <div><label>${L('Words','Palabras')}</label><br>${seg('lang',LANG,[['en','English'],['es','Español']])}</div>
   <div><button class="btn" data-act="restart">${I('arrow-counter-clockwise')}${L('Start over','Empezar de nuevo')}</button></div></div>`;
-  const sec=(o,title,why,notes)=>`<section class="opt" id="opt-${o}"><div class="cap">${o==='a'?L('Option A · the orchestrator’s pick','Opción A · la elegida por el orquestador'):L('Option B','Opción B')}</div><h2>${title}</h2><p class="why">${why}</p>${laptop(o)}
-  <div class="below"><div><p class="flab">${L('Phone','Teléfono')}</p>${phone(o)}</div><div class="notes">${notes}${phoneNote()}</div></div></section>`;
+  const sec=(o,title,why,notes)=>`<section class="opt" id="opt-${o}"><div class="cap">${o==='a'?L('Option A · picked by Daniel','Opción A · elegida por Daniel'):L('Option B · not picked','Opción B · no elegida')}</div><h2>${title}</h2><p class="why">${why}</p>${laptop(o)}
+  <div class="below"><div><p class="flab">${L('Phone','Teléfono')}</p>${phone(o)}</div><div class="notes">${notes}${phoneNote()}</div></div>${o==='a'?rulesA():''}</section>`;
   let h=head;
-  if(S.show!=='b')h+=sec('a',L('The side panel, tightened','El panel lateral, ajustado'),L('The wizard stays in the 520 staff side panel, and the week stays beside it, undimmed. The bar names the flow; the step’s question is the only heading. A live summary at the top fills in as you go, and each part goes back to its step. A dashed block sits on the week at the chosen day and time and moves with When; a clash outlines the block it hits. The button follows the step.','El asistente se queda en el panel lateral de 520, y la semana queda a su lado, sin oscurecer. La barra nombra el flujo; la pregunta del paso es el único título. Un resumen en vivo arriba se llena al avanzar, y cada parte vuelve a su paso. Un bloque punteado en la semana marca el día y la hora elegidos y se mueve con Cuándo; un choque marca el bloque que toca. El botón sigue al paso.'),notesA());
+  if(S.show!=='b')h+=sec('a',L('The side panel, tightened','El panel lateral, ajustado'),L('The wizard stays in the 520 staff side panel, over the week without dimming it. The week keeps its normal column widths and scrolls sideways so the chosen day, or the clash, sits left of the panel. The bar names the flow; the step’s question is the only heading. A live summary under the bar fills in as you go, and each part goes back to its step. A dashed block moves with When; a clash outlines and tags the block it hits. Next stays in the footer.','El asistente se queda en el panel lateral de 520, sobre la semana sin oscurecerla. La semana mantiene sus anchos normales y se desplaza de lado para que el día elegido, o el choque, quede a la izquierda del panel. La barra nombra el flujo; la pregunta del paso es el único título. Un resumen en vivo bajo la barra se llena al avanzar, y cada parte vuelve a su paso. Un bloque punteado se mueve con Cuándo; un choque marca y etiqueta el bloque que toca. Siguiente queda en el pie.'),notesA());
   if(S.show!=='a')h+=sec('b',L('The centered wizard','El asistente centrado'),L('Get started’s wizard in its wide layout: 600 wide, up to 660 tall, the page dimmed, a header with ‹, the chapter, N OF M and ✕, and progress bars by chapter. It never scrolls: what doesn’t fit is another screen. The When step carries the chosen day as the week view’s day strip, with the classes already on it and the coach’s clash.','El asistente de Empezar en su forma ancha: 600 de ancho, hasta 660 de alto, la página oscurecida, un encabezado con ‹, el capítulo, N DE M y ✕, y barras de progreso por capítulo. Nunca se desplaza: lo que no cabe es otra pantalla. El paso Cuándo trae el día elegido como la tira de días de la vista semanal, con las clases que ya tiene y el choque del coach.'),notesB());
   return h+`<p class="foot">${L('Labs page, not canon. Sample names are made up. Kit: Phoenix main a012b33.','Página de Labs, no canon. Los nombres son inventados. Kit: Phoenix main a012b33.')}</p>`;
 }
 function render(){
   const a=document.activeElement;const f=a&&a.dataset&&a.dataset.f&&a.tagName==='INPUT'?a.dataset.f:null;const inA=a&&a.closest&&a.closest('[id^=lap-],[id^=ph-]');const host=inA?inA.id:null;const pos=f?a.selectionStart:null;
   document.getElementById('app').innerHTML=renderPage();
+  document.querySelectorAll('.wk2.scr').forEach(el=>{const col=el.querySelectorAll('.wk2b .col')[Number(el.dataset.day)];if(!col)return;const vis=el.clientWidth-44;el.scrollLeft=Math.max(0,col.offsetLeft-44-Math.max(0,(vis-col.offsetWidth)/2))});
   if(f){const el=(host&&document.getElementById(host)||document).querySelector(`input[data-f="${f}"]`);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(_){}}}
 }
 
@@ -705,12 +787,16 @@ document.addEventListener('click',ev0=>{
   const b=ev0.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v;
   if(W&&!['cal','calm','pickdate','wheels','hr','mn'].includes(a))W.open=null;
   switch(a){
-    case 'path':S.path=v;wopen();break;
+    case 'path':S.path=v;S.ask=false;wopen();break;
     case 'show':S.show=v;break;
     case 'lang':LANG=v;break;
     case 'restart':S.events=seed();wopen();break;
     case 'newclass':wopen();break;
-    case 'wclose':W=null;break;
+    case 'wclose':if(W.step==='type'&&W.type===(S.path==='one'?'pt60':'cf'))W=null;else S.ask=true;break;
+    case 'askno':S.ask=false;break;
+    case 'askyes':S.ask=false;W=null;break;
+    case 'where':W.where=v;break;
+    case 'lw':S.lw=Number(v);break;
     case 'wnext':wnext();break;
     case 'wback':wback();break;
     case 'type':if(W.type!==b.dataset.id)pickType(b.dataset.id);break;
@@ -737,6 +823,7 @@ document.addEventListener('click',ev0=>{
   }
   render();
 });
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!W)return;if(W.open)W.open=null;else if(S.ask)S.ask=false;else if(W.step==='picker')wback();else if(W.step==='type'&&W.type===(S.path==='one'?'pt60':'cf'))W=null;else S.ask=true;render()});
 document.addEventListener('input',e=>{const t=e.target;if(!W)return;
   if(t.dataset.f==='q'){W.q=t.value;render()}else if(t.dataset.f==='link')W.link=t.value.trim()});
 document.addEventListener('change',e=>{const t=e.target;if(!W)return;
