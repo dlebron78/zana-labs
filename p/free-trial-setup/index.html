@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Free trial setup (PHO-664) · Zana Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{--ink:#111;--t2:#4A4A48;--t3:#5C5C59;--line:#E8E8E5;--rowline:#F0F0ED;--page:#F5F5F3;--card:#fff;--fill:#F0F0ED;--fillh:#E4E4E0;--press:#D8D8D3;--grey:#F3F3F0;--red:#A8261B;--redbg:#FDE8E6;--prob:#FDF1EF;--probline:#F6D3CE;--green:#17663A;--greenbg:#E4F5E8;--blue:#1F4FB8;--bluebg:#E5EEFF}
+*{box-sizing:border-box}
+html,body{margin:0;max-width:100%;overflow-x:hidden}
+body{background:var(--page);color:var(--ink);font:15px/1.45 'Geist',system-ui,sans-serif}
+button,input{font-family:inherit;color:var(--ink);-webkit-text-fill-color:currentColor}
+button{cursor:pointer;-webkit-appearance:none;appearance:none}
+/* test strip (Labs only, not the app) */
+.test{background:#111;color:#ddd;font-size:12px;display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap;padding:8px 16px;position:sticky;top:0;z-index:50}
+.test b{color:#fff;font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:11px}
+.seg{display:inline-flex;gap:2px;background:#2a2a2a;padding:2px;border-radius:8px;flex-wrap:wrap}
+.seg button{border:0;background:none;color:#ccc;-webkit-text-fill-color:#ccc;height:28px;padding:0 10px;border-radius:6px;font-size:12px}
+.seg button[aria-pressed="true"]{background:#fff;color:#111;-webkit-text-fill-color:#111}
+.case{background:#1d1d1c;color:#e9e9e6;font-size:13px;padding:8px 16px;line-height:1.45}.case b{color:#fff}
+/* app frame */
+.frame{display:grid;grid-template-columns:96px 1fr;min-height:calc(100vh - 80px)}
+.band{background:#0E0E0E;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:16px}
+.band .tile{width:40px;height:40px;border-radius:10px;background:#fff;color:#0E0E0E;font-weight:700;font-size:14px;display:grid;place-items:center;margin-bottom:14px}
+.band .bi{width:76px;height:52px;border-radius:14px;display:grid;place-items:center;color:#A3A3A0;font-size:12px;font-weight:500}
+.band .bi.on{background:rgba(255,255,255,.13);color:#fff;font-weight:600}
+.appmain{padding:32px 40px 80px;max-width:1080px;min-width:0}
+.phone .frame{grid-template-columns:1fr}.phone .band{display:none}
+.phone .wrap{background:#ddd;padding:16px 0}.phone .appmain{max-width:390px;margin:0 auto;padding:20px 16px 80px;background:var(--page);min-height:820px}
+.lab{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.titlerow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px}
+h1{margin:0;font-size:40px;font-weight:700;letter-spacing:-.03em}.phone h1{font-size:28px}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
+.tabs span{padding:10px 0;font-size:15px;color:var(--t3);white-space:nowrap}.tabs span.on{color:var(--ink);font-weight:600;border-bottom:2px solid var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.btn{height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--fill);font-size:15px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{background:var(--fillh)}.btn.main{background:var(--ink);color:#fff;-webkit-text-fill-color:#fff}.btn:disabled{opacity:.4;cursor:not-allowed}
+/* the Free trial row (kit Card + one row + ListAct) */
+.ftrow{display:flex;align-items:center;gap:12px;padding:14px 12px 14px 20px;min-height:72px;cursor:pointer;width:100%;border:0;background:#fff;text-align:left}
+.ftrow:hover{background:#FAFAF8}
+.ftrow .tx{flex:1;min-width:0}.ftrow .nm{font-size:16px;font-weight:600}.ftrow .ln{font-size:14px;color:var(--t2);margin-top:2px}
+.listact{display:inline-flex;align-items:center;gap:2px;height:44px;padding:0 8px;border-radius:10px;font-size:15px;font-weight:600;white-space:nowrap;flex:none}
+.ftrow:hover .listact{background:var(--fill)}
+.listact svg,.chev svg{width:16px;height:16px}
+.mt{margin-top:16px}
+/* products table (as p/products) */
+.tools{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:500}
+.chip span{color:var(--t3);-webkit-text-fill-color:var(--t3);margin-left:2px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff;-webkit-text-fill-color:#fff}.chip.on span{color:#ccc;-webkit-text-fill-color:#ccc}
+.search{width:220px;height:36px;border-radius:10px;font-size:14px;border:1px solid var(--line);padding:0 12px;background:#fff}
+table.pt{width:100%;border-collapse:collapse;font-size:15px}
+.pt th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.pt th:first-child,.pt td:first-child{padding-left:20px}.pt .r{text-align:right}.pt .c{text-align:center}
+.pt td{padding:12px 10px;border-top:1px solid var(--rowline);height:56px;white-space:nowrap}.pt tbody tr:first-child td{border-top:0}
+.mut{color:var(--t3)}.num{font-variant-numeric:tabular-nums}
+.mrows{display:none}
+.mrow{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--rowline);min-height:64px}.mrow:first-child{border-top:0}
+.mrow .tx{flex:1;min-width:0}.mrow .nm{font-weight:500}.mrow .ln{font-size:14px;color:var(--t2)}
+.phone table.pt{display:none}.phone .mrows{display:block}.phone .search{width:100%}
+.phone .chips{flex-wrap:nowrap;overflow-x:auto;width:100%}.phone .chip{flex:none}
+/* side panel over the page (kit Sheet, 520, dimmed; phone sheet 94%) */
+.scrim{position:fixed;inset:0;background:rgba(17,17,17,.25);z-index:60;display:none}
+.panel{position:fixed;top:0;right:0;bottom:0;width:520px;max-width:100vw;background:var(--card);z-index:61;box-shadow:-8px 0 32px rgba(0,0,0,.12);display:none;flex-direction:column}
+.open .scrim{display:block}.open .panel{display:flex}
+.phone .panel{width:100vw;top:auto;height:94vh;border-radius:20px 20px 0 0}
+.ph{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);min-height:64px}
+.ph h3{margin:0;font-size:20px;font-weight:700;flex:1;min-width:0}
+.ph .back svg{width:18px;height:18px}.ph .back{flex:none;white-space:nowrap;border:0;background:none;display:inline-flex;align-items:center;gap:2px;font-size:15px;font-weight:600;height:36px;padding:0 6px 0 0;color:var(--t2);-webkit-text-fill-color:var(--t2)}
+.ib{width:36px;height:36px;border-radius:10px;border:0;background:var(--fill);display:grid;place-items:center;flex:none}.ib svg{width:18px;height:18px}
+.pb{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:20px}
+.pb>*{flex-shrink:0}
+.intro{margin:0;color:var(--t2);font-size:15px}
+.sh{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin:0 0 8px}
+.rows{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.trow{display:flex;align-items:center;gap:12px;padding:10px 8px 10px 16px;border-top:1px solid var(--rowline);background:#fff;width:100%;border-left:0;border-right:0;border-bottom:0;text-align:left;min-height:64px}
+.trow:first-child{border-top:0}.trow:hover{background:#FAFAF8}
+.trow .tx{flex:1;min-width:0}.trow .nm{font-size:16px;font-weight:500;display:flex;gap:8px;align-items:center}.trow .ln{font-size:14px;color:var(--t2);margin-top:2px}
+.trow .ln.on{color:var(--green);font-weight:600}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:600;background:var(--fill);color:var(--t2)}
+.help{font-size:13px;color:var(--t3);margin:6px 0 0}
+/* Segment (kit grey-track switch) */
+.segk{display:flex;background:var(--fill);border-radius:12px;padding:3px;gap:2px}
+.segk button{flex:1;border:0;background:none;min-height:40px;padding:0 10px;border-radius:9px;font-size:15px;font-weight:500;color:var(--t2);-webkit-text-fill-color:var(--t2)}
+.segk button[aria-pressed="true"]{background:#fff;color:var(--ink);-webkit-text-fill-color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+/* Checkbox (kit Field › Checkbox, saved with its form) */
+.tick{display:flex;align-items:flex-start;gap:12px;border:0;background:none;padding:0;text-align:left;width:100%;font-size:16px;font-weight:600;min-height:44px}
+.box{width:22px;height:22px;border-radius:6px;border:2px solid #BDBDB8;display:grid;place-items:center;flex:none;margin-top:1px;background:#fff}
+.box svg{width:14px;height:14px;stroke:#fff}
+.tick.on .box{background:var(--ink);border-color:var(--ink)}
+.tick small{display:block;font-size:14px;font-weight:400;color:var(--t2);margin-top:2px}
+/* ChoiceCard (kit, 72 tall, radio) */
+.cc{display:flex;flex-direction:column;gap:10px}
+.choice{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;text-align:left;width:100%;min-height:72px}
+.choice:hover{background:#FAFAF8}
+.choice.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid #BDBDB8;flex:none;margin-top:2px;position:relative}
+.choice.on .radio{border-color:var(--ink)}.choice.on .radio::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--ink)}
+.choice .ct{flex:1;min-width:0}.choice b{display:block;font-size:16px;font-weight:600}.choice .cl{display:block;font-size:14px;color:var(--t2);margin-top:3px}
+.choice .more{margin-top:12px}
+/* Stepper (kit Numbers › Stepper, takes typing) */
+.fld label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.cnt{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;width:max-content;overflow:hidden;background:#fff}
+.cnt button{width:44px;height:44px;border:0;background:var(--fill);font-size:20px}
+.cnt input{width:72px;height:44px;border:0;text-align:center;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;background:#fff}
+.cnt input:focus{outline:none}
+.cnt:focus-within{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.cnt.bad{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.err{display:flex;gap:6px;align-items:flex-start;font-size:14px;color:var(--red);margin-top:6px;font-weight:500}.err svg{width:16px;height:16px;flex:none;margin-top:2px}
+/* StickyFoot */
+.pf{padding:16px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-direction:column}
+.pf .btn{height:44px;border-radius:12px;font-size:16px;width:100%}
+.pf .why{font-size:13px;color:var(--t3);text-align:center}
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;z-index:80;max-width:92vw}
+/* kit notes (Labs only) */
+.knote{display:inline-block;font:500 11px/1.2 ui-monospace,Menlo,monospace;color:var(--blue);background:var(--bluebg);border-radius:6px;padding:3px 6px;margin-top:6px}
+.nonotes .knote{display:none}
+/* Business page (the business's own look, not the kit) */
+.bp{background:#FBF8F3;color:#1D1B16;font-family:Georgia,'Times New Roman',serif;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.bp .bar{display:flex;align-items:center;gap:12px;padding:14px 24px;background:#1D1B16;color:#FBF8F3;font-family:'Geist',sans-serif}
+.bp .bar b{flex:1;font-size:16px}.bp .bar span{font-size:14px;opacity:.8}
+.bp .hero{padding:40px 24px 24px}.bp .hero h2{font-size:40px;margin:0 0 8px;letter-spacing:-.02em;font-weight:700}.bp .hero p{margin:0;font-size:17px;color:#55504A}
+.bp .sec{padding:8px 24px 32px}.bp .sec h3{font:600 13px/1 'Geist',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7A746B;margin:0 0 12px}
+.bp .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.phone .bp .cards{grid-template-columns:1fr}
+.bp .cls{background:#fff;border:1px solid #E7E1D6;border-radius:var(--pbr,10px);padding:18px;display:flex;flex-direction:column;gap:6px}
+.bp .cls b{font-size:22px}.bp .cls span{font:14px/1.4 'Geist',sans-serif;color:#55504A}
+.bp .claim{margin-top:10px;height:44px;border:0;background:#C2462B;color:#fff;-webkit-text-fill-color:#fff;border-radius:var(--pbr,10px);font:600 15px 'Geist',sans-serif;padding:0 16px;align-self:flex-start}
+.bp .claimln{font:13px 'Geist',sans-serif;color:#7A746B}
+.bp .book{margin-top:10px;height:44px;border:1px solid #1D1B16;background:none;color:#1D1B16;-webkit-text-fill-color:#1D1B16;border-radius:var(--pbr,10px);font:600 15px 'Geist',sans-serif;padding:0 16px;align-self:flex-start}
+/* the review notes below the frame */
+.notes{max-width:1080px;margin:0 auto;padding:32px 40px 80px}
+.phone .notes{padding:24px 16px 64px}
+.notes h2{font-size:24px;margin:28px 0 8px;letter-spacing:-.01em}.notes p{max-width:80ch;color:var(--t2)}
+.notes table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+.notes th,.notes td{text-align:left;padding:8px 12px;border-top:1px solid var(--rowline);vertical-align:top}
+.notes th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);border-top:0;background:#FAFAF8}
+.notes code{font:12px ui-monospace,Menlo,monospace;background:var(--fill);padding:1px 5px;border-radius:5px}
+.gap{background:var(--prob);border:1px solid var(--probline);border-radius:12px;padding:12px 14px;max-width:80ch;font-size:14px}
+@media (max-width:720px){.frame{grid-template-columns:1fr}.band{display:none}.appmain{padding:20px 16px 80px}h1{font-size:28px}.test{position:static}.panel{width:100vw;top:auto;height:94vh;border-radius:20px 20px 0 0}table.pt{display:none}.mrows{display:block}.search{width:100%}.bp .cards{grid-template-columns:1fr}.notes{padding:24px 16px 64px}}
+</style>
+</head>
+<body>
+<div class="test" id="strip">
+  <b>Business</b><span class="seg" id="gState"></span>
+  <b>Open</b><span class="seg" id="gOpen"></span>
+  <b>Width</b><span class="seg" id="gWid"></span>
+  <b>Words</b><span class="seg" id="gLang"></span>
+  <b>Kit notes</b><span class="seg" id="gNotes"></span>
+</div>
+<div class="case" id="case"></div>
+<div class="wrap"><div class="frame"><div class="band" id="band"></div><div class="appmain" id="main"></div></div></div>
+<div class="scrim" data-a="close"></div>
+<div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle"></div>
+<div class="notes" id="notes"></div>
+<script>
+/* Grounded in PR 495's spec (PHO-664): GET /scheduling/tracks · GET /money/trial-offers → {trials_per_person, offers:[{track_id, offered, credits, days, how_people_get_it}]}
+   PUT /money/trial-offers/{track_id} saves one Track's whole offer · PUT /money/trials-per-person. Sizes: credits:1 | credits:n | days:n, whole numbers 1..36,500,
+   exactly one set even while off; off keeps the size. Only the owner and an admin see this. */
+var ICON={
+ go:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>',
+ back:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>',
+ close:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>',
+ done:'<svg viewBox="0 0 16 16" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>',
+ warning:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.8v3.8" stroke-linecap="round"/><circle cx="8" cy="11.2" r=".6" fill="currentColor"/></svg>'
+};
+// Tracks as GET /scheduling/tracks gives them. kind is the page's own reading of what the Track holds (classes or 1:1 sessions), for the words only.
+var TRACKS=[
+ {id:'t1',name:'CrossFit',is_default:true,kind:'class'},
+ {id:'t2',name:'Yoga',kind:'class'},
+ {id:'t3',name:'Open Gym',kind:'class'},
+ {id:'t4',name:'Kids',kind:'class'},
+ {id:'t5',name:'Personal Training',kind:'session'}
+];
+var FILLED={trials_per_person:'one_per_track',offers:{
+ t1:{offered:true,credits:1,days:null,how:'anyone_claims'},
+ t2:{offered:true,credits:3,days:null,how:'staff_give'},
+ t3:{offered:false,credits:null,days:7,how:'anyone_claims'},
+ t5:{offered:true,credits:1,days:null,how:'staff_give'}
+}};
+var EMPTY={trials_per_person:'one_per_business',offers:{}};
+
+var W={
+ en:{
+  money:'Money', title:'Products', newProduct:'New product', tabs:['Ledger','Payments','Owed to you','Products'],
+  nav:['Today','Schedule','People','Training','Money','Settings'], chips:['All','Plans','Packs','Single visits'], search:'Search products', cols:['Product','Price','Visits','Tracks','Member','Active'],
+  ft:'Free trial', setUp:'Set up', change:'Change',
+  rowOff:'Off on every Track. Turn it on for the Tracks you pick.',
+  rowOn:function(names,n){ return 'On for '+names+' · '+n; },
+  perBiz:'One per business', perTrack:'One per Track',
+  intro:'A free trial lets someone new try a Track before buying. Each Track\'s is off until you turn it on.',
+  tracks:'Tracks', isDefault:'Default',
+  off:'Off', offKept:function(s){ return 'Off · keeps '+s; },
+  onLine:function(s,h){ return 'On · '+s+' · '+h; },
+  tpp:'Trials per person',
+  tppHelp:{one_per_business:'Someone gets one free trial at your business, whichever Track it is.',one_per_track:'Someone can take each Track\'s free trial once.'},
+  offer:function(t){ return 'Offer a free trial on '+t; },
+  offerOn:'People can get it as you set it below.',
+  offerNew:'Off until you check it. Nothing offers a free trial on this Track yet.',
+  offerOff:'Nothing offers it. Its size and how people get it are kept for when you turn it back on.',
+  size:'Size', how:'How people get it',
+  sizes:{
+   one:{class:['1 class','Their first class is free.'],session:['1 session','Their first session is free.']},
+   count:{class:['A number of classes','Like 3 classes to try it out.'],session:['A number of sessions','Like 3 sessions to try it out.']},
+   days:['A number of days','Every class of this Track in those days.']
+  },
+  howMany:{class:'How many classes',session:'How many sessions',days:'How many days'},
+  ways:{staff_give:['Staff give it','From her person page or her lead card. Nothing shows on your page.'],anyone_claims:['Anyone can claim it on your page','A button on your Business page. Staff can still give it.']},
+  howShort:{staff_give:'Staff give it',anyone_claims:'Anyone can claim it on your page'},
+  save:'Save', noChange:'Nothing changed yet', fixFirst:'Fix the size to save',
+  sizeErr:'Write a whole number from 1 to 36,500.',
+  less:'Less', more:'More',
+  n:{class:function(n){ return n===1?'1 class':n+' classes'; },session:function(n){ return n===1?'1 session':n+' sessions'; },days:function(n){ return n===1?'1 day':n+' days'; }},
+  savedOn:function(t){ return t+'\'s free trial is on.'; }, savedOff:function(t){ return t+'\'s free trial is off.'; }, saved:'Saved.',
+  tppSaved:function(v){ return 'Trials per person: '+v+'.'; },
+  back:'Free trial', close:'Close',
+  // Business page
+  bpMenu:['Schedule','Prices','Location'], bpHead:'Strong starts here.', bpSub:'CrossFit, yoga and open gym in Santurce.', bpClasses:'Classes',
+  bpBook:'Book a class',
+  claim:{oneclass:'Try a free class',onesession:'Try a free session',classes:function(n){ return 'Try '+n+' classes free'; },sessions:function(n){ return 'Try '+n+' sessions free'; },days:function(n){ return 'Try '+n+' days free'; }},
+  claimLine:'Free, one per person.',
+  bpDesc:{t1:'Strength and conditioning, coached.',t2:'Vinyasa and slow flow.',t3:'Train on your own, coach on the floor.'}
+ },
+ es:{
+  money:'Dinero', title:'Productos', newProduct:'Nuevo producto', tabs:['Libro','Pagos','Te deben','Productos'],
+  nav:['Hoy','Horario','Personas','Entreno','Dinero','Ajustes'], chips:['Todos','Planes','Paquetes','Visitas sueltas'], search:'Buscar productos', cols:['Producto','Precio','Visitas','Tracks','Miembro','Activos'],
+  ft:'Prueba gratis', setUp:'Configurar', change:'Cambiar',
+  rowOff:'Apagada en todos los Tracks. Actívala en los Tracks que escojas.',
+  rowOn:function(names,n){ return 'Activa en '+names+' · '+n; },
+  perBiz:'Una por negocio', perTrack:'Una por Track',
+  intro:'Una prueba gratis deja que alguien nuevo pruebe un Track antes de comprar. La de cada Track está apagada hasta que la actives.',
+  tracks:'Tracks', isDefault:'Principal',
+  off:'Apagada', offKept:function(s){ return 'Apagada · guarda '+s; },
+  onLine:function(s,h){ return 'Activa · '+s+' · '+h; },
+  tpp:'Pruebas por persona',
+  tppHelp:{one_per_business:'Cada persona recibe una prueba gratis en tu negocio, sea cual sea el Track.',one_per_track:'Cada persona puede tomar la prueba gratis de cada Track una vez.'},
+  offer:function(t){ return 'Ofrecer una prueba gratis en '+t; },
+  offerOn:'La gente la recibe como la configures abajo.',
+  offerNew:'Apagada hasta que la marques. Nada ofrece una prueba gratis en este Track todavía.',
+  offerOff:'Nada la ofrece. Su tamaño y cómo se recibe se guardan para cuando la vuelvas a activar.',
+  size:'Tamaño', how:'Cómo se recibe',
+  sizes:{
+   one:{class:['1 clase','Su primera clase es gratis.'],session:['1 sesión','Su primera sesión es gratis.']},
+   count:{class:['Varias clases','Por ejemplo, 3 clases para probar.'],session:['Varias sesiones','Por ejemplo, 3 sesiones para probar.']},
+   days:['Varios días','Todas las clases de este Track en esos días.']
+  },
+  howMany:{class:'Cuántas clases',session:'Cuántas sesiones',days:'Cuántos días'},
+  ways:{staff_give:['La da el personal','Desde su página o su tarjeta de prospecto. No aparece en tu página.'],anyone_claims:['Cualquiera la pide en tu página','Un botón en tu página del negocio. El personal también la puede dar.']},
+  howShort:{staff_give:'La da el personal',anyone_claims:'Cualquiera la pide en tu página'},
+  save:'Guardar', noChange:'Todavía no hay cambios', fixFirst:'Corrige el tamaño para guardar',
+  sizeErr:'Escribe un número entero del 1 al 36,500.',
+  less:'Menos', more:'Más',
+  n:{class:function(n){ return n===1?'1 clase':n+' clases'; },session:function(n){ return n===1?'1 sesión':n+' sesiones'; },days:function(n){ return n===1?'1 día':n+' días'; }},
+  savedOn:function(t){ return 'La prueba gratis de '+t+' está activa.'; }, savedOff:function(t){ return 'La prueba gratis de '+t+' está apagada.'; }, saved:'Guardado.',
+  tppSaved:function(v){ return 'Pruebas por persona: '+v+'.'; },
+  back:'Prueba gratis', close:'Cerrar',
+  bpMenu:['Horario','Precios','Ubicación'], bpHead:'Aquí se empieza fuerte.', bpSub:'CrossFit, yoga y open gym en Santurce.', bpClasses:'Clases',
+  bpBook:'Reserva una clase',
+  claim:{oneclass:'Prueba una clase gratis',onesession:'Prueba una sesión gratis',classes:function(n){ return 'Prueba '+n+' clases gratis'; },sessions:function(n){ return 'Prueba '+n+' sesiones gratis'; },days:function(n){ return 'Prueba '+n+' días gratis'; }},
+  claimLine:'Gratis, una por persona.',
+  bpDesc:{t1:'Fuerza y acondicionamiento, con coach.',t2:'Vinyasa y flow lento.',t3:'Entrena por tu cuenta, con coach en el piso.'}
+ }
+};
+var PRODUCTS=[['Unlimited monthly','$89.00 / mo','Unlimited','All','✓',48],['8 classes a month','$69.00 / mo','8 / mo','CrossFit, Open Gym','✓',19],['Yoga unlimited','$75.00 / mo','Unlimited','Yoga','✓',9],['10-class pack','$150.00','10 · 6 mo','CrossFit, Open Gym','–',21],['PT 5 sessions','$325.00','5 · 3 mo','Personal Training','–',2],['Day pass','$15.00','Unlimited · 1 d','All','–',0]];
+
+var q=new URLSearchParams(location.search);
+var S={state:q.get('state')||'filled', open:q.get('open')||'products', wid:q.get('w')||'desk', lang:q.get('lang')||'en', notes:q.get('notes')||'on', data:null, track:null, d:null, typed:null};
+function L(){ return W[S.lang]; }
+function clone(x){ return JSON.parse(JSON.stringify(x)); }
+function reset(){ S.data=clone(S.state==='empty'?EMPTY:FILLED); }
+function trk(id){ return TRACKS.filter(function(t){ return t.id===id; })[0]; }
+function kn(k){ return S.notes==='on'?'<div class="knote">'+k+'</div>':''; }
+function sizeKind(o){ return o.days!=null?'days':(o.credits===1?'one':'count'); }
+function sizeText(o,t){ var w=L(); if(o.days!=null) return w.n.days(o.days); return w.n[t.kind](o.credits); }
+function tppWord(v){ return v==='one_per_track'?L().perTrack:L().perBiz; }
+
+function render(){
+  var w=L();
+  document.documentElement.lang=S.lang;
+  document.body.className=(S.wid==='phone'?'phone ':'')+(S.notes==='on'?'':'nonotes ')+(S.track!==null||S.open==='panel'?'open':'');
+  document.getElementById('band').innerHTML='<span class="tile">BF</span>'+w.nav.map(function(x,i){ return '<span class="bi'+(i===4?' on':'')+'">'+x+'</span>'; }).join('');
+  document.getElementById('case').innerHTML=CASE[S.open];
+  if(S.open==='page'){ renderPage(); document.getElementById('panel').innerHTML=''; return; }
+  var on=TRACKS.filter(function(t){ var o=S.data.offers[t.id]; return o&&o.offered; });
+  var h='<div class="lab">'+w.money+'</div><div class="titlerow"><h1>'+w.title+'</h1><button class="btn main">'+w.newProduct+'</button></div>';
+  h+='<div class="tabs">'+w.tabs.map(function(t,i){ return '<span'+(i===3?' class="on"':'')+'>'+t+'</span>'; }).join('')+'</div>';
+  // the Free trial row
+  h+='<div class="card"><button class="ftrow" data-a="openft"><span class="tx"><span class="nm">'+w.ft+'</span><div class="ln">'+(on.length?w.rowOn(on.map(function(t){ return t.name; }).join(', '),tppWord(S.data.trials_per_person)):w.rowOff)+'</div></span><span class="listact">'+(on.length?w.change:w.setUp)+ICON.go+'</span></button></div>';
+  h+=kn('Card · one row · ListAct ("'+(on.length?w.change:w.setUp)+' ›"), §16 rule 26. Owner and admin only: absent for anyone else, never drawn disabled.');
+  // the products list, as shipped
+  h+='<div class="mt"></div><div class="tools"><div class="chips">'+w.chips.map(function(c,i){ return '<button class="chip'+(i?'':' on')+'">'+c+' <span>'+[6,3,2,1][i]+'</span></button>'; }).join('')+'</div><input class="search" placeholder="'+w.search+'"></div>';
+  h+='<div class="card"><table class="pt"><thead><tr><th>'+w.cols[0]+'</th><th class="r">'+w.cols[1]+'</th><th>'+w.cols[2]+'</th><th>'+w.cols[3]+'</th><th class="c">'+w.cols[4]+'</th><th class="r">'+w.cols[5]+'</th></tr></thead><tbody>'+PRODUCTS.map(function(p){ return '<tr><td>'+p[0]+'</td><td class="r num">'+p[1]+'</td><td class="num">'+p[2]+'</td><td>'+p[3]+'</td><td class="c">'+p[4]+'</td><td class="r num">'+(p[5]||'<span class="mut">—</span>')+'</td></tr>'; }).join('')+'</tbody></table>';
+  h+='<div class="mrows">'+PRODUCTS.map(function(p){ return '<div class="mrow"><div class="tx"><div class="nm">'+p[0]+'</div><div class="ln">'+p[2]+' · '+p[3]+'</div></div><b class="num">'+p[1]+'</b></div>'; }).join('')+'</div></div>';
+  h+=kn('The Products list below is unchanged (kit Table), shown for place only; product names are sample data.');
+  document.getElementById('main').innerHTML=h;
+  panel();
+}
+
+function head(title,back){
+  return '<div class="ph">'+(back?'<button class="back" data-a="back">'+ICON.back+L().back+'</button>':'')+'<h3 id="ptitle">'+title+'</h3><button class="ib" data-a="close" aria-label="'+L().close+'">'+ICON.close+'</button></div>';
+}
+
+function panel(){
+  var el=document.getElementById('panel'), w=L(), h='';
+  if(S.track===null && S.open!=='panel'){ el.innerHTML=''; return; }
+  if(S.track===null){
+    h+=head(w.ft,false)+'<div class="pb"><p class="intro">'+w.intro+'</p>';
+    h+='<div><p class="sh">'+w.tracks+'</p><div class="rows">'+TRACKS.map(function(t){
+      var o=S.data.offers[t.id], ln, cls='';
+      if(!o) ln=w.off; else if(o.offered){ ln=w.onLine(sizeText(o,t),w.howShort[o.how]); cls=' on'; } else ln=w.offKept(sizeText(o,t));
+      return '<button class="trow" data-a="track" data-x="'+t.id+'"><span class="tx"><span class="nm">'+t.name+(t.is_default?' <span class="pill">'+w.isDefault+'</span>':'')+'</span><div class="ln'+cls+'">'+ln+'</div></span><span class="listact">'+(o?w.change:w.setUp)+ICON.go+'</span></button>';
+    }).join('')+'</div>'+kn('Section head · rows · ListAct; Pill grey for Default (as Settings › Tracks). Opens the Track inside this panel, ‹ back.')+'</div>';
+    h+='<div><p class="sh">'+w.tpp+'</p><div class="segk" role="group" aria-label="'+w.tpp+'">'+['one_per_business','one_per_track'].map(function(v){ return '<button aria-pressed="'+(S.data.trials_per_person===v)+'" data-a="tpp" data-x="'+v+'">'+tppWord(v)+'</button>'; }).join('')+'</div><p class="help">'+w.tppHelp[S.data.trials_per_person]+'</p>'+kn('Segment (grey-track switch, 2 options) + Field › Note help. Saves the moment it is picked (PUT /trials-per-person), with a Toast.')+'</div>';
+    h+='</div>';
+    el.innerHTML=h; return;
+  }
+  // one Track's offer: a form, saved whole with Save (PUT /trial-offers/{track_id})
+  var t=trk(S.track), d=S.d, saved=S.data.offers[t.id], k=sizeKind(d);
+  var bad=S.typed!==null && !(/^\d+$/.test(S.typed) && +S.typed>=1 && +S.typed<=36500);
+  var changed=!saved ? d.offered : JSON.stringify(norm(d))!==JSON.stringify(norm(saved));
+  h+=head(t.name,true)+'<div class="pb">';
+  h+='<div><button class="tick'+(d.offered?' on':'')+'" data-a="offer"><span class="box">'+(d.offered?ICON.done:'')+'</span><span>'+w.offer(t.name)+'<small>'+(d.offered?w.offerOn:(saved?w.offerOff:w.offerNew))+'</small></span></button>'+kn('Field › Checkbox: saved with its form (a Toggle saves at once, and a first save needs a size).')+'</div>';
+  // size
+  var szs=w.sizes, cards=[['one',szs.one[t.kind]],['count',szs.count[t.kind]],['days',szs.days]];
+  h+='<div><p class="sh">'+w.size+'</p><div class="cc" role="radiogroup" aria-label="'+w.size+'">'+cards.map(function(c){
+    var on=k===c[0], more='';
+    if(on && c[0]!=='one'){
+      var unit=c[0]==='days'?'days':t.kind, val=S.typed!==null?S.typed:String(c[0]==='days'?d.days:d.credits);
+      more='<div class="more fld" data-stop="1"><label for="howmany">'+w.howMany[unit]+'</label><div class="cnt'+(bad?' bad':'')+'"><button data-a="dec" aria-label="'+w.less+'">−</button><input id="howmany" inputmode="numeric" value="'+val+'"'+(bad?' aria-invalid="true" aria-describedby="sizeerr"':'')+'><button data-a="inc" aria-label="'+w.more+'">+</button></div>'+(bad?'<div class="err" id="sizeerr">'+ICON.warning+'<span>'+w.sizeErr+'</span></div>':'')+'</div>';
+    }
+    return '<div class="choice'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" tabindex="0" data-a="size" data-x="'+c[0]+'"><span class="radio"></span><span class="ct"><b>'+c[1][0]+'</b><span class="cl">'+c[1][1]+'</span>'+more+'</span></div>';
+  }).join('')+'</div>'+kn('ChoiceCard ×3 (72 tall, radio); the chosen card holds a Numbers › Stepper (takes typing, 1 to 36,500). New Track: 1 '+(t.kind==='session'?'session':'class')+' picked for you.')+'</div>';
+  // how
+  h+='<div><p class="sh">'+w.how+'</p><div class="cc" role="radiogroup" aria-label="'+w.how+'">'+['staff_give','anyone_claims'].map(function(v){ var on=d.how===v; return '<div class="choice'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" tabindex="0" data-a="how" data-x="'+v+'"><span class="radio"></span><span class="ct"><b>'+w.ways[v][0]+'</b><span class="cl">'+w.ways[v][1]+'</span></span></div>'; }).join('')+'</div>'+kn('ChoiceCard ×2: a choice with a consequence (a button on the public page) and a line saying it.')+'</div>';
+  h+='</div><div class="pf"><button class="btn main" data-a="save"'+(changed&&!bad?'':' disabled')+'>'+w.save+'</button>'+(bad?'<div class="why">'+w.fixFirst+'</div>':(!changed?'<div class="why">'+w.noChange+'</div>':''))+'</div>';
+  el.innerHTML=h+'';
+  var inp=document.getElementById('howmany');
+  if(inp) inp.oninput=function(){ S.typed=inp.value; var pos=inp.selectionStart; commitTyped(); panel(); var i2=document.getElementById('howmany'); i2.focus(); i2.setSelectionRange(pos,pos); };
+}
+function norm(o){ return {offered:!!o.offered,credits:o.credits,days:o.days,how:o.how}; }
+function commitTyped(){ var d=S.d; if(S.typed===null) return; if(/^\d+$/.test(S.typed)&&+S.typed>=1&&+S.typed<=36500){ if(sizeKind(d)==='days') d.days=+S.typed; else d.credits=+S.typed; } }
+function openTrack(id){
+  S.track=id; var o=S.data.offers[id];
+  // No size default on the server: a new Track's form starts at 1 class or session (the spec's suggestion), off, Staff give it.
+  S.d=o?clone(o):{offered:false,credits:1,days:null,how:'staff_give'}; S.typed=null;
+}
+
+function renderPage(){
+  var w=L(), h='';
+  h+='<div class="bp" style="--pbr:10px"><div class="bar"><b>Barrio Fitness</b>'+w.bpMenu.map(function(m){ return '<span>'+m+'</span>'; }).join('')+'</div><div class="hero"><h2>'+w.bpHead+'</h2><p>'+w.bpSub+'</p></div><div class="sec"><h3>'+w.bpClasses+'</h3><div class="cards">';
+  ['t1','t2','t3'].forEach(function(id){
+    var t=trk(id), o=S.data.offers[id], c='';
+    if(o&&o.offered&&o.how==='anyone_claims') c='<button class="claim">'+claimWord(o,t)+'</button><span class="claimln">'+w.claimLine+'</span>';
+    else c='<button class="book">'+w.bpBook+'</button>';
+    h+='<div class="cls"><b>'+t.name+'</b><span>'+w.bpDesc[id]+'</span>'+c+'</div>';
+  });
+  h+='</div></div></div>';
+  h+=kn('The Business page is the business\'s own look, outside the kit; the claim wears the page\'s own button shape (Square, Rounded or Pill, PHO-700). Only a Track whose offer is on and "Anyone can claim it" shows one: here CrossFit. Yoga is Staff give it, Open Gym is off.');
+  h+='<div class="card mt" style="padding:16px 20px"><p class="sh">'+(S.lang==='en'?'The claim\'s words, by size':'Las palabras del botón, por tamaño')+'</p><table style="width:100%;font-size:15px;border-collapse:collapse">'+
+   [['1 class',w.claim.oneclass],['1 session',w.claim.onesession],['3 classes',w.claim.classes(3)],['3 sessions',w.claim.sessions(3)],['7 days',w.claim.days(7)]].map(function(r){ return '<tr><td style="padding:6px 0;color:var(--t3);width:120px">'+r[0]+'</td><td style="padding:6px 0;font-weight:600">'+r[1]+'</td></tr>'; }).join('')+'</table></div>';
+  document.getElementById('main').innerHTML=h;
+}
+function claimWord(o,t){ var c=L().claim; if(o.days!=null) return c.days(o.days); if(o.credits===1) return t.kind==='session'?c.onesession:c.oneclass; return t.kind==='session'?c.sessions(o.credits):c.classes(o.credits); }
+
+var CASE={
+ products:'<b>Money › Products, with a Free trial row at the top</b> (Daniel, 2026-12-15, "All picks"). The owner\'s and the admin\'s only: the front desk, coaches and clients never see the row. Tap it to set up.',
+ panel:'<b>Free trial: the setup.</b> A side panel over the page (kit Sheet, 520, dimmed; a 94% sheet on a phone). Each Track listed with its offer; <b>Trials per person</b> is business-wide.',
+ track:'<b>One Track\'s free trial</b>, opened inside the panel (‹ Free trial). On or off, a size, and how people get it, saved whole with Save. New business: CrossFit just checked, 1 class picked for you. Set up: Open Gym, turned off, <b>keeping its 7 days</b>.',
+ refused:'<b>The one refusal: an invalid size.</b> 0 typed into the days count. The kit\'s field error, red and in words, under the field; Save waits. The server refuses the same (422) if one ever got through.',
+ page:'<b>The Business page, with the claim.</b> CrossFit\'s offer is on, 1 class, Anyone can claim it on your page: its card says <b>Try a free class</b>. The other sizes\' words are below, proposed.'
+};
+
+function seg(id,list,key){ document.getElementById(id).innerHTML=list.map(function(o){ return '<button data-k="'+key+'" data-v="'+o[0]+'" aria-pressed="'+(S[key]===o[0])+'">'+o[1]+'</button>'; }).join(''); }
+function bar(){
+  seg('gState',[['empty','New: every Track off'],['filled','Set up']],'state');
+  seg('gOpen',[['products','Products'],['panel','Free trial'],['track','A Track'],['refused','Size refused'],['page','Business page']],'open');
+  seg('gWid',[['desk','Laptop'],['phone','Phone']],'wid');
+  seg('gLang',[['en','English'],['es','Español']],'lang');
+  seg('gNotes',[['on','On'],['off','Off']],'notes');
+}
+function go(open){
+  S.open=open; S.track=null; S.d=null; S.typed=null;
+  if(open==='track'){ openTrack(S.state==='empty'?'t1':'t3'); if(S.state==='empty') S.d.offered=true; }
+  if(open==='refused'){ openTrack('t3'); if(S.d.days==null){ S.d.credits=null; S.d.days=7; } S.typed='0'; }
+  bar(); render(); notes();
+}
+function toast(t){ var o=document.querySelector('.toast'); if(o) o.remove(); var e=document.createElement('div'); e.className='toast'; e.setAttribute('role','status'); e.textContent=t; document.body.appendChild(e); setTimeout(function(){ if(e.parentNode) e.remove(); },2800); }
+
+document.addEventListener('click',function(e){
+  var k=e.target.closest('[data-k]');
+  if(k){ var key=k.dataset.k, v=k.dataset.v; if(key==='open'){ go(v); return; } S[key]=v; if(key==='state'){ reset(); go(S.open); return; } bar(); render(); notes(); return; }
+  if(e.target.closest('[data-stop]') && !e.target.closest('[data-a="dec"],[data-a="inc"]')) return;
+  var b=e.target.closest('[data-a]'); if(!b) return; var a=b.dataset.a, x=b.dataset.x, d=S.d;
+  if(a==='openft'){ S.open='panel'; bar(); render(); }
+  else if(a==='close'){ go(S.open==='page'?'page':'products'); }
+  else if(a==='back'){ S.track=null; S.d=null; S.typed=null; S.open='panel'; bar(); render(); }
+  else if(a==='track'){ openTrack(x); S.open='track'; bar(); render(); }
+  else if(a==='tpp'){ if(S.data.trials_per_person!==x){ S.data.trials_per_person=x; render(); toast(L().tppSaved(tppWord(x))); } }
+  else if(a==='offer'){ d.offered=!d.offered; panel(); }
+  else if(a==='size'){ if(sizeKind(d)===x) return; S.typed=null; if(x==='one'){ d.credits=1; d.days=null; } else if(x==='count'){ d.credits=3; d.days=null; } else { d.days=7; d.credits=null; } panel(); }
+  else if(a==='how'){ d.how=x; panel(); }
+  else if(a==='dec'||a==='inc'){ var key2=sizeKind(d)==='days'?'days':'credits'; var cur=S.typed!==null&&/^\d+$/.test(S.typed)?+S.typed:d[key2]; cur=Math.min(36500,Math.max(1,cur+(a==='inc'?1:-1))); d[key2]=cur; S.typed=null; if(key2==='credits'&&cur===1){} panel(); }
+  else if(a==='save'){ var t=trk(S.track), was=S.data.offers[t.id]; S.data.offers[t.id]=norm(d); var msg=(!was||was.offered!==d.offered)?(d.offered?L().savedOn(t.name):L().savedOff(t.name)):L().saved; S.track=null; S.d=null; S.typed=null; S.open='panel'; bar(); render(); toast(msg); }
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&(S.track!==null||S.open==='panel')){ go('products'); }
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role="radio"]')){ e.preventDefault(); e.target.click(); }
+});
+
+function notes(){
+  var rows=[
+   ['The Free trial row on Products','Card + one row + <code>ListAct</code> (word and ›)','§16 rule 26: a list row\'s act is its word and ›.'],
+   ['The setup','<code>Sheet</code>: side panel over the page, 520, dimmed; phone sheet 94%','Pop-up option A: "a form or a task" (PHO-665). No new kind.'],
+   ['A Track, from the setup','A step inside its panel, ‹ Free trial','Option A: anything opened from a panel replaces its content, with ‹.'],
+   ['The Track list','Section head + rows + <code>ListAct</code>; grey <code>Pill</code> for Default','As Settings › Tracks draws a Track.'],
+   ['Offer a free trial on …','<code>Field › Checkbox</code>','"A checkbox is saved with its form" (kit). A <code>Toggle</code> saves at once, and a first save needs its size.'],
+   ['Size','<code>ChoiceCard</code> ×3, the chosen one holding a <code>Numbers › Stepper</code>','Choice cards: a decision with a line to explain it (look README, "Which control picks what"). The Stepper takes typing, 1 to 36,500.'],
+   ['How people get it','<code>ChoiceCard</code> ×2','It puts a button on the public page: a decision with a consequence.'],
+   ['Trials per person','<code>Segment</code> (grey-track switch) + <code>Field › Note</code> help','Two short options. Saves when picked, with a <code>Toast</code>.'],
+   ['The invalid size','<code>Field › Note</code> error under the Stepper: red edge and red words','§16 rule 2: red AND in words. Save waits, its reason under it.'],
+   ['Save','<code>StickyFoot</code> + main <code>Button</code>, large','Disabled while nothing changed or the size is invalid, the reason under it.'],
+   ['Saved','<code>Toast</code>','"CrossFit\'s free trial is on."'],
+   ['Try a free class','The Business page\'s own button (its shape setting, PHO-700)','The Business page is the business\'s look, outside the kit.']
+  ];
+  var words=[];
+  var en=W.en, es=W.es;
+  function add(a,b){ words.push([a,b]); }
+  add(en.ft,es.ft); add(en.setUp,es.setUp); add(en.change,es.change); add(en.rowOff,es.rowOff);
+  add(en.rowOn('CrossFit, Yoga',en.perBiz),es.rowOn('CrossFit, Yoga',es.perBiz));
+  add(en.intro,es.intro); add(en.tracks,es.tracks); add(en.isDefault+' (as Settings › Tracks)',es.isDefault);
+  add(en.off,es.off); add(en.offKept('7 days'),es.offKept('7 días')); add(en.onLine('1 class',en.howShort.anyone_claims),es.onLine('1 clase',es.howShort.anyone_claims));
+  add(en.tpp,es.tpp); add(en.perBiz,es.perBiz); add(en.perTrack,es.perTrack); add(en.tppHelp.one_per_business,es.tppHelp.one_per_business); add(en.tppHelp.one_per_track,es.tppHelp.one_per_track);
+  add(en.offer('CrossFit'),es.offer('CrossFit')); add(en.offerOn,es.offerOn); add(en.offerOff,es.offerOff); add(en.offerNew,es.offerNew);
+  add(en.size,es.size);
+  add(en.sizes.one.class[0]+' / '+en.sizes.one.session[0],es.sizes.one.class[0]+' / '+es.sizes.one.session[0]);
+  add(en.sizes.one.class[1],es.sizes.one.class[1]); add(en.sizes.one.session[1],es.sizes.one.session[1]);
+  add(en.sizes.count.class[0]+' / '+en.sizes.count.session[0],es.sizes.count.class[0]+' / '+es.sizes.count.session[0]);
+  add(en.sizes.count.class[1],es.sizes.count.class[1]); add(en.sizes.days[0],es.sizes.days[0]); add(en.sizes.days[1],es.sizes.days[1]);
+  add(en.howMany.class+' / '+en.howMany.session+' / '+en.howMany.days,es.howMany.class+' / '+es.howMany.session+' / '+es.howMany.days);
+  add(en.how,es.how); add(en.ways.staff_give[0],es.ways.staff_give[0]); add(en.ways.staff_give[1],es.ways.staff_give[1]); add(en.ways.anyone_claims[0],es.ways.anyone_claims[0]); add(en.ways.anyone_claims[1],es.ways.anyone_claims[1]);
+  add(en.save,es.save); add(en.noChange,es.noChange); add(en.fixFirst,es.fixFirst); add(en.sizeErr,es.sizeErr);
+  add(en.savedOn('CrossFit'),es.savedOn('CrossFit')); add(en.savedOff('CrossFit'),es.savedOff('CrossFit')); add(en.tppSaved(en.perTrack),es.tppSaved(es.perTrack));
+  add(en.claim.oneclass,es.claim.oneclass); add(en.claim.onesession,es.claim.onesession); add(en.claim.classes(3),es.claim.classes(3)); add(en.claim.sessions(3),es.claim.sessions(3)); add(en.claim.days(7),es.claim.days(7)); add(en.claimLine,es.claimLine);
+  var h='<div class="lab">Zana Labs · PHO-664 · for Daniel\'s review</div>';
+  h+='<h2>Which kit piece draws what</h2><table><thead><tr><th>On screen</th><th>Kit piece</th><th>Why this one</th></tr></thead><tbody>'+rows.map(function(r){ return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>'; }).join('')+'</tbody></table>';
+  h+='<h2>Kit gaps</h2><p>No control here needed a piece the kit lacks. Two small things, named rather than invented:</p>';
+  h+='<div class="gap"><b>1 · An icon for a trial.</b> The kit\'s icon table has no <i>trial</i> job (one icon, one job, §16 rule 8), so the Free trial row is drawn with no icon; the product rows keep theirs (plan, pack, visit). If Daniel wants one, it is a new job, one line in <code>iconJobs.ts</code>.</div>';
+  h+='<div class="gap" style="margin-top:8px"><b>2 · A Segment that saves the moment it is picked.</b> The kit says a <code>Toggle</code> saves at once and a <code>Checkbox</code> with its form; it says nothing of a <code>Segment</code>. Trials per person sits in a panel with no form to save it with, so it saves when picked, with a Toast. If Daniel prefers, it becomes a setting row opening its own step with Save.</div>';
+  h+='<h2>How it fits PR 495\'s spec</h2><p>The setup reads <code>GET /scheduling/tracks</code> and <code>GET /money/trial-offers</code>, joined by <code>track_id</code>. Save sends the Track\'s whole offer (<code>PUT /money/trial-offers/{track_id}</code>): <code>offered</code>, exactly one of <code>credits</code> or <code>days</code>, and <code>how_people_get_it</code>. A Track with no saved offer opens at 1 class (or 1 session), off, Staff give it, so the first save always carries a size. Turning a Track off sends the size it shows, and its row then reads <i>Off · keeps 7 days</i>. Trials per person saves alone (<code>PUT /money/trials-per-person</code>). Stopped Tracks are left out of the list unless they still hold an offer (none here). A 1 class trial is sent as <code>credits: 1</code> whichever card picked it. Counts and days are whole numbers from 1 to 36,500; anything else shows the field error and never reaches the server. Only the owner and an admin see the row and the panel.</p>';
+  h+='<h2>Proposed words, English then Spanish</h2><p>For Daniel\'s approval. American English; Tracks stay <i>Tracks</i> in Spanish, as the app says today. "Free trial / Prueba gratis" is GLOSSARY\'s.</p><table><thead><tr><th>English</th><th>Spanish</th></tr></thead><tbody>'+words.map(function(r){ return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'; }).join('')+'</tbody></table>';
+  h+='<h2>Questions for Daniel</h2><p>1 · A Track of 1:1 sessions says <i>session</i> where a class Track says <i>class</i> (Personal Training here: <i>1 session</i>, <i>Try a free session</i>). Which word a Track uses is read from what it holds; a Track holding both says <i>class</i>. Keep, or one word for both?<br>2 · The claim\'s line under the button, <i>Free, one per person.</i> Keep, or no line?</p>';
+  document.getElementById('notes').innerHTML=h;
+}
+reset(); go(S.open);
+</script>
+</body>
+</html>
