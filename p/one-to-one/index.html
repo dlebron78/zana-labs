@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1:1 sessions (PHO-365)</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+<style>
+/* The kit's tokens (frontend/src/tokens.css, Phoenix main a012b33), the ones this page uses. Panel 440 = --zk-sheet-width; dialog 360 = --popup-width 22.5rem. */
+:root{
+  --font:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ink:#111;--t2:#4a4a48;--t3:#5c5c59;--t4:#8a8a86;--line:#e8e8e5;--row:#f0f0ed;--card:#fff;--page:#f5f5f3;
+  --fill:#f0f0ed;--fillh:#e4e4e0;--frame:#0e0e0e;--frame-rest:#a3a3a0;
+  --risky:#fde8e6;--red:#a8261b;--redsoft:#fdf1ef;--rededge:#f6d3ce;--done:#17663a;--donesoft:#e4f5e8;
+  --field-edge:#dadad6;--sel:#eceef2;--dim:rgba(14,14,14,.4);
+  --panel:440px;--dialog:360px;--tap:44px;
+  --new:#1f4fb8;--newsoft:#e5eeff;--amber:#8a5a00;--ambersoft:#fbf1dc;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#e9e9e6;color:var(--ink);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+.ph,.ph-bold{font-size:20px;line-height:1}.s{font-size:16px!important}
+.wrap{max-width:1400px;margin:0 auto;padding:32px 24px 80px}
+.cap{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+h1{font-size:40px;line-height:1.1;letter-spacing:-.03em;margin:6px 0 10px}
+.lead{max-width:80ch;color:var(--t2);margin:0 0 8px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:18px 0 6px}
+.ctl label{font-size:13px;font-weight:600;color:var(--t3)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--fill);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:8px;height:34px;padding:0 14px;font-size:15px;font-weight:500;color:var(--t2);white-space:nowrap}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.part{background:#fbfbfa;border:1px solid var(--line);border-radius:20px;padding:24px;margin-top:28px}
+.part h2{font-size:28px;margin:4px 0 6px;letter-spacing:-.02em}
+.part .why{color:var(--t2);max-width:90ch;margin:0 0 16px}
+.stage{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.flab{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin:0 0 6px}
+.tag{font-size:10.5px;font-weight:800;letter-spacing:.05em;border-radius:6px;padding:2px 6px;display:inline-block;vertical-align:middle;margin-left:6px}
+.tag.new{background:var(--new);color:#fff}.tag.ext{background:var(--newsoft);color:var(--new)}.tag.live{background:var(--donesoft);color:var(--done)}.tag.rep{background:var(--ambersoft);color:var(--amber)}.tag.gap{background:var(--risky);color:var(--red)}
+
+/* ---------- laptop: the staff shell ---------- */
+.laptop{width:1180px;max-width:100%;height:720px;background:var(--page);border:1px solid #d8d8d3;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:88px 1fr;grid-template-rows:64px 1fr;position:relative;flex:none}
+.band{grid-row:1/-1;background:var(--frame);display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:12px}
+.band .tile{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--frame);font-weight:700;font-size:13px;display:grid;place-items:center;margin-bottom:12px}
+.band .bi{width:72px;height:58px;border-radius:14px;color:var(--frame-rest);font-size:11.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.band .bi.on{background:rgba(255,255,255,.13);color:#fff;font-weight:600}
+.head{background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;gap:12px}
+.head b{font-size:15px}.head span{font-size:13px;color:var(--t3)}
+.main{position:relative;overflow:hidden;padding:20px 24px}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sh h3{margin:0;font-size:28px;letter-spacing:-.03em;flex:1}
+.btn{border:0;background:var(--fill);border-radius:10px;height:36px;padding:0 14px;font-size:15px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn.pri{background:var(--ink);color:#fff}.btn.final{background:var(--red);color:#fff}.btn.lg{height:44px;border-radius:12px;font-size:16px}
+.btn[disabled]{background:#ecece9;color:#9a9a96;cursor:default}
+.chk{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600}
+.box{width:18px;height:18px;border-radius:6px;border:1.5px solid var(--field-edge);display:grid;place-items:center;font-size:12px}
+.box.on{background:var(--ink);border-color:var(--ink);color:#fff}
+/* week grid (WeekGrid.tsx, a sketch) */
+.wk{display:grid;grid-template-columns:52px repeat(7,1fr);background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:13px}
+.wk .dh{padding:8px;border-bottom:1px solid var(--line);border-left:1px solid var(--row);font-weight:600;color:var(--t3)}.wk .dh b{display:block;color:var(--ink);font-size:18px}
+.wk .dh.today{color:var(--ink)}
+.wk .hr{height:62px;border-top:1px solid var(--row);padding:4px 6px;color:var(--t4);font-size:12px}
+.wk .cl{height:62px;border-top:1px solid var(--row);border-left:1px solid var(--row);padding:3px;position:relative}
+.ev{border-radius:8px;padding:5px 7px;background:#f3f3f0;border-left:3px solid #8a8a86;height:100%;display:flex;flex-direction:column;gap:1px;overflow:hidden}
+.ev b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev span{color:var(--t3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.pt{background:#eef2fb;border-left-color:#4b6cc4}
+.ev.sel{box-shadow:0 0 0 2px var(--ink)}
+.ev.x b{color:var(--t3);text-decoration:line-through}.ev.x{background:#f7f7f5;border-left-color:#c9c9c4}
+.ev.ghost{background:none;border:1.5px dashed var(--field-edge);border-left-width:1.5px}
+/* the side panel (kit Sheet, side) */
+.dimmed::after{content:"";position:absolute;inset:0;background:var(--dim);z-index:5}
+.spanel{position:absolute;top:0;right:0;bottom:0;width:var(--panel);background:var(--card);border-radius:20px 0 0 20px;box-shadow:-8px 0 24px rgba(28,26,24,.1);z-index:10;display:flex;flex-direction:column}
+.pt-bar{display:flex;align-items:flex-start;gap:8px;padding:18px 16px 12px 20px}
+.pt-bar .tt{flex:1;min-width:0}.pt-bar h4{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}.pt-bar .sub{font-size:14px;color:var(--t3);margin-top:2px}
+.pt-bar h4.x{color:var(--t3);text-decoration:line-through}
+.xb{width:36px;height:36px;border-radius:50%;border:0;background:var(--fill);display:grid;place-items:center;flex:none}
+.bk{display:inline-flex;align-items:center;gap:2px;border:0;background:none;padding:0;height:28px;font-size:15px;font-weight:600;color:#3a3a38;margin-bottom:4px}
+.pbody{flex:1;overflow:auto;padding:4px 20px 20px;display:flex;flex-direction:column;gap:16px}
+.pfoot{border-top:1px solid var(--row);padding:12px 20px;display:flex;gap:8px;justify-content:flex-end}
+.pfoot .btn{flex:1}
+/* form rows (ClassForm: every optional field a row) */
+.fr{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-top:1px solid var(--row)}
+.fr:first-child{border-top:0}
+.fr .k{width:96px;flex:none;font-size:14px;font-weight:600;color:#3a3a38}
+.fr .v{flex:1;min-width:0}.fr .v b{font-weight:600;display:block}.fr .v span{font-size:13.5px;color:var(--t3)}
+.fr .go{color:var(--t3)}
+.fgrp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px}
+.note{font-size:14px;color:var(--t2);margin:-8px 2px 0}
+.note.info{display:flex;gap:6px;align-items:flex-start}
+.hl{box-shadow:0 0 0 2px var(--new);border-radius:10px;padding:6px 8px;margin:-4px -6px}
+/* the list row (rule 17 (3): a name line, a quieter line, the value at the right) */
+.lr{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border-top:1px solid var(--row);background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
+.lr:first-child{border-top:0}
+.lr .av{width:32px;height:32px;border-radius:50%;background:#e9e3da;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+.lr .n{flex:1;min-width:0}.lr .n b{display:block;font-weight:600}.lr .n span{font-size:13.5px;color:var(--t3)}
+.lr .val{font-size:14px;color:var(--t3);white-space:nowrap}
+.lr .mk{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--field-edge);display:grid;place-items:center;flex:none}
+.lr.on{background:var(--sel)}.lr.on .mk{background:var(--ink);border-color:var(--ink);color:#fff}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.fld{display:grid;gap:6px}.fld label{font-size:14px;font-weight:600;color:#3a3a38}
+.inp{height:44px;border:1px solid var(--field-edge);border-radius:10px;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:16px;background:#fff;color:var(--ink)}
+.inp.ph0{color:#9a9a96}
+.warn{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--red);background:var(--redsoft);border:1px solid var(--rededge);border-radius:10px;padding:10px 12px}
+.ok{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--done);background:var(--donesoft);border-radius:10px;padding:10px 12px}
+.facts{display:flex;gap:8px}.facts div{flex:1;background:var(--fill);border-radius:12px;padding:10px 12px}.facts b{display:block;font-size:20px}.facts span{font-size:13px;color:var(--t3)}
+.la{display:inline-flex;align-items:center;gap:2px;height:var(--tap);border:0;background:none;padding:0 8px;border-radius:10px;font-weight:600;font-size:15px;white-space:nowrap}
+.la:hover{background:var(--fill)}
+.toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;display:flex;gap:14px;align-items:center;z-index:30;white-space:nowrap;box-shadow:0 16px 40px rgba(17,17,17,.35)}
+.toast u{text-decoration:none;font-weight:700}
+/* the dialog (kit Sheet, centered, at --popup-width) */
+.dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--dialog);max-height:92%;background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line),0 18px 50px rgba(23,25,28,.18);z-index:20;display:flex;flex-direction:column}
+.dlg .pbody{gap:12px}
+.dimall{position:absolute;inset:0;background:var(--dim);z-index:15}
+
+/* ---------- phone: the member's app ---------- */
+.phone{width:390px;height:800px;background:var(--page);border-radius:38px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.15),0 0 0 9px #1b1b1b;position:relative;display:flex;flex-direction:column;flex:none;margin:9px}
+.top{height:56px;background:#c8221d;color:#fff;display:flex;align-items:center;gap:10px;padding:0 16px;flex:none}
+.top .lg{width:30px;height:30px;border-radius:8px;background:#fff;color:#c8221d;font-weight:800;font-size:13px;display:grid;place-items:center}.top b{font-size:18px;flex:1}
+.top .me{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.22);font-size:12px;font-weight:700;display:grid;place-items:center}
+.sc{flex:1;overflow:hidden}
+.hero{background:linear-gradient(160deg,#c8221d,#9e1a16);color:#fff;padding:16px 16px 74px}
+.hero .dt{font-size:13px;font-weight:600;opacity:.8;letter-spacing:.04em;text-transform:uppercase}.hero h2{margin:3px 0 0;font-size:32px;font-weight:800;letter-spacing:-.02em}
+.tk{margin:-58px 16px 0;position:relative;background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.tk .t1{padding:16px 18px 14px}.tk .perf{height:0;border-top:1.5px dashed var(--line);margin:0 14px;position:relative}
+.tk .perf::before,.tk .perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--page)}.tk .perf::before{left:-24px}.tk .perf::after{right:-24px}
+.tk .t2{padding:12px 18px 16px;display:flex;gap:8px}.tk .t2 .btn{flex:1;height:44px;border-radius:12px}
+.when{display:flex;align-items:baseline;gap:8px;margin-top:2px}.when b{font-size:32px;font-weight:800;letter-spacing:-.02em}.when span{font-size:18px;font-weight:700}
+.meta{font-size:14px;color:var(--t3);margin-top:4px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:var(--donesoft);color:var(--done);border-radius:999px;padding:4px 10px}
+.mcard{background:#fff;border-radius:18px;box-shadow:0 0 0 1px var(--line);padding:16px;margin:16px 16px 0}
+.mline{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.mcard .cap+.mline{border-top:0}.mline em{font-style:normal;font-size:13px;color:var(--t3)}
+.tabs{height:78px;flex:none;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;padding-bottom:12px}
+.tabs span{font-size:12px;font-weight:600;color:var(--t3);display:flex;flex-direction:column;align-items:center;gap:4px}.tabs span.on{color:var(--ink)}
+.bsheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(28,26,24,.14);z-index:20;display:flex;flex-direction:column;max-height:92%}
+.grab{width:36px;height:5px;border-radius:3px;background:#d8d8d3;margin:8px auto 0}
+.bsheet .pfoot{padding-bottom:28px}
+.mtoast{position:absolute;left:16px;right:16px;bottom:96px;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;font-size:14px;z-index:30;box-shadow:0 16px 40px rgba(17,17,17,.35)}
+
+/* ---------- email mock ---------- */
+.mail{width:560px;max-width:100%;background:#fff;border:1px solid #d8d8d3;border-radius:14px;overflow:hidden;flex:none}
+.mail .mh{padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px;color:var(--t2);display:grid;gap:2px}
+.mail .mh b{color:var(--ink);font-size:16px}
+.mail .mb{padding:22px 26px 26px;display:grid;gap:12px}
+.mail .logo{display:flex;align-items:center;gap:8px;font-weight:700}.mail .logo i{width:26px;height:26px;border-radius:7px;background:#c8221d;color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center}
+.mail h5{margin:0;font-size:22px;letter-spacing:-.02em}
+.mail .kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:15px;background:var(--page);border-radius:12px;padding:12px 14px}.mail .kv span{color:var(--t3)}
+.mail .fine{font-size:13px;color:var(--t3)}
+
+/* ---------- inventory ---------- */
+table.inv{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+.inv th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);padding:10px 12px;border-bottom:1px solid var(--line);background:#fafaf8}
+.inv td{padding:10px 12px;border-top:1px solid var(--row);vertical-align:top}
+.inv td code{font-size:12.5px;background:var(--fill);border-radius:5px;padding:1px 5px}
+.inv td.w{min-width:190px}
+.qs{display:grid;gap:10px;max-width:95ch}.qs div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.foot{font-size:13px;color:var(--t3);margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="cap">Labs mockup · PHO-365 · from phoenix PR 492 (draft)</div>
+  <h1 id="h1"></h1>
+  <p class="lead" id="lead"></p>
+  <div class="ctl">
+    <div><label>Words</label><br><span class="seg" data-k="lang"><button data-v="en">English</button><button data-v="es">Español</button></span></div>
+    <div><label id="lWhen"></label><br><span class="seg" data-k="late"><button data-v="0"></button><button data-v="1"></button></span></div>
+    <div><label id="lRole"></label><br><span class="seg" data-k="role"><button data-v="host">Marta (Host)</button><button data-v="owner"></button><button data-v="admin"></button><button data-v="desk"></button><button data-v="coach"></button></span></div>
+  </div>
+
+  <section class="part" id="s1"></section>
+  <section class="part" id="s2"></section>
+  <section class="part" id="s3"></section>
+  <section class="part" id="inv"></section>
+  <p class="foot" id="foot"></p>
+</div>
+<script>
+const Q=new URLSearchParams(location.search);
+const S={lang:Q.get('lang')==='es'?'es':'en',late:Q.get('late')==='0'?'0':'1',role:Q.get('role')||'host',
+  s1:Q.get('s1')||'pick',      // form | pick | mixed
+  s2:Q.get('s2')||'sheet',     // sheet state: picked reason?
+  reason:Q.has('reason')?Q.get('reason'):'conflict',
+  shown:Q.get('shown')!=='0',  // Show cancelled
+  returned:Q.get('returned')==='1',
+  s3:Q.get('s3')||'panel'      // panel | staff
+};
+const L=(en,es)=>S.lang==='es'?es:en;
+const I=(n,b)=>`<i class="ph${b?'-bold':''} ph-${n}"></i>`;
+const IS=(n,b)=>`<i class="ph${b?'-bold':''} ph-${n} s"></i>`;
+const tag=(k)=>({new:`<span class="tag new">${L('NEW','NUEVO')}</span>`,ext:`<span class="tag ext">${L('EXTENDS','EXTIENDE')}</span>`,live:`<span class="tag live">${L('AS BUILT','YA HECHO')}</span>`,rep:`<span class="tag rep">${L('REPLACES','REEMPLAZA')}</span>`,gap:`<span class="tag gap">${L('KIT GAP','FALTA EN EL KIT')}</span>`})[k];
+
+const REASONS=[['sick','Sick or injured','Enfermedad o lesión'],['conflict','Schedule conflict','Conflicto de horario'],['travel','Travel','Viaje'],['other','Other','Otro']];
+const reasonWord=(k)=>{const r=REASONS.find(x=>x[0]===k);return r?L(r[1],r[2]):''};
+const NOTE='Work moved my meeting to 10.';const NOTE_ES='Me movieron una reunión a las 10.';
+
+/* ---------- the staff shell ---------- */
+function shell(inner,{dim=false,head}={}){
+  const it=(i,en,es,on)=>`<div class="bi${on?' on':''}">${I(i)}${L(en,es)}</div>`;
+  return `<div class="laptop"><div class="band"><div class="tile">IN</div>${it('house','Today','Hoy')}${it('calendar-blank','Schedule','Horario',1)}${it('users','People','Personas')}${it('currency-dollar','Money','Dinero')}${it('barbell','Training','Entreno')}</div>
+  <div class="head"><div><b>Iron North</b><br><span>${head||L('Schedule','Horario')}</span></div></div>
+  <div class="main${dim?' dimmed':''}">${inner}</div></div>`;
+}
+const DAYS=()=>[[L('MON','LUN'),21],[L('TUE','MAR'),22],[L('WED','MIÉ'),23],[L('THU','JUE'),24],[L('FRI','VIE'),25],[L('SAT','SÁB'),26],[L('SUN','DOM'),27]];
+function week(cells,{filter=true}={}){
+  const hours=['7:00','8:00','9:00','10:00','11:00','17:00','18:00'];
+  let h=`<div class="sh"><h3>${L('Schedule','Horario')}</h3>${filter?`<span class="chk"><span class="box${S.shown?' on':''}">${S.shown?I('check',1):''}</span>${L('Show cancelled','Mostrar canceladas')}</span>`:''}<button class="btn pri">${I('plus',1)}${L('New class','Nueva clase')}</button></div><div class="wk"><div></div>`;
+  DAYS().forEach((d,i)=>h+=`<div class="dh${i===0?' today':''}">${d[0]}<b>${d[1]}</b></div>`);
+  hours.forEach((hr,r)=>{h+=`<div class="hr">${hr}</div>`;for(let c=0;c<7;c++){const e=cells[`${r}-${c}`];h+=`<div class="cl">${e||''}</div>`}});
+  return h+'</div>';
+}
+const ev=(name,sub,cls='')=>`<div class="ev ${cls}"><b>${name}</b><span>${sub}</span></div>`;
+const baseCells=()=>({'0-0':ev('CrossFit',L('Carmen · 9 left','Carmen · 9 libres')),'0-2':ev('CrossFit',L('Carmen · 4 left','Carmen · 4 libres')),'0-4':ev('CrossFit',L('Carmen · 7 left','Carmen · 7 libres')),'1-1':ev('Mobility',L('Luis · 6 left','Luis · 6 libres')),'5-0':ev('CrossFit',L('Luis · Full','Luis · Llena')),'5-3':ev('CrossFit',L('Luis · 2 left','Luis · 2 libres')),'6-1':ev('Mobility',L('Carmen · 10 left','Carmen · 10 libres')),'2-5':ev('Open gym',L('No limit','Sin límite'))});
+
+/* ---------- Screen 1: the trainer books Maria ---------- */
+function s1(){
+  const cells=baseCells();
+  const form=S.s1==='mixed';
+  cells['3-1']=form?ev('Mobility',L('New class','Nueva clase'),'ghost sel'):ev(L('60-min PT','PT 60 min'),S.s1==='pick'?L('1:1 · Marta','1:1 · Marta'):L('1:1 · Maria','1:1 · Maria'),'pt sel');
+  cells['6-3']=ev(L('60-min PT','PT 60 min'),L('1:1 · Booked','1:1 · Reservada'),'pt');
+  let panel;
+  if(S.s1==='pick'){
+    panel=`<div class="spanel"><div class="pt-bar"><div class="tt"><button class="bk">${I('caret-left')}${L('New 1:1','Nuevo 1:1')}</button><h4>${L('Book someone','Reservar a alguien')}</h4><div class="sub">${L('60-min PT · Tue 22 · 10:00 · with Marta','PT 60 min · mar 22 · 10:00 · con Marta')}</div></div><button class="xb" aria-label="Close">${I('x')}</button></div>
+    <div class="pbody"><div class="inp">${I('magnifying-glass')}mar</div>
+    <div class="cap">${L('Matches','Coincidencias')}</div>
+    <div class="list">
+      <button class="lr on"><span class="av">MV</span><span class="n"><b>Maria Vega</b><span>${L('10-session PT pack · 7 left','Paquete PT de 10 · quedan 7')}</span></span><span class="mk">${I('check',1)}</span></button>
+      <button class="lr"><span class="av">MP</span><span class="n"><b>Marisol Peña</b><span>${L('Nothing covering 60-min PT','Nada cubre PT 60 min')}</span></span><span class="val">${L('Sell a pack','Vender un paquete')}</span></button>
+    </div>
+    <p class="note">${L('Only staff book a 1:1. The client sees it on her phone once you save.','Solo el personal reserva un 1:1. La cliente lo ve en su teléfono al guardar.')}</p></div>
+    <div class="pfoot"><button class="btn pri lg">${L('Book Maria','Reservar a Maria')}</button></div></div>`;
+  } else {
+    const one=!form;
+    panel=`<div class="spanel"><div class="pt-bar"><div class="tt"><h4>${one?L('New 1:1','Nuevo 1:1'):L('New class','Nueva clase')}</h4></div><button class="xb" aria-label="Close">${I('x')}</button></div>
+    <div class="pbody"><div class="fgrp">
+      <div class="fr"><span class="k">${L('Class type','Tipo de clase')}</span><span class="v"><b>${one?L('60-min PT','PT 60 min'):'Mobility'}</b><span>${one?L('1:1 · Personal Training','1:1 · Personal Training'):L('Group · 12 spots · Personal Training','Grupal · 12 cupos · Personal Training')}</span></span>${IS('caret-right')}</div>
+      <div class="fr"><span class="k">${L('When','Cuándo')}</span><span class="v"><b>${L('Tue 22 · 10:00','mar 22 · 10:00')}</b><span>${L('60 min · Doesn’t repeat','60 min · No se repite')}</span></span>${IS('caret-right')}</div>
+      <div class="fr"><span class="k">Coach</span><span class="v"><b>Marta</b></span>${IS('caret-right')}</div>
+      ${one?`<div class="fr"><span class="k">${L('With','Con')}</span><span class="v"><b>Maria Vega</b><span>${L('10-session PT pack · 7 left','Paquete PT de 10 · quedan 7')}</span></span>${IS('caret-right')}</div>`:''}
+    </div>
+    ${form?`<p class="note info hl">${IS('info')}<span>${L('People with a Personal Training pack can book this too.','Las personas con un paquete de Personal Training también pueden reservar esta.')}</span></p>`:`<p class="note">${L('10-session PT pack can book 60-min PT.','Paquete PT de 10 puede reservar PT 60 min.')}</p>`}
+    </div><div class="pfoot"><button class="btn pri lg">${L('Save','Guardar')}</button></div></div>`;
+  }
+  const seg=`<span class="seg" data-k="s1"><button data-v="pick">${L('1 · Pick the client','1 · Elegir la cliente')}</button><button data-v="form">${L('2 · The 1:1, saved','2 · El 1:1, guardado')}</button><button data-v="mixed">${L('A group class in the same Track','Una clase grupal en el mismo Track')}</button></span>`;
+  return `<div class="cap">${L('Screen 1 · staff, laptop','Pantalla 1 · personal, laptop')}</div><h2>${L('The trainer books Maria','La entrenadora reserva a Maria')}</h2>
+  <p class="why">${L('Schedule › New class › a 1:1 class type turns the form into <b>New 1:1</b>, in the side panel over the page (a form: rule 17). <b>With</b> opens <b>Book someone</b> as a step inside the panel, never a dialog over it. Maria is picked with the existing person search. There is no member self-booking: her app never offers an open 1:1.','Horario › Nueva clase › un tipo de clase 1:1 convierte el formulario en <b>Nuevo 1:1</b>, en el panel lateral sobre la página (un formulario: regla 17). <b>Con</b> abre <b>Reservar a alguien</b> como un paso dentro del panel, nunca un diálogo encima. Maria se elige con la búsqueda de personas que ya existe. La cliente no reserva sola: su app nunca ofrece un 1:1 libre.')}</p>
+  <div class="ctl">${seg}</div>
+  ${shell(week(cells,{filter:false})+panel,{dim:true})}`;
+}
+
+/* ---------- Screen 2: Maria's ticket, with Cancel ---------- */
+function phoneShell(inner,over=''){
+  return `<div class="phone"><div class="top"><span class="lg">IN</span><b>Iron North</b><span class="me">MV</span></div><div class="sc">${inner}</div>
+  <div class="tabs"><span class="on">${I('house')}${L('Home','Inicio')}</span><span>${I('calendar-blank')}${L('Book','Reservar')}</span><span>${I('barbell')}${L('Training','Entreno')}</span><span>${I('user')}${L('Me','Yo')}</span></div>${over}</div>`;
+}
+function homeBody(canceled){
+  const late=S.late==='1';
+  const tk=canceled
+    ?`<div class="tk"><div class="t1"><span class="cap">${L('Nothing booked','Nada reservado')}</span><div class="meta">${L('Your coach books your 1:1 sessions.','Tu coach reserva tus sesiones 1:1.')}</div></div></div>`
+    :`<div class="tk"><div class="t1"><div style="display:flex;justify-content:space-between;align-items:center"><span class="cap">${L('Your next session','Tu próxima sesión')}</span><span class="pill">${IS('check',1)}${L('Booked','Reservada')}</span></div>
+      <div class="when"><b>10:00</b><span>${L('60-min PT','PT 60 min')}</span></div><div class="meta">${late?L('Today','Hoy'):L('Tomorrow','Mañana')} · ${L('with Marta · 60 min · 1:1','con Marta · 60 min · 1:1')}</div></div>
+      <div class="perf"></div><div class="t2"><button class="btn">${L('Cancel','Cancelar')}</button><button class="btn">${L('Details','Detalles')}</button></div></div>`;
+  const left=canceled&&!late?8:7;
+  return `<div class="hero"><div class="dt">${late?L('Tuesday, Dec 22','Martes, 22 dic'):L('Monday, Dec 21','Lunes, 21 dic')}</div><h2>${L('Hi, Maria','Hola, Maria')}</h2></div>${tk}
+  <div class="mcard"><span class="cap">${L('Your plan','Tu plan')}</span><div class="mline">${L('10-session PT pack','Paquete PT de 10')}<em>${L(`${left} left`,`quedan ${left}`)}</em></div></div>`;
+}
+function cancelSheet(){
+  const late=S.late==='1';const picked=S.reason!=='';
+  const rows=REASONS.map(r=>`<button class="lr${S.reason===r[0]?' on':''}" data-reason="${r[0]}"><span class="n"><b>${L(r[1],r[2])}</b></span><span class="mk">${S.reason===r[0]?I('check',1):''}</span></button>`).join('');
+  return `<div class="dimall"></div><div class="bsheet"><div class="grab"></div><div class="pt-bar"><div class="tt"><h4>${L('Cancel this session?','¿Cancelar esta sesión?')}</h4><div class="sub">${L('60-min PT · Tue 22, 10:00 · with Marta','PT 60 min · mar 22, 10:00 · con Marta')}</div></div><button class="xb" aria-label="Close">${I('x')}</button></div>
+  <div class="pbody" style="gap:12px"><div class="cap">${L('Why are you canceling?','¿Por qué cancelas?')}</div><div class="list">${rows}</div>
+  <div class="fld"><label>${L('Note (optional)','Nota (opcional)')}</label><div class="inp${S.reason==='conflict'?'':' ph0'}">${S.reason==='conflict'?L(NOTE,NOTE_ES):L('For Marta','Para Marta')}</div></div>
+  ${late?`<div class="warn">${IS('warning-circle',1)}<span>${L('You’re inside the 2-hour window. This session counts as used.','Estás dentro de la ventana de 2 horas. Esta sesión cuenta como usada.')}</span></div>`:''}
+  </div><div class="pfoot"><button class="btn lg">${L('Keep it','Mantenerla')}</button><button class="btn final lg"${picked?'':' disabled'}>${L('Cancel session','Cancelar sesión')}</button></div></div>`;
+}
+function s2(){
+  const late=S.late==='1';
+  const toast=`<div class="mtoast">${late?L('Session canceled. It counted as used.','Sesión cancelada. Contó como usada.'):L('Session canceled. It’s back in your pack.','Sesión cancelada. Volvió a tu paquete.')}</div>`;
+  return `<div class="cap">${L('Screen 2 · member, phone','Pantalla 2 · miembro, teléfono')}</div><h2>${L('Maria’s ticket, with Cancel','El ticket de Maria, con Cancelar')}</h2>
+  <p class="why">${L('Her 1:1 is her class ticket on member home. <b>Cancel</b> opens her own pop-up: the dialog kind, a bottom sheet fitted to its content on a phone (centered at 360 on a laptop). A reason is required, picked from list rows; the note is optional. The acts sit in the footer, and <b>Cancel session</b> stays off until a reason is picked. Inside the late window she is warned first, the line shown only when she loses the session; in policy no line, and the toast says it went back.','Su 1:1 es su ticket de clase en el inicio. <b>Cancelar</b> abre su propio pop-up: el tipo diálogo, una hoja inferior ajustada a su contenido en el teléfono (centrado a 360 en una laptop). El motivo es obligatorio, elegido en filas de lista; la nota es opcional. Las acciones van en el pie, y <b>Cancelar sesión</b> queda apagado hasta elegir un motivo. Dentro de la ventana tardía se le avisa primero, la línea solo aparece cuando pierde la sesión; dentro de la política no hay línea, y el aviso dice que volvió.')}</p>
+  <div class="ctl"><span class="seg" data-k="reason"><button data-v="">${L('No reason yet','Sin motivo aún')}</button><button data-v="conflict">${L('Reason picked','Motivo elegido')}</button></span></div>
+  <div class="stage">
+    <div><p class="flab">${L('a · Member home','a · Inicio')}</p>${phoneShell(homeBody(false))}</div>
+    <div><p class="flab">${L('b · Cancel: the reason','b · Cancelar: el motivo')}</p>${phoneShell(homeBody(false),cancelSheet())}</div>
+    <div><p class="flab">${L('c · After','c · Después')}</p>${phoneShell(homeBody(true),toast)}</div>
+  </div>`;
+}
+
+/* ---------- Screen 3: the coach's view ---------- */
+function hostMail(){
+  const late=S.late==='1';
+  return `<div class="mail"><div class="mh"><b>${L('Maria canceled her 1:1 · Tue 22, 10:00','Maria canceló su 1:1 · mar 22, 10:00')}</b><span>${L('From','De')}: Iron North via Zana · ${L('To','Para')}: Marta</span></div>
+  <div class="mb"><div class="logo"><i>IN</i>Iron North</div><h5>${L('Maria canceled her 1:1','Maria canceló su 1:1')}</h5>
+  <div class="kv"><span>${L('Session','Sesión')}</span><b>${L('60-min PT · Tue 22, 10:00','PT 60 min · mar 22, 10:00')}</b><span>${L('Reason','Motivo')}</span><b>${reasonWord('conflict')}</b><span>${L('Note','Nota')}</span><span style="color:var(--ink)">“${L(NOTE,NOTE_ES)}”</span><span>${L('Timing','Momento')}</span><b>${late?L('Late · counts as used','Tardía · cuenta como usada'):L('In policy · back in her pack','A tiempo · volvió a su paquete')}</b></div>
+  ${late?`<p style="margin:0">${L('You can return the session from Schedule if you want to give it back.','Puedes devolver la sesión desde el Horario si quieres dársela de vuelta.')}</p>`:''}
+  <div><button class="btn pri lg">${L('Open Schedule','Abrir Horario')}</button></div>
+  <p class="fine">${L('Every 1:1 cancel emails its Host at once.','Cada cancelación de un 1:1 avisa a su anfitrión por email al instante.')}</p></div></div>`;
+}
+function clientMail(){
+  return `<div class="mail"><div class="mh"><b>${L('Your 1:1 on Thu 24 was canceled','Tu 1:1 del jue 24 fue cancelado')}</b><span>${L('From','De')}: Iron North via Zana · ${L('To','Para')}: Maria</span></div>
+  <div class="mb"><div class="logo"><i>IN</i>Iron North</div><h5>${L('Your 1:1 was canceled','Tu 1:1 fue cancelado')}</h5>
+  <div class="kv"><span>${L('Session','Sesión')}</span><b>${L('60-min PT · Thu 24, 18:00','PT 60 min · jue 24, 18:00')}</b><span>${L('Reason','Motivo')}</span><b>${reasonWord('sick')}</b><span>${L('Your pack','Tu paquete')}</span><b>${L('The session is back · 8 left','La sesión volvió · quedan 8')}</b></div>
+  <p class="fine">${L('The class-cancelled email, carrying the reason.','El email de clase cancelada, con el motivo.')}</p></div></div>`;
+}
+const STAFF_OK=()=>['host','owner','admin','desk'].includes(S.role);
+function s3panel(){
+  const late=S.late==='1';
+  const cells=baseCells();
+  if(S.shown) cells['3-1']=ev(L('60-min PT','PT 60 min'),L('1:1 · Cancelled','1:1 · Cancelada'),'pt x sel');
+  cells['6-3']=ev(L('60-min PT','PT 60 min'),L('1:1 · Booked','1:1 · Reservada'),'pt');
+  const ret=S.returned
+    ?`<div class="lr"><span class="n"><b>${L('Session returned','Sesión devuelta')}</b><span>${L('By Marta · Maria has 8 left','Por Marta · a Maria le quedan 8')}</span></span></div>`
+    :(late?`<div class="lr"><span class="n"><b>${L('Late · counted as used','Tardía · contó como usada')}</b><span>${L('Inside the 2-hour window','Dentro de la ventana de 2 horas')}</span></span>${STAFF_OK()?`<button class="la">${L('Return the session','Devolver la sesión')}${IS('caret-right',1)}</button>`:''}</div>`
+      :`<div class="lr"><span class="n"><b>${L('In policy · back in her pack','A tiempo · volvió a su paquete')}</b><span>${L('Maria has 8 left','A Maria le quedan 8')}</span></span></div>`);
+  const panel=S.shown?`<div class="spanel"><div class="pt-bar"><div class="tt"><h4 class="x">${L('60-min PT','PT 60 min')}</h4><div class="sub">${L('Tue 22 · 10:00 · with Marta · Cancelled','mar 22 · 10:00 · con Marta · Cancelada')}</div></div><button class="xb" aria-label="Close">${I('x')}</button></div>
+    <div class="pbody"><div class="cap">${L('Canceled by Maria','Cancelada por Maria')}</div><div class="list">
+    <div class="lr"><span class="av">MV</span><span class="n"><b>Maria Vega</b><span>${late?L('Tue 22, 8:55','mar 22, 8:55'):L('Mon 21, 16:40','lun 21, 16:40')}</span></span><span class="val">${reasonWord('conflict')}</span></div>
+    <div class="lr"><span class="n"><b>${L('Note','Nota')}</b><span>“${L(NOTE,NOTE_ES)}”</span></span></div>
+    ${ret}</div>
+    ${late&&!S.returned&&!STAFF_OK()?`<p class="note">${L('Only the Host, the owner, an admin or the front desk can return it.','Solo el anfitrión, el dueño, un administrador o la recepción pueden devolverla.')}</p>`:''}
+    <p class="note">${L('To fill the hour, add a new 1:1 as usual.','Para llenar la hora, crea un 1:1 nuevo como siempre.')}</p></div></div>`:'';
+  const toast=S.returned?`<div class="toast">${L('Session returned to Maria','Sesión devuelta a Maria')}<u>${L('Undo','Deshacer')}</u></div>`:'';
+  return shell(week(cells)+panel+toast);
+}
+function s3(){
+  const seg=`<span class="seg" data-k="s3"><button data-v="panel">${L('Maria canceled','Maria canceló')}</button><button data-v="staff">${L('Staff cancel','Cancela el personal')}</button></span>`;
+  const shownSeg=`<span class="seg" data-k="shown"><button data-v="0">${L('Show cancelled: off','Mostrar canceladas: no')}</button><button data-v="1">${L('Show cancelled: on','Mostrar canceladas: sí')}</button></span>`;
+  const retSeg=`<span class="seg" data-k="returned"><button data-v="0">${L('Not returned','Sin devolver')}</button><button data-v="1">${L('After Return the session','Tras Devolver la sesión')}</button></span>`;
+  let body;
+  if(S.s3==='staff'){
+    const cells=baseCells();cells['6-3']=ev(L('60-min PT','PT 60 min'),L('1:1 · Maria','1:1 · Maria'),'pt sel');
+    const rows=REASONS.map(r=>`<div class="lr${r[0]==='sick'?' on':''}"><span class="n"><b>${L(r[1],r[2])}</b></span><span class="mk">${r[0]==='sick'?I('check',1):''}</span></div>`).join('');
+    const panel=`<div class="spanel"><div class="pt-bar"><div class="tt"><h4>${L('60-min PT','PT 60 min')}</h4><div class="sub">${L('Thu 24 · 18:00 · with Marta · 1:1','jue 24 · 18:00 · con Marta · 1:1')}</div></div><button class="xb">${I('x')}</button></div>
+    <div class="pbody"><div class="cap">${L('Booked','Reservada')}</div><div class="list"><div class="lr"><span class="av">MV</span><span class="n"><b>Maria Vega</b><span>${L('10-session PT pack · 7 left','Paquete PT de 10 · quedan 7')}</span></span></div></div>
+    <div class="list"><div class="lr"><span class="n"><b style="color:var(--red)">${L('Cancel this class','Cancelar esta clase')}</b><span>${L('Returns the session · emails Maria','Devuelve la sesión · avisa a Maria')}</span></span>${IS('caret-right')}</div></div></div></div>`;
+    const dlg=`<div class="dimall"></div><div class="dlg"><div class="pt-bar"><div class="tt"><h4>${L('Cancel this 1:1?','¿Cancelar este 1:1?')}</h4><div class="sub">${L('Thu 24 · 18:00 · Maria Vega','jue 24 · 18:00 · Maria Vega')}</div></div><button class="xb">${I('x')}</button></div>
+    <div class="pbody"><div class="facts"><div><b>1</b><span>${L('Session returned','Sesión devuelta')}</span></div><div><b>1</b><span>${L('Person emailed','Persona avisada')}</span></div></div>
+    <div class="cap">${L('Why','Por qué')}</div><div class="list">${rows}</div>
+    <div class="fld"><label>${L('Note (optional)','Nota (opcional)')}</label><div class="inp ph0">${L('Goes in Maria’s email','Va en el email de Maria')}</div></div></div>
+    <div class="pfoot"><button class="btn lg">${L('Keep it','Mantenerla')}</button><button class="btn final lg">${L('Cancel 1:1','Cancelar 1:1')}</button></div></div>`;
+    body=`<div class="stage"><div><p class="flab">${L('d · Staff cancel: the panel asks its own question','d · Cancela el personal: el panel hace su propia pregunta')}</p>${shell(week(cells)+panel+dlg)}</div>
+    <div><p class="flab">${L('e · Maria’s email','e · El email de Maria')}</p>${clientMail()}</div></div>`;
+  } else {
+    body=`<div class="ctl">${shownSeg}${retSeg}</div><div class="stage"><div><p class="flab">${L('a · Marta’s email, at once','a · El email de Marta, al instante')}</p>${hostMail()}</div></div>
+    <div class="stage" style="margin-top:20px"><div><p class="flab">${L('b · Schedule: hidden until Show cancelled; then struck through, with Return the session','b · Horario: oculta hasta Mostrar canceladas; luego tachada, con Devolver la sesión')}</p>${s3panel()}</div></div>`;
+  }
+  return `<div class="cap">${L('Screen 3 · staff, laptop','Pantalla 3 · personal, laptop')}</div><h2>${L('The coach’s view','La vista de la coach')}</h2>
+  <p class="why">${L('Marta, the Host, gets an email the moment Maria cancels. The cancelled 1:1 leaves Schedule and Today, back behind <b>Show cancelled</b> and struck through, the way cancelled classes already are. On a late cancel, the Host, the owner, an admin or the front desk see <b>Return the session</b> as the row’s act; another coach does not (switch the role above). A staff cancel always returns the session, asks a reason from the same list, and emails Maria.','Marta, la anfitriona, recibe un email en cuanto Maria cancela. El 1:1 cancelado sale del Horario y de Hoy, vuelve tras <b>Mostrar canceladas</b> y tachado, como ya se ven las clases canceladas. En una cancelación tardía, la anfitriona, el dueño, un administrador o la recepción ven <b>Devolver la sesión</b> como acción de la fila; otra coach no (cambia el rol arriba). Cuando cancela el personal siempre devuelve la sesión, pide un motivo de la misma lista y avisa a Maria.')}</p>
+  <div class="ctl">${seg}</div>${body}`;
+}
+
+/* ---------- the inventory ---------- */
+function inv(){
+  const R=[
+   ['ext','New 1:1 form (no "open for clients to book")','Formulario Nuevo 1:1 (sin "libre para reservar")','<code>schedule/ClassForm.tsx</code> in kit <code>Sheet</code> (side, over the page) · icons <code>go</code>, <code>close</code>','Only staff book a 1:1. The client sees it on her phone once you save.','Solo el personal reserva un 1:1. La cliente lo ve en su teléfono al guardar.'],
+   ['rep','ClassForm’s 1:1 line','Línea 1:1 de ClassForm','replaces <code>form.oneLine</code> “One client per time. It shows as open until someone books it.” (canon retires it) with the client row','With · Maria Vega','Con · Maria Vega'],
+   ['ext','With › Book someone, a step inside the panel','Con › Reservar a alguien, un paso dentro del panel','<code>walkIn</code> search (<code>kit/Search</code>) as a panel step with <b>‹ New 1:1</b>; rows <code>PersonRow</code> · icons <code>search</code>, <code>back</code>, <code>done</code>','Book someone · Search name, phone or email · Book Maria','Reservar a alguien · Busca nombre, teléfono o email · Reservar a Maria'],
+   ['new','Mixed-Track note on a group class','Nota de Track mixto en una clase grupal','kit <code>Field › Note</code> (help) under Class type · icon <code>about</code>; informs, never blocks','People with a Personal Training pack can book this too.','Las personas con un paquete de Personal Training también pueden reservar esta.'],
+   ['live','1:1 on the week','1:1 en la semana','<code>WeekGrid</code> cell, <code>spots.oneBooked</code>','1:1 · Booked','1:1 · Reservada'],
+   ['ext','Maria’s ticket for a 1:1','El ticket de Maria para un 1:1','kit <code>Ticket</code>, stub <code>Cancel</code> + <code>Details</code> · <code>Pill</code> · icon <code>done</code>','Your next session · with Marta · 1:1 · Cancel','Tu próxima sesión · con Marta · 1:1 · Cancelar'],
+   ['ext','Her cancel pop-up asks a reason (1:1 only)','Su pop-up de cancelar pide motivo (solo 1:1)','kit <code>Sheet</code> <code>centered</code> (dialog kind: bottom sheet on a phone, 360 on a laptop) · <code>Confirm</code>’s two named acts in the footer · icon <code>close</code>','Cancel this session? · Why are you canceling? · Keep it · Cancel session','¿Cancelar esta sesión? · ¿Por qué cancelas? · Mantenerla · Cancelar sesión'],
+   ['gap','Reason list as list rows','Lista de motivos en filas','rule 17 (3) list row: the kit has none yet; this Build moves Today’s person row into the kit as the list row (face optional), a radio mark at the right · icon <code>done</code>. Flagged, not invented.','Sick or injured · Schedule conflict · Travel · Other','Enfermedad o lesión · Conflicto de horario · Viaje · Otro'],
+   ['gap','Optional note','Nota opcional','kit <code>TextField</code>, one line: the kit has no multi-line field, so the mockup keeps one line. Flagged.','Note (optional)','Nota (opcional)'],
+   ['ext','Late warning, 1:1 words','Aviso tardío, palabras de 1:1','the shipped <code>youLose</code> line, shown only when she loses it · icon <code>warning</code>','You’re inside the 2-hour window. This session counts as used.','Estás dentro de la ventana de 2 horas. Esta sesión cuenta como usada.'],
+   ['ext','Her toast','Su aviso','kit <code>Toast</code> (<code>toastCanceled</code>)','Session canceled. It’s back in your pack. / It counted as used.','Sesión cancelada. Volvió a tu paquete. / Contó como usada.'],
+   ['new','Host email on every 1:1 cancel','Email a la anfitriona en cada cancelación 1:1','messaging email template (staff’s fifth, <code>REQ_messaging</code> req 6); no kit piece','Maria canceled her 1:1 · Reason · Note · Timing · Open Schedule','Maria canceló su 1:1 · Motivo · Nota · Momento · Abrir Horario'],
+   ['live','Hidden behind Show cancelled, struck through','Oculta tras Mostrar canceladas, tachada','<code>useShowCancelled</code> + <code>line-through</code> in <code>WeekGrid</code> / <code>Roster</code> · icon <code>filter</code>; a 1:1 joins as built','Show cancelled · Cancelled','Mostrar canceladas · Cancelada'],
+   ['ext','Cancelled 1:1’s panel: who, why, late','Panel del 1:1 cancelado: quién, por qué, tardía','<code>Roster</code> panel (side, beside the page), list rows','Canceled by Maria · Late · counted as used','Cancelada por Maria · Tardía · contó como usada'],
+   ['new','Return the session','Devolver la sesión','kit <code>ListAct</code> (word + ›, icon <code>go</code>) on the late row; Host, owner, admin, front desk only; at most once','Return the session','Devolver la sesión'],
+   ['ext','After Return: Undo, no confirm','Tras Devolver: Deshacer, sin confirmar','kit <code>Toast</code> with Undo (rule 24: undo over confirm). My guess, see below.','Session returned to Maria · Undo','Sesión devuelta a Maria · Deshacer'],
+   ['ext','Staff cancel of a 1:1','El personal cancela un 1:1','<code>spots.cancel</code> row → kit <code>Confirm</code> in a dialog over the panel (its own question) + the reason list rows','Cancel this 1:1? · Session returned 1 · Person emailed 1 · Keep it · Cancel 1:1','¿Cancelar este 1:1? · Sesión devuelta 1 · Persona avisada 1 · Mantenerla · Cancelar 1:1'],
+   ['ext','Client email on a staff cancel','Email a la cliente cuando cancela el personal','the class-cancelled email, now carrying the reason','Your 1:1 was canceled · Reason · The session is back','Tu 1:1 fue cancelado · Motivo · La sesión volvió'],
+   ['rep','Ask to cancel Task','Tarea Pedir cancelar','retired (GAP_MAP 319–321), replaced by her own Cancel with a reason and the Host email: nothing drawn, no Task, no setting','—','—'],
+  ];
+  const rows=R.map(r=>`<tr><td>${tag(r[0])}</td><td><b>${L(r[1],r[2])}</b></td><td>${r[3]}</td><td class="w">${r[4]}</td><td class="w">${r[5]}</td></tr>`).join('');
+  return `<div class="cap">${L('Every piece','Cada pieza')}</div><h2>${L('New · extends · replaces','Nuevo · extiende · reemplaza')}</h2>
+  <p class="why">${L('Kit names are Phoenix <code>frontend/src/kit</code> (main a012b33); icons are <code>kit/iconJobs.ts</code> jobs. Two gaps are flagged, not invented. Words: English, then Spanish; the Spanish of the reasons and Return the session is canon’s (PR 492), the rest is mine, for Daniel.','Los nombres del kit son de Phoenix <code>frontend/src/kit</code> (main a012b33); los íconos son trabajos de <code>kit/iconJobs.ts</code>. Dos faltas se marcan, no se inventan. Palabras: inglés, luego español; el español de los motivos y de Devolver la sesión es del canon (PR 492), lo demás es mío, para Daniel.')}</p>
+  <table class="inv"><tr><th></th><th>${L('Piece','Pieza')}</th><th>${L('Kit piece · icon','Pieza del kit · ícono')}</th><th>English</th><th>Español</th></tr>${rows}</table>
+  <h3 style="margin:24px 0 8px">${L('Guesses and questions','Suposiciones y preguntas')}</h3><div class="qs">
+  <div>${L('1. <b>Return the session</b> acts at once with Undo in the toast, no confirm (rule 24). It does move a credit, so a <code>Confirm</code> is the other reading.','1. <b>Devolver la sesión</b> actúa al momento con Deshacer en el aviso, sin confirmar (regla 24). Sí mueve un crédito, así que un <code>Confirm</code> es la otra lectura.')}</div>
+  <div>${L('2. In policy, her sheet shows no line (Daniel: “only notice when they lose”); the toast says the session went back.','2. A tiempo, su hoja no muestra línea (Daniel: “solo avisar cuando pierden”); el aviso dice que la sesión volvió.')}</div>
+  <div>${L('3. Spelling: member words ship <i>canceled</i>, staff words ship <i>Show cancelled</i>. Kept as shipped; worth one pass.','3. Ortografía: las palabras del miembro usan <i>canceled</i> y las del personal <i>Show cancelled</i>. Se dejan como están; merece una revisión.')}</div>
+  <div>${L('4. The staff cancel’s note goes into Maria’s email. The host email shows the late/in-policy timing so Marta can decide to return it.','4. La nota del personal va en el email de Maria. El email de la anfitriona muestra si fue tardía o a tiempo, para que Marta decida devolverla.')}</div>
+  </div>`;
+}
+
+function render(){
+  document.documentElement.lang=S.lang;
+  document.getElementById('h1').textContent=L('1:1 sessions: the trainer books, the client may cancel','Sesiones 1:1: la entrenadora reserva, la cliente puede cancelar');
+  document.getElementById('lead').innerHTML=L('A 1:1 is a capacity-1 class in its own Track (here <b>Personal Training</b>). Staff book every one; the client may always cancel, with a reason; a late cancel counts as used unless staff tap <b>Return the session</b>; every 1:1 cancel emails the Host; a cancelled 1:1 is hidden like a class. Kit pieces only: Phoenix main a012b33, pop-ups by ENGINEERING_STANDARDS §16 rule 17. Sample names are made up.','Un 1:1 es una clase de capacidad 1 en su propio Track (aquí <b>Personal Training</b>). El personal reserva cada una; la cliente siempre puede cancelar, con un motivo; una cancelación tardía cuenta como usada salvo que el personal toque <b>Devolver la sesión</b>; cada cancelación de un 1:1 avisa a la anfitriona; un 1:1 cancelado se oculta como una clase. Solo piezas del kit: Phoenix main a012b33, pop-ups según ENGINEERING_STANDARDS §16 regla 17. Los nombres son inventados.');
+  document.getElementById('lWhen').textContent=L('When Maria cancels','Cuándo cancela Maria');
+  document.getElementById('lRole').textContent=L('Staff looking (screen 3)','Quién mira (pantalla 3)');
+  const lw=document.querySelector('[data-k=late]').children;lw[0].textContent=L('Mon 16:40 · in policy','lun 16:40 · a tiempo');lw[1].textContent=L('Tue 8:55 · late (inside 2 h)','mar 8:55 · tardía (dentro de 2 h)');
+  const rl=document.querySelector('[data-k=role]').children;rl[1].textContent=L('Owner','Dueño');rl[2].textContent=L('Admin','Admin');rl[3].textContent=L('Front desk','Recepción');rl[4].textContent=L('Another coach','Otra coach');
+  document.getElementById('s1').innerHTML=s1();
+  document.getElementById('s2').innerHTML=s2();
+  document.getElementById('s3').innerHTML=s3();
+  document.getElementById('inv').innerHTML=inv();
+  document.getElementById('foot').textContent=L('Labs page, not canon. Nothing here touches the real app or real data.','Página de Labs, no canon. Nada aquí toca la app real ni datos reales.');
+  document.querySelectorAll('.seg[data-k]').forEach(g=>{const k=g.dataset.k;g.querySelectorAll('button').forEach(b=>{
+    const cur=k==='shown'||k==='returned'?(S[k]?'1':'0'):S[k];b.setAttribute('aria-pressed',String(b.dataset.v===cur));
+    b.onclick=()=>{const v=b.dataset.v;S[k]=(k==='shown'||k==='returned')?v==='1':v;render()};})});
+  document.querySelectorAll('[data-reason]').forEach(b=>b.onclick=()=>{S.reason=b.dataset.reason;render()});
+  const only=Q.get('only');if(only){['h1','lead'].forEach(i=>document.getElementById(i).hidden=true);document.querySelector('.wrap>.cap').hidden=true}
+  if(only)document.querySelectorAll('.part').forEach(x=>{x.hidden=x.id!==only});
+}
+render();
+</script>
+</body>
+</html>
