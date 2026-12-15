@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1:1 sessions, locked (PHO-365)</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<style>
+/* The kit's tokens (frontend/src/tokens.css, Phoenix main a012b33), the ones this page uses. Panel 440 = --zk-sheet-width; dialog 360 = --popup-width 22.5rem. */
+:root{
+  --font:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ink:#111;--t2:#4a4a48;--t3:#5c5c59;--t4:#8a8a86;--line:#e8e8e5;--row:#f0f0ed;--card:#fff;--page:#f5f5f3;
+  --fill:#f0f0ed;--fillh:#e4e4e0;--frame:#0e0e0e;--frame-rest:#a3a3a0;
+  --risky:#fde8e6;--red:#a8261b;--redsoft:#fdf1ef;--rededge:#f6d3ce;--done:#17663a;--donesoft:#e4f5e8;
+  --field-edge:#dadad6;--sel:#eceef2;--dim:rgba(14,14,14,.4);
+  --panel:440px;--dialog:360px;--tap:44px;
+  --new:#1f4fb8;--newsoft:#e5eeff;--amber:#8a5a00;--ambersoft:#fbf1dc;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#e9e9e6;color:var(--ink);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+.ph,.ph-bold{font-size:20px;line-height:1}.s{font-size:16px!important}
+.wrap{max-width:1400px;margin:0 auto;padding:32px 24px 80px}
+.cap{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+h1{font-size:40px;line-height:1.1;letter-spacing:-.03em;margin:6px 0 10px}
+.lead{max-width:80ch;color:var(--t2);margin:0 0 8px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:18px 0 6px}
+.ctl label{font-size:13px;font-weight:600;color:var(--t3)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--fill);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:8px;height:34px;padding:0 14px;font-size:15px;font-weight:500;color:var(--t2);white-space:nowrap}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.part{background:#fbfbfa;border:1px solid var(--line);border-radius:20px;padding:24px;margin-top:28px}
+.part h2{font-size:28px;margin:4px 0 6px;letter-spacing:-.02em}
+.part .why{color:var(--t2);max-width:90ch;margin:0 0 16px}
+.stage{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.flab{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin:0 0 6px}
+.tag{font-size:10.5px;font-weight:800;letter-spacing:.05em;border-radius:6px;padding:2px 6px;display:inline-block;vertical-align:middle;margin-left:6px}
+.tag.new{background:var(--new);color:#fff}.tag.ext{background:var(--newsoft);color:var(--new)}.tag.live{background:var(--donesoft);color:var(--done)}.tag.rep{background:var(--ambersoft);color:var(--amber)}.tag.gap{background:var(--risky);color:var(--red)}
+
+/* ---------- laptop: the staff shell ---------- */
+.laptop{width:1180px;max-width:100%;height:720px;background:var(--page);border:1px solid #d8d8d3;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:88px 1fr;grid-template-rows:64px 1fr;position:relative;flex:none}
+.band{grid-row:1/-1;background:var(--frame);display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:12px}
+.band .tile{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--frame);font-weight:700;font-size:13px;display:grid;place-items:center;margin-bottom:12px}
+.band .bi{width:72px;height:58px;border-radius:14px;color:var(--frame-rest);font-size:11.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.band .bi.on{background:rgba(255,255,255,.13);color:#fff;font-weight:600}
+.head{background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;gap:12px}
+.head b{font-size:15px}.head span{font-size:13px;color:var(--t3)}
+.main{position:relative;overflow:hidden;padding:20px 24px}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sh h3{margin:0;font-size:28px;letter-spacing:-.03em;flex:1}
+.btn{border:0;background:var(--fill);border-radius:10px;height:36px;padding:0 14px;font-size:15px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn.pri{background:var(--ink);color:#fff}.btn.final{background:var(--red);color:#fff}.btn.lg{height:44px;border-radius:12px;font-size:16px}
+.btn[disabled]{background:#ecece9;color:#9a9a96;cursor:default}
+.chk{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600}
+.box{width:18px;height:18px;border-radius:6px;border:1.5px solid var(--field-edge);display:grid;place-items:center;font-size:12px}
+.box.on{background:var(--ink);border-color:var(--ink);color:#fff}
+/* week grid (WeekGrid.tsx, a sketch) */
+.wk{display:grid;grid-template-columns:52px repeat(7,1fr);background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:13px}
+.wk .dh{padding:8px;border-bottom:1px solid var(--line);border-left:1px solid var(--row);font-weight:600;color:var(--t3)}.wk .dh b{display:block;color:var(--ink);font-size:18px}
+.wk .dh.today{color:var(--ink)}
+.wk .hr{height:62px;border-top:1px solid var(--row);padding:4px 6px;color:var(--t4);font-size:12px}
+.wk .cl{height:62px;border-top:1px solid var(--row);border-left:1px solid var(--row);padding:3px;position:relative}
+.ev{border-radius:8px;padding:5px 7px;background:#f3f3f0;border-left:3px solid #8a8a86;height:100%;display:flex;flex-direction:column;gap:1px;overflow:hidden}
+.ev b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev span{color:var(--t3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.pt{background:#eef2fb;border-left-color:#4b6cc4}
+.ev.sel{box-shadow:0 0 0 2px var(--ink)}
+.ev.x b{color:var(--t3);text-decoration:line-through}.ev.x{background:#f7f7f5;border-left-color:#c9c9c4}
+.ev.ghost{background:none;border:1.5px dashed var(--field-edge);border-left-width:1.5px}
+/* the side panel (kit Sheet, side) */
+.dimmed::after{content:"";position:absolute;inset:0;background:var(--dim);z-index:5}
+.spanel{position:absolute;top:0;right:0;bottom:0;width:var(--panel);background:var(--card);border-radius:20px 0 0 20px;box-shadow:-8px 0 24px rgba(28,26,24,.1);z-index:10;display:flex;flex-direction:column}
+.pt-bar{display:flex;align-items:flex-start;gap:8px;padding:18px 16px 12px 20px}
+.pt-bar .tt{flex:1;min-width:0}.pt-bar h4{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}.pt-bar .sub{font-size:14px;color:var(--t3);margin-top:2px}
+.pt-bar h4.x{color:var(--t3);text-decoration:line-through}
+.xb{width:36px;height:36px;border-radius:50%;border:0;background:var(--fill);display:grid;place-items:center;flex:none}
+.bk{display:inline-flex;align-items:center;gap:2px;border:0;background:none;padding:0;height:28px;font-size:15px;font-weight:600;color:#3a3a38;margin-bottom:4px}
+.pbody{flex:1;overflow:auto;padding:4px 20px 20px;display:flex;flex-direction:column;gap:16px}
+.pfoot{border-top:1px solid var(--row);padding:12px 20px;display:flex;gap:8px;justify-content:flex-end}
+.pfoot .btn{flex:1}
+/* form rows (ClassForm: every optional field a row) */
+.fr{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-top:1px solid var(--row)}
+.fr:first-child{border-top:0}
+.fr .k{width:96px;flex:none;font-size:14px;font-weight:600;color:#3a3a38}
+.fr .v{flex:1;min-width:0}.fr .v b{font-weight:600;display:block}.fr .v span{font-size:13.5px;color:var(--t3)}
+.fr .go{color:var(--t3)}
+.fgrp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px}
+.note{font-size:14px;color:var(--t2);margin:-8px 2px 0}
+.note.info{display:flex;gap:6px;align-items:flex-start}
+.hl{box-shadow:0 0 0 2px var(--new);border-radius:10px;padding:6px 8px;margin:-4px -6px}
+/* the list row (rule 17 (3): a name line, a quieter line, the value at the right) */
+.lr{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border-top:1px solid var(--row);background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
+.lr:first-child{border-top:0}
+.lr .av{width:32px;height:32px;border-radius:50%;background:#e9e3da;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+.lr .n{flex:1;min-width:0}.lr .n b{display:block;font-weight:600}.lr .n span{font-size:13.5px;color:var(--t3)}
+.lr .val{font-size:14px;color:var(--t3);white-space:nowrap}
+.lr .mk{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--field-edge);display:grid;place-items:center;flex:none}
+.lr.on{background:var(--sel)}.lr.on .mk{background:var(--ink);border-color:var(--ink);color:#fff}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.fld{display:grid;gap:6px}.fld label{font-size:14px;font-weight:600;color:#3a3a38}
+.inp{height:44px;border:1px solid var(--field-edge);border-radius:10px;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:16px;background:#fff;color:var(--ink)}
+.inp.ph0{color:#9a9a96}
+.warn{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--red);background:var(--redsoft);border:1px solid var(--rededge);border-radius:10px;padding:10px 12px}
+.ok{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--done);background:var(--donesoft);border-radius:10px;padding:10px 12px}
+.facts{display:flex;gap:8px}.facts div{flex:1;background:var(--fill);border-radius:12px;padding:10px 12px}.facts b{display:block;font-size:20px}.facts span{font-size:13px;color:var(--t3)}
+.la{display:inline-flex;align-items:center;gap:2px;height:var(--tap);border:0;background:none;padding:0 8px;border-radius:10px;font-weight:600;font-size:15px;white-space:nowrap}
+.la:hover{background:var(--fill)}
+.toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;display:flex;gap:14px;align-items:center;z-index:30;white-space:nowrap;box-shadow:0 16px 40px rgba(17,17,17,.35)}
+.toast u{text-decoration:none;font-weight:700}
+/* the kit's wizard, THE PANEL SHAPE (kit/Wizard.tsx + documents/pieces.tsx SidePanel): 520 panel, bar with ‹ and ✕, step title 24, one black button across the foot, why under it */
+.wpanel{position:absolute;top:0;right:0;bottom:0;width:520px;background:var(--card);box-shadow:-8px 0 24px rgba(28,26,24,.1);z-index:10;display:flex;flex-direction:column}
+.wbar{min-height:64px;display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.wbar h3{margin:0;flex:1;min-width:0;font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;flex:none}
+.wbody{flex:1;min-height:0;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.wfoot{border-top:1px solid var(--line);padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.wfoot .btn{width:100%}
+.wwhy{margin:0;text-align:center;font-size:13px;color:var(--t2)}.wwhy.inv{visibility:hidden}
+.wt{display:flex;flex-direction:column;gap:6px}.wt h2{margin:0;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.01em}.wt p{margin:0;font-size:14px;color:var(--t2)}
+.sl{min-height:28px;display:flex;align-items:flex-end;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);margin-bottom:-6px}
+.cc{display:flex;gap:12px;align-items:flex-start;min-height:72px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;background:#fff}
+.cc:hover{background:#fafaf8}.cc.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.cc .rad{width:22px;height:22px;border-radius:50%;border:2px solid var(--field-edge);flex:none;margin-top:1px;position:relative}.cc.on .rad{border-color:var(--ink)}.cc.on .rad::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ink)}
+.cc .ct{display:flex;flex-direction:column}.cc .ct b{font-size:16px;font-weight:600}.cc .ct span{font-size:14px;color:var(--t2);margin-top:2px}
+.tl{border:0;background:none;padding:0;font-size:15px;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px;align-self:flex-start}
+.inp input{border:0;outline:0;font:inherit;flex:1;min-width:0;background:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.wsel{height:44px;border:1px solid var(--field-edge);border-radius:10px;padding:0 12px;font:inherit;font-size:16px;background:#fff;width:100%}
+.seg2{display:inline-flex;background:var(--fill);border-radius:10px;padding:3px;gap:2px}.seg2 button{border:0;background:none;border-radius:8px;height:38px;padding:0 14px;font-weight:500;color:var(--t2)}.seg2 button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.step{display:flex;align-items:center;justify-content:space-between;height:44px;border:1px solid var(--field-edge);border-radius:10px;padding:0 4px}.step button{width:36px;height:36px;border:0;border-radius:8px;background:var(--fill);display:grid;place-items:center}.step b{font-size:16px}
+.chip.multi .rd{border-radius:5px;display:grid;place-items:center;font-size:11px}.chip.multi.on .rd{border:0;background:#fff;color:var(--ink)}
+.sum{border:1px solid var(--line);border-radius:14px;padding:6px 16px}
+.sr{display:flex;gap:12px;align-items:center;width:100%;border:0;border-top:1px solid var(--row);background:none;padding:10px 0;text-align:left;font-size:15px}.sr:first-child{border-top:0}.sr:hover{background:#fafaf8}
+.sr .k{width:110px;flex:none;font-weight:500}.sr .v{flex:1;min-width:0;color:var(--t2)}
+.evb{all:unset;display:block;width:100%;height:100%;cursor:pointer;box-sizing:border-box}
+/* the coach picker (kit Chip, radio for a 1:1: ClassForm's coach sheet) */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:36px;border-radius:999px;border:1px solid var(--field-edge);background:#fff;padding:0 14px 0 10px;display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500}
+.chip .rd{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--field-edge)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}.chip.on .rd{border:4.5px solid #fff;background:var(--ink)}
+/* the dialog (kit Sheet, centered, at --popup-width) */
+.dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--dialog);max-height:92%;background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line),0 18px 50px rgba(23,25,28,.18);z-index:20;display:flex;flex-direction:column}
+.dlg .pbody{gap:12px}
+.dimall{position:absolute;inset:0;background:var(--dim);z-index:15}
+
+/* ---------- phone: the member's app ---------- */
+.phone{width:390px;height:800px;background:var(--page);border-radius:38px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.15),0 0 0 9px #1b1b1b;position:relative;display:flex;flex-direction:column;flex:none;margin:9px}
+.top{height:56px;background:#c8221d;color:#fff;display:flex;align-items:center;gap:10px;padding:0 16px;flex:none}
+.top .lg{width:30px;height:30px;border-radius:8px;background:#fff;color:#c8221d;font-weight:800;font-size:13px;display:grid;place-items:center}.top b{font-size:18px;flex:1}
+.top .me{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.22);font-size:12px;font-weight:700;display:grid;place-items:center}
+.sc{flex:1;overflow:hidden}
+.hero{background:linear-gradient(160deg,#c8221d,#9e1a16);color:#fff;padding:16px 16px 74px}
+.hero .dt{font-size:13px;font-weight:600;opacity:.8;letter-spacing:.04em;text-transform:uppercase}.hero h2{margin:3px 0 0;font-size:32px;font-weight:800;letter-spacing:-.02em}
+.tk{margin:-58px 16px 0;position:relative;background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.tk .t1{padding:16px 18px 14px}.tk .perf{height:0;border-top:1.5px dashed var(--line);margin:0 14px;position:relative}
+.tk .perf::before,.tk .perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--page)}.tk .perf::before{left:-24px}.tk .perf::after{right:-24px}
+.tk .t2{padding:12px 18px 16px;display:flex;gap:8px}.tk .t2 .btn{flex:1;height:44px;border-radius:12px}
+.when{display:flex;align-items:baseline;gap:8px;margin-top:2px}.when b{font-size:32px;font-weight:800;letter-spacing:-.02em}.when span{font-size:18px;font-weight:700}
+.meta{font-size:14px;color:var(--t3);margin-top:4px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:var(--donesoft);color:var(--done);border-radius:999px;padding:4px 10px}
+.mcard{background:#fff;border-radius:18px;box-shadow:0 0 0 1px var(--line);padding:16px;margin:16px 16px 0}
+.mline{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.mcard .cap+.mline{border-top:0}.mline em{font-style:normal;font-size:13px;color:var(--t3)}
+.tabs{height:78px;flex:none;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;padding-bottom:12px}
+.tabs span{font-size:12px;font-weight:600;color:var(--t3);display:flex;flex-direction:column;align-items:center;gap:4px}.tabs span.on{color:var(--ink)}
+.bsheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(28,26,24,.14);z-index:20;display:flex;flex-direction:column;max-height:92%}
+.grab{width:36px;height:5px;border-radius:3px;background:#d8d8d3;margin:8px auto 0}
+.bsheet .pfoot{padding-bottom:28px}
+.mtoast{position:absolute;left:16px;right:16px;bottom:96px;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;font-size:14px;z-index:30;box-shadow:0 16px 40px rgba(17,17,17,.35)}
+
+/* ---------- email mock ---------- */
+.mail{width:560px;max-width:100%;background:#fff;border:1px solid #d8d8d3;border-radius:14px;overflow:hidden;flex:none}
+.mail .mh{padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px;color:var(--t2);display:grid;gap:2px}
+.mail .mh b{color:var(--ink);font-size:16px}
+.mail .mb{padding:22px 26px 26px;display:grid;gap:12px}
+.mail .logo{display:flex;align-items:center;gap:8px;font-weight:700}.mail .logo i{width:26px;height:26px;border-radius:7px;background:#c8221d;color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center}
+.mail h5{margin:0;font-size:22px;letter-spacing:-.02em}
+.mail .kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:15px;background:var(--page);border-radius:12px;padding:12px 14px}.mail .kv span{color:var(--t3)}
+.mail .fine{font-size:13px;color:var(--t3)}
+
+/* ---------- inventory ---------- */
+table.inv{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+.inv th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);padding:10px 12px;border-bottom:1px solid var(--line);background:#fafaf8}
+.inv td{padding:10px 12px;border-top:1px solid var(--row);vertical-align:top}
+.inv td code{font-size:12.5px;background:var(--fill);border-radius:5px;padding:1px 5px}
+.inv td.w{min-width:190px}
+.qs{display:grid;gap:10px;max-width:95ch}.qs div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.foot{font-size:13px;color:var(--t3);margin-top:28px}
+/* ---------- the prototype's own layout ---------- */
+.ptabs{display:flex;gap:4px;border-bottom:1px solid #d8d8d3;margin:22px 0 18px}
+.ptabs button{border:0;background:none;height:42px;padding:0 14px;font-size:16px;font-weight:600;color:var(--t3);border-bottom:2px solid transparent;margin-bottom:-1px}
+.ptabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.ctl .btn{height:34px}
+.hint{font-size:13px;color:var(--t3);margin:6px 0 14px;max-width:110ch}
+.devs{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.laptop .main{overflow:auto}
+.band .bi{border:0;background:none;cursor:pointer}
+.band .bi:hover{color:#fff}
+.band .bi.dead{cursor:default}.band .bi.dead:hover{color:var(--frame-rest)}
+/* week grid, timed (WeekGrid.tsx) */
+.wg{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:13px}
+.wgh{display:grid;grid-template-columns:52px repeat(7,1fr);border-bottom:1px solid var(--line)}
+.wgh .dh{padding:8px;border-left:1px solid var(--row);font-weight:600;color:var(--t3)}.wgh .dh b{display:block;color:var(--ink);font-size:18px}
+.wgh .dh.today b{background:var(--ink);color:#fff;border-radius:999px;display:inline-block;padding:0 8px}
+.wgb{height:520px;overflow-y:auto;display:grid;grid-template-columns:52px repeat(7,1fr);position:relative}
+.wgb .hrs div{height:36px;color:var(--t4);font-size:12px;padding:2px 6px;border-top:1px solid var(--row)}
+.wgb .col{position:relative;border-left:1px solid var(--row);background:repeating-linear-gradient(to bottom,var(--row) 0 1px,transparent 1px 36px)}
+.wgb .ev{position:absolute;height:auto;padding:3px 6px;font-size:12px;cursor:pointer;border:0;text-align:left;font:inherit;font-size:12px;box-sizing:border-box}
+.wgb .ev b{font-size:12.5px}.wgb .ev span{font-size:11.5px}
+.ev.nc span.nc{color:var(--red);font-weight:600}
+.wgb .ev.ol{flex-direction:row;gap:4px;align-items:center;white-space:nowrap}
+.ev.fresh{box-shadow:0 0 0 2px var(--new)}
+.wknav{display:flex;align-items:center;gap:6px}
+.wknav .ib{width:34px;height:34px}
+.wkl{font-size:15px;font-weight:600;min-width:150px;text-align:center}
+/* Today */
+.tdl{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;max-width:760px}
+.trow{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px;border:0;border-top:1px solid var(--row);background:none;width:100%;text-align:left;font:inherit}
+.trow:first-child{border-top:0}.trow:hover{background:#fafaf8}
+.trow .tm{width:56px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.trow .n{flex:1}.trow .n b{display:block;font-weight:600}.trow .n span{font-size:13.5px;color:var(--t3)}
+.trow.x .n b{text-decoration:line-through;color:var(--t3)}.trow.x .tm{color:var(--t3)}
+.empty{padding:22px 16px;color:var(--t3)}
+/* DateField: the month pops at the field and takes the whole row */
+.dfb{height:44px;border:1px solid var(--field-edge);border-radius:10px;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:16px;background:#fff;width:100%;text-align:left}
+.dfb[aria-expanded=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.dfb span{flex:1}
+.two.open{grid-template-columns:1fr}
+.cal{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-weight:700}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.calg .wn{font-size:12px;color:var(--t3);font-weight:600;padding:4px 0}
+.calg button{height:38px;border:0;border-radius:50%;background:none;font-size:15px}
+.calg button:hover:not([disabled]){background:var(--fill)}
+.calg button.on{background:var(--ink);color:#fff;font-weight:700}
+.calg button.td{box-shadow:inset 0 0 0 1.5px var(--field-edge)}
+.calg button[disabled]{color:#c4c4c0;cursor:default}
+.calf{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;color:var(--t3)}
+/* TimeField: typed, or the wheels in fives */
+.tfi{height:44px;border:1px solid var(--field-edge);border-radius:10px;padding:0 6px 0 12px;display:flex;align-items:center;gap:6px;background:#fff}
+.tfi input{border:0;outline:0;font:inherit;font-size:16px;flex:1;min-width:0;font-variant-numeric:tabular-nums}
+.tfi .ib{width:32px;height:32px;border:0;background:var(--fill)}
+.wheels{display:flex;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.wh{flex:1;display:flex;flex-direction:column}.wh .cap{margin:0 0 6px 4px}
+.whl{height:176px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.whl button{height:34px;border:0;border-radius:8px;background:none;font-size:16px;font-variant-numeric:tabular-nums;flex:none}
+.whl button.on{background:var(--ink);color:#fff;font-weight:700}
+.wheelsf{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--t3)}
+/* SettingRow (ClassForm's rows) */
+.srow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:8px 14px;text-align:left}
+.srow .k{flex:none;font-weight:600;width:110px}.srow .v{flex:1;color:var(--t2)}
+.lines{display:flex;flex-direction:column;gap:2px}
+.lines .lbl{font-size:14px;font-weight:600;color:#3a3a38;margin-bottom:4px}
+.lines p{margin:0}.lines .big{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}.lines .sm{font-size:14px;color:var(--t2)}
+.links{display:flex;gap:16px}
+/* the week picker, as a step in the panel */
+.wp{display:grid;grid-template-columns:44px repeat(7,1fr);gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:12px}
+.wp .h{font-weight:600;color:var(--t3);text-align:center;padding:6px 0;border-bottom:1px solid var(--line);background:#fafaf8}
+.wp .t{height:24px;color:var(--t4);padding:0 4px;font-size:11px;border-top:1px solid var(--row);display:flex;align-items:center}
+.wp .t.half{color:transparent}
+.wp button.c{height:24px;border:0;border-top:1px solid var(--row);border-left:1px solid var(--row);background:#fff;padding:0;font-size:10.5px;font-weight:700;color:#fff}
+.wp button.c:hover{background:var(--fill)}
+.wp button.c.on{background:var(--ink)}
+.wpwrap{max-height:430px;overflow-y:auto;border-radius:12px}
+/* the email window (beside the app, not the app) */
+.mailwin{width:1180px;max-width:100%;background:#fff;border:1px solid #d8d8d3;border-radius:14px;overflow:hidden;flex:none}
+.mwh{height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--line);background:#fafaf8;font-size:14px;color:var(--t2)}
+.mwh b{color:var(--ink)}
+.mwb{display:grid;grid-template-columns:320px 1fr;min-height:360px}
+.ml{border-right:1px solid var(--line)}
+.mi{display:block;width:100%;border:0;border-bottom:1px solid var(--row);background:none;text-align:left;padding:10px 14px;font-size:14px}
+.mi.on{background:var(--sel)}.mi .fr2{display:flex;justify-content:space-between;color:var(--t3);font-size:12.5px}.mi b{display:block;font-weight:500}.mi.un b{font-weight:700}
+.mi .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--new);margin-right:6px}
+.mailwin .mail{border:0;border-radius:0;width:auto}
+.mailwin.nar{width:520px}.nar .mwb{grid-template-columns:1fr}.nar .ml{border-right:0;border-bottom:1px solid var(--line)}
+.mnone{padding:24px;color:var(--t3);font-size:14px}
+.inp.typ{padding:0 12px}.inp.typ input{font-size:16px}
+.who{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--t2)}
+/* ---------- the layouts page ---------- */
+.opt{background:#fbfbfa;border:1px solid var(--line);border-radius:20px;padding:24px;margin-top:28px}
+.opt h2{font-size:28px;margin:4px 0 6px;letter-spacing:-.02em}
+.opt .why{color:var(--t2);max-width:100ch;margin:0 0 16px}
+
+.lap .main{position:relative;padding:20px 24px;overflow:hidden;display:flex;flex-direction:column}
+.lap .main.besid{margin-right:520px}
+.lap .main.dim::after{content:"";position:absolute;inset:0;background:var(--dim);z-index:5}
+.below{display:flex;gap:32px;align-items:flex-start;margin-top:24px;flex-wrap:wrap}
+.notes{flex:1;min-width:420px;max-width:760px;display:grid;gap:14px}
+.notes .box2{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.notes h4{margin:0 0 8px;font-size:15px}
+.notes ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;color:var(--t2)}
+.notes li b{color:var(--ink)}
+.notes code{font-size:12.5px;background:var(--fill);border-radius:5px;padding:1px 5px}
+/* the week (kit WeekView, desk shape) */
+.wk2{flex:1;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;font-size:12px}
+.wk2h{display:grid;grid-template-columns:44px repeat(7,1fr);border-bottom:1px solid var(--line)}
+.wk2h div{padding:6px 6px;border-left:1px solid var(--row);font-weight:600;color:var(--t3);font-size:11.5px}.wk2h b{display:block;color:var(--ink);font-size:16px}
+.wk2h .td b{background:var(--ink);color:#fff;border-radius:999px;display:inline-block;padding:0 7px}
+.wk2b{flex:1;display:grid;grid-template-columns:44px repeat(7,1fr);position:relative}
+.wk2b .hrs div{height:34px;color:var(--t4);font-size:11px;padding:1px 4px;border-top:1px solid var(--row)}
+.wk2b .col{position:relative;border-left:1px solid var(--row);background:repeating-linear-gradient(to bottom,var(--row) 0 1px,transparent 1px 34px)}
+.blk{position:absolute;left:2px;right:2px;border-radius:7px;padding:2px 5px;background:#f3f3f0;border-left:3px solid #8a8a86;overflow:hidden;box-sizing:border-box;line-height:1.25}
+.blk b{display:block;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk span{display:block;font-size:11px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk.pt{background:#eef2fb;border-left-color:#4b6cc4}
+.blk.ghost{background:rgba(255,255,255,.85);border:1.5px dashed var(--ink);border-left-width:1.5px;z-index:2}
+.blk.ghost b{color:var(--ink)}
+.blk.clash{box-shadow:0 0 0 2px var(--red);z-index:3}
+.blk .cl{color:var(--red);font-weight:700}
+/* option A: the side panel, beside the week */
+.apanel{position:absolute;top:0;right:0;bottom:0;width:520px;background:var(--card);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(28,26,24,.08);z-index:10;display:flex;flex-direction:column}
+.abar{height:56px;display:flex;align-items:center;gap:8px;padding:0 12px 0 12px;border-bottom:1px solid var(--line);flex:none}
+.abar .nm{flex:1;font-size:16px;font-weight:700}
+.abar .sp{width:36px;flex:none}
+.live{display:flex;flex-wrap:wrap;gap:6px;padding:12px 20px;border-bottom:1px solid var(--row);background:#fafaf8;flex:none}
+.live button{height:30px;border-radius:999px;border:1px solid var(--line);background:#fff;padding:0 11px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.live button.todo{border-style:dashed;color:var(--t4);font-weight:500;background:none}
+.live button.here{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.abody{flex:1;min-height:0;overflow-y:auto;padding:24px 20px 20px;display:flex;flex-direction:column;gap:20px}
+.abody.pop,.bbody.pop{overflow:visible}
+.afoot{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.afoot .btn{width:100%}
+.q{margin:0;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.qs2{margin:-12px 0 0;font-size:14px;color:var(--t2)}
+/* option B: the centered wizard, wide layout */
+.bmodal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:600px;height:660px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px rgba(23,25,28,.22);z-index:20;display:flex;flex-direction:column;overflow:hidden}
+.bmodal.pop{overflow:visible}
+.bbar{height:56px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--row);flex:none}
+.bbar .ch{flex:1;text-align:center;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+.bbar .sp{width:40px;flex:none}
+.bbar .ib{width:40px;height:40px}
+.prog{display:flex;gap:10px;padding:10px 20px 0;flex:none}
+.prog .chap{display:flex;gap:3px;flex:1}
+.prog i{height:4px;border-radius:999px;flex:1;background:var(--line)}
+.prog i.done{background:var(--ink)}.prog i.here{background:var(--ink);outline:2px solid var(--ink);outline-offset:1px}
+.bbody{flex:1;min-height:0;overflow:hidden;padding:16px 20px 12px;display:flex;flex-direction:column;gap:14px}
+.bfoot{display:flex;align-items:flex-start;gap:8px;border-top:1px solid var(--row);padding:12px 20px;flex:none}
+.bfoot .grow{flex:1}
+.bfoot .mainw{display:grid;justify-items:end;gap:4px}
+.bfoot small{font-size:13px;color:var(--t2)}.bfoot small.inv{visibility:hidden}
+/* the day strip (kit WeekView, phone shape), read-only in the When step */
+.strip{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.strip .days{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--row)}
+.strip .days button{border:0;background:none;padding:6px 0 5px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;color:var(--t3);font-weight:600}
+.strip .days button b{font-size:15px;color:var(--ink);width:28px;height:28px;border-radius:50%;display:grid;place-items:center}
+.strip .days button.on b{background:var(--ink);color:#fff}
+.strip .days .dots{height:6px;display:flex;gap:2px}.strip .days .dots i{width:5px;height:5px;border-radius:50%;background:var(--t4)}.strip .days .dots i.n{background:none;border:1px dashed var(--ink);width:3px;height:3px}
+.srows{display:flex;flex-direction:column}
+.srow2{display:flex;align-items:center;gap:10px;padding:6px 12px;border-top:1px solid var(--row);font-size:13.5px;min-height:34px}
+.srow2:first-child{border-top:0}
+.srow2 .t{width:44px;font-weight:700;font-variant-numeric:tabular-nums}
+.srow2 .n{flex:1;color:var(--t2)}.srow2 .n b{color:var(--ink);font-weight:600}
+.srow2.new{background:#fafaf8;outline:1.5px dashed var(--ink);outline-offset:-3px;border-radius:8px}
+.srow2.clash .n{color:var(--red)}.srow2.clash{box-shadow:inset 3px 0 0 var(--red)}
+.more{font-size:12.5px;color:var(--t3);padding:4px 12px 6px}
+/* pop-out pickers: a layer over the container, never clipped */
+.fw{position:relative}
+.popl{position:absolute;left:0;top:calc(100% + 6px);z-index:40;width:340px}
+.popl.r{left:auto;right:0;width:260px}
+/* phone frames */
+.ph2{width:390px;height:800px;background:var(--card);border-radius:38px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.15),0 0 0 9px #1b1b1b;position:relative;display:flex;flex-direction:column;flex:none;margin:9px}
+.ph2 .sb{height:40px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:14px;font-weight:600}
+.ph2.pop,.ph2 .pop{overflow:visible}
+.ph2 .abody{padding:18px 16px}
+.ph2 .bbody{padding:14px 16px 10px}
+.ph2 .live{padding:10px 16px}
+.ph2 .two{gap:10px}
+.ph2 .popl{width:300px}.ph2 .popl.r{width:230px}
+.ph2 .afoot{padding:0 16px 28px;margin:0;border-top:1px solid var(--row);padding-top:12px}
+.ph2 .bfoot{padding-bottom:28px}
+.toggles{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;margin:18px 0 6px}
+.toggles label{font-size:13px;font-weight:600;color:var(--t3)}
+.diff{font-size:14px;color:var(--t2);max-width:60ch}
+.sum2 .sr{padding:9px 0}
+.ctag{position:absolute;left:2px;z-index:4;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 5px;white-space:nowrap}
+.two>*{min-width:0}.tfi input{width:100%;min-width:0}.dfb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* pass 2: Option A aligned with §16 rule 17 */
+.lapbox{overflow-x:auto;padding-bottom:4px}
+
+.wk2.scr{overflow-x:auto;overflow-y:hidden;flex:1 1 auto}
+.wk2.scr .wk2h,.wk2.scr .wk2b{flex:none}
+.wk2.scr .wk2b{flex:1 0 auto}
+.wk2.scr .hrs,.wk2.scr .wk2h>div:first-child{position:sticky;left:0;z-index:6;background:var(--card)}
+:root{--zk-gap:16px}
+.abody{gap:var(--zk-gap)}
+.abody .sl,.bbody .sl,.wpkb .sl{margin:0;min-height:0}
+.grp{display:flex;flex-direction:column;gap:10px}
+.q{font-size:20px;font-weight:650;line-height:1.25}
+.qs2{margin:-8px 0 0}
+.apanel .afoot{flex:none;margin:0;padding:12px 20px 14px;border-top:1px solid var(--row);background:var(--card)}
+.afoot .wwhy.inv{display:none}
+.frow{display:flex;gap:10px}.frow .btn{flex:1}
+.ib.lbl{width:auto;padding:0 12px 0 8px;gap:4px;font-weight:600;font-size:14px;display:inline-flex;align-items:center}
+.apanel .hint{font-size:13px;color:var(--t3);margin-top:6px;display:block}
+.askdim{position:absolute;inset:0;background:var(--dim);z-index:30}
+.adlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:400px;background:var(--card);border-radius:16px;padding:20px;z-index:31;display:flex;flex-direction:column;gap:14px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.ph2 .adlg{width:330px}
+.wpk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:600px;max-height:660px;background:var(--card);border-radius:20px;z-index:31;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.wpkb{padding:4px 20px 12px;display:flex;flex-direction:column;gap:12px}
+.ph2.sheet{background:#77756f}
+.ph2.sheet .sb{color:#fff}
+.peek{height:34px;flex:none;padding:0 22px;color:#fff;opacity:.75;font-weight:700;font-size:17px}
+.psheet{flex:1;min-height:0;background:var(--card);border-radius:16px 16px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.psheet.pop{overflow:visible}
+.grab{width:38px;height:5px;border-radius:3px;background:#d3d2cd;margin:7px auto 0;flex:none}
+.rules table{border-collapse:collapse;width:100%;font-size:13.5px}
+.rules td,.rules th{text-align:left;vertical-align:top;padding:7px 8px;border-top:1px solid var(--row)}
+.rules th{color:var(--t3);font-size:12px;border-top:0}
+.rules td:first-child{font-weight:600;width:170px}.rules td:nth-child(2){width:110px;white-space:nowrap}
+.rules code{font-size:12px;background:var(--fill);border-radius:5px;padding:1px 5px}
+.box2.rules{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.box2.rules h4{margin:0 0 6px;font-size:15px}
+.rules .tag{display:inline-block;height:auto;line-height:1.4;padding:2px 7px;font-size:11px}.box2.rules{max-width:1200px}
+/* pass 3: a light dim behind Option A's panel; the new class and the clash stay above it */
+.lap .main.ldim::after{content:"";position:absolute;inset:0;background:rgba(28,26,24,.16);z-index:8;pointer-events:none}
+.main.ldim .blk.ghost,.main.ldim .blk.clash,.main.ldim .ctag{z-index:9}
+.main.ldim .blk.ghost{background:#fff}
+/* locked: Option A's wizard over Schedule */
+.wrap{max-width:1500px}
+.laptop{width:1440px;height:820px}.wgb{height:600px}
+.lockline{display:inline-block;background:#e8f3ea;color:#1d5b2c;border-radius:8px;padding:6px 12px;font-weight:600;margin:6px 0 0}
+.laptop .main.ldim::after{content:"";position:absolute;inset:0;background:rgba(28,26,24,.16);z-index:8;pointer-events:none}
+.wg.scr{overflow-x:auto;overflow-y:hidden}
+.wg.scr .wgh,.wg.scr .wgb{flex:none}
+.wgb .ev.gnew{background:#fff;border:1.5px dashed var(--ink);border-radius:7px;display:flex;flex-direction:column;z-index:9;cursor:default}
+.wgb .ev.clash{box-shadow:0 0 0 2px var(--red);z-index:9}
+.ldim .ctag{z-index:9}
+.laptop .apanel{border-radius:0}
+.tklink{display:flex;align-items:center;gap:6px}.tklink a{color:var(--ink);font-weight:600}
+.tkwarn{margin-top:8px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/* ---------- the inventory ---------- */
+const tag=k=>({new:`<span class="tag new">${L('NEW','NUEVO')}</span>`,ext:`<span class="tag ext">${L('EXTENDS','EXTIENDE')}</span>`,live:`<span class="tag live">${L('AS BUILT','YA HECHO')}</span>`,rep:`<span class="tag rep">${L('REPLACES','REEMPLAZA')}</span>`,gap:`<span class="tag gap">${L('KIT GAP','FALTA EN EL KIT')}</span>`})[k];
+function inv(){
+  const R0=[
+   ['h',L('Making a class: the New class wizard','Crear una clase: el asistente Nueva clase')],
+   ['rep','New class form (create path)','Formulario Nueva clase (al crear)','replaces <code>schedule/ClassForm.tsx</code>’s create path with the wizard. Its words, fields and rules are copied from it; its edit path stays','—','—'],
+   ['ext','New class wizard, one for 1:1s and classes','Asistente Nueva clase, uno para 1:1 y clases','extends <code>kit/Wizard.tsx</code> <code>shape="panel"</code> (THE PANEL SHAPE, as <code>products/ProductFlow.tsx</code>): <code>SidePanel</code> 520, step title in the bar, ‹ Back, no progress, one black button across the foot, its reason under it · icons <code>back</code>, <code>close</code>','New class · Next · Done','Nueva clase · Siguiente · Listo'],
+   ['ext','Class type step, grouped','Paso tipo de clase, agrupado','<code>form.groups</code> as kit <code>ChoiceCard</code>s under section labels; <code>form.newType</code> kept','What are you adding? · 1:1 · Group classes · + New class type… · Pick a class type','¿Qué vas a agregar? · 1:1 · Clases grupales · + Nuevo tipo de clase… · Elige un tipo de clase'],
+   ['new','Mixed-Track note','Nota de Track mixto','kit <code>Field › Note</code> under Stretch (a group class in Personal Training) · icon <code>about</code>; informs, never blocks','People with a Personal Training pack can book this too.','Las personas con un paquete de Personal Training también pueden reservar esta.'],
+   ['ext','With (1:1): the client search','Con (1:1): la búsqueda de cliente','<code>kit/Search</code> + person rows showing what covers each; nothing covering shows <code>ListAct</code> <i>Sell a pack ›</i> and can’t be picked · icons <code>search</code>, <code>done</code>','Who is the 60-min PT with? · Search name, phone or email · Pick who the 1:1 is with.','¿Con quién es la PT 60 min? · Busca nombre, teléfono o email · Elige con quién es la 1:1.'],
+   ['ext','Coach step','Paso coach','the form’s coach picker, kit <code>Chip</code> (radio for a 1:1, pressed for a class), any staff. A 1:1 always needs one (<code>needsWith</code>); a class needs one when its type’s <b>Requires a coach</b> is on (<code>requires_host</code>, migration 0015: on for new types, off for older ones; <code>classTypeWords</code>). CrossFit is on; Mobility is an older type, off. Pre-picked when a coach books','Who coaches it · A 1:1 always needs a coach. · Requires a coach · Its classes can run with no coach. · A class with no coach shows No coach to staff.','Quién la da · Una 1:1 siempre necesita coach. · Requiere coach · Sus clases pueden darse sin coach. · Una clase sin coach muestra Sin coach al personal.'],
+   ['rep','The 1:1’s coach label “With”','La etiqueta “Con” del coach de un 1:1','replaces <code>host.withLabel</code> on a 1:1’s coach: the step and the summary say <b>Coach</b>, and <b>With</b> names the client','Coach · With Maria Vega','Coach · Con Maria Vega'],
+   ['live','Starts: the calendar, 90 days ahead','Empieza: el calendario, 90 días','kit <code>DateField</code> (<code>earliest</code> today, <code>latest</code> today + <code>HORIZON_DAYS</code> 90); the month pops at the field and takes the whole row · icon <code>calendar</code>','Starts · Up to 90 days ahead','Empieza · Hasta 90 días'],
+   ['live','Time: wheels in fives, typed to the minute','Hora: ruedas de 5 en 5, escrita al minuto','kit <code>TimeField</code> (<code>MINUTE_STEP</code> 5; a typed time keeps its exact minute), beside Starts','Time · Hour · Minute','Hora · Hora · Minuto'],
+   ['ext','A 1:1’s When: no Repeats','El Cuándo de un 1:1: sin Se repite','Starts, Time and Length only. Daniel, 2026-10-24: “creating a class and adding a client is one off only. no repeat.” (the form already empties Repeats on a capacity-1 type)','One client, one time. A 1:1 doesn’t repeat.','Un cliente, una vez. Un 1:1 no se repite.'],
+   ['ext','Repeats, as a step inside the panel','Se repite, como paso dentro del panel','the form’s Repeats sheet (<code>CenterDialog</code>): day <code>Segment</code>, <b>Ends</b> No end date / On a date, <b>End date</b> as a <code>DateField</code>, the sentence, <b>Add more times</b>. Here a step with ‹ back, not a dialog over the panel (§16 rule 17: one panel, steps inside)','Repeats · Ends · No end date · On a date · End date · Add more times','Se repite · Termina · Sin fecha final · En una fecha · Fecha final · Agregar más horas'],
+   ['ext','Several times a week: the week picker, as a step','Varias horas a la semana: el selector de semana, como paso','<code>schedule/WeekPicker.tsx</code> (shipped as a centered modal), here a step in the panel: tap a day and half-hour to add or remove a time','Tap a time to add a class, or hold and slide.','Toca una hora para agregar una clase, o mantén y desliza.'],
+   ['live','The clean summary of the times','El resumen limpio de las horas','<code>cleanLines</code>, <code>form.perWeek</code>, and <code>overlapsInWords</code> as a warning that never blocks; <b>Edit</b> and <b>Back to one time</b>','Times · Mon, Wed and Fri · 6:00, 18:00 · 6 classes a week · Mon: 6:00 and 6:30 overlap (60 min each)','Horas · lun, mié y vie · 6:00, 18:00 · 6 clases a la semana · lun: 6:00 y 6:30 se superponen (60 min cada una)'],
+   ['live','Length and spots side by side','Duración y cupos lado a lado','<code>Select</code> + <code>Stepper</code> (PHO-489); <b>No limit</b> when the type has no capacity (Mobility); <code>form.fromType</code>','Length · Spots · No limit · Length and spots start as CrossFit’s.','Duración · Cupos · Sin límite · La duración y los cupos empiezan como los de CrossFit.'],
+   ['live','Who can book','Quién puede reservar','<code>form.anyoneCovered</code> / <code>form.membersOnly</code> + <code>bookingLine</code>, as kit <code>ChoiceCard</code>s','Anyone covered · Members only','Con cobertura · Solo miembros'],
+   ['ext','Check and save: rows you tap','Revisar y guardar: filas que se tocan','extends <code>documents/pieces</code> <code>Summary</code>: each row goes back to its step, whose button then says <i>Done</i>; Meeting link an optional row (<code>form.meetingLink</code>)','Check and save · Tap a row to change it. · No link · optional','Revisar y guardar · Toca una fila para cambiarla. · Sin enlace · opcional'],
+   ['live','Who can book it, the public page, Change CrossFit','Quién la reserva, la página pública, Cambiar CrossFit','<code>form.canBook</code>, <code>form.publicLine</code> / <code>notPublicLine</code>, <code>form.changeType</code> (opens Class types; not in this prototype)','Unlimited plan and 10-class pass can book CrossFit. Shown on your public page. · Change CrossFit ›','Unlimited plan y 10-class pass pueden reservar CrossFit. Se ve en tu página pública. · Cambiar CrossFit ›'],
+   ['live','The button counts the classes','El botón cuenta las clases','<code>form.create</code> / <code>form.createSeveral</code>','Create class · Create 6 classes','Crear clase · Crear 6 clases'],
+   ['new','Create 1:1','Crear 1:1','the 1:1 path’s button. The shipped <code>form.openTime</code> is for an open 1:1 time with no client','Create 1:1','Crear 1:1'],
+   ['ext','The clash, warned before saving','El choque, avisado antes de guardar','<code>hosts.py</code> <code>_clashes</code> shown on When, Coach and Check and save (shipped: only the toast after) · icon <code>warning</code>','Marta also coaches Stretch at 10:00 on Mon, Dec 21. You can still save.','Marta también da Stretch a las 10:00 el lun, 21 dic. Igual puedes guardar.'],
+   ['live','Overlap toast after saving','Aviso de choque tras guardar','kit <code>Toast</code> <code>host.clash</code>; warns, never blocks','Marta also coaches another class at that time. Saved anyway.','Marta también da otra clase a esa hora. Se guardó igual.'],
+   ['live','Editing stays the panel form','Editar sigue siendo el formulario del panel','<code>ClassForm</code>’s edit path, opened by <b>Change</b> on a class’s panel','Change 17:00 60-min PT · Save changes','Cambiar 17:00 PT 60 min · Guardar cambios'],
+   ['h',L('Where it shows','Dónde se ve')],
+   ['live','The 1:1 on Schedule and Today','El 1:1 en Horario y Hoy','<code>WeekGrid</code> (lanes side by side) and the coach’s Today list, the same class','60-min PT · Marta · Maria','PT 60 min · Marta · Maria'],
+   ['live','Hidden behind Show cancelled, struck through','Oculta tras Mostrar canceladas, tachada','<code>useShowCancelled</code> + <code>line-through</code> in <code>WeekGrid</code> / Today · icon <code>filter</code>','Show cancelled · Cancelled','Mostrar canceladas · Cancelada'],
+   ['h',L('Cancelling','Cancelar')],
+   ['ext','Maria’s ticket for a 1:1','El ticket de Maria para un 1:1','kit <code>Ticket</code>, stub <code>Cancel</code> + <code>Details</code> · <code>Pill</code>; her pack count under it, live','Your next session · with Marta · 1:1 · 10-session PT pack · 7 left','Tu próxima sesión · con Marta · 1:1 · Paquete PT de 10 · quedan 7'],
+   ['ext','Her cancel asks a reason (1:1 only)','Su cancelación pide motivo (solo 1:1)','kit <code>Sheet</code> <code>centered</code> (a bottom sheet on a phone) · <code>Confirm</code>’s two named acts in the footer; <b>Cancel session</b> off until a reason is picked','Cancel this session? · Why are you canceling? · Keep it · Cancel session','¿Cancelar esta sesión? · ¿Por qué cancelas? · Mantenerla · Cancelar sesión'],
+   ['gap','Reason list as list rows','Lista de motivos en filas','rule 17 (3) list row with a selection mark: the kit has none yet. Flagged, not invented','Sick or injured · Schedule conflict · Travel · Other','Enfermedad o lesión · Conflicto de horario · Viaje · Otro'],
+   ['gap','Optional note','Nota opcional','kit <code>TextField</code>, one line: the kit has no multi-line field. Flagged','Note (optional)','Nota (opcional)'],
+   ['ext','Late warning, only when late','Aviso tardío, solo si es tardía','the shipped <code>youLose</code> line in 1:1 words; shown only inside the window · icon <code>warning</code>','You’re inside the 2-hour window. This session counts as used.','Estás dentro de la ventana de 2 horas. Esta sesión cuenta como usada.'],
+   ['ext','Her toast','Su aviso','kit <code>Toast</code> (<code>toastCanceled</code>)','Session canceled. It’s back in your pack. / It counted as used.','Sesión cancelada. Volvió a tu paquete. / Contó como usada.'],
+   ['new','Host email on every 1:1 cancel','Email al anfitrión en cada cancelación 1:1','messaging email template; no kit piece','Maria canceled her 1:1 · Reason · Note · Timing · Open Schedule','Maria canceló su 1:1 · Motivo · Nota · Momento · Abrir Horario'],
+   ['ext','Cancelled 1:1’s panel','Panel del 1:1 cancelado','<code>Roster</code> panel (kit <code>Sheet</code> side), list rows: who, when, why, the note, late or not','Canceled by Maria · Late · counted as used','Cancelada por Maria · Tardía · contó como usada'],
+   ['new','Return the session','Devolver la sesión','kit <code>ListAct</code> (word + ›, icon <code>go</code>) on the late row; Host, owner, admin, front desk; another coach doesn’t see it','Return the session','Devolver la sesión'],
+   ['ext','Return acts at once, with Undo','Devolver actúa al momento, con Deshacer','kit <code>Toast</code> with Undo, no confirm (Daniel, 2026-12-15)','Session returned to Maria · Undo','Sesión devuelta a Maria · Deshacer'],
+   ['ext','Staff cancel of a 1:1','El personal cancela un 1:1','<code>spots.cancel</code> row → kit <code>Confirm</code> in a dialog over the panel (its own question) + the reason rows; always returns the session','Cancel this class · Cancel this 1:1? · Session returned · Person emailed · Keep it · Cancel 1:1','Cancelar esta clase · ¿Cancelar este 1:1? · Sesión devuelta · Persona avisada · Mantenerla · Cancelar 1:1'],
+   ['ext','Client email on a staff cancel','Email a la cliente cuando cancela el personal','the class-cancelled email, now carrying the reason and the note','Your 1:1 was canceled · Reason · The session is back','Tu 1:1 fue cancelado · Motivo · La sesión volvió'],
+   ['rep','Ask to cancel Task','Tarea Pedir cancelar','retired: replaced by her own Cancel with a reason and the Host email. Nothing drawn','—','—'],
+  ];
+  const rows=R0.map(r=>r[0]==='h'?`<tr><td colspan="5" style="background:#fafaf8;font-weight:700">${r[1]}</td></tr>`:`<tr><td>${tag(r[0])}</td><td><b>${L(r[1],r[2])}</b></td><td>${r[3]}</td><td class="w">${r[4]}</td><td class="w">${r[5]}</td></tr>`).join('');
+  return `<p class="hint">${L('Kit names are Phoenix <code>frontend/src/kit</code> (main a012b33); icons are <code>kit/iconJobs.ts</code> jobs. The two kit gaps are flagged, not invented. The page’s own controls (who you are, now, the inboxes) are the prototype’s, not the app’s.','Los nombres del kit son de Phoenix <code>frontend/src/kit</code> (main a012b33); los íconos son trabajos de <code>kit/iconJobs.ts</code>. Las dos faltas del kit se marcan, no se inventan. Los controles de la página (quién eres, ahora, las bandejas) son del prototipo, no de la app.')}</p>
+  <table class="inv"><tr><th></th><th>${L('Piece','Pieza')}</th><th>${L('Kit piece · icon','Pieza del kit · ícono')}</th><th>English</th><th>Español</th></tr>${rows}</table>
+  <h3 style="margin:24px 0 8px">${L('Guesses and questions','Suposiciones y preguntas')}</h3><div class="qs">
+  <div>${L('1. Repeats and the week picker are steps inside the panel, not dialogs over it (rule 17). The shipped form opens both as centered dialogs.','1. Se repite y el selector de semana son pasos dentro del panel, no diálogos encima (regla 17). El formulario actual abre ambos como diálogos centrados.')}</div>
+  <div>${L('2. <b>No limit</b> comes from the class type, as shipped (Mobility has no capacity); the stepper can’t reach it from a number.','2. <b>Sin límite</b> viene del tipo de clase, como ya está (Mobility no tiene capacidad); el contador no llega a él desde un número.')}</div>
+  <div>${L('3. The shipped form enforces a coach only on a 1:1; the class type’s <b>Requires a coach</b> (<code>requires_host</code>) is enforced here on a class too, as asked.','3. El formulario actual exige coach solo en un 1:1; aquí también se exige en una clase cuando su tipo <b>Requiere coach</b> (<code>requires_host</code>), como se pidió.')}</div>
+  <div>${L('4. The clash is warned before saving, on When, Coach and Check and save; the shipped form says it only in the toast after.','4. El choque se avisa antes de guardar, en Cuándo, Coach y Revisar y guardar; el formulario actual solo lo dice en el aviso de después.')}</div>
+  <div>${L('5. The 1:1 path’s button is <b>Create 1:1</b>, a new word: the shipped <i>Open this time</i> is for a 1:1 time with no client.','5. El botón del camino 1:1 es <b>Crear 1:1</b>, palabra nueva: el actual <i>Abrir esta hora</i> es para una hora 1:1 sin cliente.')}</div>
+  <div>${L('6. Every 1:1 cancel emails its Host, so a staff cancel by someone else emails Marta too, besides Maria.','6. Cada cancelación de un 1:1 avisa a su anfitrión, así que si cancela otra persona del personal también se avisa a Marta, además de Maria.')}</div>
+  <div>${L('7. Maria’s pack goes down when she’s booked, not when the session happens.','7. El paquete de Maria baja al reservarla, no cuando ocurre la sesión.')}</div>
+  <div>${L('8. Marisol has nothing covering 60-min PT, so she can’t be picked; her row offers <i>Sell a pack ›</i>.','8. Marisol no tiene nada que cubra PT 60 min, así que no se puede elegir; su fila ofrece <i>Vender un paquete ›</i>.')}</div>
+  <div>${L('9. Spelling: member words ship <i>canceled</i>, staff words <i>cancelled</i>. Kept as shipped.','9. Ortografía: las palabras del miembro usan <i>canceled</i> y las del personal <i>cancelled</i>. Se dejan como están.')}</div>
+  </div>`;
+}
+/* ===== one connected prototype: shared state, one render ===== */
+const Q=new URLSearchParams(location.search);
+const I=(n,b)=>`<i class="ph${b?'-bold':''} ph-${n}"></i>`;
+const IS=(n,b)=>`<i class="ph${b?'-bold':''} ph-${n} s"></i>`;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+let LANG=Q.get('lang')==='es'?'es':'en';
+const L=(en,es)=>LANG==='es'?es:en;
+
+/* ---- dates: day 0 is Mon, Dec 21 2026 (today); the calendar's horizon is 90 days (ClassForm HORIZON_DAYS) ---- */
+const HORIZON=90;
+const DN={en:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],es:['lun','mar','mié','jue','vie','sáb','dom']};
+const DI={en:['M','T','W','T','F','S','S'],es:['L','M','X','J','V','S','D']};
+const MN={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']};
+const MF={en:['January','February','March','April','May','June','July','August','September','October','November','December'],es:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']};
+const dObj=o=>new Date(2026,11,21+o);
+const wd=o=>((o%7)+7)%7;
+const offOf=d=>Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,11,21))/864e5);
+const dn=i=>DN[LANG][i];
+// writtenDate: *Wed, Oct 14* / *mié, 14 oct*
+const fmtD=o=>{const d=dObj(o);return LANG==='es'?`${dn(wd(o))}, ${d.getDate()} ${MN.es[d.getMonth()]}`:`${dn(wd(o))}, ${MN.en[d.getMonth()]} ${d.getDate()}`};
+const longD=o=>{const d=dObj(o);const W=LANG==='es'?['lunes','martes','miércoles','jueves','viernes','sábado','domingo']:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];return LANG==='es'?`${W[wd(o)]}, ${d.getDate()} de ${MF.es[d.getMonth()]}`:`${W[wd(o)]}, ${MF.en[d.getMonth()]} ${d.getDate()}`};
+const tt=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+const relD=(o,now)=>o===now?L('Today','Hoy'):o===now+1?L('Tomorrow','Mañana'):fmtD(o);
+// daysInWords (scheduleFacts.ts): a run of three or more as a range, the last joined by *and*
+function daysInWords(days,and=true){const s=[...new Set(days)].sort((a,b)=>a-b);const runs=[];for(const d of s){const r=runs[runs.length-1];if(r&&r[r.length-1]===d-1)r.push(d);else runs.push([d])}
+  const parts=runs.flatMap(r=>r.length>=3?[`${dn(r[0])}–${dn(r[r.length-1])}`]:r.map(dn));
+  if(!and||parts.length<=1)return parts.join(', ');return `${parts.slice(0,-1).join(', ')} ${L('and','y')} ${parts[parts.length-1]}`}
+const andList=a=>a.length<=1?a.join(''):`${a.slice(0,-1).join(', ')} ${L('and','y')} ${a[a.length-1]}`;
+
+/* ---- the business ---- */
+const TYPES=[
+  {id:'pt60',one:1,en:'60-min PT',es:'PT 60 min',len:60,spots:1,track:'Personal Training',host:1,pub:0},
+  {id:'pt30',one:1,en:'30-min PT',es:'PT 30 min',len:30,spots:1,track:'Personal Training',host:1,pub:0},
+  {id:'cf',one:0,en:'CrossFit',es:'CrossFit',len:60,spots:14,track:'CrossFit',host:1,pub:1,covers:['Unlimited plan','10-class pass']},
+  {id:'mob',one:0,en:'Mobility',es:'Mobility',len:45,spots:null,track:'CrossFit',host:0,pub:1,old:1,covers:['Unlimited plan','10-class pass']},
+  {id:'str',one:0,en:'Stretch',es:'Stretch',len:45,spots:10,track:'Personal Training',host:1,pub:0,covers:['10-session PT pack']}];
+const T=id=>TYPES.find(t=>t.id===id);const tn=t=>L(t.en,t.es);
+const CLIENTS=[{id:'mv',n:'Maria Vega',i:'MV',pack:1},{id:'mp',n:'Marisol Peña',i:'MP',none:1},{id:'mr',n:'Mario Ruiz',i:'MR',plan:1}];
+const STAFF=['Marta','Carmen','Luis','Ana'];
+const ROLES={desk:{en:'Front desk Ana',es:'Recepción Ana',name:'Ana',staff:1,all:1},marta:{en:'Marta (coach)',es:'Marta (coach)',name:'Marta',coach:'Marta',staff:1},
+  owner:{en:'Owner',es:'Dueña',name:'Rosa',staff:1,all:1},luis:{en:'Another coach (Luis)',es:'Otro coach (Luis)',name:'Luis',coach:'Luis',staff:1},maria:{en:'Maria (client)',es:'Maria (cliente)',name:'Maria'}};
+const REASONS=[['sick','Sick or injured','Enfermedad o lesión'],['conflict','Schedule conflict','Conflicto de horario'],['travel','Travel','Viaje'],['other','Other','Otro']];
+const reasonWord=k=>{const r=REASONS.find(x=>x[0]===k);return r?L(r[1],r[2]):''};
+const WINDOW=120; // the late window: 2 hours
+
+let S,W;
+function seed(){let n=0;const e=(date,min,type,coaches,x={})=>({id:'e'+(++n),date,min,type,len:T(type).len,coaches,spots:T(type).spots,members:false,link:'',status:'booked',client:null,...x});
+  return [e(0,7*60,'cf',['Luis']),e(0,10*60,'str',['Marta'],{roster:['mv']}),e(0,18*60,'cf',['Carmen']),e(1,7*60,'cf',['Carmen']),e(1,18*60,'cf',['Luis']),
+  e(2,10*60,'mob',[]),e(2,18*60,'cf',['Carmen']),e(3,18*60,'pt60',['Luis'],{client:'mr'}),e(4,7*60,'cf',['Luis']),e(5,9*60,'mob',['Carmen'])]}
+function fresh(){
+  S={who:Q.get('who')||'desk',tab:'proto',view:{},week:0,shown:false,late:Q.get('late')==='1',pack:8,events:seed(),mails:[],mailSel:{},
+    panel:null,dlg:null,ask:false,path:'one',sc:{reason:'',note:''},msheet:false,mc:{reason:'',note:''},toast:null,mtoast:null,fresh:[],focus:null,edit:null,nextId:100};
+  W=null;
+}
+fresh();
+const R=()=>ROLES[S.who];
+const ev=id=>S.events.find(e=>e.id===id);
+const isOneE=e=>T(e.type).one;
+const active=e=>e.status!=='cancelled';
+/* "now" follows the time switch: 9 hours before Maria's 1:1 (in policy) or 70 minutes before it (inside the 2-hour window) */
+function nowAt(){const f=S.focus&&ev(S.focus);const start=f?f.date*1440+f.min:8*60+540;const n=start-(S.late?70:9*60);return n}
+const nowDay=()=>Math.floor(nowAt()/1440);
+const startOf=e=>e.date*1440+e.min;
+const lateFor=e=>{const d=startOf(e)-nowAt();return d>=0&&d<WINDOW};
+const canAct=e=>{const r=R();if(!r.staff)return false;if(r.all)return true;return !!(r.coach&&e.coaches.includes(r.coach))};
+const clientOf=id=>CLIENTS.find(c=>c.id===id);
+const coverLine=c=>c.pack?L(`10-session PT pack · ${S.pack} left`,`Paquete PT de 10 · quedan ${S.pack}`):c.plan?L('Unlimited plan','Plan ilimitado'):L('Nothing covering this class','Nada cubre esta clase');
+function toast(text,undo){S.toast={text,undo:!!undo}}
+
+/* ---------- the staff shell ---------- */
+function shell(inner,{dim=false,ldim=false}={}){
+  const v=S.view[S.who]||(S.who==='marta'||S.who==='luis'?'today':'schedule');
+  const it=(i,en,es,k)=>k?`<button class="bi${v===k?' on':''}" data-act="view" data-v="${k}">${I(i)}${L(en,es)}</button>`:`<div class="bi dead">${I(i)}${L(en,es)}</div>`;
+  return `<div class="laptop" id="laptop"><div class="band"><div class="tile">IN</div>${it('house','Today','Hoy','today')}${it('calendar-blank','Schedule','Horario','schedule')}${it('users','People','Personas')}${it('currency-dollar','Money','Dinero')}${it('barbell','Training','Entreno')}</div>
+  <div class="head"><div><b>Iron North</b><br><span>${L(R().en,R().es)}</span></div></div>
+  <div class="main${dim?' dimmed':''}${ldim?' ldim':''}">${inner}</div>${S.toast?`<div class="toast" id="toast">${S.toast.text}${S.toast.undo?`<u role="button" data-act="undo" style="cursor:pointer">${L('Undo','Deshacer')}</u>`:''}</div>`:''}</div>`;
+}
+const curView=()=>S.view[S.who]||(S.who==='marta'||S.who==='luis'?'today':'schedule');
+const showBox=()=>`<button class="chk" data-act="shown"><span class="box${S.shown?' on':''}">${S.shown?I('check',1):''}</span>${L('Show cancelled','Mostrar canceladas')}</button>`;
+function evSub(e){
+  const t=T(e.type);
+  if(e.status==='cancelled')return L('Cancelled','Cancelada');
+  if(t.one){const c=clientOf(e.client);return `${e.coaches.join(', ')} · ${c?c.n.split(' ')[0]:L('Open','Libre')}`}
+  const coach=e.coaches.length?e.coaches.join(', '):`<span class="nc">${L('No coach','Sin coach')}</span>`;
+  return `${coach} · ${e.spots===null?L('No limit','Sin límite'):L(`${e.spots} spots`,`${e.spots} cupos`)}`;
+}
+function weekView(){
+  const open=!!W;const w=open?Math.floor(W.date/7):S.week,FROM=5,H=36;
+  const os=open?occ().filter(x=>x.date>=w*7&&x.date<w*7+7):[];const clIds=open?clashes().map(x=>x.e.id):[];
+  const fullW=1440-88-48,visW=1440-88-24-520-16;const focus=open?(clashes().map(x=>x.e.date).find(d=>d>=w*7&&d<w*7+7)??W.date):0;
+  const days=[0,1,2,3,4,5,6].map(i=>w*7+i);
+  const evs=S.events.filter(e=>e.date>=w*7&&e.date<w*7+7&&(active(e)||S.shown));
+  const first=dObj(w*7),last=dObj(w*7+6);
+  const label=LANG==='es'?`${first.getDate()} ${MN.es[first.getMonth()]} – ${last.getDate()} ${MN.es[last.getMonth()]}`:`${MN.en[first.getMonth()]} ${first.getDate()} – ${MN.en[last.getMonth()]} ${last.getDate()}`;
+  let h=`<div class="sh"><h3>${L('Schedule','Horario')}</h3><span class="wknav"><button class="ib" data-act="wk" data-d="-1" ${w<=0?'disabled':''} aria-label="${L('Previous week','Semana anterior')}">${I('caret-left')}</button><span class="wkl">${label}</span><button class="ib" data-act="wk" data-d="1" aria-label="${L('Next week','Semana siguiente')}">${I('caret-right')}</button></span>${showBox()}<button class="btn pri" data-act="newclass">${I('plus',1)}${L('New class','Nueva clase')}</button></div>`;
+  h+=`<div class="wg${open?' scr':''}"${open?` data-day="${wd(focus)}" style="width:${visW}px"`:''}><div class="wgh"${open?` style="width:${fullW-2}px"`:''}><div></div>${days.map(o=>`<div class="dh${o===nowDay()?' today':''}">${dn(wd(o)).toUpperCase()}<b>${dObj(o).getDate()}</b></div>`).join('')}</div><div class="wgb" id="wgb"${open?` style="width:${fullW-2}px"`:''}><div class="hrs">${Array.from({length:17},(_,i)=>`<div>${FROM+i}:00</div>`).join('')}</div>`;
+  days.forEach(o=>{
+    const list=[...evs.filter(e=>e.date===o).map(e=>({e,start:e.min,end:e.min+e.len})),...os.filter(x=>x.date===o).map(g=>({g,start:g.min,end:g.min+W.len}))].sort((a,b)=>a.start-b.start);
+    // lanesOf: side by side, never one over the other
+    const placed=[];let cl=[],ends=[];const close=()=>{cl.forEach(x=>placed.push({...x,lanes:ends.length}));cl=[];ends=[]};
+    list.forEach(s=>{if(cl.length&&ends.every(x=>x<=s.start))close();let f=ends.findIndex(x=>x<=s.start);const lane=f===-1?ends.length:f;ends[lane]=s.end;cl.push({...s,lane})});close();
+    h+=`<div class="col">${placed.map(p=>{if(p.g){const top=(p.g.min-FROM*60)/60*H,ht=Math.max(W.len/60*H-2,20);const wdt=100/p.lanes;
+        return `<div class="ev gnew" style="top:${top+1}px;height:${ht}px;left:calc(${p.lane*wdt}% + 2px);width:calc(${wdt}% - 4px)"><b>${L('New','Nueva')}${p.lanes>1?'':` · ${tn(wt())}`}</b><span>${tt(p.g.min)}${W.coach.length?` · ${W.coach.join(', ')}`:''}</span></div>`}
+      const e=p.e,t=T(e.type);const isCl=clIds.includes(e.id);const tag=isCl?`<div class="ctag" style="top:${(e.min-FROM*60)/60*H+Math.max(e.len/60*H-2,20)+3}px;left:calc(${p.lane*100/p.lanes}% + 2px)">${L(`Clash · ${e.coaches.join(', ')}`,`Choque · ${e.coaches.join(', ')}`)}</div>`:'';const top=(e.min-FROM*60)/60*H,ht=Math.max(e.len/60*H-2,20);const wdt=100/p.lanes;
+      return `<button class="ev${ht<34?' ol':''}${t.one?' pt':''}${e.status==='cancelled'?' x':''}${S.panel===e.id?' sel':''}${S.fresh.includes(e.id)?' fresh':''}${isCl?' clash':''}" data-act="open" data-id="${e.id}" style="top:${top+1}px;height:${ht}px;left:calc(${p.lane*wdt}% + 2px);width:calc(${wdt}% - 4px)"><b>${tt(e.min)} ${tn(t)}</b><span>${evSub(e)}</span></button>${tag}`}).join('')}</div>`;
+  });
+  return h+'</div></div>';
+}
+function todayView(){
+  const r=R(),d=nowDay();
+  const mine=S.events.filter(e=>e.date===d&&(r.all||(r.coach&&e.coaches.includes(r.coach)))&&(active(e)||S.shown)).sort((a,b)=>a.min-b.min);
+  const rows=mine.map(e=>{const t=T(e.type);return `<button class="trow${e.status==='cancelled'?' x':''}${S.fresh.includes(e.id)?' hlrow':''}" data-act="open" data-id="${e.id}"><span class="tm">${tt(e.min)}</span><span class="n"><b>${tn(t)}</b><span>${t.one?`1:1 · ${e.client?clientOf(e.client).n:L('Open','Libre')}`:evSub(e)}${e.status==='cancelled'?'':` · ${e.len} min`}</span></span>${IS('caret-right')}</button>`}).join('');
+  return `<div class="sh"><h3>${L('Today','Hoy')}</h3>${showBox()}</div><p class="hint" style="margin-top:-6px">${longD(d)} · ${r.all?L('Every class','Todas las clases'):L('Classes you coach','Clases que das')}</p>
+  <div class="tdl">${rows||`<div class="empty">${L('Nothing on today.','Nada hoy.')}</div>`}</div>`;
+}
+
+/* ---------- the class panel (Roster panel, kit Sheet side) ---------- */
+function classPanel(){
+  const e=ev(S.panel);if(!e)return '';const t=T(e.type);const x=e.status==='cancelled';
+  const sub=`${fmtD(e.date)} · ${tt(e.min)} · ${e.coaches.length?L(`with ${e.coaches.join(', ')}`,`con ${e.coaches.join(', ')}`):L('No coach','Sin coach')}${x?` · ${L('Cancelled','Cancelada')}`:''}`;
+  let body='',foot='';
+  if(t.one&&e.client){
+    const c=clientOf(e.client);
+    if(!x){
+      body=`<div class="cap">${L('Booked','Reservada')}</div><div class="list"><div class="lr"><span class="av">${c.i}</span><span class="n"><b>${c.n}</b><span>${coverLine(c)}</span></span></div></div>`;
+      if(canAct(e))body+=`<div class="list"><button class="lr" data-act="staffcancel"><span class="n"><b style="color:var(--red)">${L('Cancel this class','Cancelar esta clase')}</b><span>${L(`Returns the session · emails ${c.n.split(' ')[0]}`,`Devuelve la sesión · avisa a ${c.n.split(' ')[0]}`)}</span></span>${IS('caret-right')}</button></div>`;
+      foot=canAct(e)?`<div class="pfoot"><button class="btn lg" data-act="edit">${L('Change','Cambiar')}</button></div>`:'';
+    } else {
+      const byMe=e.by==='maria';
+      const ret=e.returned
+        ?`<div class="lr"><span class="n"><b>${L('Session returned','Sesión devuelta')}</b><span>${e.retBy?L(`By ${e.retBy} · ${c.n.split(' ')[0]} has ${S.pack} left`,`Por ${e.retBy} · a ${c.n.split(' ')[0]} le quedan ${S.pack}`):(byMe?L(`In policy · back in her pack · ${S.pack} left`,`A tiempo · volvió a su paquete · quedan ${S.pack}`):L(`A staff cancel returns it · ${S.pack} left`,`Si cancela el personal, se devuelve · quedan ${S.pack}`))}</span></span></div>`
+        :`<div class="lr"><span class="n"><b>${L('Late · counted as used','Tardía · contó como usada')}</b><span>${L('Inside the 2-hour window','Dentro de la ventana de 2 horas')}</span></span>${canAct(e)?`<button class="la" data-act="return">${L('Return the session','Devolver la sesión')}${IS('caret-right',1)}</button>`:''}</div>`;
+      body=`<div class="cap">${byMe?L(`Canceled by ${c.n.split(' ')[0]}`,`Cancelada por ${c.n.split(' ')[0]}`):L(`Cancelled by ${e.by}`,`Cancelada por ${e.by}`)}</div><div class="list">
+      <div class="lr"><span class="av">${byMe?c.i:e.by.slice(0,2).toUpperCase()}</span><span class="n"><b>${byMe?c.n:e.by}</b><span>${fmtD(Math.floor(e.at/1440))}, ${tt(e.at%1440)}</span></span><span class="val">${reasonWord(e.reason)}</span></div>
+      ${e.note?`<div class="lr"><span class="n"><b>${L('Note','Nota')}</b><span>“${esc(e.note)}”</span></span></div>`:''}${ret}</div>
+      ${!e.returned&&!canAct(e)?`<p class="note">${L('Only the Host, the owner, an admin or the front desk can return it.','Solo el anfitrión, el dueño, un administrador o la recepción pueden devolverla.')}</p>`:''}
+      <p class="note">${L('To fill the hour, add a new 1:1 as usual.','Para llenar la hora, crea un 1:1 nuevo como siempre.')}</p>`;
+    }
+  } else {
+    body=`<div class="list"><div class="lr"><span class="n"><b>${e.coaches.length>1?L('Coaches','Coaches'):'Coach'}</b></span><span class="val"${e.coaches.length?'':' style="color:var(--red);font-weight:600"'}>${e.coaches.length?e.coaches.join(', '):L('No coach','Sin coach')}</span></div>
+    <div class="lr"><span class="n"><b>${L('Spots','Cupos')}</b></span><span class="val">${e.spots===null?L('No limit','Sin límite'):e.spots}</span></div>
+    <div class="lr"><span class="n"><b>${L('Booking','Reservas')}</b></span><span class="val">${e.members?L('Members only','Solo miembros'):L('Anyone covered','Con cobertura')}</span></div>
+    <div class="lr"><span class="n"><b>${L('Length','Duración')}</b></span><span class="val">${e.len} min</span></div></div>`;
+    foot=R().staff&&!x?`<div class="pfoot"><button class="btn lg" data-act="edit">${L('Change','Cambiar')}</button></div>`:'';
+  }
+  return `<div class="spanel"><div class="pt-bar"><div class="tt"><h4${x?' class="x"':''}>${tn(t)}</h4><div class="sub">${sub}</div></div><button class="xb" data-act="closepanel" aria-label="${L('Close','Cerrar')}">${I('x')}</button></div><div class="pbody">${body}</div>${foot}</div>`;
+}
+/* editing an existing class stays the panel form (ClassForm's edit path) */
+function editPanel(){
+  const e=ev(S.edit);const t=T(e.type);
+  return `<div class="spanel"><div class="pt-bar"><div class="tt"><div class="cap">${longD(e.date)}</div><h4>${L(`Change ${tt(e.min)} ${tn(t)}`,`Cambiar ${tt(e.min)} ${tn(t)}`)}</h4></div><button class="xb" data-act="closeedit">${I('x')}</button></div>
+  <div class="pbody"><p class="note info" style="margin:0">${IS('info')}<span>${L('Editing a class stays this panel form. Only making one is the wizard.','Editar una clase sigue siendo este formulario del panel. Solo crearla es el asistente.')}</span></p>
+  <div class="fgrp"><div class="fr"><span class="k">${L('Class type','Tipo de clase')}</span><span class="v"><b>${tn(t)}</b></span></div>
+  <div class="fr"><span class="k">${L('Day','Día')}</span><span class="v"><b>${fmtD(e.date)}</b></span></div>
+  <div class="fr"><span class="k">${L('Time','Hora')}</span><span class="v"><b>${tt(e.min)}</b></span>${IS('caret-right')}</div>
+  <div class="fr"><span class="k">${L('Length','Duración')}</span><span class="v"><b>${e.len} min</b></span>${IS('caret-right')}</div>
+  ${t.one?'':`<div class="fr"><span class="k">${L('Spots','Cupos')}</span><span class="v"><b>${e.spots===null?L('No limit','Sin límite'):e.spots}</b></span>${IS('caret-right')}</div>`}
+  <div class="fr"><span class="k">${L('Where','Dónde')}</span><span class="v"><span>${whereOf(e)}</span></span>${IS('caret-right')}</div></div></div>
+  <div class="pfoot"><button class="btn pri lg" data-act="closeedit">${L('Save changes','Guardar cambios')}</button></div></div>`;
+}
+function staffCancelDlg(){
+  const e=ev(S.panel);const c=clientOf(e.client);const sc=S.sc;
+  const rows=REASONS.map(r=>`<button class="lr${sc.reason===r[0]?' on':''}" data-act="screason" data-r="${r[0]}"><span class="n"><b>${L(r[1],r[2])}</b></span><span class="mk">${sc.reason===r[0]?I('check',1):''}</span></button>`).join('');
+  return `<div class="dimall"></div><div class="dlg" role="dialog"><div class="pt-bar"><div class="tt"><h4>${L('Cancel this 1:1?','¿Cancelar este 1:1?')}</h4><div class="sub">${fmtD(e.date)} · ${tt(e.min)} · ${c.n}</div></div><button class="xb" data-act="sckeep">${I('x')}</button></div>
+  <div class="pbody"><div class="facts"><div><b>1</b><span>${L('Session returned','Sesión devuelta')}</span></div><div><b>1</b><span>${L('Person emailed','Persona avisada')}</span></div></div>
+  <div class="cap">${L('Why','Por qué')}</div><div class="list">${rows}</div>
+  <div class="fld"><label for="scnote">${L('Note (optional)','Nota (opcional)')}</label><div class="inp typ"><input id="scnote" value="${esc(sc.note)}" placeholder="${L(`Goes in ${c.n.split(' ')[0]}’s email`,`Va en el email de ${c.n.split(' ')[0]}`)}"></div></div></div>
+  <div class="pfoot"><button class="btn lg" data-act="sckeep">${L('Keep it','Mantenerla')}</button><button class="btn final lg" data-act="scgo" ${sc.reason?'':'disabled'}>${L('Cancel 1:1','Cancelar 1:1')}</button></div></div>`;
+}
+
+/* ---------- the New class wizard: Option A, locked (p/new-class-layouts-locked/) ---------- */
+function wopen(){const r=R();W={step:'type',type:'pt60',client:null,q:'',coach:r.coach?[r.coach]:[],date:nowDay(),time:10*60,len:60,spots:1,days:[],picked:null,ends:null,members:false,link:'',where:'in',back:null,parent:null,open:null,calM:null,pick:[]};S.path='one';S.ask=false;S.panel=null;S.edit=null;S.toast=null}
+// PR 492: the client sees an overlap with another booking of hers
+function clientOverlaps(cid,slots,len,skip){return S.events.filter(e=>active(e)&&e.id!==skip&&(e.client===cid||(e.roster||[]).includes(cid))&&slots.some(o=>o.date===e.date&&e.min<o.min+len&&e.min+e.len>o.min))}
+const clientWarn=()=>{if(!wOne()||!W.client)return '';const x=clientOverlaps(W.client,occ(),W.len)[0];if(!x)return '';const f=clientOf(W.client).n.split(' ')[0];
+  return `<div class="warn">${IS('warning-circle',1)}<span>${L(`${f} already has ${tn(T(x.type))} at ${tt(x.min)} on ${fmtD(x.date)}. She’ll see the overlap on her ticket.`,`${f} ya tiene ${tn(T(x.type))} a las ${tt(x.min)} el ${fmtD(x.date)}. Verá el choque en su ticket.`)}</span></div>`};
+const wt=()=>T(W.type);const wOne=()=>!!wt().one;
+const ORDER=()=>wOne()?['type','with','coach','when','check']:['type','when','size','coach','book','check'];
+const CHAPS=()=>wOne()?[[L('Class','Clase'),['type']],[L('People','Personas'),['with','coach']],[L('Time','Hora'),['when']],[L('Save','Guardar'),['check']]]
+  :[[L('Class','Clase'),['type']],[L('Time','Hora'),['when','size']],[L('People','Personas'),['coach','book']],[L('Save','Guardar'),['check']]];
+const mainStep=()=>W.step==='repeats'||W.step==='picker'?'when':W.step==='link'?'check':W.step;
+function pickType(id){const t=T(id);W.type=id;W.len=t.len;W.spots=t.spots;W.client=null;W.days=[];W.picked=null;W.ends=null;W.members=false;W.coach=[];W.back=null;S.path=t.one?'one':'group'}
+function occ(){
+  if(wOne())return [{date:W.date,min:W.time}];
+  const cells=W.picked?W.picked:W.days.length?W.days.map(d=>({day:d,min:W.time})):null;
+  if(!cells)return [{date:W.date,min:W.time}];
+  const limit=Math.min(W.ends===null?Infinity:W.ends,HORIZON);const out=[];
+  for(let ws=W.date-wd(W.date);ws<=limit;ws+=7)cells.forEach(c=>{const d=ws+c.day;if(d>=W.date&&d<=limit)out.push({date:d,min:c.min})});
+  return out.sort((a,b)=>a.date-b.date||a.min-b.min);
+}
+const perWeek=()=>W.picked?W.picked.length:W.days.length||1;
+const perWeekWord=n=>n===1?L('1 class a week','1 clase a la semana'):L(`${n} classes a week`,`${n} clases a la semana`);
+const untilW=()=>W.ends===null?'':L(`, until ${fmtD(W.ends)}`,`, hasta ${fmtD(W.ends)}`);
+function repeatValue(){if(W.picked)return `${L('Every week','Cada semana')}${W.ends===null?L(', no end date',', sin fecha final'):untilW()}`;if(!W.days.length)return L('Doesn’t repeat','No se repite');return `${L('Every','Cada')} ${W.days.map(dn).join(', ')}${untilW()}`}
+function cleanLines(cells){const byDay=Array.from({length:7},(_,d)=>[...new Set(cells.filter(c=>c.day===d).map(c=>c.min))].sort((a,b)=>a-b));
+  const g=new Map();byDay.forEach((ts,d)=>{if(!ts.length)return;const k=ts.join(',');const x=g.get(k)||{days:[],ts};x.days.push(d);g.set(k,x)});
+  return [...g.values()].sort((a,b)=>a.days[0]-b.days[0]).map(x=>`${daysInWords(x.days)} · ${x.ts.map(tt).join(', ')}`)}
+function overlapsInWords(cells,len){const by=new Map();[...new Set(cells.map(c=>c.day))].sort().forEach(d=>{const m=[...new Set(cells.filter(c=>c.day===d).map(c=>c.min))].sort((a,b)=>a-b);
+  let run=[];const runs=[];m.forEach((n,i)=>{const b=i>0?m[i-1]:undefined;if(b!==undefined&&n<b+len){if(!run.length)run.push(b);run.push(n)}else{if(run.length)runs.push(run);run=[]}});if(run.length)runs.push(run);
+  runs.forEach(r=>{const s=andList(r.map(tt));by.set(s,[...(by.get(s)||[]),d])})});
+  return [...by.entries()].map(([s,on])=>`${daysInWords(on)}: ${s}`).join('; ')}
+// hosts.py _clashes: the same coach, not cancelled, overlapping
+function clashes(){const out=[];occ().forEach(o=>S.events.forEach(e=>{if(!active(e)||e.date!==o.date)return;if(e.min<o.min+W.len&&e.min+e.len>o.min)e.coaches.forEach(c=>{if(W.coach.includes(c)&&!out.find(x=>x.e===e))out.push({c,e})})}));return out}
+const clashIds=()=>clashes().map(x=>x.e.id);
+const clashWarn=()=>clashes().slice(0,1).map(x=>`<div class="warn">${IS('warning-circle',1)}<span>${L(`${x.c} also coaches ${tn(T(x.e.type))} at ${tt(x.e.min)} on ${fmtD(x.e.date)}. You can still save.`,`${x.c} también da ${tn(T(x.e.type))} a las ${tt(x.e.min)} el ${fmtD(x.e.date)}. Igual puedes guardar.`)}</span></div>`).join('');
+const coachNeeded=()=>{const t=wt();return (t.one||t.host)&&W.coach.length===0};
+const flowName=()=>wOne()?L('New 1:1','Nuevo 1:1'):L('New class','Nueva clase');
+
+/* ---- pickers that pop out of their container (kit PickerPop) ---- */
+function dateField(id,label,val,min){
+  const open=W.open===id;
+  let pop='';
+  if(open){const m0=W.calM!==null?W.calM:(dObj(val).getMonth()+(dObj(val).getFullYear()-2026)*12);
+    const y=2026+Math.floor(m0/12),m=((m0%12)+12)%12;const lead=(new Date(y,m,1).getDay()+6)%7;const nd=new Date(y,m+1,0).getDate();
+    let g=DI[LANG].map(x=>`<div class="wn">${x}</div>`).join('')+'<span></span>'.repeat(lead);
+    for(let d=1;d<=nd;d++){const o=offOf(new Date(y,m,d));g+=`<button data-act="pickdate" data-f="${id}" data-o="${o}" class="${o===val?'on':''}${o===0?' td':''}" ${o<min||o>HORIZON?'disabled':''}>${d}</button>`}
+    const minM=dObj(min).getMonth()+(dObj(min).getFullYear()-2026)*12,maxM=dObj(HORIZON).getMonth()+(dObj(HORIZON).getFullYear()-2026)*12;
+    pop=`<div class="popl"><div class="cal"><div class="calh"><button class="ib" data-act="calm" data-d="-1" ${m0<=minM?'disabled':''}>${I('caret-left')}</button><span>${MF[LANG][m]} ${y}</span><button class="ib" data-act="calm" data-d="1" ${m0>=maxM?'disabled':''}>${I('caret-right')}</button></div><div class="calg">${g}</div><div class="calf"><span>${L('Up to 90 days ahead','Hasta 90 días')}</span><button class="btn" data-act="popclose">${L('Done','Listo')}</button></div></div></div>`}
+  return `<div class="fld fw"><label>${label}</label><button class="dfb" data-act="cal" data-f="${id}" aria-expanded="${open}"><span>${fmtD(val)}</span>${IS('calendar-blank')}</button>${pop}</div>`;
+}
+function timeField(){
+  const open=W.open==='time';let pop='';
+  if(open){const hr=Math.floor(W.time/60),mn=W.time%60;
+    pop=`<div class="popl r"><div class="wheels" style="flex-direction:column"><div style="display:flex;gap:10px"><div class="wh"><span class="cap">${L('Hour','Hora')}</span><div class="whl">${Array.from({length:24},(_,i)=>`<button data-act="hr" data-v="${i}" class="${i===hr?'on':''}">${i}</button>`).join('')}</div></div>
+    <div class="wh"><span class="cap">${L('Minute','Minuto')}</span><div class="whl">${Array.from({length:12},(_,i)=>i*5).map(v=>`<button data-act="mn" data-v="${v}" class="${v===mn?'on':''}">${String(v).padStart(2,'0')}</button>`).join('')}</div></div></div>
+    <div class="wheelsf"><span>${L('In fives; type for any minute.','De 5 en 5; escribe otro minuto.')}</span><button class="btn" data-act="popclose">${L('Done','Listo')}</button></div></div></div>`}
+  return `<div class="fld fw"><label>${L('Time','Hora')}</label><div class="tfi"><input data-f="time" value="${tt(W.time)}" inputmode="numeric" aria-label="${L('Time','Hora')}"><button class="ib" data-act="wheels" aria-expanded="${open}" aria-label="${L('Open the time wheels','Abrir las ruedas de hora')}">${IS('clock')}</button></div>${pop}</div>`;
+}
+const sel=(f,opts,v)=>`<select class="wsel" data-f="${f}">${opts.map(o=>`<option value="${o[0]}"${String(o[0])===String(v)?' selected':''}>${o[1]}</option>`).join('')}</select>`;
+function whereField(){
+  const seg=`<span class="seg2" role="radiogroup" aria-label="${L('Where','Dónde')}">${[['in',L('In person','En persona')],['on',L('Online','En línea')]].map(([v,t])=>`<button class="${W.where===v?'on':''}" data-act="where" data-v="${v}" aria-pressed="${W.where===v}">${t}</button>`).join('')}</span>`;
+  const who=wOne()&&W.client?clientOf(W.client).n.split(' ')[0]:null;
+  const link=W.where==='on'?`<div class="fld"><label>${L('Meeting link','Enlace de la reunión')}</label><div class="inp typ"><input data-f="link" value="${esc(W.link)}" placeholder="https://meet.google.com/…"></div><span class="hint">${who?L(`${who} sees this link on her ticket. Staff see it on the class.`,`${who} ve este enlace en su ticket. El personal lo ve en la clase.`):L('Staff see it on the class.','El personal lo ve en la clase.')}</span></div>`:'';
+  return `<div class="fld"><label>${L('Where','Dónde')}</label>${seg}${W.where==='in'?`<span class="hint">${L('At Iron North.','En Iron North.')}</span>`:''}</div>${link}`;
+}
+const whereValue=()=>W.where==='on'?`${L('Online','En línea')} · ${W.link?esc(W.link.replace(/^https?:\/\//,'').replace(/\/$/,'')):L('no link yet','sin enlace aún')}`:`${L('In person','En persona')} · Iron North`;
+const srow=(act,k,v,extra='')=>`<button class="srow" data-act="${act}" ${extra}><span class="k">${k}</span><span class="v">${v}</span>${IS('caret-right')}</button>`;
+
+/* ---- the day strip: kit WeekView's phone shape, read-only, with the new class and its clash ---- */
+function dayStrip(max){
+  const ws=W.date-wd(W.date);const os=occ();const cl=clashIds();
+  const days=[0,1,2,3,4,5,6].map(i=>ws+i);
+  const strip=days.map(o=>{const n=S.events.filter(e=>e.date===o).length;const nw=os.filter(x=>x.date===o).length;
+    return `<button data-act="stripday" data-o="${o}" class="${o===W.date?'on':''}" ${o<0||o>HORIZON?'disabled':''}>${DI[LANG][wd(o)]}<b>${dObj(o).getDate()}</b><span class="dots">${'<i></i>'.repeat(Math.min(n,3))}${nw?'<i class="n"></i>':''}</span></button>`}).join('');
+  const rows=[...S.events.filter(e=>e.date===W.date).map(e=>({e})),...os.filter(x=>x.date===W.date).map(x=>({n:x}))].sort((a,b)=>(a.e||a.n).min-(b.e||b.n).min);
+  const shown=rows.slice(0,max);
+  const r=shown.map(x=>x.n?`<div class="srow2 new"><span class="t">${tt(x.n.min)}</span><span class="n"><b>${L('New','Nueva')} · ${tn(wt())}</b>${W.coach.length?` · ${W.coach.join(', ')}`:''}</span></div>`
+    :`<div class="srow2${cl.includes(x.e.id)?' clash':''}"><span class="t">${tt(x.e.min)}</span><span class="n"><b>${tn(T(x.e.type))}</b> · ${x.e.coaches.join(', ')||L('No coach','Sin coach')}${cl.includes(x.e.id)?` · ${L('clash','choque')}`:''}</span></div>`).join('');
+  return `<div class="strip"><div class="days">${strip}</div><div class="srows">${r}</div>${rows.length>max?`<div class="more">${L(`+${rows.length-max} more`,`+${rows.length-max} más`)}</div>`:''}</div>`;
+}
+
+/* ---- one step's content, the same for both options; `o` is 'a' | 'b'; `phone` true on a phone ---- */
+function stepContent(o,phone){
+  const st=W.step,one=wOne(),t=wt();let q='',sub='',body='',main;
+  const next=(off,why)=>({label:W.back?L('Done','Listo'):L('Next','Siguiente'),off,why});
+  if(st==='type'){
+    q=L('What are you adding?','¿Qué vas a agregar?');
+    const card=x=>`<label class="cc${W.type===x.id?' on':''}" data-act="type" data-id="${x.id}" style="min-height:${o==='b'?56:64}px;padding:${o==='b'?'10px 14px':'14px 16px'}"><span class="rad"></span><span class="ct"><b>${tn(x)}</b><span>${x.one?`1:1 · ${x.len} min`:`${x.spots===null?L('No limit','Sin límite'):L(`${x.spots} spots`,`${x.spots} cupos`)} · ${x.len} min`} · ${x.track}</span></span></label>`;
+    body=`<div class="grp"><div class="sl">1:1</div>${TYPES.filter(x=>x.one).map(card).join('')}</div><div class="grp"><div class="sl">${L('Group classes','Clases grupales')}</div>${TYPES.filter(x=>!x.one).map(card).join('')}</div>`;
+    if(t.track==='Personal Training'&&!t.one)body+=`<p class="note info">${IS('info')}<span>${L('People with a Personal Training pack can book this too.','Las personas con un paquete de Personal Training también pueden reservar esta.')}</span></p>`;
+    main=next(false,'');
+  } else if(st==='with'){
+    q=L(`Who is the ${tn(t)} with?`,`¿Con quién es la ${tn(t)}?`);sub=L('Only staff book a 1:1.','Solo el personal reserva un 1:1.');
+    const qq=W.q.trim().toLowerCase();const hits=CLIENTS.filter(c=>!qq||c.n.toLowerCase().includes(qq));
+    body=`<div class="inp">${I('magnifying-glass')}<input data-f="q" value="${esc(W.q)}" placeholder="${L('Search name, phone or email','Busca nombre, teléfono o email')}"></div>
+    <div class="grp"><div class="sl">${L('People','Personas')}</div><div class="list">${hits.map(c=>`<button class="lr${W.client===c.id?' on':''}" ${c.none?'':`data-act="client" data-id="${c.id}"`}><span class="av">${c.i}</span><span class="n"><b>${c.n}</b><span>${coverLine(c)}</span></span>${c.none?`<span class="la">${L('Sell a pack','Vender un paquete')}${IS('caret-right',1)}</span>`:`<span class="mk">${W.client===c.id?I('check',1):''}</span>`}</button>`).join('')}</div></div>`;
+    main=next(!W.client,L('Pick who the 1:1 is with.','Elige con quién es la 1:1.'));
+  } else if(st==='coach'){
+    q=L('Who coaches it?','¿Quién la da?');
+    sub=one?L('A 1:1 always needs a coach.','Una 1:1 siempre necesita coach.'):t.host?L(`${tn(t)} requires a coach. Pick one or more.`,`${tn(t)} requiere coach. Elige uno o más.`):L('Its classes can run with no coach.','Sus clases pueden darse sin coach.');
+    body=`<div class="chips">${STAFF.map(s=>`<button class="chip${W.coach.includes(s)?' on':''}${one?'':' multi'}" data-act="coach" data-v="${s}"><span class="rd">${!one&&W.coach.includes(s)?I('check',1):''}</span>${s==='Ana'?L('Ana (you)','Ana (tú)'):s}</button>`).join('')}</div>${clashWarn()}`;
+    main=next(coachNeeded(),one?L('Pick a coach.','Elige un coach.'):L(`Pick a coach. ${tn(t)} requires one.`,`Elige un coach. ${tn(t)} lo requiere.`));
+  } else if(st==='when'){
+    q=L(`When is ${tn(t)}?`,`¿Cuándo es ${tn(t)}?`);
+    body=`<div class="two">${dateField('date',L('Starts','Empieza'),W.date,0)}${W.picked?'':timeField()}</div>`;
+    if(one)body+=`<div class="fld"><label>${L('Length','Duración')}</label>${sel('len',[30,45,60,75,90,120].map(v=>[v,`${v} min`]),W.len)}</div>`;
+    else{ if(W.picked){const ov=overlapsInWords(W.picked,W.len);body+=srow('picker',L('Times','Horas'),`${cleanLines(W.picked).join('<br>')}<br><span style="font-size:13px">${perWeekWord(perWeek())}</span>`)+(ov?`<div class="warn">${IS('warning-circle',1)}<span>${L(`${ov} overlap (${W.len} min each)`,`${ov} se superponen (${W.len} min cada una)`)}</span></div>`:'')}
+      body+=srow('repeats',L('Repeats','Se repite'),repeatValue())}
+    body+=whereField();
+    // A on a laptop has the week itself beside it; everywhere else the day strip stands in for it
+    if(o==='b'||phone)body+=dayStrip(o==='b'&&!one&&W.picked?2:3);
+    if(o==='a'&&!phone)body+=clashWarn()+clientWarn();
+    else if(clashes().length)body+=`<p class="note" style="color:var(--red);margin:0">${L('The red row is the clash. You can still save.','La fila roja es el choque. Igual puedes guardar.')}</p>`;
+    main=next(false,'');
+  } else if(st==='repeats'){
+    q=L('How does it repeat?','¿Cómo se repite?');sub=W.picked?L('The days come from the times you picked.','Los días salen de las horas que elegiste.'):L('Leave every day off for a one-time class.','Deja todos los días sin marcar para una clase única.');
+    body=(W.picked?srow('picker',L('Times','Horas'),cleanLines(W.picked).join('<br>')):`<span class="seg2">${[0,1,2,3,4,5,6].map(d=>`<button class="${W.days.includes(d)?'on':''}" data-act="rday" data-v="${d}">${dn(d)}</button>`).join('')}</span>`+srow('picker',L('Several times a week','Varias horas a la semana'),L('Different times, or different days','Horas distintas, o días distintos')))
+      +`<div class="fld"><label>${L('Ends','Termina')}</label><span class="seg2"><button class="${W.ends===null?'on':''}" data-act="ends" data-v="never">${L('No end date','Sin fecha final')}</button><button class="${W.ends!==null?'on':''}" data-act="ends" data-v="date">${L('On a date','En una fecha')}</button></span></div>`
+      +(W.ends!==null?dateField('ends',L('End date','Fecha final'),W.ends,W.date):'');
+    main={label:L('Done','Listo'),off:false,why:''};
+  } else if(st==='picker'){
+    q=L('Pick the times','Elige las horas');sub=W.pick.length?`${perWeekWord(W.pick.length)} · ${daysInWords(W.pick.map(c=>c.day))}`:L('Tap a time to add a class.','Toca una hora para agregar una clase.');
+    let g=`<div class="h"></div>${[0,1,2,3,4,5,6].map(d=>`<div class="h">${dn(d)}</div>`).join('')}`;
+    for(let m=6*60;m<=21*60;m+=60)g+=`<div class="t" style="height:${phone?22:24}px">${tt(m)}</div>`+[0,1,2,3,4,5,6].map(d=>{const on=W.pick.some(c=>c.day===d&&c.min===m);return `<button class="c${on?' on':''}" style="height:${phone?22:24}px" data-act="pk" data-d="${d}" data-m="${m}" aria-pressed="${on}">${on?'●':''}</button>`}).join('');
+    body=`<div class="wp">${g}</div>`;
+    main={label:L('Done','Listo'),off:false,why:'',sec:W.picked?{act:'onetime',label:L('Back to one time','Volver a una hora')}:null};
+  } else if(st==='size'){
+    q=L('How long, and how many?','¿Cuánto dura y cuántos caben?');
+    body=`<div class="two"><div class="fld"><label>${L('Length','Duración')}</label>${sel('len',[30,45,60,75,90,120].map(v=>[v,`${v} min`]),W.len)}</div>
+    <div class="fld"><label>${L('Spots','Cupos')}</label><div class="step"><button data-act="spots" data-d="-1" ${W.spots===null?'disabled':''}>${I('minus',1)}</button><b>${W.spots===null?L('No limit','Sin límite'):W.spots}</b><button data-act="spots" data-d="1" ${W.spots===null?'disabled':''}>${I('plus',1)}</button></div></div></div>
+    <p class="note" style="margin:0">${L(`Length and spots start as ${tn(t)}’s.`,`La duración y los cupos empiezan como los de ${tn(t)}.`)}</p>`;
+    main=next(false,'');
+  } else if(st==='book'){
+    q=L('Who can book it?','¿Quién puede reservarla?');
+    const cc=(v,en,es,s)=>`<label class="cc${W.members===v?' on':''}" data-act="members" data-v="${v?1:0}"><span class="rad"></span><span class="ct"><b>${L(en,es)}</b><span>${s}</span></span></label>`;
+    body=cc(false,'Anyone covered','Con cobertura',L(`Anyone whose pass covers ${tn(t)} can book it.`,`Cualquiera cuyo pase cubra ${tn(t)} puede reservarla.`))+cc(true,'Members only','Solo miembros',L(`Only members can book ${tn(t)} themselves. Staff can still book anyone.`,`Solo los miembros pueden reservar ${tn(t)} por su cuenta. El personal puede reservar a cualquiera.`));
+    main=next(false,'');
+  } else if(st==='link'){
+    q=L('Meeting link','Enlace de la reunión');sub=L('Paste the Zoom, Meet or Teams link. Staff see it on the class.','Pega el enlace de Zoom, Meet o Teams. El personal lo ve en la clase.');
+    body=`<div class="inp typ"><input data-f="link" value="${esc(W.link)}" placeholder="https://"></div>`;
+    main={label:L('Done','Listo'),off:false,why:''};
+  } else if(st==='check'){
+    q=L('Check and save','Revisar y guardar');sub=L('Tap a row to change it.','Toca una fila para cambiarla.');
+    const row=(k,v,s,red)=>`<button class="sr" data-act="jump" data-step="${s}"><span class="k">${k}</span><span class="v"${red?' style="color:var(--red);font-weight:600"':''}>${v}</span>${IS('caret-right')}</button>`;
+    const when=W.picked?cleanLines(W.picked).join('<br>'):`${fmtD(W.date)} · ${tt(W.time)}`;
+    let rows=row(L('Class type','Tipo de clase'),tn(t),'type');
+    if(one)rows+=row(L('With','Con'),clientOf(W.client).n,'with')+row('Coach',W.coach.join(', '),'coach')+row(L('When','Cuándo'),when,'when')+row(L('Length','Duración'),`${W.len} min`,'when')+row(L('Where','Dónde'),whereValue(),'when');
+    else rows+=row(L('When','Cuándo'),when,'when')+row(L('Repeats','Se repite'),repeatValue(),'repeats')+row(L('Where','Dónde'),whereValue(),'when')+row(L('Length · spots','Duración · cupos'),`${W.len} min · ${W.spots===null?L('No limit','Sin límite'):W.spots}`,'size')
+      +row(W.coach.length>1?L('Coaches','Coaches'):'Coach',W.coach.length?W.coach.join(', '):L('No coach','Sin coach'),'coach',!W.coach.length)+row(L('Who can book','Quién reserva'),W.members?L('Members only','Solo miembros'):L('Anyone covered','Con cobertura'),'book');
+    body=`<div class="grp"><div class="sl">${L('The class','La clase')}</div><div class="sum sum2">${rows}</div></div>`+(one?'':`<p class="note" style="margin:0;font-size:13.5px">${L(`${andList(t.covers)} can book ${tn(t)}.`,`${andList(t.covers)} pueden reservar ${tn(t)}.`)} ${t.pub?L('Shown on your public page.','Se ve en tu página pública.'):L('Not public: only staff can book people in.','No es pública: solo el personal puede reservar.')} <button class="tl" style="font-size:13.5px" data-act="notmocked">${L(`Change ${tn(t)} ›`,`Cambiar ${tn(t)} ›`)}</button></p>`)+clashWarn()+clientWarn();
+    main={label:one?L('Create 1:1','Crear 1:1'):perWeek()>1?L(`Create ${perWeek()} classes`,`Crear ${perWeek()} clases`):L('Create class','Crear clase'),off:false,why:'',create:1};
+  }
+  return {q,sub,body,main};
+}
+const canBack=()=>W.parent||W.back||ORDER().indexOf(W.step)>0;
+const secBtn=m=>m.sec?`<button class="btn lg" data-act="${m.sec.act}">${m.sec.label}</button>`:'';
+const mainBtn=(m,cls='')=>`<button class="btn pri lg ${cls}" data-act="${m.create?'create':'wnext'}" ${m.off?'disabled':''}>${m.label}</button>`;
+
+/* ---- option A: the 520 side panel, over the week, lightly dimmed ---- */
+const STEPNAME=()=>({when:L('When','Cuándo'),check:L('Check and save','Revisar y guardar'),repeats:L('Repeats','Se repite'),picker:L('Times','Horas')});
+function liveStrip(){
+  const one=wOne(),t=wt(),ms=mainStep();
+  const part=(step,val,ph)=>`<button class="${val?'':'todo'}${ms===step?' here':''}" data-act="jump" data-step="${step}">${val||ph}</button>`;
+  const when=W.picked?cleanLines(W.picked).join(' · '):`${dn(wd(W.date))} ${tt(W.time)}${W.days.length&&!W.picked?` · ${L('weekly','semanal')}`:''}`;
+  const passed=s=>ORDER().indexOf(s)<=ORDER().indexOf(ms)||W.back;
+  let h=part('type',tn(t),'');
+  if(one)h+=part('with',W.client?clientOf(W.client).n.split(' ')[0]:'',L('With','Con'))+part('coach',W.coach.join(', '),'Coach')+part('when',passed('when')?when:'',L('When','Cuándo'));
+  else h+=part('when',passed('when')?when:'',L('When','Cuándo'))+part('size',passed('size')?`${W.spots===null?L('No limit','Sin límite'):L(`${W.spots} spots`,`${W.spots} cupos`)}`:'',L('Spots','Cupos'))+part('coach',W.coach.join(', '),'Coach');
+  if(W.where==='on'&&passed('when'))h+=part('when',L('Online','En línea'),'');
+  return `<div class="live" aria-label="${L('What you’re making','Lo que estás creando')}">${h}</div>`;
+}
+function panelA(phone){
+  // the week picker for new classes is its own centered tool over the class form (§16 rule 17, Named); on a phone it is a screen in the sheet
+  const pickerOver=!phone&&W.step==='picker';
+  let c,pc=null;
+  if(pickerOver){pc=stepContent('a',false);const keep=W.step;W.step=W.parent||'when';c=stepContent('a',false);W.step=keep}else c=stepContent('a',phone);
+  const popc=W.open?' pop':'';
+  const sub=W.parent||W.back;const ret=W.back?'check':W.parent;
+  const back=sub&&!pickerOver?`<button class="ib lbl" data-act="wback">${I('caret-left',1)}${STEPNAME()[ret]}</button>`:canBack()&&!pickerOver?`<button class="ib" data-act="wback" aria-label="${L('Back','Atrás')}">${I('caret-left',1)}</button>`:'<span class="sp"></span>';
+  const nm=sub&&!pickerOver&&W.parent?STEPNAME()[W.step]||flowName():flowName();
+  const bar=`<div class="abar">${back}<span class="nm">${nm}</span><button class="ib" data-act="wclose" aria-label="${L('Close','Cerrar')}">${I('x')}</button></div>`;
+  const foot=`<div class="afoot">${c.main.sec?`<div class="frow">${secBtn(c.main)}${mainBtn(c.main)}</div>`:mainBtn(c.main)}<p class="wwhy${c.main.off&&c.main.why?'':' inv'}">${c.main.why||'.'}</p></div>`;
+  const inner=`<p class="q">${c.q}</p>${c.sub?`<p class="qs2">${c.sub}</p>`:''}${c.body}`;
+  const ask=S.ask?`<div class="askdim"></div><div class="adlg" role="alertdialog"><p class="q">${wOne()?L('Discard this new 1:1?','¿Descartar esta 1:1 nueva?'):L('Discard this new class?','¿Descartar esta clase nueva?')}</p><p class="qs2" style="margin:0">${L('What you picked so far is lost.','Se pierde lo que elegiste.')}</p><div class="frow"><button class="btn lg" data-act="askno">${L('Keep editing','Seguir editando')}</button><button class="btn pri lg" data-act="askyes">${L('Discard','Descartar')}</button></div></div>`:'';
+  if(phone)return `<div class="peek">${L('Schedule','Horario')}</div><div class="psheet${popc}"><span class="grab" aria-hidden="true"></span>${bar}${liveStrip()}<div class="abody${popc}">${inner}</div>${foot}</div>${ask}`;
+  const wpick=pickerOver?`<div class="askdim"></div><div class="wpk" role="dialog"><div class="bbar"><span class="sp"></span><span class="ch">${L('Pick the times','Elige las horas')}</span><button class="ib" data-act="wback" aria-label="${L('Close','Cerrar')}">${I('x')}</button></div><div class="wpkb">${pc.sub?`<p class="qs2" style="margin:0">${pc.sub}</p>`:''}${pc.body}</div><div class="bfoot"><span class="grow">${secBtn(pc.main)}</span>${mainBtn(pc.main)}</div></div>`:'';
+  return `<div class="apanel${popc}">${bar}${liveStrip()}<div class="abody${popc}">${inner}</div>${foot}</div>${wpick}${ask}`;
+}
+function wnext(){
+  const st=W.step;
+  if(st==='repeats'||st==='link'){W.step=W.parent||'when';W.parent=null;return}
+  if(st==='picker'){const cells=W.pick.slice();const times=[...new Set(cells.map(c=>c.min))];
+    if(times.length===1){W.time=times[0];W.days=[...new Set(cells.map(c=>c.day))].sort();W.picked=null}else if(cells.length){W.picked=cells;W.days=[...new Set(cells.map(c=>c.day))].sort()}
+    W.step=W.parent||'when';W.parent=null;return}
+  if(W.back){W.step='check';W.back=null;return}
+  const o=ORDER();W.step=o[o.indexOf(st)+1];
+}
+function wback(){
+  if(W.parent){W.step=W.parent;W.parent=null;return}
+  if(W.back){W.step='check';W.back=null;return}
+  const o=ORDER();const i=o.indexOf(W.step);if(i>0)W.step=o[i-1];
+}
+function create(){
+  const t=wt(),os=occ(),cl=clashes();const ids=[];const by=R().name;
+  os.forEach(o=>{const id='n'+(S.nextId++);ids.push(id);S.events.push({id,date:o.date,min:o.min,type:W.type,len:W.len,coaches:W.coach.slice(),spots:t.one?1:W.spots,members:W.members,link:W.where==='on'?W.link:'',where:W.where,status:'booked',client:t.one?W.client:null,bookedBy:by})});
+  if(t.one&&W.client){const e=ev(ids[0]);const f=clientOf(W.client).n.split(' ')[0];
+    // PR 492: the client is emailed when staff book her 1:1; the coach, when someone else books it
+    S.mails.push({id:'m'+(S.nextId++),to:f,kind:'booked',ev:e.id,at:nowAt()});
+    e.coaches.filter(c=>c!==by).forEach(c=>S.mails.push({id:'m'+(S.nextId++),to:c,kind:'hostbooked',ev:e.id,at:nowAt()}));
+    if(W.client==='mv'){S.pack--;S.focus=ids[0]}}
+  S.fresh=ids;S.week=Math.floor(W.date/7);S.view[S.who]='schedule';
+  toast(cl.length?L(`${cl[0].c} also coaches another class at that time. Saved anyway.`,`${cl[0].c} también da otra clase a esa hora. Se guardó igual.`):`${tn(t)} · ${t.one?`${fmtD(W.date)} · ${tt(W.time)}`:repeatValue()}`);
+  W=null;S.ask=false;
+}
+
+/* ---------- Maria's phone ---------- */
+const whereOf=e=>e.where==='on'?`${L('Online','En línea')} · ${e.link?esc(e.link.replace(/^https?:\/\//,'').replace(/\/$/,'')):L('link to come','enlace pendiente')}`:`${L('In person','En persona')} · Iron North`;
+function mariaNext(){return S.events.filter(e=>e.client==='mv'&&active(e)&&startOf(e)>=nowAt()).sort((a,b)=>startOf(a)-startOf(b))[0]}
+function phone(){
+  const nd=nowDay(),n=mariaNext();
+  const tk=n?`<div class="tk"><div class="t1"><div style="display:flex;justify-content:space-between;align-items:center"><span class="cap">${L('Your next session','Tu próxima sesión')}</span><span class="pill">${IS('check',1)}${L('Booked','Reservada')}</span></div>
+      <div class="when"><b>${tt(n.min)}</b><span>${tn(T(n.type))}</span></div><div class="meta">${relD(n.date,nd)} · ${L(`with ${n.coaches.join(', ')} · ${n.len} min · 1:1`,`con ${n.coaches.join(', ')} · ${n.len} min · 1:1`)}</div>
+      ${n.where==='on'?`<div class="meta tklink">${IS('video-camera')} ${L('Online','En línea')} · ${n.link?`<a href="#" data-act="notmocked">${esc(n.link.replace(/^https?:\/\//,'').replace(/\/$/,''))}</a>`:L('link to come','enlace pendiente')}</div>`:''}
+      ${(()=>{const ov=clientOverlaps('mv',[{date:n.date,min:n.min}],n.len,n.id)[0];return ov?`<div class="warn tkwarn">${IS('warning-circle',1)}<span>${L(`Overlaps your ${tn(T(ov.type))} at ${tt(ov.min)}`,`Se superpone con tu ${tn(T(ov.type))} de las ${tt(ov.min)}`)}</span></div>`:''})()}</div>
+      <div class="perf"></div><div class="t2"><button class="btn" data-act="mcancel">${L('Cancel','Cancelar')}</button><button class="btn" data-act="notmocked">${L('Details','Detalles')}</button></div></div>`
+    :`<div class="tk"><div class="t1"><span class="cap">${L('Nothing booked','Nada reservado')}</span><div class="meta">${L('Your coach books your 1:1 sessions.','Tu coach reserva tus sesiones 1:1.')}</div></div></div>`;
+  const body=`<div class="hero"><div class="dt">${longD(nd)} · ${tt(nowAt()%1440)}</div><h2>${L('Hi, Maria','Hola, Maria')}</h2></div>${tk}
+  <div class="mcard"><span class="cap">${L('Your plan','Tu plan')}</span><div class="mline">${L('10-session PT pack','Paquete PT de 10')}<em id="mpack">${L(`${S.pack} left`,`quedan ${S.pack}`)}</em></div></div>`;
+  let over='';
+  if(S.msheet&&n){const mc=S.mc;
+    const rows=REASONS.map(r=>`<button class="lr${mc.reason===r[0]?' on':''}" data-act="mreason" data-r="${r[0]}"><span class="n"><b>${L(r[1],r[2])}</b></span><span class="mk">${mc.reason===r[0]?I('check',1):''}</span></button>`).join('');
+    over=`<div class="dimall"></div><div class="bsheet" role="dialog"><div class="grab"></div><div class="pt-bar"><div class="tt"><h4>${L('Cancel this session?','¿Cancelar esta sesión?')}</h4><div class="sub">${tn(T(n.type))} · ${fmtD(n.date)}, ${tt(n.min)} · ${L(`with ${n.coaches.join(', ')}`,`con ${n.coaches.join(', ')}`)}</div></div><button class="xb" data-act="mkeep" aria-label="${L('Close','Cerrar')}">${I('x')}</button></div>
+    <div class="pbody" style="gap:12px"><div class="cap">${L('Why are you canceling?','¿Por qué cancelas?')}</div><div class="list">${rows}</div>
+    <div class="fld"><label for="mnote">${L('Note (optional)','Nota (opcional)')}</label><div class="inp typ"><input id="mnote" value="${esc(mc.note)}" placeholder="${L(`For ${n.coaches[0]}`,`Para ${n.coaches[0]}`)}"></div></div>
+    ${lateFor(n)?`<div class="warn">${IS('warning-circle',1)}<span>${L('You’re inside the 2-hour window. This session counts as used.','Estás dentro de la ventana de 2 horas. Esta sesión cuenta como usada.')}</span></div>`:''}
+    </div><div class="pfoot"><button class="btn lg" data-act="mkeep">${L('Keep it','Mantenerla')}</button><button class="btn final lg" data-act="mgo" ${mc.reason?'':'disabled'}>${L('Cancel session','Cancelar sesión')}</button></div></div>`}
+  if(S.mtoast)over+=`<div class="mtoast">${S.mtoast}</div>`;
+  return `<div class="phone" id="phone"><div class="top"><span class="lg">IN</span><b>Iron North</b><span class="me">MV</span></div><div class="sc">${body}</div>
+  <div class="tabs"><span class="on">${I('house')}${L('Home','Inicio')}</span><span>${I('calendar-blank')}${L('Book','Reservar')}</span><span>${I('barbell')}${L('Training','Entreno')}</span><span>${I('user')}${L('Me','Yo')}</span></div>${over}</div>`;
+}
+
+/* ---------- email (beside the app: what lands in each person's inbox) ---------- */
+function mailHtml(m){
+  const e=ev(m.ev);const c=clientOf(e.client);const when=`${tn(T(e.type))} · ${fmtD(e.date)}, ${tt(e.min)}`;
+  if(m.kind==='booked'||m.kind==='hostbooked'){const f=c.n.split(' ')[0];const ov=clientOverlaps(e.client,[{date:e.date,min:e.min}],e.len,e.id)[0];
+    const kvw=`<span>${L('Where','Dónde')}</span><b>${whereOf(e)}</b>`;
+    if(m.kind==='booked'){const subj=L(`${e.bookedBy} booked your 1:1 · ${fmtD(e.date)}, ${tt(e.min)}`,`${e.bookedBy} reservó tu 1:1 · ${fmtD(e.date)}, ${tt(e.min)}`);
+      return {subj,html:`<div class="mail"><div class="mh"><b>${subj}</b><span>${L('From','De')}: Iron North via Zana · ${L('To','Para')}: ${m.to}</span></div>
+      <div class="mb"><div class="logo"><i>IN</i>Iron North</div><h5>${L('Your 1:1 is booked','Tu 1:1 está reservado')}</h5>
+      <div class="kv"><span>${L('Session','Sesión')}</span><b>${when}</b><span>Coach</span><b>${e.coaches.join(', ')}</b>${kvw}<span>${L('Your pack','Tu paquete')}</span><b>${e.client==='mv'?L(`${S.pack} left after this one`,`quedan ${S.pack} después de esta`):'—'}</b></div>
+      ${ov?`<div class="warn">${IS('warning-circle',1)}<span>${L(`This overlaps your ${tn(T(ov.type))} at ${tt(ov.min)}.`,`Se superpone con tu ${tn(T(ov.type))} de las ${tt(ov.min)}.`)}</span></div>`:''}
+      <p class="fine">${L('Staff booking a 1:1 emails the client at once.','Cuando el personal reserva un 1:1, avisa al cliente por email al instante.')}</p></div></div>`}}
+    const subj=L(`${e.bookedBy} booked you a 1:1 with ${f} · ${fmtD(e.date)}, ${tt(e.min)}`,`${e.bookedBy} te reservó un 1:1 con ${f} · ${fmtD(e.date)}, ${tt(e.min)}`);
+    return {subj,html:`<div class="mail"><div class="mh"><b>${subj}</b><span>${L('From','De')}: Iron North via Zana · ${L('To','Para')}: ${m.to}</span></div>
+    <div class="mb"><div class="logo"><i>IN</i>Iron North</div><h5>${L(`New 1:1 with ${f}`,`1:1 nuevo con ${f}`)}</h5>
+    <div class="kv"><span>${L('Session','Sesión')}</span><b>${when}</b><span>${L('With','Con')}</span><b>${c.n}</b>${kvw}<span>${L('Booked by','Reservó')}</span><b>${e.bookedBy}</b></div>
+    <div><button class="btn pri lg" data-act="openfrommail" data-id="${e.id}">${L('Open Schedule','Abrir Horario')}</button></div>
+    <p class="fine">${L('A 1:1 booked by someone else emails its coach.','Un 1:1 reservado por otra persona avisa a su coach por email.')}</p></div></div>`}}
+  if(m.kind==='host'){const byClient=e.by==='maria';
+    return {subj:byClient?L(`${c.n.split(' ')[0]} canceled her 1:1 · ${fmtD(e.date)}, ${tt(e.min)}`,`${c.n.split(' ')[0]} canceló su 1:1 · ${fmtD(e.date)}, ${tt(e.min)}`):L(`${e.by} cancelled ${c.n.split(' ')[0]}’s 1:1 · ${fmtD(e.date)}, ${tt(e.min)}`,`${e.by} canceló el 1:1 de ${c.n.split(' ')[0]} · ${fmtD(e.date)}, ${tt(e.min)}`),
+    html:`<div class="mail"><div class="mh"><b>${byClient?L(`${c.n.split(' ')[0]} canceled her 1:1`,`${c.n.split(' ')[0]} canceló su 1:1`):L(`${e.by} cancelled ${c.n.split(' ')[0]}’s 1:1`,`${e.by} canceló el 1:1 de ${c.n.split(' ')[0]}`)}</b><span>${L('From','De')}: Iron North via Zana · ${L('To','Para')}: ${m.to}</span></div>
+    <div class="mb"><div class="logo"><i>IN</i>Iron North</div><h5>${byClient?L(`${c.n.split(' ')[0]} canceled her 1:1`,`${c.n.split(' ')[0]} canceló su 1:1`):L('A 1:1 you coach was cancelled','Se canceló un 1:1 que das')}</h5>
+    <div class="kv"><span>${L('Session','Sesión')}</span><b>${when}</b><span>${L('Reason','Motivo')}</span><b>${reasonWord(m.reason)}</b>${m.note?`<span>${L('Note','Nota')}</span><span style="color:var(--ink)">“${esc(m.note)}”</span>`:''}<span>${L('Timing','Momento')}</span><b>${byClient?(m.late?L('Late · counts as used','Tardía · cuenta como usada'):L('In policy · back in her pack','A tiempo · volvió a su paquete')):L('Staff cancel · session returned','Cancelación del personal · sesión devuelta')}</b></div>
+    ${byClient&&m.late?`<p style="margin:0">${L('You can return the session from Schedule if you want to give it back.','Puedes devolver la sesión desde el Horario si quieres dársela de vuelta.')}</p>`:''}
+    <div><button class="btn pri lg" data-act="openfrommail" data-id="${e.id}">${L('Open Schedule','Abrir Horario')}</button></div>
+    <p class="fine">${L('Every 1:1 cancel emails its Host at once.','Cada cancelación de un 1:1 avisa a su anfitrión por email al instante.')}</p></div></div>`}}
+  return {subj:L(`Your 1:1 on ${fmtD(e.date)} was canceled`,`Tu 1:1 del ${fmtD(e.date)} fue cancelado`),
+    html:`<div class="mail"><div class="mh"><b>${L(`Your 1:1 on ${fmtD(e.date)} was canceled`,`Tu 1:1 del ${fmtD(e.date)} fue cancelado`)}</b><span>${L('From','De')}: Iron North via Zana · ${L('To','Para')}: ${m.to}</span></div>
+    <div class="mb"><div class="logo"><i>IN</i>Iron North</div><h5>${L('Your 1:1 was canceled','Tu 1:1 fue cancelado')}</h5>
+    <div class="kv"><span>${L('Session','Sesión')}</span><b>${when}</b><span>${L('Reason','Motivo')}</span><b>${reasonWord(m.reason)}</b>${m.note?`<span>${L('Note','Nota')}</span><span style="color:var(--ink)">“${esc(m.note)}”</span>`:''}<span>${L('Your pack','Tu paquete')}</span><b>${e.client==='mv'?L(`The session is back · ${m.left} left`,`La sesión volvió · quedan ${m.left}`):L('The session is back','La sesión volvió')}</b></div>
+    <p class="fine">${L('The class-cancelled email, carrying the reason.','El email de clase cancelada, con el motivo.')}</p></div></div>`};
+}
+function inbox(person,narrow){
+  const ms=S.mails.filter(m=>m.to===person).slice().reverse();
+  const sel=ms.find(m=>m.id===S.mailSel[person])||ms[0];
+  if(sel)sel.read=true;
+  const list=ms.map(m=>{const h=mailHtml(m);return `<button class="mi${sel===m?' on':''}${m.read?'':' un'}" data-act="mail" data-p="${person}" data-id="${m.id}"><span class="fr2"><span>${m.read?'':'<span class="dot"></span>'}Iron North via Zana</span><span>${tt(m.at%1440)}</span></span><b>${h.subj}</b></button>`}).join('');
+  return `<div class="mailwin${narrow?' nar':''}" id="inbox"><div class="mwh">${I('envelope-simple')}<b>${L(`${person}’s email`,`El email de ${person}`)}</b> · ${L('the inbox, beside the app (not part of it)','la bandeja, junto a la app (no es parte de ella)')}</div>
+  <div class="mwb"><div class="ml">${list||`<div class="mnone">${L('No email yet.','Todavía no hay emails.')}</div>`}</div><div>${sel?mailHtml(sel).html:''}</div></div></div>`;
+}
+
+/* ---------- the page ---------- */
+function proto(){
+  if(S.who==='maria')return `<div class="devs"><div><p class="flab">${L('Maria · phone','Maria · teléfono')}</p>${phone()}</div><div><p class="flab">${L('Maria’s inbox','La bandeja de Maria')}</p>${inbox('Maria',true)}</div></div>`;
+  let inner=curView()==='today'?todayView():weekView();let dim=false;
+  let ldim=false;if(W){inner+=panelA(false);ldim=true}
+  else if(S.edit){inner+=editPanel()}
+  else if(S.panel){inner+=classPanel();if(S.dlg==='staffcancel')inner+=staffCancelDlg()}
+  const person=R().name;
+  return `<div class="devs" style="flex-direction:column"><div><p class="flab">${L(`${L(R().en,R().es)} · laptop`,`${L(R().en,R().es)} · laptop`)}</p>${shell(inner,{dim,ldim})}</div><div><p class="flab">${L(`${person}’s inbox`,`La bandeja de ${person}`)}</p>${inbox(person,false)}</div></div>`;
+}
+function renderPage(){
+  document.documentElement.lang=LANG;
+  const roleSeg=Object.entries(ROLES).map(([k,r])=>`<button data-act="who" data-v="${k}" aria-pressed="${S.who===k}">${L(r.en,r.es)}</button>`).join('');
+  const head=`<div class="cap">Labs prototype · PHO-365 · ${L('locked','bloqueado')} · ${L('from','desde')} Phoenix main a012b33</div>
+  <p class="lockline">${L('Design locked 2026-12-15 by Daniel. Polish pass to come.','Diseño bloqueado el 2026-12-15 por Daniel. Viene una pasada de pulido.')}</p>
+  <h1>${L('1:1 sessions: the locked prototype','Sesiones 1:1: el prototipo bloqueado')}</h1>
+  <p class="lead">${L('One connected app with shared state. Be the front desk and book Maria a 1:1 with Marta in the New class wizard, the locked side panel from <a href="../new-class-layouts-locked/">p/new-class-layouts-locked/</a>; Maria and Marta are emailed. Be Maria and see her ticket (with the meeting link when it is Online, and a warning if it overlaps another booking), then cancel it with a reason. Be Marta and find the email, the 1:1 hidden until <b>Show cancelled</b>, and <b>Return the session</b> on a late cancel, with Undo. A staff cancel and a repeating group class work too. Kit pieces only; sample names are made up.','Una app conectada con estado compartido. Sé la recepción y resérvale a Maria un 1:1 con Marta en el asistente Nueva clase, el panel lateral bloqueado de <a href="../new-class-layouts-locked/">p/new-class-layouts-locked/</a>; Maria y Marta reciben un email. Sé Maria y mira su ticket (con el enlace cuando es En línea, y un aviso si choca con otra reserva), y cancélalo con un motivo. Sé Marta y encuentra el email, el 1:1 oculto hasta <b>Mostrar canceladas</b>, y <b>Devolver la sesión</b> en una cancelación tardía, con Deshacer. La cancelación del personal y una clase grupal que se repite también funcionan. Solo piezas del kit; los nombres son inventados.')}</p>
+  <div class="ctl"><div><label>${L('You are','Eres')}</label><br><span class="seg">${roleSeg}</span></div>
+  <div><label>${L('Now','Ahora')}</label><br><span class="seg"><button data-act="late" data-v="0" aria-pressed="${!S.late}">${L('In policy (9 h before)','A tiempo (9 h antes)')}</button><button data-act="late" data-v="1" aria-pressed="${S.late}">${L('Late (70 min before)','Tardía (70 min antes)')}</button></span></div>
+  <div><label>${L('Words','Palabras')}</label><br><span class="seg"><button data-act="lang" data-v="en" aria-pressed="${LANG==='en'}">English</button><button data-act="lang" data-v="es" aria-pressed="${LANG==='es'}">Español</button></span></div>
+  <div><label>&nbsp;</label><br><button class="btn" data-act="reset">${I('arrow-counter-clockwise')}${L('Reset','Reiniciar')}</button></div></div>
+  <p class="hint">${L('“Now” is set against Maria’s 1:1: nine hours before it, or 70 minutes before (inside the 2-hour window). Maria’s pack starts at 8 left.','“Ahora” se mide contra el 1:1 de Maria: nueve horas antes, o 70 minutos antes (dentro de la ventana de 2 horas). El paquete de Maria empieza con 8.')}</p>
+  <div class="ptabs"><button data-act="tab" data-v="proto" aria-pressed="${S.tab==='proto'}">${L('Prototype','Prototipo')}</button><button data-act="tab" data-v="inv" aria-pressed="${S.tab==='inv'}">${L('New · extends · replaces','Nuevo · extiende · reemplaza')}</button></div>`;
+  return head+(S.tab==='inv'?`<p class="note info" style="margin:12px 0 0">${IS('info')}<span>${L('The wizard rows below describe the earlier panel. The locked wizard is Option A, with its own list of what it costs on <a href="../new-class-layouts-locked/">p/new-class-layouts-locked/</a>.','Las filas del asistente abajo describen el panel anterior. El asistente bloqueado es la Opción A, con su propia lista de costos en <a href="../new-class-layouts-locked/">p/new-class-layouts-locked/</a>.')}</span></p>`+inv():proto())+`<p class="foot">${L('Labs page, not canon. Nothing here touches the real app or real data.','Página de Labs, no canon. Nada aquí toca la app real ni datos reales.')}</p>`;
+}
+let keepFocus=null;
+function render(){
+  const a=document.activeElement;const fid=a&&a.id&&a.tagName==='INPUT'?a.id:null;const pos=fid?a.selectionStart:null;
+  const ff=a&&a.dataset&&a.dataset.f&&a.tagName==='INPUT'?a.dataset.f:null;const fpos=ff?a.selectionStart:null;
+  const sc={};['wbody','wgb','wpwrap'].forEach(id=>{const el=document.getElementById(id);if(el)sc[id]=el.scrollTop});
+  document.getElementById('app').innerHTML=renderPage();
+  Object.entries(sc).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.scrollTop=v});
+  const g=document.getElementById('wgb');if(g&&sc.wgb===undefined)g.scrollTop=36;
+  document.querySelectorAll('.wg.scr').forEach(el=>{const col=el.querySelectorAll('.wgb .col')[Number(el.dataset.day)];if(!col)return;const vis=el.clientWidth-52;el.scrollLeft=Math.max(0,col.offsetLeft-52-Math.max(0,(vis-col.offsetWidth)/2))});
+  if(W&&g){const want=(W.time-5*60)/60*36-140;if(g.scrollTop>want+300||g.scrollTop<want-60||g.scrollTop===36)g.scrollTop=Math.max(0,want)}
+  if(ff){const el=document.querySelector(`#laptop input[data-f="${ff}"]`);if(el){el.focus();try{el.setSelectionRange(fpos,fpos)}catch(_){}}}
+  if(fid){const el=document.getElementById(fid);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(_){}}}
+}
+
+/* ---------- acts ---------- */
+document.addEventListener('click',ev0=>{
+  const b=ev0.target.closest('[data-act]');if(!b||b.disabled)return;
+  const a=b.dataset.act,v=b.dataset.v;
+  if(a!=='undo'&&a!=='mail')S.toast=null;
+  if(W&&!['cal','calm','pickdate','wheels','hr','mn'].includes(a))W.open=null;
+  if(!['mreason','mkeep','mcancel'].includes(a))S.mtoast=null;
+  if(!['open','undo','shown','wk','mail'].includes(a)&&!a.startsWith('w')&&a!=='return')S.fresh=[];
+  switch(a){
+    case 'who':S.who=v;S.panel=null;S.dlg=null;S.edit=null;W=null;S.msheet=false;break;
+    case 'late':S.late=v==='1';break;
+    case 'lang':LANG=v;break;
+    case 'reset':{const l=LANG;fresh();LANG=l;break}
+    case 'tab':S.tab=v;break;
+    case 'view':S.view[S.who]=v;S.panel=null;S.edit=null;W=null;break;
+    case 'wk':S.week=Math.max(0,S.week+Number(b.dataset.d));break;
+    case 'shown':S.shown=!S.shown;if(!S.shown&&S.panel&&!active(ev(S.panel)))S.panel=null;break;
+    case 'open':S.panel=b.dataset.id;S.dlg=null;S.edit=null;W=null;break;
+    case 'closepanel':S.panel=null;S.dlg=null;break;
+    case 'edit':S.edit=S.panel;break;
+    case 'closeedit':S.edit=null;break;
+    case 'staffcancel':S.dlg='staffcancel';S.sc={reason:'',note:''};break;
+    case 'screason':S.sc.reason=b.dataset.r;break;
+    case 'sckeep':S.dlg=null;break;
+    case 'scgo':{const e=ev(S.panel);const r=R();Object.assign(e,{status:'cancelled',by:r.name,reason:S.sc.reason,note:S.sc.note,late:false,returned:true,at:nowAt()});
+      if(e.client==='mv')S.pack++;
+      S.mails.push({id:'m'+(S.nextId++),to:clientOf(e.client).n.split(' ')[0],kind:'client',ev:e.id,reason:e.reason,note:e.note,left:S.pack,at:nowAt()});
+      e.coaches.filter(c=>c!==r.name).forEach(c=>S.mails.push({id:'m'+(S.nextId++),to:c,kind:'host',ev:e.id,reason:e.reason,note:e.note,late:false,at:nowAt()}));
+      S.dlg=null;toast(L(`1:1 cancelled. ${clientOf(e.client).n.split(' ')[0]} got the session back and an email.`,`1:1 cancelado. ${clientOf(e.client).n.split(' ')[0]} recuperó la sesión y recibió un email.`));break}
+    case 'return':{const e=ev(S.panel);e.returned=true;e.retBy=R().name;S.pack++;S.lastReturn=e.id;toast(L(`Session returned to ${clientOf(e.client).n.split(' ')[0]}`,`Sesión devuelta a ${clientOf(e.client).n.split(' ')[0]}`),true);break}
+    case 'undo':{const e=ev(S.lastReturn);if(e&&e.returned){e.returned=false;e.retBy=null;S.pack--}S.toast={text:L('Undone','Se deshizo'),undo:false};break}
+    case 'newclass':wopen();break;
+    case 'wclose':if(W.step==='type'&&W.type===(S.path==='one'?'pt60':'cf'))W=null;else S.ask=true;break;
+    case 'askno':S.ask=false;break;
+    case 'askyes':S.ask=false;W=null;break;
+    case 'where':W.where=v;break;
+    case 'wnext':wnext();break;
+    case 'wback':wback();break;
+    case 'type':if(W.type!==b.dataset.id)pickType(b.dataset.id);break;
+    case 'client':W.client=b.dataset.id;break;
+    case 'coach':if(wOne())W.coach=[v];else W.coach=W.coach.includes(v)?W.coach.filter(x=>x!==v):[...W.coach,v];break;
+    case 'cal':{const f=b.dataset.f;W.open=W.open===f?null:f;W.calM=null;break}
+    case 'calm':{const base=W.open==='ends'?W.ends:W.date;const cur=W.calM!==null?W.calM:dObj(base).getMonth()+(dObj(base).getFullYear()-2026)*12;W.calM=cur+Number(b.dataset.d);break}
+    case 'pickdate':{const o=Number(b.dataset.o);if(b.dataset.f==='ends')W.ends=o;else{W.date=o;if(W.ends!==null&&W.ends<o)W.ends=o}W.open=null;break}
+    case 'stripday':W.date=Number(b.dataset.o);break;
+    case 'popclose':W.open=null;break;
+    case 'wheels':W.open=W.open==='time'?null:'time';break;
+    case 'hr':W.time=Number(v)*60+W.time%60;break;
+    case 'mn':W.time=Math.floor(W.time/60)*60+Number(v);break;
+    case 'repeats':W.parent=W.step;W.step='repeats';break;
+    case 'rday':{const d=Number(v);W.days=W.days.includes(d)?W.days.filter(x=>x!==d):[...W.days,d].sort((x,y)=>x-y);break}
+    case 'ends':W.ends=v==='never'?null:Math.min(W.date+91,HORIZON);break;
+    case 'picker':W.pick=W.picked?W.picked.slice():(W.days.length?W.days:[wd(W.date)]).map(d=>({day:d,min:W.time}));W.parent=W.parent||W.step;W.step='picker';break;
+    case 'pk':{const d=Number(b.dataset.d),m=Number(b.dataset.m);const i=W.pick.findIndex(c=>c.day===d&&c.min===m);if(i>=0)W.pick.splice(i,1);else W.pick.push({day:d,min:m});break}
+    case 'onetime':W.picked=null;W.days=[];W.step=W.parent||'when';W.parent=null;break;
+    case 'spots':W.spots=Math.max(2,Math.min(200,W.spots+Number(b.dataset.d)));break;
+    case 'members':W.members=v==='1';break;
+    case 'jump':{const st=b.dataset.step;if(st===W.step)break;if(st==='link'||st==='repeats'){W.parent=W.step==='check'?'check':W.step;W.step=st}else if(W.step==='check'){W.back='check';W.step=st}else if(ORDER().indexOf(st)<ORDER().indexOf(mainStep())){W.step=st;W.parent=null}break}
+    case 'create':create();break;
+    case 'notmocked':ev0.stopPropagation();toast(L('Not part of this prototype.','No es parte de este prototipo.'));if(S.who==='maria')S.mtoast=L('Not part of this prototype.','No es parte de este prototipo.');break;
+    case 'mcancel':S.msheet=true;S.mc={reason:'',note:''};break;
+    case 'mreason':S.mc.reason=b.dataset.r;break;
+    case 'mkeep':S.msheet=false;break;
+    case 'mgo':{const e=mariaNext();const late=lateFor(e);Object.assign(e,{status:'cancelled',by:'maria',reason:S.mc.reason,note:S.mc.note,late,returned:!late,at:nowAt()});
+      if(!late)S.pack++;
+      e.coaches.forEach(c=>S.mails.push({id:'m'+(S.nextId++),to:c,kind:'host',ev:e.id,reason:e.reason,note:e.note,late,at:nowAt()}));
+      S.msheet=false;S.mtoast=late?L('Session canceled. It counted as used.','Sesión cancelada. Contó como usada.'):L('Session canceled. It’s back in your pack.','Sesión cancelada. Volvió a tu paquete.');break}
+    case 'mail':S.mailSel[b.dataset.p]=b.dataset.id;break;
+    case 'openfrommail':{const e=ev(b.dataset.id);S.view[S.who]='schedule';S.week=Math.floor(e.date/7);S.panel=e.id;S.edit=null;W=null;break}
+  }
+  render();
+});
+document.addEventListener('input',e=>{const t=e.target;
+  if(W&&t.dataset.f==='q'){W.q=t.value;render()}
+  else if(W&&t.dataset.f==='link')W.link=t.value.trim();
+  else if(t.id==='mnote')S.mc.note=t.value;
+  else if(t.id==='scnote')S.sc.note=t.value;
+  else if(t.id==='wlink')W.link=t.value.trim();
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(W&&t.dataset.f==='len'){W.len=Number(t.value);render()}
+  else if(W&&t.dataset.f==='time'){const m=t.value.trim().match(/^(\d{1,2})(?::?(\d{2}))?$/);if(m&&Number(m[1])<24&&Number(m[2]||0)<60)W.time=Number(m[1])*60+Number(m[2]||0);render()}
+  else if(t.id==='wtime'){const m=t.value.trim().match(/^(\d{1,2})(?::?(\d{2}))?$/);if(m&&Number(m[1])<24&&Number(m[2]||0)<60)W.time=Number(m[1])*60+Number(m[2]||0);render()}
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!W)return;if(W.open)W.open=null;else if(S.ask)S.ask=false;else if(W.step==='picker')wback();else if(W.step==='type'&&W.type==='pt60')W=null;else S.ask=true;render()});
+render();
+</script>
+</body>
+</html>
