@@ -108,6 +108,11 @@ h1{font-size:40px;line-height:1.1;letter-spacing:-.03em;margin:6px 0 10px}
 .la:hover{background:var(--fill)}
 .toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;display:flex;gap:14px;align-items:center;z-index:30;white-space:nowrap;box-shadow:0 16px 40px rgba(17,17,17,.35)}
 .toast u{text-decoration:none;font-weight:700}
+/* the coach picker (kit Chip, radio for a 1:1: ClassForm's coach sheet) */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:36px;border-radius:999px;border:1px solid var(--field-edge);background:#fff;padding:0 14px 0 10px;display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500}
+.chip .rd{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--field-edge)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}.chip.on .rd{border:4.5px solid #fff;background:var(--ink)}
 /* the dialog (kit Sheet, centered, at --popup-width) */
 .dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--dialog);max-height:92%;background:var(--card);border-radius:20px;box-shadow:0 0 0 1px var(--line),0 18px 50px rgba(23,25,28,.18);z-index:20;display:flex;flex-direction:column}
 .dlg .pbody{gap:12px}
@@ -177,7 +182,7 @@ table.inv{width:100%;border-collapse:collapse;background:#fff;border:1px solid v
 <script>
 const Q=new URLSearchParams(location.search);
 const S={lang:Q.get('lang')==='es'?'es':'en',late:Q.get('late')==='0'?'0':'1',role:Q.get('role')||'host',
-  s1:Q.get('s1')||'pick',      // form | pick | mixed
+  s1:Q.get('s1')||'new',       // new | coach | pick | saved | mixed
   s2:Q.get('s2')||'sheet',     // sheet state: picked reason?
   reason:Q.has('reason')?Q.get('reason'):'conflict',
   shown:Q.get('shown')!=='0',  // Show cancelled
@@ -213,13 +218,26 @@ const baseCells=()=>({'0-0':ev('CrossFit',L('Carmen · 9 left','Carmen · 9 libr
 
 /* ---------- Screen 1: the trainer books Maria ---------- */
 function s1(){
+  const st=S.s1, mixed=st==='mixed';
   const cells=baseCells();
-  const form=S.s1==='mixed';
-  cells['3-1']=form?ev('Mobility',L('New class','Nueva clase'),'ghost sel'):ev(L('60-min PT','PT 60 min'),S.s1==='pick'?L('1:1 · Marta','1:1 · Marta'):L('1:1 · Maria','1:1 · Maria'),'pt sel');
+  // Marta already coaches Stretch at Tue 10:00, so the 1:1 at 10:00 overlaps it (hosts.py _clashes).
+  const stretch=ev('Stretch',L('Marta · 8 left','Marta · 8 libres'));
+  const one=mixed?ev('Mobility',L('New class','Nueva clase'),'ghost sel')
+    :ev(L('60-min PT','PT 60 min'),st==='saved'?'1:1 · Maria':(st==='new'||st==='coach')?L('New 1:1','Nuevo 1:1'):'1:1 · Marta','pt sel'+(st==='saved'?'':' ghost'));
+  cells['3-1']=`<div style="display:flex;gap:3px;height:100%"><div style="flex:1;min-width:0">${stretch}</div><div style="flex:1;min-width:0">${one}</div></div>`;
   cells['6-3']=ev(L('60-min PT','PT 60 min'),L('1:1 · Booked','1:1 · Reservada'),'pt');
+  const hasCoach=st!=='new', hasClient=st==='ready'||st==='saved'||st==='pick';
+  const bar=(title,back)=>`<div class="pt-bar"><div class="tt">${back?`<button class="bk">${I('caret-left')}${back}</button>`:''}<h4>${title}</h4>${back?`<div class="sub">${L('60-min PT · Tue 22 · 10:00','PT 60 min · mar 22 · 10:00')}</div>`:''}</div><button class="xb" aria-label="Close">${I('x')}</button></div>`;
   let panel;
-  if(S.s1==='pick'){
-    panel=`<div class="spanel"><div class="pt-bar"><div class="tt"><button class="bk">${I('caret-left')}${L('New 1:1','Nuevo 1:1')}</button><h4>${L('Book someone','Reservar a alguien')}</h4><div class="sub">${L('60-min PT · Tue 22 · 10:00 · with Marta','PT 60 min · mar 22 · 10:00 · con Marta')}</div></div><button class="xb" aria-label="Close">${I('x')}</button></div>
+  if(st==='coach'){
+    const staff=[['Marta',1],['Carmen',0],['Luis',0],[L('Ana (you)','Ana (tú)'),0]];
+    panel=`<div class="spanel">${bar(L('Coach','Coach'),L('New 1:1','Nuevo 1:1'))}
+    <div class="pbody"><div class="cap">${L('Who coaches it','Quién la da')}</div>
+    <div class="chips" role="radiogroup">${staff.map(s=>`<button class="chip${s[1]?' on':''}"><span class="rd"></span>${s[0]}</button>`).join('')}</div>
+    <p class="note">${L('Anyone on staff can be picked. A 1:1 has one coach.','Se puede elegir a cualquiera del personal. Un 1:1 tiene un coach.')}</p></div>
+    <div class="pfoot"><button class="btn pri lg">${L('Save','Guardar')}</button></div></div>`;
+  } else if(st==='pick'){
+    panel=`<div class="spanel">${bar(L('Book someone','Reservar a alguien'),L('New 1:1','Nuevo 1:1'))}
     <div class="pbody"><div class="inp">${I('magnifying-glass')}mar</div>
     <div class="cap">${L('Matches','Coincidencias')}</div>
     <div class="list">
@@ -229,22 +247,28 @@ function s1(){
     <p class="note">${L('Only staff book a 1:1. The client sees it on her phone once you save.','Solo el personal reserva un 1:1. La cliente lo ve en su teléfono al guardar.')}</p></div>
     <div class="pfoot"><button class="btn pri lg">${L('Book Maria','Reservar a Maria')}</button></div></div>`;
   } else {
-    const one=!form;
-    panel=`<div class="spanel"><div class="pt-bar"><div class="tt"><h4>${one?L('New 1:1','Nuevo 1:1'):L('New class','Nueva clase')}</h4></div><button class="xb" aria-label="Close">${I('x')}</button></div>
+    const isOne=!mixed;
+    const row=(k,v,sub,cls='')=>`<div class="fr${cls}"><span class="k">${k}</span><span class="v">${v}${sub?`<span>${sub}</span>`:''}</span>${IS('caret-right')}</div>`;
+    const coach=hasCoach?'<b>Marta</b>':`<b style="color:var(--red)">${L('No coach','Sin coach')}</b>`;
+    const client=hasClient?'<b>Maria Vega</b>':`<b style="color:var(--t3)">${L('Pick a client','Elige una cliente')}</b>`;
+    panel=`<div class="spanel">${bar(isOne?L('New 1:1','Nuevo 1:1'):L('New class','Nueva clase'))}
     <div class="pbody"><div class="fgrp">
-      <div class="fr"><span class="k">${L('Class type','Tipo de clase')}</span><span class="v"><b>${one?L('60-min PT','PT 60 min'):'Mobility'}</b><span>${one?L('1:1 · Personal Training','1:1 · Personal Training'):L('Group · 12 spots · Personal Training','Grupal · 12 cupos · Personal Training')}</span></span>${IS('caret-right')}</div>
-      <div class="fr"><span class="k">${L('When','Cuándo')}</span><span class="v"><b>${L('Tue 22 · 10:00','mar 22 · 10:00')}</b><span>${L('60 min · Doesn’t repeat','60 min · No se repite')}</span></span>${IS('caret-right')}</div>
-      <div class="fr"><span class="k">Coach</span><span class="v"><b>Marta</b></span>${IS('caret-right')}</div>
-      ${one?`<div class="fr"><span class="k">${L('With','Con')}</span><span class="v"><b>Maria Vega</b><span>${L('10-session PT pack · 7 left','Paquete PT de 10 · quedan 7')}</span></span>${IS('caret-right')}</div>`:''}
+      ${row(L('Class type','Tipo de clase'),`<b>${isOne?L('60-min PT','PT 60 min'):'Mobility'}</b>`,isOne?'1:1 · Personal Training':L('Group · 12 spots · Personal Training','Grupal · 12 cupos · Personal Training'))}
+      ${row(L('When','Cuándo'),`<b>${L('Tue 22 · 10:00','mar 22 · 10:00')}</b>`,L('60 min · Doesn’t repeat','60 min · No se repite'))}
+      ${row('Coach',coach,'',!hasCoach&&isOne?' hl':'')}
+      ${isOne?row(L('With','Con'),client,hasClient?L('10-session PT pack · 7 left','Paquete PT de 10 · quedan 7'):''):''}
     </div>
-    ${form?`<p class="note info hl">${IS('info')}<span>${L('People with a Personal Training pack can book this too.','Las personas con un paquete de Personal Training también pueden reservar esta.')}</span></p>`:`<p class="note">${L('10-session PT pack can book 60-min PT.','Paquete PT de 10 puede reservar PT 60 min.')}</p>`}
-    </div><div class="pfoot"><button class="btn pri lg">${L('Save','Guardar')}</button></div></div>`;
+    ${isOne&&!hasCoach?`<p class="note" style="color:var(--red)">${L('Pick a coach. A 1:1 can’t be saved without one.','Elige un coach. Un 1:1 no se guarda sin uno.')}</p>`:''}
+    ${mixed?`<p class="note info hl">${IS('info')}<span>${L('People with a Personal Training pack can book this too.','Las personas con un paquete de Personal Training también pueden reservar esta.')}</span></p>`:`<p class="note">${L('10-session PT pack can book 60-min PT.','Paquete PT de 10 puede reservar PT 60 min.')}</p>`}
+    </div><div class="pfoot"><button class="btn pri lg"${(isOne&&!(hasCoach&&hasClient))?' disabled':''}>${L('Save','Guardar')}</button></div></div>`;
   }
-  const seg=`<span class="seg" data-k="s1"><button data-v="pick">${L('1 · Pick the client','1 · Elegir la cliente')}</button><button data-v="form">${L('2 · The 1:1, saved','2 · El 1:1, guardado')}</button><button data-v="mixed">${L('A group class in the same Track','Una clase grupal en el mismo Track')}</button></span>`;
-  return `<div class="cap">${L('Screen 1 · staff, laptop','Pantalla 1 · personal, laptop')}</div><h2>${L('The trainer books Maria','La entrenadora reserva a Maria')}</h2>
-  <p class="why">${L('Schedule › New class › a 1:1 class type turns the form into <b>New 1:1</b>, in the side panel over the page (a form: rule 17). <b>With</b> opens <b>Book someone</b> as a step inside the panel, never a dialog over it. Maria is picked with the existing person search. There is no member self-booking: her app never offers an open 1:1.','Horario › Nueva clase › un tipo de clase 1:1 convierte el formulario en <b>Nuevo 1:1</b>, en el panel lateral sobre la página (un formulario: regla 17). <b>Con</b> abre <b>Reservar a alguien</b> como un paso dentro del panel, nunca un diálogo encima. Maria se elige con la búsqueda de personas que ya existe. La cliente no reserva sola: su app nunca ofrece un 1:1 libre.')}</p>
+  if(st==='saved')panel='';
+  const toast=st==='saved'?`<div class="toast">${L('Marta also coaches another class at that time. Saved anyway.','Marta también da otra clase a esa hora. Se guardó igual.')}</div>`:'';
+  const seg=`<span class="seg" data-k="s1"><button data-v="new">${L('1 · New 1:1','1 · Nuevo 1:1')}</button><button data-v="coach">${L('2 · Pick the coach','2 · Elegir el coach')}</button><button data-v="pick">${L('3 · Pick the client','3 · Elegir la cliente')}</button><button data-v="ready">${L('4 · Ready','4 · Listo')}</button><button data-v="saved">${L('5 · Saved','5 · Guardado')}</button><button data-v="mixed">${L('A group class in the same Track','Una clase grupal en el mismo Track')}</button></span>`;
+  return `<div class="cap">${L('Screen 1 · front desk, laptop','Pantalla 1 · recepción, laptop')}</div><h2>${L('The desk books Maria with Marta','Recepción reserva a Maria con Marta')}</h2>
+  <p class="why">${L('Ana at the front desk: Schedule › New class › a 1:1 class type turns the form into <b>New 1:1</b>, in the side panel over the page. <b>Coach</b> is required for a 1:1: until one is picked it reads <b>No coach</b> and Save stays off. It opens the coach picker the class form already ships (one of the staff, any role), as a step inside the panel. <b>With</b> opens <b>Book someone</b>, the existing person search. Marta already coaches Stretch at 10:00: saving warns and never blocks. No member self-booking.','Ana en recepción: Horario › Nueva clase › un tipo de clase 1:1 convierte el formulario en <b>Nuevo 1:1</b>, en el panel lateral sobre la página. <b>Coach</b> es obligatorio en un 1:1: hasta elegir uno dice <b>Sin coach</b> y Guardar queda apagado. Abre el selector de coach que el formulario ya trae (alguien del personal, de cualquier rol), como un paso dentro del panel. <b>Con</b> abre <b>Reservar a alguien</b>, la búsqueda de personas que ya existe. Marta ya da Stretch a las 10:00: al guardar avisa y nunca bloquea. La cliente no reserva sola.')}</p>
   <div class="ctl">${seg}</div>
-  ${shell(week(cells,{filter:false})+panel,{dim:true})}`;
+  ${shell(week(cells,{filter:false})+panel+toast,{dim:st!=='saved',head:L('Schedule · Ana, front desk','Horario · Ana, recepción')})}`;
 }
 
 /* ---------- Screen 2: Maria's ticket, with Cancel ---------- */
@@ -352,6 +376,9 @@ function s3(){
 function inv(){
   const R=[
    ['ext','New 1:1 form (no "open for clients to book")','Formulario Nuevo 1:1 (sin "libre para reservar")','<code>schedule/ClassForm.tsx</code> in kit <code>Sheet</code> (side, over the page) · icons <code>go</code>, <code>close</code>','Only staff book a 1:1. The client sees it on her phone once you save.','Solo el personal reserva un 1:1. La cliente lo ve en su teléfono al guardar.'],
+   ['ext','Coach, required on a 1:1','Coach, obligatorio en un 1:1','<code>ClassForm</code>’s coach row (<code>SettingRow</code>) opening its coach picker: kit <code>Chip</code>, <code>radio</code> for a 1:1, any staff member; drawn as a step inside the panel (rule 17), not the shipped <code>CenterDialog</code> over it. Save off until picked; <b>No coach</b> in red','Coach · No coach · Who coaches it · Pick a coach. A 1:1 can’t be saved without one.','Coach · Sin coach · Quién la da · Elige un coach. Un 1:1 no se guarda sin uno.'],
+   ['rep','The 1:1’s coach row label “With”','La etiqueta “Con” del coach de un 1:1','replaces <code>host.withLabel</code> on the coach row and <code>host.withNeeded</code> “Pick who the 1:1 is with.”: the row says <b>Coach</b>, and <b>With</b> now names the client','Coach (was: With)','Coach (antes: Con)'],
+   ['live','Overlap warning when the coach is busy','Aviso de choque cuando el coach está ocupado','<code>hosts.py</code> <code>_clashes</code> → kit <code>Toast</code> <code>host.clash</code> after save; warns, never blocks','Marta also coaches another class at that time. Saved anyway.','Marta también da otra clase a esa hora. Se guardó igual.'],
    ['rep','ClassForm’s 1:1 line','Línea 1:1 de ClassForm','replaces <code>form.oneLine</code> “One client per time. It shows as open until someone books it.” (canon retires it) with the client row','With · Maria Vega','Con · Maria Vega'],
    ['ext','With › Book someone, a step inside the panel','Con › Reservar a alguien, un paso dentro del panel','<code>walkIn</code> search (<code>kit/Search</code>) as a panel step with <b>‹ New 1:1</b>; rows <code>PersonRow</code> · icons <code>search</code>, <code>back</code>, <code>done</code>','Book someone · Search name, phone or email · Book Maria','Reservar a alguien · Busca nombre, teléfono o email · Reservar a Maria'],
    ['new','Mixed-Track note on a group class','Nota de Track mixto en una clase grupal','kit <code>Field › Note</code> (help) under Class type · icon <code>about</code>; informs, never blocks','People with a Personal Training pack can book this too.','Las personas con un paquete de Personal Training también pueden reservar esta.'],
