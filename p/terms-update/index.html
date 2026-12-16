@@ -215,6 +215,8 @@ table.pt{width:100%;border-collapse:collapse;font-size:15px}
 .phone .dlg.two.doc:not(.locked){height:90vh}
 .phone .dlg.two .dh{padding:12px 18px 10px}.phone .dlg.two .dbody{padding:0 18px 12px}.phone .dlg.two .dfoot{padding:12px 18px 20px}
 .phone .dlg.two.locked .dh{padding:56px 20px 12px}
+.why1{margin:0;font-size:15px;line-height:1.5;color:var(--ink)}
+.dh .s b{color:var(--ink);font-weight:600}
 .mlab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin:0 0 8px}
 </style>
 </head>
@@ -225,6 +227,7 @@ table.pt{width:100%;border-collapse:collapse;font-size:15px}
   <b>Day</b><span class="seg" id="gDay"></span>
   <b>Width</b><span class="seg" id="gWid"></span>
   <span id="gStepW" style="display:contents"><b>Step</b><span class="seg" id="gStep"></span></span>
+  <span id="gCdW" style="display:contents"><b>Countdown</b><span class="seg" id="gCd"></span></span>
   <span id="gOtherW" style="display:contents"><b>Also</b><span class="seg" id="gOther"></span></span>
   <b>Words</b><span class="seg" id="gLang"></span>
   <b>Kit notes</b><span class="seg" id="gNotes"></span>
@@ -242,7 +245,7 @@ var ICON={
 };
 // Dates: the email goes the day the v3 words merge (drawn: Thu, Dec 17, 2026); they apply 30 days later.
 var SENT='2026-12-17', EFFECT='2027-01-16';
-var DAYS={d1:{iso:'2026-12-18',n:1},d13:{iso:'2026-12-30',n:13},d23:{iso:'2027-01-09',n:23},d29:{iso:'2027-01-15',n:29},d30:{iso:'2027-01-16',n:30},d41:{iso:'2027-01-27',n:41}};
+var DAYS={d1:{iso:'2026-12-18',n:1},d13:{iso:'2026-12-30',n:13},d23:{iso:'2027-01-09',n:23},d25:{iso:'2027-01-11',n:25},d29:{iso:'2027-01-15',n:29},d30:{iso:'2027-01-16',n:30},d41:{iso:'2027-01-27',n:41}};
 var MON={en:['January','February','March','April','May','June','July','August','September','October','November','December'],es:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']};
 var MONS={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']};
 function dlong(iso){ var p=iso.split('-'); return S.lang==='en'?MON.en[+p[1]-1]+' '+(+p[2])+', '+p[0]:(+p[2])+' de '+MON.es[+p[1]-1]+' de '+p[0]; }
@@ -263,8 +266,8 @@ var W={en:{
  mailQ:'Questions? Reply to this email.', mailBye:'The Zana team', mailFoot:'You get this email because you own a business on Zana. Zana LLC, San Juan, Puerto Rico.',
  lineT:'Zana’s Terms and Privacy Policy changed.', lineLeft:function(n){ return n===1?'1 day left to agree.':n+' days left to agree.'; }, review:'Review', summary:'Summary', docT:'Terms of Service', docP:'Privacy Policy', docSub:function(d){ return 'Version 3 · applies from '+d; }, onlyEn:'', w7Title:'One week left to agree',
  st:{cantReach:'Can’t reach Zana.',retrying:'Retrying…',wontSave:'Changes won’t save until you’re back.',backOnline:'You’re back online.',updated:'Zana has been updated.',reload:'Reload'},
- dTitle:'Zana’s Terms and Privacy Policy changed', dSub:function(d){ return 'They apply from '+d+'.'; },
- lTitle:'Agree to Zana’s new Terms to go on', lSub:function(d){ return 'In force since '+d+'.'; },
+ dTitle:'We’ve updated our Terms and Privacy Policy', askFrom:function(d){ return 'From '+d+', Zana asks before you go on.'; }, lineDate:function(d){ return 'They apply from '+d+'.'; }, dSub:function(d){ return 'They apply from '+d+'.'; },
+ lTitle:'We’ve updated our Terms and Privacy Policy', lSub:function(d){ return 'In force since '+d+'. Agree to go on.'; },
  box:'I agree to Zana’s Terms and Privacy Policy.', agree:'Agree', agreeGo:'Agree and continue', later:'Later', tickFirst:'Tick the box to agree',
  daysLeft:function(n,d){ return n===1?'<b>1 day left.</b> From '+d+', Zana asks before you go on.':'<b>'+n+' days left.</b> From '+d+', Zana asks before you go on.'; },
  outsOwner:'Not ready? Your business keeps running, and your Zana plan renews as usual.',
@@ -286,8 +289,8 @@ var W={en:{
  mailQ:'¿Preguntas? Responde a este email.', mailBye:'El equipo de Zana', mailFoot:'Recibes este email porque tienes un negocio en Zana. Zana LLC, San Juan, Puerto Rico.',
  lineT:'Cambiaron los Términos y la Política de Privacidad de Zana.', lineLeft:function(n){ return n===1?'Queda 1 día para aceptar.':'Quedan '+n+' días para aceptar.'; }, review:'Revisar', summary:'Resumen', docT:'Términos de servicio', docP:'Política de Privacidad', docSub:function(d){ return 'Versión 3 · aplica desde el '+d; }, onlyEn:'Esta página está solo en inglés.', w7Title:'Queda una semana para aceptar',
  st:{cantReach:'No se puede conectar con Zana.',retrying:'Reintentando…',wontSave:'Los cambios no se guardarán hasta que vuelvas.',backOnline:'Volviste a estar en línea.',updated:'Zana se actualizó.',reload:'Recargar'},
- dTitle:'Cambiaron los Términos y la Política de Privacidad de Zana', dSub:function(d){ return 'Aplican desde el '+d+'.'; },
- lTitle:'Acepta los nuevos Términos de Zana para seguir', lSub:function(d){ return 'Vigentes desde el '+d+'.'; },
+ dTitle:'Actualizamos nuestros Términos y Política de Privacidad', askFrom:function(d){ return 'Desde el '+d+', Zana te lo pide antes de seguir.'; }, lineDate:function(d){ return 'Aplican desde el '+d+'.'; }, dSub:function(d){ return 'Aplican desde el '+d+'.'; },
+ lTitle:'Actualizamos nuestros Términos y Política de Privacidad', lSub:function(d){ return 'Vigentes desde el '+d+'. Acéptalos para seguir.'; },
  box:'Acepto los Términos y la Política de Privacidad de Zana.', agree:'Aceptar', agreeGo:'Aceptar y seguir', later:'Más tarde', tickFirst:'Marca la casilla para aceptar',
  daysLeft:function(n,d){ return n===1?'<b>Queda 1 día.</b> Desde el '+d+', Zana te lo pide antes de seguir.':'<b>Quedan '+n+' días.</b> Desde el '+d+', Zana te lo pide antes de seguir.'; },
  outsOwner:'¿Todavía no? Tu negocio sigue funcionando, y tu plan Zana se renueva como siempre.',
@@ -298,21 +301,21 @@ var W={en:{
 
 // What changed, and the email's own lines, by who reads it. One set of Terms and Privacy for everyone; only the summary differs.
 var R={en:{
- owner:{t:W.en.tList,p:W.en.pList,from:'Zana &lt;support@zana.fit&gt;',to:'Marta Colón',name:'Marta',mail1:W.en.mail1,renew:W.en.mailRenew,q:W.en.mailQ,bye:W.en.mailBye,foot:W.en.mailFoot,lab:'The email to every owner, the day the new words merge'},
+ owner:{t:W.en.tList,p:W.en.pList,from:'Zana &lt;support@zana.fit&gt;',to:'Marta Colón',name:'Marta',mail1:'We’ve updated our Terms and Privacy Policy. We rewrote them to be clearer about what you pay Zana, what is yours, and how your members’ information is protected. Here is what changed for you, in short:',why:'We rewrote them to be clearer about what you pay Zana, what is yours, and how your members’ information is protected.',renew:W.en.mailRenew,q:W.en.mailQ,bye:W.en.mailBye,foot:W.en.mailFoot,lab:'The email to every owner, the day the new words merge'},
  staff:{t:['What is yours, and when Zana’s team signs in to help a business','How a member’s renewing plan works'],p:['What a business records about its members, signatures and leads','Health and fitness information, in a section of its own','Zana’s own team, and two more companies that help us'],
-  from:'Zana &lt;support@zana.fit&gt;',to:'Carmen Ortiz',name:'Carmen',mail1:'Barrio Fitness uses Zana, and you work in it as staff. We’ve updated Zana’s Terms and Privacy Policy. Here is what changed for you, in short:',renew:'Nothing changes in your work at Barrio Fitness.',q:'Questions? Reply to this email.',bye:'The Zana team',foot:'You get this email because you are on the staff of Barrio Fitness in Zana. Zana LLC, San Juan, Puerto Rico.',lab:'The email to staff, the same day'},
+  from:'Zana &lt;support@zana.fit&gt;',to:'Carmen Ortiz',name:'Carmen',mail1:'Barrio Fitness uses Zana, and you work in it as staff. We’ve updated our Terms and Privacy Policy. We rewrote them to be clearer about what is yours, and how members’ information is protected, health and fitness information included. Here is what changed for you, in short:',why:'We rewrote them to be clearer about what is yours, and how members’ information is protected, health and fitness information included.',renew:'Nothing changes in your work at Barrio Fitness.',q:'Questions? Reply to this email.',bye:'The Zana team',foot:'You get this email because you are on the staff of Barrio Fitness in Zana. Zana LLC, San Juan, Puerto Rico.',lab:'The email to staff, the same day'},
  member:{t:['How a plan that renews is charged, and what is yours'],p:['What a business records about you, and the documents you sign','Health and fitness information, in a section of its own','Zana’s own team, and two more companies that help us'],
-  from:'Barrio Fitness &lt;support@zana.fit&gt;',to:'Gabriela Vega',name:'Gabriela',mail1:'Barrio Fitness uses Zana for your bookings and payments. Zana has updated its Terms and Privacy Policy, the rules for using it. Here is what changed for you, in short:',renew:'Nothing changes in your plan at Barrio Fitness.',q:'Questions about Zana? Write to support@zana.fit.',bye:'Barrio Fitness, with Zana',foot:'You get this email because you are a member of Barrio Fitness, which uses Zana. Zana LLC, San Juan, Puerto Rico.',lab:'The email to members, sent under the business’s name, the same day'}
+  from:'Barrio Fitness &lt;support@zana.fit&gt;',to:'Gabriela Vega',name:'Gabriela',mail1:'Barrio Fitness uses Zana for your bookings and payments, and Zana has updated its Terms and Privacy Policy. They are now clearer about how a plan that renews is charged, what is yours, and how your information is protected. Here is what changed for you, in short:',why:'We rewrote them to be clearer about how a plan that renews is charged, what is yours, and how your information is protected.',renew:'Nothing changes in your plan at Barrio Fitness.',q:'Questions about Zana? Write to support@zana.fit.',bye:'Barrio Fitness, with Zana',foot:'You get this email because you are a member of Barrio Fitness, which uses Zana. Zana LLC, San Juan, Puerto Rico.',lab:'The email to members, sent under the business’s name, the same day'}
 },es:{
- owner:{t:W.es.tList,p:W.es.pList,from:'Zana &lt;support@zana.fit&gt;',to:'Marta Colón',name:'Marta',mail1:W.es.mail1,renew:W.es.mailRenew,q:W.es.mailQ,bye:W.es.mailBye,foot:W.es.mailFoot,lab:'El email a cada dueña, el día que se publican'},
+ owner:{t:W.es.tList,p:W.es.pList,from:'Zana &lt;support@zana.fit&gt;',to:'Marta Colón',name:'Marta',mail1:'Actualizamos nuestros Términos y Política de Privacidad. Los reescribimos para que quede más claro lo que le pagas a Zana, lo que es tuyo y cómo se protege la información de tus miembros. En resumen, esto cambió para ti:',why:'Los reescribimos para que quede más claro lo que le pagas a Zana, lo que es tuyo y cómo se protege la información de tus miembros.',renew:W.es.mailRenew,q:W.es.mailQ,bye:W.es.mailBye,foot:W.es.mailFoot,lab:'El email a cada dueña, el día que se publican'},
  staff:{t:['Qué es tuyo, y cuándo el equipo de Zana entra para ayudar a un negocio','Cómo funciona el plan que se renueva de un miembro'],p:['Lo que un negocio guarda de sus miembros, firmas e interesados','La información de salud y ejercicio, en su propia sección','El propio equipo de Zana, y dos compañías más que nos ayudan'],
-  from:'Zana &lt;support@zana.fit&gt;',to:'Carmen Ortiz',name:'Carmen',mail1:'Barrio Fitness usa Zana, y tú trabajas en él como parte del personal. Actualizamos los Términos y la Política de Privacidad de Zana. En resumen, esto cambió para ti:',renew:'Nada cambia en tu trabajo en Barrio Fitness.',q:'¿Preguntas? Responde a este email.',bye:'El equipo de Zana',foot:'Recibes este email porque eres parte del personal de Barrio Fitness en Zana. Zana LLC, San Juan, Puerto Rico.',lab:'El email al personal, el mismo día'},
+  from:'Zana &lt;support@zana.fit&gt;',to:'Carmen Ortiz',name:'Carmen',mail1:'Barrio Fitness usa Zana, y tú trabajas en él como parte del personal. Actualizamos nuestros Términos y Política de Privacidad. Los reescribimos para que quede más claro lo que es tuyo y cómo se protege la información de los miembros, incluida la de salud y ejercicio. En resumen, esto cambió para ti:',why:'Los reescribimos para que quede más claro lo que es tuyo y cómo se protege la información de los miembros, incluida la de salud y ejercicio.',renew:'Nada cambia en tu trabajo en Barrio Fitness.',q:'¿Preguntas? Responde a este email.',bye:'El equipo de Zana',foot:'Recibes este email porque eres parte del personal de Barrio Fitness en Zana. Zana LLC, San Juan, Puerto Rico.',lab:'El email al personal, el mismo día'},
  member:{t:['Cómo se cobra un plan que se renueva, y qué es tuyo'],p:['Lo que un negocio guarda de ti, y los documentos que firmas','La información de salud y ejercicio, en su propia sección','El propio equipo de Zana, y dos compañías más que nos ayudan'],
-  from:'Barrio Fitness &lt;support@zana.fit&gt;',to:'Gabriela Vega',name:'Gabriela',mail1:'Barrio Fitness usa Zana para tus reservas y pagos. Zana actualizó sus Términos y su Política de Privacidad, las reglas para usarlo. En resumen, esto cambió para ti:',renew:'Nada cambia en tu plan en Barrio Fitness.',q:'¿Preguntas sobre Zana? Escribe a support@zana.fit.',bye:'Barrio Fitness, con Zana',foot:'Recibes este email porque eres miembro de Barrio Fitness, que usa Zana. Zana LLC, San Juan, Puerto Rico.',lab:'El email a los miembros, a nombre del negocio, el mismo día'}
+  from:'Barrio Fitness &lt;support@zana.fit&gt;',to:'Gabriela Vega',name:'Gabriela',mail1:'Barrio Fitness usa Zana para tus reservas y pagos, y Zana actualizó sus Términos y su Política de Privacidad. Ahora explican con más claridad cómo se cobra un plan que se renueva, lo que es tuyo y cómo se protege tu información. En resumen, esto cambió para ti:',why:'Los reescribimos para que quede más claro cómo se cobra un plan que se renueva, lo que es tuyo y cómo se protege tu información.',renew:'Nada cambia en tu plan en Barrio Fitness.',q:'¿Preguntas sobre Zana? Escribe a support@zana.fit.',bye:'Barrio Fitness, con Zana',foot:'Recibes este email porque eres miembro de Barrio Fitness, que usa Zana. Zana LLC, San Juan, Puerto Rico.',lab:'El email a los miembros, a nombre del negocio, el mismo día'}
 }};
 function RR(){ return R[S.lang][S.who]; }
 var q=new URLSearchParams(location.search);
-var S={view:q.get('view')||'early',who:q.get('who')||'owner',day:q.get('day')||'d13',wid:q.get('w')||'desk',lang:q.get('lang')||'en',notes:q.get('notes')||'on',ticked:q.get('ticked')==='1',toast:false,other:q.get('also')||'none',pop:q.get('pop'),step:q.get('step')||'sum',scr:{sum:0,terms:0,privacy:0},h:null};
+var S={view:q.get('view')||'early',who:q.get('who')||'owner',day:q.get('day')||'d13',wid:q.get('w')||'desk',lang:q.get('lang')||'en',notes:q.get('notes')||'on',ticked:q.get('ticked')==='1',toast:false,other:q.get('also')||'none',pop:q.get('pop'),step:q.get('step')||'sum',cd:q.get('cd')||'week',scr:{sum:0,terms:0,privacy:0},h:null};
 function L(){ return W[S.lang]; }
 function kn(k){ return S.notes==='on'?'<div class="knote">'+k+'</div>':''; }
 function changes(){ var w=L(), r=RR(); return '<div class="chg"><b>'+w.changesT+'</b><ul>'+r.t.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul><b>'+w.changesP+'</b><ul>'+r.p.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul></div>'; }
@@ -345,9 +348,9 @@ function dialog(lk){
   var x=lk?'':'<button class="ib" data-a="later" aria-label="'+w.close+'">'+ICON.close+'</button>';
   var head, body;
   if(sum){
-    var title=lk?w.lTitle:(S.view==='line'&&S.day==='d23'?w.w7Title:w.dTitle), sub=lk?w.lSub(eff):w.dSub(eff);
+    var title=lk?w.lTitle:w.dTitle, sub=lk?w.lSub(eff):(showCount()?'<b>'+w.lineLeft(left())+'</b>':w.dSub(eff));
     head='<div class="dh"><div class="t"><h3 id="dt">'+title+'</h3><span class="s">'+sub+'</span></div>'+x+'</div>';
-    body=changes()+'<div class="links"><button data-a="doc" data-d="terms">'+w.readT+ICON.chev+'</button><button data-a="doc" data-d="privacy">'+w.readP+ICON.chev+'</button></div>'+(lk?'':'<p class="left" style="margin:0">'+w.daysLeft(left(),eff)+'</p>');
+    body='<p class="why1">'+RR().why+'</p>'+changes()+'<div class="links"><button data-a="doc" data-d="terms">'+w.readT+ICON.chev+'</button><button data-a="doc" data-d="privacy">'+w.readP+ICON.chev+'</button></div>'+(lk?'':'<p class="left" style="margin:0">'+w.askFrom(eff)+'</p>');
   } else {
     var name=st==='terms'?w.docT:w.docP;
     head='<div class="dh step"><button class="backw" data-a="back">'+ICON.back+w.summary+'</button><div class="t"><h3 id="dt">'+name+'</h3><span class="s">'+w.docSub(eff)+'</span></div>'+x+'</div>';
@@ -380,8 +383,10 @@ function sbar(){
   if(S.other==='down') return '<div class="sbar risky" role="alert"><span class="turn"></span><span class="w"><strong>'+t.cantReach+'</strong> '+t.retrying+' '+t.wontSave+'</span></div>';
   if(S.other==='back') return '<div class="sbar back" role="status"><strong>'+t.backOnline+'</strong></div>';
   if(S.other==='updated') return '<div class="sbar welcome" role="status"><strong class="w">'+t.updated+'</strong><button class="sbtn main">'+t.reload+'</button></div>';
-  return '<div class="sbar welcome" role="status" data-status="terms"><span class="w"><strong>'+w.lineT+'</strong> '+w.lineLeft(left())+'</span><button class="sbtn" data-a="review">'+w.review+'</button></div>';
+  return '<div class="sbar welcome" role="status" data-status="terms"><span class="w"><strong>'+w.lineT+'</strong> '+(showCount()?w.lineLeft(left()):w.lineDate(dshort(EFFECT)))+'</span><button class="sbtn" data-a="review">'+w.review+'</button></div>';
 }
+// THE COUNTDOWN, the coordinator's pick: the date only until 7 days are left, then the count. Switch it to from day 1 to compare.
+function showCount(){ return S.cd==='all'||left()<=7; }
 function popOpen(){ return S.pop===null?(S.day==='d1'||S.day==='d23'):S.pop==='1'; }
 function email(){
   var w=L(), r=RR(), eff=dlong(EFFECT), en=S.lang==='en';
@@ -395,6 +400,7 @@ function render(){
   layer.innerHTML='';
   var sb=document.getElementById('sbar'), ph=document.getElementById('phead'); sb.innerHTML=''; ph.innerHTML='';
   document.getElementById('gOtherW').style.display=S.view==='line'?'contents':'none';
+  document.getElementById('gCdW').style.display=(S.view==='early'||S.view==='line')?'contents':'none';
   document.getElementById('gStepW').style.display=(S.view==='early'||S.view==='line')?'contents':'none';
   if(S.view==='email'){ band.innerHTML=''; main.innerHTML=email(); }
   else if(S.view==='line'){
@@ -423,19 +429,21 @@ function caseLine(){
   }
   if(S.view==='email') return '<b>The email to '+{owner:'every owner',staff:'every member of staff',member:'every member, under her business\'s name'}[S.who]+'</b>, the day the version 3 words merge (drawn: Dec 17). They apply 30 days later, Jan 16. Switch <b>Email to</b> for the owner\'s, staff\'s and member\'s.';
   if(S.view==='agreed') return '<b>After agreeing:</b> the pop-up closes, and the kit\'s <code>Toast</code> says it was kept.';
-  return '<b>'+who+' signs in on day '+n+'</b> ('+dshort(DAYS[S.day].iso)+'). '+(n>=30?'From day 30 the pop-up has no close: the app waits behind it.':'She can say Later; it comes back at her next sign-in. '+(30-n)+' days left.');
+  return '<b>'+who+' signs in on day '+n+'</b> ('+dshort(DAYS[S.day].iso)+'). '+(n>=30?'From day 30 the pop-up has no close: the app waits behind it.':'She can say Later; it comes back at her next sign-in. '+(30-n)+' days left; '+(showCount()?'the pop-up shows the count.':'the pop-up shows the date only (Countdown: last week only).'));
 }
 function seg(id,list,key){ document.getElementById(id).innerHTML=list.map(function(o){ return '<button data-k="'+key+'" data-v="'+o[0]+'" aria-pressed="'+(S[key]===o[0])+'">'+o[1]+'</button>'; }).join(''); }
 function bar(){
   seg('gView',[['email','The email'],['early','The pop-up'],['line','Option A: the line'],['agreed','After agreeing']],'view');
+  seg('gCd',[['week','Last week only'],['all','From day 1']],'cd');
   seg('gStep',[['sum','1 · Summary'],['terms','2 · Terms'],['privacy','2 · Privacy']],'step');
   seg('gOther',[['none','Nothing else'],['down','Can’t reach'],['back','Back online'],['updated','Updated']],'other');
   seg('gWho',[['owner','Owner'],['staff','Staff'],['member','Member']],'who');
-  seg('gDay',[['d1','Day 1'],['d13','Day 13'],['d23','Day 23'],['d29','Day 29'],['d30','Day 30'],['d41','Day 41']],'day');
+  seg('gDay',[['d1','Day 1'],['d13','Day 13'],['d23','Day 23'],['d25','Day 25'],['d29','Day 29'],['d30','Day 30'],['d41','Day 41']],'day');
   seg('gWid',[['desk','Laptop'],['phone','Phone']],'wid'); seg('gLang',[['en','English'],['es','Español']],'lang'); seg('gNotes',[['on','On'],['off','Off']],'notes');
 }
 document.addEventListener('click',function(e){
-  var k=e.target.closest('[data-k]'); if(k){ var kk=k.dataset.k; if(kk==='step'){ keepScroll(); if(S.step==='sum') measure(); S.step=k.dataset.v; bar(); render(); notes(); return; } S[kk]=k.dataset.v; S.ticked=false; if(kk!=='other') S.pop=null; S.step='sum'; S.h=null; S.scr={sum:0,terms:0,privacy:0}; bar(); render(); notes(); return; }
+  var k=e.target.closest('[data-k]'); if(k){ var kk=k.dataset.k; if(kk==='cd'){ keepScroll(); S.cd=k.dataset.v; S.h=null; bar(); render(); notes(); return; }
+  if(kk==='step'){ keepScroll(); if(S.step==='sum') measure(); S.step=k.dataset.v; bar(); render(); notes(); return; } S[kk]=k.dataset.v; S.ticked=false; if(kk!=='other') S.pop=null; S.step='sum'; S.h=null; S.scr={sum:0,terms:0,privacy:0}; bar(); render(); notes(); return; }
   var b=e.target.closest('[data-a]'); if(!b||b.disabled) return; var a=b.dataset.a;
   if(a==='tick'){ keepScroll(); S.ticked=!S.ticked; render(); }
   else if(a==='doc'){ keepScroll(); measure(); S.step=b.dataset.d; bar(); render(); }
@@ -450,24 +458,27 @@ function notes(){
   var en=W.en, es=W.es, rows=[];
   function add(a,b){ rows.push([a,b]); }
   add(en.subject('Jan 16'),es.subject('16 ene'));
-  add(en.hi('Marta')+' '+en.mail1,es.hi('Marta')+' '+es.mail1);
+  add('<i>owner:</i> '+en.hi('Marta')+' '+R.en.owner.mail1,es.hi('Marta')+' '+R.es.owner.mail1);
   add(en.changesT+' · '+en.changesP,es.changesT+' · '+es.changesP);
   en.tList.forEach(function(x,i){ add(x,es.tList[i]); }); en.pList.forEach(function(x,i){ add(x,es.pList[i]); });
   ['staff','member'].forEach(function(k){ var e=R.en[k], x=R.es[k]; add('<i>'+k+':</i> '+e.mail1,x.mail1); e.t.forEach(function(v,i){ add('<i>'+k+':</i> '+v,x.t[i]); }); e.p.forEach(function(v,i){ add('<i>'+k+':</i> '+v,x.p[i]); }); add('<i>'+k+':</i> '+e.renew,x.renew); add('<i>'+k+':</i> '+e.q+' '+e.bye,x.q+' '+x.bye); add('<i>'+k+':</i> '+e.foot,x.foot); });
   add('From: Barrio Fitness &lt;support@zana.fit&gt; (member)','De: Barrio Fitness &lt;support@zana.fit&gt;');
   add('<i>step 2:</i> ‹ '+en.summary+' · '+en.docT+' · '+en.docP+' · '+en.docSub('Jan 16'),'‹ '+es.summary+' · '+es.docT+' · '+es.docP+' · '+es.docSub('16 ene')); add('<i>step 2, Spanish only:</i> —',es.onlyEn);
-  add('<i>line:</i> '+en.lineT+' '+en.lineLeft(17)+' · '+en.review,es.lineT+' '+es.lineLeft(17)+' · '+es.review); add('<i>line:</i> '+en.lineLeft(1),es.lineLeft(1)); add('<i>day 23 pop-up title:</i> '+en.w7Title,es.w7Title);
+  add('<i>line:</i> '+en.lineT+' '+en.lineLeft(17)+' · '+en.review,es.lineT+' '+es.lineLeft(17)+' · '+es.review); add('<i>line:</i> '+en.lineLeft(1),es.lineLeft(1)); ['owner','staff','member'].forEach(function(k){ add('<i>pop-up, '+k+', under the title:</i> '+R.en[k].why,R.es[k].why); }); add('<i>line, before the last week:</i> '+en.lineT+' '+en.lineDate('Jan 16')+' · '+en.review,es.lineT+' '+es.lineDate('16 ene')+' · '+es.review);
   add(en.readT+' · '+en.readP,es.readT+' · '+es.readP);
   add(en.mailWhen('January 16, 2027'),es.mailWhen('16 de enero de 2027')); add(en.mailRenew,es.mailRenew); add(en.mailQ+' '+en.mailBye,es.mailQ+' '+es.mailBye); add(en.mailFoot,es.mailFoot);
   add(en.dTitle+' · '+en.dSub('Jan 16'),es.dTitle+' · '+es.dSub('16 ene'));
   add(en.box,es.box); add(en.agree+' · '+en.later+' · '+en.tickFirst,es.agree+' · '+es.later+' · '+es.tickFirst);
-  add(en.daysLeft(17,'Jan 16').replace(/<\/?b>/g,'')+' / '+en.daysLeft(1,'Jan 16').replace(/<\/?b>/g,''),es.daysLeft(17,'16 ene').replace(/<\/?b>/g,'')+' / '+es.daysLeft(1,'16 ene').replace(/<\/?b>/g,''));
+  add(en.askFrom('Jan 16'),es.askFrom('16 ene'));
   add(en.lTitle+' · '+en.lSub('Jan 16'),es.lTitle+' · '+es.lSub('16 ene')); add(en.agreeGo,es.agreeGo);
   add(en.outsOwner+' / '+en.outsStaff,es.outsOwner+' / '+es.outsStaff);
   add(en.signOut+' '+en.orWrite+' support@zana.fit.',es.signOut+' '+es.orWrite+' support@zana.fit.');
   add(en.toast,es.toast);
   var h='<div class="lab">Zana Labs · PHO-585 (the box, again at a new version) · for Daniel\'s review · drafts for his yes</div>';
   h+='<h2>What this draws</h2><p>Daniel, 2026-12-16: <i>"Draw it, option 1"</i>. She can close the pop-up without agreeing, and it comes back at every sign-in until day 30; from day 30 it blocks the app until she agrees. Day 30 counts from the email\'s send. Drawn with the email going Thu, Dec 17, 2026 (the day the version 3 words merge) and the words applying Sat, Jan 16, 2027.</p>';
+  h+='<h2>A friendly opening, and the countdown</h2><p>Daniel, 2026-12-16: <i>"Ok but it should have a friendly explanation of the terms like we have updated our terms and conditions, also should we show a countdown?"</i></p>'
+   +'<p><b>Step 1 opens warmly.</b> The title is <i>We\'ve updated our Terms and Privacy Policy</i>, then one sentence on why, true to version 3 and turned to who reads it. For an owner: what she pays Zana, what is hers, how her members\' information is protected. For staff: what is theirs, and members\' information, health and fitness included. For a member: how a plan that renews is charged, what is hers, and how her information is protected. Then the summary, the links and the box. From day 30 the blocking form keeps the same title; its subline says <i>In force since Jan 16. Agree to go on.</i> The emails open the same way (switch <b>Show</b> to The email).</p>'
+   +'<p><b>The countdown, the coordinator\'s pick, drawn as the default:</b> until 7 days are left, the pop-up and the line give the date only (<i>They apply from Jan 16.</i>). From day 23 they give the count (<i>7 days left to agree.</i>, then 6 … 1). Switch <b>Countdown</b> to <i>From day 1</i> to compare. Why the last week only: a count of 29 days has no news in it and reads as pressure, while a date is calm and enough. The count turns up when the day it counts to is near, the same week the pop-up comes back under option A. Under the count, the pop-up still says <i>From Jan 16, Zana asks before you go on.</i></p>';
   h+='<h2>The pop-up in two parts</h2><p>Daniel, 2026-12-16: <i>"How about an optional two parter for the modal one with a brief explanation of the terms and then the terms?"</i> Switch <b>Step</b>.</p>'
    +'<p><b>Step 1</b> is the pop-up as before: the summary for her role, the box, Agree and Later (from day 30, the blocking form). <b>Read the Terms ›</b> and <b>Read the Privacy Policy ›</b> no longer open a page: they move the same box to <b>step 2</b>, that document\'s full version 3 text (PR 494\'s <code>LEGAL_TEXT</code> at bccda9e, with the sections it holds back until their Builds left out, as the pages leave them out). Step 2 has <b>‹ Summary</b> in its bar, the kit\'s steps-inside-a-panel (PHO-665). The text scrolls inside the box, and the box, the tick, Agree and Later sit in a footer that stays put on both steps. Step 2 is optional: she can agree on step 1.</p>'
    +'<p><b>Its size: no change.</b> 460 while she can close it, 640 from day 30, as before. The kit has no wider closable size: <code>CenterDialog</code>\'s only other size is <code>locked</code>, which also takes away the ×, Escape and the dim, so it is not a size to borrow. The Wizard\'s 600 never scrolls, so it cannot hold a document. At 460 a line holds about 58 characters, a comfortable measure for reading. Step 2 keeps step 1\'s height, so no edge moves.</p>'
@@ -476,7 +487,7 @@ function notes(){
    +'<p><b>Must she scroll to the end before Agree? Pick: no</b>, as the coordinator leans. Step 2 is optional, so a rule that only bites once she opens it would punish her for reading. And a scroll-to-the-end gate proves nothing about reading. The record (who, when, versions, place) is what money req 18 asks for.</p>'
    +'<p><b>Spanish:</b> step 1 links say "(en inglés)"; step 2\'s bar is in Spanish (‹ Resumen, Términos de servicio / Política de Privacidad), then one line, "Esta página está solo en inglés.", above the English text, marked <code>lang="en"</code> for a reader.</p>'
    +'<div class="gap"><b>Kit gap: <code>CenterDialog</code> has no steps.</b> Steps inside a box are the side panel\'s today (‹ back in its bar). The two-part pop-up needs the same in <code>CenterDialog</code>: a back in the bar, a body that scrolls and a footer that stays, each step keeping its own scroll. It is built with this pop-up\'s card.</div>';
-  h+='<h2>Option A: the line (drawn to compare, not ruled)</h2><p>Switch <b>Show</b> to <b>Option A: the line</b>. The pop-up shows once, at her first visit after the email (Day 1). Her Later puts a slim line under the header, on every screen, until she agrees (Day 13, Day 29). The pop-up comes back <b>once</b>, at her first visit from day 23, 7 days left (Day 23), and its title says so. From day 30 the line goes and the pop-up blocks, as already drawn (Day 30). <b>Review</b> on the line opens the same pop-up. Option 1, as drawn before, brings the pop-up back at every sign-in instead.</p>'
+  h+='<h2>Option A: the line (drawn to compare, not ruled)</h2><p>Switch <b>Show</b> to <b>Option A: the line</b>. The pop-up shows once, at her first visit after the email (Day 1). Her Later puts a slim line under the header, on every screen, until she agrees (Day 13, Day 29). The pop-up comes back <b>once</b>, at her first visit from day 23, 7 days left (Day 23), and its subline gives the count. From day 30 the line goes and the pop-up blocks, as already drawn (Day 30). <b>Review</b> on the line opens the same pop-up. Option 1, as drawn before, brings the pop-up back at every sign-in instead.</p>'
    +'<p><b>The line is a fourth face of the status bar</b> (<code>StatusBar.tsx</code>, PHO-522), drawn to its shape: <code>min-h-11</code>, <code>px-4 py-2</code>, a bottom edge, 14px words, the words taking the room and the button at the end. Staff get it at the top of the page cell; members get it under the header on a phone and under the tabs on a laptop, where <code>MemberHome</code> already draws the bar.</p>'
    +'<p><b>Its color: the blue of Updated</b> (<code>welcome-soft</code> / <code>welcome-edge</code> / <code>welcome-text</code>). Blue informs, and red means act or something is wrong (§16 rule 2). Nothing is wrong yet, and the day-30 block is where she must act. Red belongs to Can\'t reach, so a red Terms line would read as an outage. Green is Back online, a success that leaves after three seconds; the Terms line stays for weeks.</p>'
    +'<p><b>Its button: white, small</b> (<code>variant="white" size="small"</code>), as on the View-as banner and the owner\'s visit note in the same file, and not black like Updated\'s Reload. The line sits over every page for up to 29 days, so it must not take the page\'s one black button (§16 rule 6). <b>Gap:</b> the two blue faces of <code>StatusBar</code> would then carry different buttons. Updated\'s black Reload is the odd one out, by that file\'s own note on the View-as bars. Pick: leave Reload as it is; it is a few seconds\' face.</p>'
