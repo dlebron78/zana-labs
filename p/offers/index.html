@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Offers v3: free trials and discounts, two layouts (PHO-664, PHO-257) · Zana Labs</title>
+<title>Offers v4: free trials and discounts (PHO-664, PHO-257) · Zana Labs</title>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
@@ -223,13 +223,31 @@ iframe.leadf{width:100%;height:900px;border:0;border-radius:12px;background:#e7e
 .lay{display:inline-block;font:700 11px/1 'Geist',sans-serif;background:#2a2a2a;color:#fff;border-radius:6px;padding:4px 6px;margin-right:6px}
 .tickrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--rowline);background:#fff;width:100%;border-left:0;border-right:0;border-bottom:0;text-align:left;font-size:15px;min-height:52px}
 .tickrow:first-child{border-top:0}.tickrow .bx{width:22px;height:22px;border-radius:6px;border:2px solid #BDBDB8;display:grid;place-items:center;flex:none}.tickrow.on .bx{background:var(--ink);border-color:var(--ink)}.tickrow .bx svg{width:14px;height:14px;stroke:#fff}
-.tickrow.single .bx,.tickrow.single.on .bx{border:0;background:none;order:3;margin-left:12px}.tickrow.single.on .bx svg{stroke:var(--ink);width:18px;height:18px}.tickrow.single.on{font-weight:600}
 .tickrow small{margin-left:auto;color:var(--t3);font-size:13px}.tickrow.dis{color:var(--t3)}
+</style>
+<style>
+.pb.tight{gap:12px;padding:16px 20px}
+.why2{color:var(--t3)}
+.rl{font-size:14px;font-weight:600;margin-bottom:6px}
+.frow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.frow.top{align-items:flex-start;flex-wrap:nowrap}.frow .half{flex:1;min-width:0}.frow.nog{gap:6px;flex-wrap:nowrap}
+.n1{font-size:13px;color:var(--t3);margin:6px 0 0;min-height:18px;line-height:18px}.n1.n2{min-height:36px}.n1.bad{color:var(--red);font-weight:500}.n1.warn{color:#8A5A00}.n1 .e{display:inline-flex;gap:6px;align-items:flex-start}.n1 .e svg{width:14px;height:14px;flex:none;margin-top:2px}.n1 .mut{color:var(--t3)}
+.n1:not(.bad):not(.warn){color:var(--t2)}
+.cnt.sm button{width:40px;height:44px}.cnt.sm input{width:48px}.cnt.dis{opacity:.45}.cnt.sm button:disabled{cursor:not-allowed}
+.segk button[disabled]{opacity:.4;cursor:not-allowed}
+.segk.grow{flex:1}.segk.w2{flex:none;width:220px}.segk.u{flex:none}.segk.u button{padding:0 12px}
+.sel{position:relative;flex:1;min-width:150px;display:block}.sel select{appearance:none;-webkit-appearance:none;width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 34px 0 14px;font-size:16px;background:#fff;font-family:inherit;color:var(--ink)}.sel svg{position:absolute;right:12px;top:14px;width:16px;height:16px;pointer-events:none;color:var(--t3)}
+.pickf{display:flex;align-items:center;gap:8px;width:100%;height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 12px 0 14px;font-size:16px;text-align:left}.pickf span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pickf small{color:var(--t3);font-size:14px;flex:none}.pickf svg{width:16px;height:16px;color:var(--t3);flex:none}
+.pp{position:relative}.pop{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(17,17,17,.16);z-index:5;overflow:hidden}
+.datef.wide{width:100%}.datef.emp{color:var(--t3)}
+.tf.mono{font-family:ui-monospace,Menlo,monospace;text-transform:uppercase}.tf:disabled{background:var(--grey);color:var(--t3);-webkit-text-fill-color:var(--t3);text-transform:none;font-family:inherit}
+.frow .moneyf{width:150px}.pcs{font-size:16px;font-weight:600}
+.pf .why{min-height:17px}
+.bp .pc .deal,.bp .pc .then{min-height:17px}
+.phone .frow.np{flex-wrap:wrap}.phone .frow.np .half{flex:1 1 100%}
 </style>
 </head>
 <body>
 <div class="test" id="strip">
-  <b>Layout</b><span class="seg" id="gLay"></span>
   <b>Business</b><span class="seg" id="gState"></span>
   <b>Open</b><span class="seg" id="gOpen"></span>
   <span id="gCodeW" hidden><b>Code</b><span class="seg" id="gCode"></span></span>
@@ -237,7 +255,7 @@ iframe.leadf{width:100%;height:900px;border:0;border-radius:12px;background:#e7e
   <b>Words</b><span class="seg" id="gLang"></span>
   <b>Kit notes</b><span class="seg" id="gNotes"></span>
 </div>
-<div style="background:#FDF3D7;color:#5C3D00;font-size:13px;padding:8px 16px">Offers, version 3 (2026-12-16), after Daniel: "the two stacked tables are throwing me off". Two layouts to pick from. <a href="v1/" style="color:inherit;font-weight:600">Previous version (2026-12-15)</a> · its lead card: <a href="lead.html" style="color:inherit;font-weight:600">lead.html</a></div>
+<div style="background:#FDF3D7;color:#5C3D00;font-size:13px;padding:8px 16px">Offers, version 4 (2026-12-16), after Daniel approved the picks and asked for a calmer, shorter setup: <i>"The layout is jumpy and some information is stacked."</i> Earlier: <a href="v3/" style="color:inherit;font-weight:600">version 3</a> (two layouts) · <a href="v1/" style="color:inherit;font-weight:600">version 2</a> (2026-12-15) · lead card: <a href="lead.html" style="color:inherit;font-weight:600">lead.html</a></div>
 <div class="case" id="case"></div>
 <div class="wrap"><div class="frame"><div class="band" id="band"></div><div class="appmain" id="main"></div></div></div>
 <div class="scrim" data-a="close"></div>
@@ -252,15 +270,17 @@ var ICON={
  done:'<svg viewBox="0 0 16 16" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>',
  warning:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.3"/><path d="M8 4.8v3.8" stroke-linecap="round"/><circle cx="8" cy="11.2" r=".6" fill="currentColor"/></svg>',
  cal:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" stroke-linecap="round"/></svg>',
+ down:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>',
  more:'<svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="12.5" cy="8" r="1.4"/></svg>',
  plan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg>',
  pack:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="8" width="15" height="11" rx="2"/><path d="M6 5h13a2 2 0 0 1 2 2v9"/></svg>',
- visit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/></svg>'
+ visit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4v-2z"/></svg>'
 };
 var TRACKS=[{id:'t1',name:'CrossFit',is_default:true,kind:'class'},{id:'t2',name:'Yoga',kind:'class'},{id:'t3',name:'Open Gym',kind:'class'},{id:'t4',name:'Kids',kind:'class'},{id:'t5',name:'Personal Training',kind:'session'}];
-// Products (prices include IVU, as Barrio's tax setting says)
+// Products. Prices include IVU, as Barrio's tax setting says. per: how a plan bills.
 var PROD=[
  {id:'unl',kind:'plan',name:{en:'Unlimited monthly',es:'Ilimitado mensual'},cents:8900,per:'month',visits:'Unlimited',tracks:'All',member:'✓',active:48},
+ {id:'wk',kind:'plan',name:{en:'Weekly unlimited',es:'Ilimitado semanal'},cents:4400,per:'week',visits:'Unlimited',tracks:'All',member:'✓',active:11},
  {id:'c8',kind:'plan',name:{en:'8 classes a month',es:'8 clases al mes'},cents:6900,per:'month',visits:'8 / mo',tracks:'CrossFit, Open Gym',member:'✓',active:19},
  {id:'yoga',kind:'plan',name:{en:'Yoga unlimited',es:'Yoga ilimitado'},cents:7500,per:'month',visits:'Unlimited',tracks:'Yoga',member:'✓',active:9},
  {id:'p10',kind:'pack',name:{en:'10-class pack',es:'Paquete de 10 clases'},cents:15000,visits:'10 · 6 mo',tracks:'CrossFit, Open Gym',member:'–',active:21},
@@ -274,142 +294,140 @@ var FILLED={trials_per_person:'one_per_business',trials:{
  t3:{offered:true,credits:null,days:7,how:'anyone_claims',name:'',ends:'',given:4},
  t5:{offered:false,credits:1,days:null,how:'staff_give',name:'',ends:'',given:0}
 },discounts:[
- {id:'d1',name:{en:'Half off your first 3 months',es:'Mitad de precio tus primeros 3 meses'},products:['unl'],off:'pct',pct:50,amt:0,length:'months',months:3,who:'code',code:'BARRIO50',limit:30,used:12,starts:'2026-12-01',ends:'2027-02-28'},
- {id:'d2',name:{en:'15% off Yoga unlimited',es:'15% menos en Yoga ilimitado'},products:['yoga'],off:'pct',pct:15,amt:0,length:'first',months:1,who:'auto',code:'',limit:null,used:5,starts:'2026-12-01',ends:''},
- {id:'d3',name:{en:'Make-good, 10% off',es:'Para compensar, 10% menos'},products:['p10','day'],off:'pct',pct:10,amt:0,length:'first',months:1,who:'code',code:'SORRY10',limit:null,used:3,starts:'2026-11-01',ends:''}
+ {id:'d1',name:{en:'Half off your first 4 weeks',es:'Mitad de precio tus primeras 4 semanas'},products:['wk'],off:'pct',pct:50,length:'n',n:4,who:'code',code:'NEW50',limit:30,used:12,starts:'2026-12-01',ends:'2027-02-28'},
+ {id:'d2',name:{en:'15% off Yoga, first 3 months',es:'15% menos en Yoga, primeros 3 meses'},products:['yoga'],off:'pct',pct:15,length:'n',n:3,who:'auto',code:'',limit:null,used:5,starts:'2026-12-01',ends:''},
+ {id:'d3',name:{en:'Make-good, 10% off',es:'Para compensar, 10% menos'},products:['p10','day'],off:'pct',pct:10,length:'first',n:1,who:'code',code:'SORRY10',limit:null,used:3,starts:'2026-11-01',ends:''}
 ]};
 var EMPTY={trials_per_person:'one_per_business',trials:{},discounts:[]};
 var MON={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']};
+var DOW={en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],es:['dom','lun','mar','mié','jue','vie','sáb']};
 function dshort(iso){ if(!iso) return ''; var p=iso.split('-'); return S.lang==='en'?MON.en[+p[1]-1]+' '+(+p[2]):(+p[2])+' '+MON.es[+p[1]-1]; }
+function dfield(iso){ if(!iso) return ''; var p=iso.split('-'), dt=new Date(+p[0],+p[1]-1,+p[2]); return DOW[S.lang][dt.getDay()]+', '+dshort(iso); }
 function m(c){ return '$'+(c/100).toFixed(2); }
 function ivuIn(c){ return c-Math.round(c/1.115); }
+function low(p,pct){ return Math.round(p.cents*(100-pct)/100); }
 
 var W={en:{
  nav:['Today','Schedule','People','Marketing','Training','Money','Settings'], marketing:'Marketing', tabs:['Leads','Your public page','Join links','Campaigns','Offers'],
- newOffer:'New offer', addTrial:'Add a free trial', newDiscount:'New discount', more:'More',
- kinds:{trial:'Free trials',discount:'Discounts'}, kindOne:{trial:'Free trial',discount:'Discount'}, all:'All',
- emptyAll:'No offers yet: a free trial or a discount, for the people you are winning.', emptyTrial:'No free trials yet. Add one for a Track you want people to try.', emptyDisc:'No discounts yet. Take money off a product, for everyone or with a code.',
- change:'Change', off:'Off', ended:function(d){ return 'Ended '+d; }, until:function(d){ return 'until '+d; }, given:function(n){ return n+' given'; },
- used:function(n,l){ return l?n+' of '+l+' used':n+' used'; }, codeW:function(c){ return 'code '+c; }, autoW:'automatic', isDefault:'Default',
- forMonths:function(n){ return 'for '+n+' months'; }, once:'first payment',
- pctOff:function(p){ return p+'% off'; }, amtOff:function(a){ return m(a)+' off'; },
- // menu + tpp
- menuTpp:'Trials per person', tppSmall:function(v){ return v; }, tpp:'Trials per person', perBiz:'One per business', perTrack:'One per Track',
+ addTrial:'Add a free trial', newDiscount:'New discount', more:'More',
+ kinds:{trial:'Free trials',discount:'Discounts'},
+ emptyTrial:'No free trials yet. Add one for a Track you want people to try.', emptyDisc:'No discounts yet. Take money off a product, for everyone or with a code.',
+ change:'Change', off:'Off', until:function(d){ return 'until '+d; }, given:function(n){ return n+' given'; },
+ used:function(n,l){ return l?n+' of '+l+' used':n+' used'; }, codeW:function(c){ return 'code '+c; }, autoW:'automatic',
+ unit:{week:function(n){ return n===1?'week':'weeks'; },month:function(n){ return n===1?'month':'months'; }},
+ forN:function(n,u){ return 'for '+n+' '+W.en.unit[u](n); },
+ pctOff:function(p){ return p+'% off'; },
+ per:{week:'a week',month:'a month'}, perShort:{week:'/ wk',month:'/ mo'},
+ menuTpp:'Trials per person', tpp:'Trials per person', perBiz:'One per business', perTrack:'One per Track',
  tppHelp:{one_per_business:'Someone gets one free trial at your business, whichever Track it is.',one_per_track:'Someone can take each Track\'s free trial once.'}, save:'Save',
  tppSaved:function(v){ return 'Trials per person: '+v+'.'; },
- // new offer, which track
- whichKind:'What kind of offer?', kindLines:{trial:['Free trial','Someone new tries a Track before buying.'],discount:['Discount','Money off a product, for everyone or with a code.']}, next:'Next', pickOne:'Pick one to go on',
- whichTrack:'Which Track?', hasOne:'Has one', pickTrack:'Pick a Track to go on',
- // trial panel (as v2)
- trialTitle:function(t){ return t+'\'s free trial'; }, close:'Close', backOffers:'Offers', backNew:'New offer', backTrack:'Which Track?',
- offer:function(t){ return 'Offer a free trial on '+t; }, offerOn:'People can get it as you set it below.', offerOff:'Nothing offers it. Its settings are kept for when you turn it back on.',
- nameL:'Name (optional)', nameHelp:function(d){ return 'What people see. Blank: '+d+'.'; }, size:'Size', how:'How people get it',
- sizes:{one:{class:['1 class','Their first class is free.'],session:['1 session','Their first session is free.']},count:{class:['A number of classes','Like 3 classes to try it out.'],session:['A number of sessions','Like 3 sessions to try it out.']},days:['A number of days','Every class of this Track in those days.']},
- howMany:{class:'How many classes',session:'How many sessions',days:'How many days'},
- ways:{ask:['Ask for it','A button on your page: Ask for a free trial. She signs up, and her lead waits for you to give it.'],staff_give:['Staff give it','From her person page or her lead card. Nothing shows on your page.'],anyone_claims:['Anyone can claim it on your page','Instant: she takes it and books, with no one checking first.']},
- howShort:{ask:'Ask for it',staff_give:'Staff give it',anyone_claims:'Anyone can claim it'},
- endsL:'Offer ends', endsOpts:['No end date','On a date'], endsHelp:function(d){ return 'From '+d+', nobody new gets it.'; }, endsNone:'It runs until you turn it off.',
+ whichTrack:'Which Track?', hasOne:'Has one', pickTrack:'Pick a Track to go on', next:'Next',
+ // trial panel
+ trialTitle:function(t){ return t+'\'s free trial'; }, close:'Close', backTrack:'Which Track?',
+ offer:function(t){ return 'Offer a free trial on '+t; }, offerOn:'People can get it as set below.', offerOff:'Off. Its settings are kept.',
+ nameL:'Name', nameHelp:function(d){ return 'Optional. Blank: '+d+'.'; }, size:'Size',
+ sizeUnits:{class:['Classes','Days'],session:['Sessions','Days']}, sizeHelp:{class:'Free classes of this Track.',session:'Free sessions of this Track.',days:'Every class of this Track in those days.'},
+ how:'How people get it', howShort:{ask:'Ask for it',staff_give:'Staff give it',anyone_claims:'Anyone claims it'},
+ howHelp:{ask:'A button on your page: Ask for a free trial. She signs up, and her lead waits for you to give it.',staff_give:'From her person page or her lead card. Nothing shows on your page.',anyone_claims:'On your page, instantly: she takes it and books, with no one checking first.'},
+ endsL:'Offer ends', endsHelpSet:function(d){ return 'From '+d+', nobody new gets it.'; }, endsHelpNone:'Optional. It runs until you turn it off.', chooseDate:'Choose a date',
  n:{class:function(n){ return n===1?'1 class':n+' classes'; },session:function(n){ return n===1?'1 session':n+' sessions'; },days:function(n){ return n===1?'1 day':n+' days'; }},
  defName:{class:function(n){ return n===1?'1 free class':n+' free classes'; },session:function(n){ return n===1?'1 free session':n+' free sessions'; },days:function(n){ return n===1?'1 free day':n+' free days'; }},
- noChange:'Nothing changed yet', less:'Less', more2:'More',
+ noChange:'Nothing changed yet',
  // discount panel
- discTitleNew:'New discount', dName:'Name', dNameHelp:'What people see: on your page, at checkout and on the receipt.', dProducts:'Products', dProductsHelp:'One or more. Each keeps its own price.',
- dOff:'How much off', dOffOpts:['Percent','Amount'], dPct:'Percent off', dAmt:'Amount off', pctErr:'A discount goes up to 99%. A free visit is a Comp: give it from her page.',
- gap238:'Amount off a price that includes IVU is waiting on a ruling (GAP_MAP 238): what she pays depends on it. Use a percent for now.',
- dLong:'How long it applies', dLongOpts:[['The first payment','Once. A plan then renews at its full price.'],['The first months, then full price','A lower price for a number of renewals, then the product\'s own price.']], dMonths:'How many months', dMonthsHelp:'A weekly plan counts weeks.',
- awaiting:'Awaiting ruling',
- dWho:'Who gets it', dWhoOpts:[['Only with a code','She types it at checkout; staff pick it from the list at Collect.'],['Everyone, automatically','The lower price shows on your page and at checkout. No code.']],
- dCode:'Code', dCodeHelp:'Letters and numbers, 4 to 20. She types it at checkout.', dLimit:'How many times it can be used', dLimitOpts:['No limit','Up to'], dStarts:'Starts', dEnds:'Ends', dEndsOpts:['No end date','On a date'],
- dPreview:function(name,full,low,n){ return n?'<b>'+name+'</b>: '+low+' a month for '+n+' months, then '+full+'. IVU included.':'<b>'+name+'</b>: '+low+' the first time, then '+full+'. IVU included.'; },
- dCodeLate:'Someone who used the code keeps her months after the code ends.',
+ discTitleNew:'New discount', dName:'Name', dProducts:'Products', pickProducts:'Pick products',
+ dOff:'Off', dOffOpts:['Percent','Amount'], pctHelp:'Up to 99%. A free one is a Comp: give it from her page.',
+ gap238:'Amount off waits on a ruling (GAP_MAP 238). Use a percent.',
+ dLong:'For how long', dLongOpts:{first:'First payment only',n:'The first'}, units:['Weeks','Months'],
+ sum:function(full,lo,n,u,pu){ return n? lo+' '+W.en.per[u]+' for '+n+' '+W.en.unit[u](n)+', then '+full+'.' : lo+' the first time, then '+full+(pu?' '+W.en.per[pu]:'')+'.'; },
+ mixed:function(a,b){ return a+' bills weekly and '+b+' monthly. Pick products that bill alike, or First payment only.'; },
+ packOnce:function(a){ return a+' is paid once: First payment only.'; },
+ unitWhy:function(p,u){ return p+' bills '+(u==='week'?'weekly, so it counts weeks':'monthly, so it counts months')+'.'; },
+ dWho:'Who gets it', dWhoOpts:['With a code','Everyone, automatically'],
+ dCode:'Code', dCodeAuto:'No code needed', dLimit:'Use limit', noLimit:'No limit', dStarts:'Starts', dEnds:'Ends', optional:'optional',
  create:'Create discount', saved:'Saved.',
  // business page
  bpMenu:['Schedule','Prices','Location'], bpHead:'Strong starts here.', bpSub:'CrossFit, yoga and open gym in Santurce.', bpClasses:'Classes', bpPrices:'Prices', bpBook:'Book a class', bpBuy:'Buy',
  claim:{oneclass:'Try a free class',classes:function(n){ return 'Try '+n+' classes free'; },days:function(n){ return 'Try '+n+' days free'; }},
  askBtn:'Ask for a free trial', claimLine:'Free, one per person.', askLine:function(n){ return n+'. We\'ll get in touch.'; },
  bpDesc:{t1:'Strength and conditioning, coached.',t2:'Vinyasa and slow flow.',t3:'Train on your own, coach on the floor.'},
- aMonth:'a month', thenFull:function(f){ return 'then '+f+' a month'; },
+ thenLine:function(n,u,full){ return 'for '+n+' '+W.en.unit[u](n)+', then '+full; },
  // checkout
- coTitle:'Unlimited monthly', haveCode:'Have a code?', codeL:'Code', apply:'Apply', remove:'Remove',
- codeErr:{expired:'FALL25 ended on Nov 30. Ask Barrio Fitness for a current one.',usedup:'BARRIO50 has been used as many times as it can be.',wrong:'We don\'t know that code. Check the spelling.',notfor:'BARRIO50 isn\'t for this product.'},
- applied:function(n){ return n+' applied.'; },
- price:'Price', dueToday:'Due today', ivuIncl:function(a){ return 'IVU included: '+a; },
- thenLine:function(low,d2,d3,full,d4){ return 'Then '+low+' on '+d2+' and '+d3+', and '+full+' a month from '+d4+'.'; },
- renewLine:function(d,full){ return 'Renews '+d+' at '+full+'.'; },
- cardLine:'Card on file, ending 4242', pay:function(a){ return 'Pay '+a; },
+ coTitle:'Weekly unlimited', haveCode:'Have a code?', codeL:'Code', apply:'Apply', remove:'Remove',
+ codeErr:{expired:'FALL25 ended on Nov 30. Ask Barrio Fitness for a current one.',usedup:'NEW50 has been used as many times as it can be.',wrong:'We don\'t know that code. Check the spelling.',notfor:'NEW50 isn\'t for this product.'},
+ applied:function(n){ return n+' applied.'; }, dueToday:'Due today', ivuIncl:function(a){ return 'IVU included: '+a; },
+ coThen:function(lo,dates,full,from){ return 'Then '+lo+' on '+dates+', and '+full+' a week from '+from+'.'; },
+ renewLine:function(d,full){ return 'Renews '+d+' at '+full+' a week.'; },
+ cardLine:'Card on file, ending 4242', pay:function(a){ return 'Pay '+a; }, and:'and',
  // receipt + plan
  rTitle:'Receipt', rFrom:'Barrio Fitness · Dec 16, 2026', total:'Total', paidCard:'Paid by card ending 4242',
- rPlan:function(low,n,full){ return 'Your plan: '+low+' for '+n+' months, then '+full+'.'; },
- meK:'Your plan', meLine:function(low){ return low+' a month · Half off your first 3 months'; }, meRenews:function(d,a){ return 'Renews '+d+' · '+a; }, meFull:function(f,d){ return 'Full price, '+f+', from '+d+'.'; }, meLeft:function(n){ return n+' of 3 months at half off left'; },
- // join
+ rPlan:function(lo,n,full){ return 'Your plan: '+lo+' a week for '+n+' weeks, then '+full+'.'; },
+ meK:'Your plan', meLine:function(lo){ return lo+' a week · Half off your first 4 weeks'; }, meRenews:function(d,a){ return 'Renews '+d+' · '+a; }, meFull:function(f,d){ return 'Full price, '+f+' a week, from '+d+'.'; }, meLeft:function(n){ return n+' of 4 weeks at half off left'; },
  joinH:function(g){ return 'Join '+g; }, joinAsk:function(o,g){ return 'Sign up to ask for '+o+'. We will email you a link to confirm, and '+g+' will get in touch to set it up.'; },
  jName:'Name', jEmail:'Email', jPhone:'Phone (optional)', jHeard:'How did you hear about us? (optional)', jVisit:'I\'m just visiting', jJoin:'Join',
- // products
  money:'Money', products:'Products', newProduct:'New product', mtabs:['Ledger','Payments','Owed to you','Products'], chips:['All','Plans','Packs','Single visits','Free trials'], search:'Search products', cols:['Product','Price','Visits','Tracks','Member','Active'], free:'Free'
 },es:{
  nav:['Hoy','Horario','Personas','Marketing','Entreno','Dinero','Ajustes'], marketing:'Marketing', tabs:['Interesados','Tu página pública','Enlaces para unirse','Campañas','Ofertas'],
- newOffer:'Nueva oferta', addTrial:'Añadir una prueba gratis', newDiscount:'Nuevo descuento', more:'Más',
- kinds:{trial:'Pruebas gratis',discount:'Descuentos'}, kindOne:{trial:'Prueba gratis',discount:'Descuento'}, all:'Todas',
- emptyAll:'Todavía no hay ofertas: una prueba gratis o un descuento, para la gente que quieres ganar.', emptyTrial:'Todavía no hay pruebas gratis. Añade una para un Track que quieras que prueben.', emptyDisc:'Todavía no hay descuentos. Rebaja un producto, para todos o con un código.',
- change:'Cambiar', off:'Apagada', ended:function(d){ return 'Terminó el '+d; }, until:function(d){ return 'hasta el '+d; }, given:function(n){ return n===1?'1 dada':n+' dadas'; },
- used:function(n,l){ return l?n+' de '+l+' usados':n+' usados'; }, codeW:function(c){ return 'código '+c; }, autoW:'automático', isDefault:'Principal',
- forMonths:function(n){ return 'por '+n+' meses'; }, once:'primer pago',
- pctOff:function(p){ return p+'% menos'; }, amtOff:function(a){ return m(a)+' menos'; },
- menuTpp:'Pruebas por persona', tppSmall:function(v){ return v; }, tpp:'Pruebas por persona', perBiz:'Una por negocio', perTrack:'Una por Track',
+ addTrial:'Añadir una prueba gratis', newDiscount:'Nuevo descuento', more:'Más',
+ kinds:{trial:'Pruebas gratis',discount:'Descuentos'},
+ emptyTrial:'Todavía no hay pruebas gratis. Añade una para un Track que quieras que prueben.', emptyDisc:'Todavía no hay descuentos. Rebaja un producto, para todos o con un código.',
+ change:'Cambiar', off:'Apagada', until:function(d){ return 'hasta el '+d; }, given:function(n){ return n===1?'1 dada':n+' dadas'; },
+ used:function(n,l){ return l?n+' de '+l+' usados':n+' usados'; }, codeW:function(c){ return 'código '+c; }, autoW:'automático',
+ unit:{week:function(n){ return n===1?'semana':'semanas'; },month:function(n){ return n===1?'mes':'meses'; }},
+ forN:function(n,u){ return 'por '+n+' '+W.es.unit[u](n); },
+ pctOff:function(p){ return p+'% menos'; },
+ per:{week:'a la semana',month:'al mes'}, perShort:{week:'/ sem',month:'/ mes'},
+ menuTpp:'Pruebas por persona', tpp:'Pruebas por persona', perBiz:'Una por negocio', perTrack:'Una por Track',
  tppHelp:{one_per_business:'Cada persona recibe una prueba gratis en tu negocio, sea cual sea el Track.',one_per_track:'Cada persona puede tomar la prueba gratis de cada Track una vez.'}, save:'Guardar',
  tppSaved:function(v){ return 'Pruebas por persona: '+v+'.'; },
- whichKind:'¿Qué tipo de oferta?', kindLines:{trial:['Prueba gratis','Alguien nuevo prueba un Track antes de comprar.'],discount:['Descuento','Rebaja un producto, para todos o con un código.']}, next:'Siguiente', pickOne:'Escoge una para seguir',
- whichTrack:'¿Qué Track?', hasOne:'Ya tiene', pickTrack:'Escoge un Track para seguir',
- trialTitle:function(t){ return 'Prueba gratis de '+t; }, close:'Cerrar', backOffers:'Ofertas', backNew:'Nueva oferta', backTrack:'¿Qué Track?',
- offer:function(t){ return 'Ofrecer una prueba gratis en '+t; }, offerOn:'La gente la recibe como la configures abajo.', offerOff:'Nada la ofrece. Su configuración se guarda para cuando la vuelvas a activar.',
- nameL:'Nombre (opcional)', nameHelp:function(d){ return 'Lo que ve la gente. En blanco: '+d+'.'; }, size:'Tamaño', how:'Cómo se recibe',
- sizes:{one:{class:['1 clase','Su primera clase es gratis.'],session:['1 sesión','Su primera sesión es gratis.']},count:{class:['Varias clases','Por ejemplo, 3 clases para probar.'],session:['Varias sesiones','Por ejemplo, 3 sesiones para probar.']},days:['Varios días','Todas las clases de este Track en esos días.']},
- howMany:{class:'Cuántas clases',session:'Cuántas sesiones',days:'Cuántos días'},
- ways:{ask:['La piden','Un botón en tu página: Pide una prueba gratis. Se registra, y su interés espera a que se la des.'],staff_give:['La da el personal','Desde su página o su tarjeta de interesado. No aparece en tu página.'],anyone_claims:['Cualquiera la toma en tu página','Al instante: la toma y reserva, sin que nadie revise antes.']},
- howShort:{ask:'La piden',staff_give:'La da el personal',anyone_claims:'Cualquiera la toma'},
- endsL:'La oferta termina', endsOpts:['Sin fecha final','En una fecha'], endsHelp:function(d){ return 'Desde el '+d+', nadie nuevo la recibe.'; }, endsNone:'Sigue hasta que la apagues.',
+ whichTrack:'¿Qué Track?', hasOne:'Ya tiene', pickTrack:'Escoge un Track para seguir', next:'Siguiente',
+ trialTitle:function(t){ return 'Prueba gratis de '+t; }, close:'Cerrar', backTrack:'¿Qué Track?',
+ offer:function(t){ return 'Ofrecer una prueba gratis en '+t; }, offerOn:'La gente la recibe como se configura abajo.', offerOff:'Apagada. Su configuración se guarda.',
+ nameL:'Nombre', nameHelp:function(d){ return 'Opcional. En blanco: '+d+'.'; }, size:'Tamaño',
+ sizeUnits:{class:['Clases','Días'],session:['Sesiones','Días']}, sizeHelp:{class:'Clases gratis de este Track.',session:'Sesiones gratis de este Track.',days:'Todas las clases de este Track en esos días.'},
+ how:'Cómo se recibe', howShort:{ask:'La piden',staff_give:'La da el personal',anyone_claims:'Cualquiera la toma'},
+ howHelp:{ask:'Un botón en tu página: Pide una prueba gratis. Se registra, y su interés espera a que se la des.',staff_give:'Desde su página o su tarjeta de interesado. No aparece en tu página.',anyone_claims:'En tu página, al instante: la toma y reserva, sin que nadie revise antes.'},
+ endsL:'La oferta termina', endsHelpSet:function(d){ return 'Desde el '+d+', nadie nuevo la recibe.'; }, endsHelpNone:'Opcional. Sigue hasta que la apagues.', chooseDate:'Elige una fecha',
  n:{class:function(n){ return n===1?'1 clase':n+' clases'; },session:function(n){ return n===1?'1 sesión':n+' sesiones'; },days:function(n){ return n===1?'1 día':n+' días'; }},
  defName:{class:function(n){ return n===1?'1 clase gratis':n+' clases gratis'; },session:function(n){ return n===1?'1 sesión gratis':n+' sesiones gratis'; },days:function(n){ return n===1?'1 día gratis':n+' días gratis'; }},
- noChange:'Todavía no hay cambios', less:'Menos', more2:'Más',
- discTitleNew:'Nuevo descuento', dName:'Nombre', dNameHelp:'Lo que ve la gente: en tu página, al pagar y en el recibo.', dProducts:'Productos', dProductsHelp:'Uno o más. Cada uno mantiene su precio.',
- dOff:'Cuánto menos', dOffOpts:['Porcentaje','Cantidad'], dPct:'Porcentaje menos', dAmt:'Cantidad menos', pctErr:'Un descuento llega hasta 99%. Una visita gratis es una cortesía: dala desde su página.',
- gap238:'Una cantidad menos en un precio con IVU incluido espera una decisión (GAP_MAP 238): de eso depende lo que paga. Usa un porcentaje por ahora.',
- dLong:'Por cuánto tiempo aplica', dLongOpts:[['El primer pago','Una vez. Luego el plan se renueva a su precio completo.'],['Los primeros meses, luego precio completo','Un precio más bajo por unas renovaciones, luego el precio del producto.']], dMonths:'Cuántos meses', dMonthsHelp:'Un plan semanal cuenta semanas.',
- awaiting:'Espera decisión',
- dWho:'Quién lo recibe', dWhoOpts:[['Solo con un código','Lo escribe al pagar; el personal lo escoge de la lista en Cobrar.'],['Todos, automáticamente','El precio más bajo aparece en tu página y al pagar. Sin código.']],
- dCode:'Código', dCodeHelp:'Letras y números, de 4 a 20. Lo escribe al pagar.', dLimit:'Cuántas veces se puede usar', dLimitOpts:['Sin límite','Hasta'], dStarts:'Empieza', dEnds:'Termina', dEndsOpts:['Sin fecha final','En una fecha'],
- dPreview:function(name,full,low,n){ return n?'<b>'+name+'</b>: '+low+' al mes por '+n+' meses, luego '+full+'. IVU incluido.':'<b>'+name+'</b>: '+low+' la primera vez, luego '+full+'. IVU incluido.'; },
- dCodeLate:'Quien usó el código mantiene sus meses después de que el código termine.',
+ noChange:'Todavía no hay cambios',
+ discTitleNew:'Nuevo descuento', dName:'Nombre', dProducts:'Productos', pickProducts:'Escoge productos',
+ dOff:'Menos', dOffOpts:['Porcentaje','Cantidad'], pctHelp:'Hasta 99%. Uno gratis es una cortesía: dala desde su página.',
+ gap238:'Una cantidad menos espera una decisión (GAP_MAP 238). Usa un porcentaje.',
+ dLong:'Por cuánto tiempo', dLongOpts:{first:'Solo el primer pago',n:'Los primeros'}, units:['Semanas','Meses'],
+ sum:function(full,lo,n,u,pu){ return n? lo+' '+W.es.per[u]+' por '+n+' '+W.es.unit[u](n)+', luego '+full+'.' : lo+' la primera vez, luego '+full+(pu?' '+W.es.per[pu]:'')+'.'; },
+ mixed:function(a,b){ return a+' se cobra semanal y '+b+' mensual. Escoge productos que se cobren igual, o Solo el primer pago.'; },
+ packOnce:function(a){ return a+' se paga una vez: Solo el primer pago.'; },
+ unitWhy:function(p,u){ return p+' se cobra '+(u==='week'?'semanal, así que cuenta semanas':'mensual, así que cuenta meses')+'.'; },
+ dWho:'Quién lo recibe', dWhoOpts:['Con un código','Todos, automáticamente'],
+ dCode:'Código', dCodeAuto:'No hace falta código', dLimit:'Límite de usos', noLimit:'Sin límite', dStarts:'Empieza', dEnds:'Termina', optional:'opcional',
  create:'Crear descuento', saved:'Guardado.',
  bpMenu:['Horario','Precios','Ubicación'], bpHead:'Aquí se empieza fuerte.', bpSub:'CrossFit, yoga y open gym en Santurce.', bpClasses:'Clases', bpPrices:'Precios', bpBook:'Reserva una clase', bpBuy:'Comprar',
  claim:{oneclass:'Prueba una clase gratis',classes:function(n){ return 'Prueba '+n+' clases gratis'; },days:function(n){ return 'Prueba '+n+' días gratis'; }},
  askBtn:'Pide una prueba gratis', claimLine:'Gratis, una por persona.', askLine:function(n){ return n+'. Te contactamos.'; },
  bpDesc:{t1:'Fuerza y acondicionamiento, con coach.',t2:'Vinyasa y flow lento.',t3:'Entrena por tu cuenta, con coach en el piso.'},
- aMonth:'al mes', thenFull:function(f){ return 'luego '+f+' al mes'; },
- coTitle:'Ilimitado mensual', haveCode:'¿Tienes un código?', codeL:'Código', apply:'Aplicar', remove:'Quitar',
- codeErr:{expired:'FALL25 terminó el 30 nov. Pídele uno vigente a Barrio Fitness.',usedup:'BARRIO50 ya se usó todas las veces que se puede.',wrong:'No conocemos ese código. Revisa cómo se escribe.',notfor:'BARRIO50 no es para este producto.'},
- applied:function(n){ return n+' aplicado.'; },
- price:'Precio', dueToday:'A pagar hoy', ivuIncl:function(a){ return 'IVU incluido: '+a; },
- thenLine:function(low,d2,d3,full,d4){ return 'Luego '+low+' el '+d2+' y el '+d3+', y '+full+' al mes desde el '+d4+'.'; },
- renewLine:function(d,full){ return 'Se renueva el '+d+' a '+full+'.'; },
- cardLine:'Tarjeta guardada, termina en 4242', pay:function(a){ return 'Pagar '+a; },
+ thenLine:function(n,u,full){ return 'por '+n+' '+W.es.unit[u](n)+', luego '+full; },
+ coTitle:'Ilimitado semanal', haveCode:'¿Tienes un código?', codeL:'Código', apply:'Aplicar', remove:'Quitar',
+ codeErr:{expired:'FALL25 terminó el 30 nov. Pídele uno vigente a Barrio Fitness.',usedup:'NEW50 ya se usó todas las veces que se puede.',wrong:'No conocemos ese código. Revisa cómo se escribe.',notfor:'NEW50 no es para este producto.'},
+ applied:function(n){ return n+' aplicado.'; }, dueToday:'A pagar hoy', ivuIncl:function(a){ return 'IVU incluido: '+a; },
+ coThen:function(lo,dates,full,from){ return 'Luego '+lo+' el '+dates+', y '+full+' a la semana desde el '+from+'.'; },
+ renewLine:function(d,full){ return 'Se renueva el '+d+' a '+full+' a la semana.'; },
+ cardLine:'Tarjeta guardada, termina en 4242', pay:function(a){ return 'Pagar '+a; }, and:'y',
  rTitle:'Recibo', rFrom:'Barrio Fitness · 16 dic 2026', total:'Total', paidCard:'Pagado con tarjeta que termina en 4242',
- rPlan:function(low,n,full){ return 'Tu plan: '+low+' por '+n+' meses, luego '+full+'.'; },
- meK:'Tu plan', meLine:function(low){ return low+' al mes · Mitad de precio tus primeros 3 meses'; }, meRenews:function(d,a){ return 'Se renueva el '+d+' · '+a; }, meFull:function(f,d){ return 'Precio completo, '+f+', desde el '+d+'.'; }, meLeft:function(n){ return 'Te quedan '+n+' de 3 meses a mitad de precio'; },
+ rPlan:function(lo,n,full){ return 'Tu plan: '+lo+' a la semana por '+n+' semanas, luego '+full+'.'; },
+ meK:'Tu plan', meLine:function(lo){ return lo+' a la semana · Mitad de precio tus primeras 4 semanas'; }, meRenews:function(d,a){ return 'Se renueva el '+d+' · '+a; }, meFull:function(f,d){ return 'Precio completo, '+f+' a la semana, desde el '+d+'.'; }, meLeft:function(n){ return 'Te quedan '+n+' de 4 semanas a mitad de precio'; },
  joinH:function(g){ return 'Únete a '+g; }, joinAsk:function(o,g){ return 'Regístrate para pedir '+o+'. Te enviamos un enlace por email para confirmar, y '+g+' te contacta para coordinarla.'; },
  jName:'Nombre', jEmail:'Email', jPhone:'Teléfono (opcional)', jHeard:'¿Cómo supiste de nosotros? (opcional)', jVisit:'Solo estoy de visita', jJoin:'Unirme',
  money:'Dinero', products:'Productos', newProduct:'Nuevo producto', mtabs:['Libro','Pagos','Te deben','Productos'], chips:['Todos','Planes','Paquetes','Visitas sueltas','Pruebas gratis'], search:'Buscar productos', cols:['Producto','Precio','Visitas','Tracks','Miembro','Activos'], free:'Gratis'
 }};
 
 var q=new URLSearchParams(location.search);
-var S={lay:q.get('lay')||'A', state:q.get('state')||'filled', open:q.get('open')||'list', wid:q.get('w')||'desk', lang:q.get('lang')||'en', notes:q.get('notes')||'on', code:q.get('code')||'applied',
- kindTab:q.get('kind')||'trial', chip:'all', menu:false, pm:null, track:null, d:null, typed:null, disc:null, back:null, pick:null, from:'list'};
+var S={state:q.get('state')||'filled', open:q.get('open')||'list', wid:q.get('w')||'desk', lang:q.get('lang')||'en', notes:q.get('notes')||'on', code:q.get('code')||'applied',
+ kindTab:q.get('kind')||'trial', menu:false, pm:null, track:null, d:null, typed:null, disc:null, back:null, pick:null, prodOpen:false};
 function L(){ return W[S.lang]; }
 function clone(x){ return JSON.parse(JSON.stringify(x)); }
 function reset(){ S.data=clone(S.state==='empty'?EMPTY:FILLED); }
 function trk(id){ return TRACKS.filter(function(t){ return t.id===id; })[0]; }
 function kn(k){ return S.notes==='on'?'<div class="knote">'+k+'</div>':''; }
-function sizeKind(o){ return o.days!=null?'days':(o.credits===1?'one':'count'); }
 function sizeText(o,t){ var w=L(); if(o.days!=null) return w.n.days(o.days); return w.n[t.kind](o.credits); }
 function defName(o,t){ var w=L(); if(o.days!=null) return w.defName.days(o.days); return w.defName[t.kind](o.credits); }
 function shownName(o,t){ return o.name&&o.name.trim()?o.name:defName(o,t); }
@@ -417,55 +435,34 @@ function tppWord(v){ return v==='one_per_track'?L().perTrack:L().perBiz; }
 function nm(x){ return x[S.lang]||x.en; }
 function head(title,back){ return '<div class="ph">'+(back?'<button class="back" data-a="back">'+ICON.back+back+'</button>':'')+'<h3 id="ptitle">'+title+'</h3><button class="ib" data-a="close" aria-label="'+L().close+'">'+ICON.close+'</button></div>'; }
 function bandHtml(on){ return '<span class="tile">BF</span>'+L().nav.map(function(x,i){ return '<span class="bi'+(i===on?' on':'')+'">'+x+'</span>'; }).join(''); }
+function seg(opts,act,cls){ // kit Segment: opts [[value,text,disabled,pressed]]
+  return '<div class="segk '+(cls||'')+'" role="group">'+opts.map(function(o){ return '<button type="button" aria-pressed="'+!!o[3]+'" data-a="'+act+'" data-x="'+o[0]+'"'+(o[2]?' disabled':'')+'>'+o[1]+'</button>'; }).join('')+'</div>';
+}
+function stepper(val,dec,inc,dis,id){ return '<div class="cnt sm'+(dis?' dis':'')+'"><button type="button" data-a="'+dec+'"'+(dis?' disabled':'')+'>−</button><input'+(id?' id="'+id+'"':'')+' inputmode="numeric" value="'+val+'"'+(dis?' disabled':'')+'><button type="button" data-a="'+inc+'"'+(dis?' disabled':'')+'>+</button></div>'; }
+function dateF(iso,ph,dis){ return '<div class="datef wide'+(iso?'':' emp')+(dis?' dis':'')+'">'+(iso?dfield(iso):ph)+ICON.cal+'</div>'; }
+function rowL(t){ return '<div class="rl">'+t+'</div>'; }
+function note(t,cls){ return '<p class="n1 '+(cls||'')+'">'+(t||'&nbsp;')+'</p>'; }
 
-/* ── rows ── */
+/* ── list (layout A) ── */
 function trialRow(id){
   var w=L(), t=trk(id), o=S.data.trials[id];
   var ln=t.name+' · '+sizeText(o,t)+' · '+w.howShort[o.how]+(o.given?' · '+w.given(o.given):'')+(o.ends&&o.offered?' · '+w.until(dshort(o.ends)):'');
-  var st=o.offered?'':'<span class="pill">'+w.off+'</span>';
-  return '<button class="orow" data-a="trial" data-x="'+id+'"><span class="tx"><span class="nm">'+shownName(o,t)+(S.lay==='B'?' <span class="pill green">'+w.kindOne.trial+'</span>':'')+'</span><div class="ln">'+ln+'</div></span><span class="st">'+st+'</span><span class="listact">'+w.change+ICON.go+'</span></button>';
+  return '<button class="orow" data-a="trial" data-x="'+id+'"><span class="tx"><span class="nm">'+shownName(o,t)+'</span><div class="ln">'+ln+'</div></span><span class="st">'+(o.offered?'':'<span class="pill">'+w.off+'</span>')+'</span><span class="listact">'+w.change+ICON.go+'</span></button>';
 }
 function discLine(d){
-  var w=L(), names=d.products.map(function(p){ return nm(prod(p).name); }).join(', ');
-  var off=d.off==='pct'?w.pctOff(d.pct):w.amtOff(d.amt);
-  var len=d.length==='months'?w.forMonths(d.months):'';
-  return names+' · '+off+(len?' '+len:'')+' · '+(d.who==='code'?w.codeW(d.code):w.autoW)+' · '+w.used(d.used,d.limit)+(d.ends?' · '+w.until(dshort(d.ends)):'');
+  var w=L(), names=d.products.map(function(p){ return nm(prod(p).name); }).join(', '), u=unitOf(d.products);
+  return names+' · '+w.pctOff(d.pct)+(d.length==='n'&&u?' '+w.forN(d.n,u):'')+' · '+(d.who==='code'?w.codeW(d.code):w.autoW)+' · '+w.used(d.used,d.limit)+(d.ends?' · '+w.until(dshort(d.ends)):'');
 }
-function discRow(d){
-  var w=L();
-  return '<button class="orow" data-a="disc" data-x="'+d.id+'"><span class="tx"><span class="nm">'+nm(d.name)+(S.lay==='B'?' <span class="pill blue">'+w.kindOne.discount+'</span>':'')+'</span><div class="ln">'+discLine(d)+'</div></span><span class="listact">'+w.change+ICON.go+'</span></button>';
-}
+function discRow(d){ return '<button class="orow" data-a="disc" data-x="'+d.id+'"><span class="tx"><span class="nm">'+nm(d.name)+'</span><div class="ln">'+discLine(d)+'</div></span><span class="listact">'+L().change+ICON.go+'</span></button>'; }
 function trialIds(){ return TRACKS.map(function(t){ return t.id; }).filter(function(id){ return S.data.trials[id]; }); }
-
-function titleActs(btnLabel,btnAct){
-  var w=L(), h='<div class="titleacts">'+(btnLabel?'<button class="btn main" data-a="'+btnAct+'">'+btnLabel+'</button>':'')+'<button class="ib" style="width:40px;height:40px" data-a="menu" aria-label="'+w.more+'" aria-haspopup="menu">'+ICON.more+'</button>';
-  if(S.menu) h+='<div class="menu" role="menu"><button role="menuitem" data-a="tpp">'+w.menuTpp+'<small>'+tppWord(S.data.trials_per_person)+'</small></button></div>';
-  return h+'</div>';
-}
-
 function renderList(){
-  var w=L(), tids=trialIds(), ds=S.data.discounts, h='';
-  var any=tids.length+ds.length>0;
-  if(S.lay==='A'){
-    var isT=S.kindTab==='trial', has=isT?tids.length:ds.length;
-    h+='<div class="titlerow"><h1>'+w.marketing+'</h1>'+titleActs(has?(isT?w.addTrial:w.newDiscount):'',isT?'addtrial':'newdisc')+'</div>';
-    h+='<div class="tabs">'+w.tabs.map(function(t,i){ return '<span'+(i===4?' class="on"':'')+'>'+t+'</span>'; }).join('')+'</div>';
-    h+='<div class="tbar"><div class="segk fit" role="group">'+['trial','discount'].map(function(k){ var n=k==='trial'?tids.length:ds.length; return '<button aria-pressed="'+(S.kindTab===k)+'" data-a="kindtab" data-x="'+k+'">'+w.kinds[k]+(n?'<span class="c">'+n+'</span>':'')+'</button>'; }).join('')+'</div></div>';
-    h+=kn('<span class="lay">A</span>Segment (grey-track switch, two options, each with its count) picks the list. The black button follows it: '+w.addTrial+' or '+w.newDiscount+'. ⋯ is the kit Menu.');
-    if(!has) h+='<div class="empty"><span>'+(isT?w.emptyTrial:w.emptyDisc)+'</span><button class="btn main" data-a="'+(isT?'addtrial':'newdisc')+'">'+(isT?w.addTrial:w.newDiscount)+'</button></div>'+kn('Kit Empty: one line between two hairlines, and the one button. The title row drops its button while the list is empty, so the act appears once.');
-    else h+='<div class="card">'+(isT?tids.map(trialRow).join(''):ds.map(discRow).join(''))+'</div>'+kn(isT?'Rows read by the trial\'s name; the line is its Track, size, how people get it, how many given and its end. A trial turned off keeps its row with a grey Off Pill. Tracks with none are not listed.':'Rows read by the discount\'s name; the line is its products, how much off and how long, code or automatic, uses and end.');
-  } else {
-    h+='<div class="titlerow"><h1>'+w.marketing+'</h1>'+titleActs(any?w.newOffer:'','newoffer')+'</div>';
-    h+='<div class="tabs">'+w.tabs.map(function(t,i){ return '<span'+(i===4?' class="on"':'')+'>'+t+'</span>'; }).join('')+'</div>';
-    if(!any){ h+='<div class="empty"><span>'+w.emptyAll+'</span><button class="btn main" data-a="newoffer">'+w.newOffer+'</button></div>'+kn('<span class="lay">B</span>Kit Empty: one line, one button. No chips while there is nothing to filter.'); }
-    else {
-      h+='<div class="tbar"><div class="chips">'+[['all',w.all,tids.length+ds.length],['trial',w.kinds.trial,tids.length],['discount',w.kinds.discount,ds.length]].map(function(c){ return '<button class="chip'+(S.chip===c[0]?' on':'')+'" data-a="chip" data-x="'+c[0]+'">'+c[1]+' <span>'+c[2]+'</span></button>'; }).join('')+'</div></div>';
-      var rows=[];
-      if(S.chip!=='discount') tids.forEach(function(id){ rows.push(trialRow(id)); });
-      if(S.chip!=='trial') ds.forEach(function(d){ rows.push(discRow(d)); });
-      h+='<div class="card">'+rows.join('')+'</div>'+kn('<span class="lay">B</span>One list, every offer a row. Kind told by a Pill after the name (green Free trial, blue Discount). Chips filter (look README: chips are for filtering a list). One black button, New offer, which asks the kind first.');
-    }
-  }
+  var w=L(), tids=trialIds(), ds=S.data.discounts, isT=S.kindTab==='trial', has=isT?tids.length:ds.length, h='';
+  h+='<div class="titlerow"><h1>'+w.marketing+'</h1><div class="titleacts">'+(has?'<button class="btn main" data-a="'+(isT?'addtrial':'newdisc')+'">'+(isT?w.addTrial:w.newDiscount)+'</button>':'')+'<button class="ib" style="width:40px;height:40px" data-a="menu" aria-label="'+w.more+'" aria-haspopup="menu">'+ICON.more+'</button>'+(S.menu?'<div class="menu" role="menu"><button role="menuitem" data-a="tpp">'+w.menuTpp+'<small>'+tppWord(S.data.trials_per_person)+'</small></button></div>':'')+'</div></div>';
+  h+='<div class="tabs">'+w.tabs.map(function(t,i){ return '<span'+(i===4?' class="on"':'')+'>'+t+'</span>'; }).join('')+'</div>';
+  h+='<div class="tbar">'+seg([['trial',w.kinds.trial+(tids.length?'<span class="c">'+tids.length+'</span>':''),0,isT],['discount',w.kinds.discount+(ds.length?'<span class="c">'+ds.length+'</span>':''),0,!isT]],'kindtab','fit')+'</div>';
+  if(!has) h+='<div class="empty"><span>'+(isT?w.emptyTrial:w.emptyDisc)+'</span><button class="btn main" data-a="'+(isT?'addtrial':'newdisc')+'">'+(isT?w.addTrial:w.newDiscount)+'</button></div>';
+  else h+='<div class="card">'+(isT?tids.map(trialRow).join(''):ds.map(discRow).join(''))+'</div>';
+  h+=kn('Approved layout A (Daniel, 2026-12-16): <code>Segment</code> picks the list; the black button follows it; ⋯ is the kit <code>Menu</code> holding Trials per person. Rows: name, then one quiet line; <code>ListAct</code> Change ›; grey <code>Pill</code> Off.');
   document.getElementById('main').innerHTML=h;
 }
 
@@ -473,81 +470,84 @@ function renderList(){
 function panel(){
   var el=document.getElementById('panel'), w=L(), h='';
   if(!S.pm){ el.innerHTML=''; return; }
-  if(S.pm==='kind'){
-    h=head(w.newOffer,false)+'<div class="pb"><p class="q" style="font-size:17px;font-weight:600;margin:0">'+w.whichKind+'</p><div class="cc">'+['trial','discount'].map(function(k){ return '<div class="choice'+(S.pick===k?' on':'')+'" data-a="pickkind" data-x="'+k+'" role="radio" tabindex="0"><span class="radio"></span><span class="ct"><b>'+w.kindLines[k][0]+'</b><span class="cl">'+w.kindLines[k][1]+'</span></span></div>'; }).join('')+'</div>'+kn('ChoiceCard ×2, a step inside the side panel (the New product wizard\'s first step, as on Products).')+'</div><div class="pf"><button class="btn main" data-a="kindnext"'+(S.pick?'':' disabled')+'>'+w.next+'</button>'+(S.pick?'':'<div class="why">'+w.pickOne+'</div>')+'</div>';
-  } else if(S.pm==='track'){
-    h=head(w.whichTrack,S.lay==='B'?w.backNew:false)+'<div class="pb"><div class="checks rows">'+TRACKS.map(function(t){ var has=!!S.data.trials[t.id], on=S.pick===t.id; return '<button class="tickrow single'+(on?' on':'')+(has?' dis':'')+'" data-a="picktrack" data-x="'+t.id+'"'+(has?' disabled':'')+'><span class="bx">'+(on?ICON.done:'')+'</span>'+t.name+(has?'<small>'+w.hasOne+'</small>':'')+'</button>'; }).join('')+'</div>'+kn('List with a check (one of many). A Track that already has a trial is greyed in place, saying why (§16 rule 18 (2)): its own row opens it.')+'</div><div class="pf"><button class="btn main" data-a="tracknext"'+(S.pick?'':' disabled')+'>'+w.next+'</button>'+(S.pick?'':'<div class="why">'+w.pickTrack+'</div>')+'</div>';
+  if(S.pm==='track'){
+    h=head(w.whichTrack,false)+'<div class="pb"><div class="rows">'+TRACKS.map(function(t){ var has=!!S.data.trials[t.id], on=S.pick===t.id; return '<button class="tickrow single'+(on?' on':'')+(has?' dis':'')+'" data-a="picktrack" data-x="'+t.id+'"'+(has?' disabled':'')+'><span class="bx">'+(on?ICON.done:'')+'</span>'+t.name+(has?'<small>'+w.hasOne+'</small>':'')+'</button>'; }).join('')+'</div>'+kn('List with a check (one of many). A Track with a trial is greyed in place, saying why (§16 rule 18 (2)).')+'</div><div class="pf"><button class="btn main" data-a="tracknext"'+(S.pick?'':' disabled')+'>'+w.next+'</button><div class="why">'+(S.pick?'&nbsp;':w.pickTrack)+'</div></div>';
   } else if(S.pm==='trial') h=trialPanel();
   else if(S.pm==='disc') h=discPanel();
   else if(S.pm==='tpp'){
-    h=head(w.tpp,false)+'<div class="pb"><div class="segk" role="group">'+['one_per_business','one_per_track'].map(function(v){ return '<button aria-pressed="'+(S.tppPick===v)+'" data-a="tpppick" data-x="'+v+'">'+tppWord(v)+'</button>'; }).join('')+'</div><p class="help" style="margin-top:-8px">'+w.tppHelp[S.tppPick]+'</p>'+kn('From ⋯ (kit Menu) to a side panel over the page: Segment + Note, saved with Save. A set-once setting, out of the list.')+'</div><div class="pf"><button class="btn main" data-a="tppsave"'+(S.tppPick===S.data.trials_per_person?' disabled':'')+'>'+w.save+'</button>'+(S.tppPick===S.data.trials_per_person?'<div class="why">'+w.noChange+'</div>':'')+'</div>';
+    h=head(w.tpp,false)+'<div class="pb">'+seg([['one_per_business',w.perBiz,0,S.tppPick==='one_per_business'],['one_per_track',w.perTrack,0,S.tppPick==='one_per_track']],'tpppick')+note(w.tppHelp[S.tppPick],'n2')+'</div><div class="pf"><button class="btn main" data-a="tppsave"'+(S.tppPick===S.data.trials_per_person?' disabled':'')+'>'+w.save+'</button><div class="why">'+(S.tppPick===S.data.trials_per_person?w.noChange:'&nbsp;')+'</div></div>';
   }
   el.innerHTML=h;
   var inp=document.getElementById('howmany');
   if(inp) inp.oninput=function(){ S.typed=inp.value; var pos=inp.selectionStart; commitTyped(); panel(); var i2=document.getElementById('howmany'); i2.focus(); i2.setSelectionRange(pos,pos); };
-  var pin=document.getElementById('pctin');
-  if(pin) pin.oninput=function(){ S.disc.pctText=pin.value; var pos=pin.selectionStart; panel(); var p2=document.getElementById('pctin'); p2.focus(); p2.setSelectionRange(pos,pos); };
 }
 function trialPanel(){
-  var w=L(), t=trk(S.track), d=S.d, saved=S.data.trials[t.id], k=sizeKind(d);
+  var w=L(), t=trk(S.track), d=S.d, saved=S.data.trials[t.id], days=d.days!=null;
   var bad=S.typed!==null && !(/^\d+$/.test(S.typed) && +S.typed>=1 && +S.typed<=36500);
   var changed=!saved ? d.offered : JSON.stringify(norm(d))!==JSON.stringify(norm(saved));
-  var h=head(w.trialTitle(t.name),S.back)+'<div class="pb">';
-  h+='<div><button class="tick'+(d.offered?' on':'')+'" data-a="offer"><span class="box">'+(d.offered?ICON.done:'')+'</span><span>'+w.offer(t.name)+'<small>'+(d.offered?w.offerOn:w.offerOff)+'</small></span></button></div>';
-  h+='<div class="fld"><label for="tname">'+w.nameL+'</label><input class="tf" id="tname" value="'+(d.name||'').replace(/"/g,'&quot;')+'"><p class="help">'+w.nameHelp(defName(d,t))+'</p></div>';
-  var szs=w.sizes, cards=[['one',szs.one[t.kind]],['count',szs.count[t.kind]],['days',szs.days]];
-  h+='<div><p class="sh">'+w.size+'</p><div class="cc">'+cards.map(function(c){
-    var on=k===c[0], more='';
-    if(on && c[0]!=='one'){ var unit=c[0]==='days'?'days':t.kind, val=S.typed!==null?S.typed:String(c[0]==='days'?d.days:d.credits);
-      more='<div class="more fld" data-stop="1"><label for="howmany">'+w.howMany[unit]+'</label><div class="cnt'+(bad?' bad':'')+'"><button data-a="dec">−</button><input id="howmany" inputmode="numeric" value="'+val+'"><button data-a="inc">+</button></div></div>'; }
-    return '<div class="choice'+(on?' on':'')+'" role="radio" tabindex="0" data-a="size" data-x="'+c[0]+'"><span class="radio"></span><span class="ct"><b>'+c[1][0]+'</b><span class="cl">'+c[1][1]+'</span>'+more+'</span></div>';
-  }).join('')+'</div></div>';
-  h+='<div><p class="sh">'+w.how+'</p><div class="cc">'+['ask','staff_give','anyone_claims'].map(function(v){ var on=d.how===v; return '<div class="choice'+(on?' on':'')+'" role="radio" tabindex="0" data-a="how" data-x="'+v+'"><span class="radio"></span><span class="ct"><b>'+w.ways[v][0]+'</b><span class="cl">'+w.ways[v][1]+'</span></span></div>'; }).join('')+'</div></div>';
-  h+='<div><p class="sh">'+w.endsL+'</p><div class="segk" role="group">'+[0,1].map(function(i){ return '<button aria-pressed="'+((i===1)===!!d.ends)+'" data-a="ends" data-x="'+i+'">'+w.endsOpts[i]+'</button>'; }).join('')+'</div>'+(d.ends?'<div class="fld" style="margin-top:12px"><div class="datef">'+(S.lang==='en'?'Sun, Jan 31, 2027':'dom, 31 ene 2027')+ICON.cal+'</div><p class="help">'+w.endsHelp(dshort(d.ends))+'</p></div>':'<p class="help">'+w.endsNone+'</p>')+'</div>';
-  h+=kn('Unchanged from the 2026-12-15 design: Checkbox · TextField · ChoiceCard ×3 + Stepper · ChoiceCard ×3 (Ask for it the default) · Segment + DateField · StickyFoot.');
-  h+='</div><div class="pf"><button class="btn main" data-a="savetrial"'+(changed&&!bad?'':' disabled')+'>'+w.save+'</button>'+(!changed?'<div class="why">'+w.noChange+'</div>':'')+'</div>';
+  var val=S.typed!==null?S.typed:String(days?d.days:d.credits);
+  var h=head(w.trialTitle(t.name),S.back)+'<div class="pb tight">';
+  h+='<button class="tick" data-a="offer"><span class="box'+(d.offered?' on':'')+'" style="'+(d.offered?'background:var(--ink);border-color:var(--ink)':'')+'">'+(d.offered?ICON.done:'')+'</span><span>'+w.offer(t.name)+'<small>'+(d.offered?w.offerOn:w.offerOff)+'</small></span></button>';
+  h+='<div>'+rowL(w.nameL)+'<input class="tf" value="'+(d.name||'').replace(/"/g,'&quot;')+'">'+note(w.nameHelp(defName(d,t)))+'</div>';
+  h+='<div>'+rowL(w.size)+'<div class="frow">'+stepper(val,'dec','inc',false,'howmany').replace('cnt sm','cnt sm'+(bad?' bad':''))+seg([['count',w.sizeUnits[t.kind][0],0,!days],['days',w.sizeUnits[t.kind][1],0,days]],'size','grow')+'</div>'+(bad?note('<span class="e">'+ICON.warning+(S.lang==='en'?'A whole number from 1 to 36,500.':'Un número entero de 1 a 36,500.')+'</span>','bad'):note(days?w.sizeHelp.days:w.sizeHelp[t.kind]))+'</div>';
+  h+='<div>'+rowL(w.how)+seg(['ask','staff_give','anyone_claims'].map(function(v){ return [v,w.howShort[v],0,d.how===v]; }),'how')+note(w.howHelp[d.how],'n2')+'</div>';
+  h+='<div>'+rowL(w.endsL)+'<div class="frow">'+dateF(d.ends,w.chooseDate)+'</div>'+note(d.ends?w.endsHelpSet(dshort(d.ends)):w.endsHelpNone)+'</div>';
+  h+=kn('Rows, one label each (kit <code>Field</code>: the label sits above). Size: <code>Stepper</code> (label hidden, the row says it) + <code>Segment</code> Classes · Days, in place of three ChoiceCards. How: <code>Segment</code> ×3 + its one <code>Note</code>, two lines held, in place of three ChoiceCards. Offer ends: <code>DateField</code>, empty by default. No section appears or leaves: each note line is held whether it has words or not.');
+  h+='</div><div class="pf"><button class="btn main" data-a="savetrial"'+(changed&&!bad?'':' disabled')+'>'+w.save+'</button><div class="why">'+(!changed?w.noChange:'&nbsp;')+'</div></div>';
   return h;
 }
+function unitOf(ids){ var us={}; ids.forEach(function(i){ var p=prod(i); us[p.per||'once']=1; }); var k=Object.keys(us); return k.length===1&&k[0]!=='once'?k[0]:null; }
 function discPanel(){
-  var w=L(), d=S.disc, isNew=!d.id;
-  var pctBad=d.off==='pct' && d.pctText!=null && !( /^\d+$/.test(d.pctText) && +d.pctText>=1 && +d.pctText<=99);
-  var pctVal=d.pctText!=null?d.pctText:String(d.pct);
-  var h=head(isNew?w.discTitleNew:nm(d.name),S.back)+'<div class="pb">';
-  h+='<div class="fld"><label>'+w.dName+'</label><input class="tf" value="'+nm(d.name)+'"><p class="help">'+w.dNameHelp+'</p></div>';
-  h+='<div class="fld"><label>'+w.dProducts+'</label><div class="rows">'+PROD.map(function(p){ var on=d.products.indexOf(p.id)>=0; return '<button class="tickrow'+(on?' on':'')+'" data-a="dprod" data-x="'+p.id+'"><span class="bx">'+(on?ICON.done:'')+'</span>'+nm(p.name)+'<small>'+m(p.cents)+(p.per?' / '+(S.lang==='en'?'mo':'mes'):'')+'</small></button>'; }).join('')+'</div><p class="help">'+w.dProductsHelp+'</p></div>';
-  h+=kn('Products: list with a check, several allowed (req 15 is per Product; one discount may cover several, each at its own price). Name: TextField.');
-  h+='<div class="fld"><label>'+w.dOff+'</label><div class="segk" style="max-width:300px;margin-bottom:12px">'+['pct','amt'].map(function(v,i){ return '<button aria-pressed="'+(d.off===v)+'" data-a="doff" data-x="'+v+'">'+w.dOffOpts[i]+'</button>'; }).join('')+'</div>';
-  if(d.off==='pct') h+='<label for="pctin" style="font-weight:600;font-size:14px">'+w.dPct+'</label><div style="display:flex;align-items:center;gap:8px"><div class="cnt'+(pctBad?' bad':'')+'"><button data-a="pdec">−</button><input id="pctin" inputmode="numeric" value="'+pctVal+'"><button data-a="pinc">+</button></div><span style="font-size:16px;font-weight:600">%</span></div>'+(pctBad?'<div class="err">'+ICON.warning+'<span>'+w.pctErr+'</span></div>':'');
-  else h+='<label style="font-weight:600;font-size:14px">'+w.dAmt+'</label><div class="moneyf"><span>$</span>10.00</div><div class="conflict" style="margin-top:10px">'+w.gap238+'</div>';
-  h+='</div>'+kn('Segment Percent · Amount, then Numbers › Stepper (1 to 99 %) or Numbers › MoneyField. 100% is refused in the field: a free one is a Comp (req 15). An amount on an IVU-included price shows the open GAP_MAP 238 in words, and Create waits.');
-  var plan=d.products.every(function(p){ return prod(p).kind==='plan'; });
-  h+='<div><p class="sh">'+w.dLong+'</p><div class="cc">'+['first','months'].map(function(v,i){ var on=d.length===v, dis=v==='months'&&!plan; return '<div class="choice'+(on?' on':'')+'"'+(dis?' style="opacity:.45"':'')+' role="radio" tabindex="0" data-a="dlen" data-x="'+v+'"><span class="radio"></span><span class="ct"><b>'+w.dLongOpts[i][0]+(v==='months'?' <span class="pill amber">'+w.awaiting+'</span>':'')+'</b><span class="cl">'+w.dLongOpts[i][1]+'</span>'+(on&&v==='months'?'<div class="more fld" data-stop="1"><label>'+w.dMonths+'</label><div class="cnt"><button data-a="mdec">−</button><input value="'+d.months+'" readonly><button data-a="minc">+</button></div><p class="help">'+w.dMonthsHelp+'</p></div>':'')+'</span></div>'; }).join('')+'</div>'+kn('ChoiceCard ×2, the second holding a Stepper. "The first months" is Daniel\'s new piece (2026-12-16), not in req 15: amber Pill Awaiting ruling. It needs every picked product to be a Plan; a Pack has one payment, so it greys in place.')+'</div>';
-  h+='<div><p class="sh">'+w.dWho+'</p><div class="cc">'+['code','auto'].map(function(v,i){ var on=d.who===v; return '<div class="choice'+(on?' on':'')+'" role="radio" tabindex="0" data-a="dwho" data-x="'+v+'"><span class="radio"></span><span class="ct"><b>'+w.dWhoOpts[i][0]+(v==='auto'?' <span class="pill amber">'+w.awaiting+'</span>':'')+'</b><span class="cl">'+w.dWhoOpts[i][1]+'</span></span></div>'; }).join('')+'</div>'+kn('ChoiceCard ×2. Code only is req 15 (B): the desk picks a code from a list and never types an amount. Automatic is new, not in req 15: Awaiting ruling.')+'</div>';
-  if(d.who==='code') h+='<div class="fld"><label>'+w.dCode+'</label><input class="tf" value="'+d.code+'" style="text-transform:uppercase;font-family:ui-monospace,Menlo,monospace"><p class="help">'+w.dCodeHelp+'</p></div>';
-  h+='<div class="fld"><label>'+w.dLimit+'</label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="segk" style="width:240px">'+[0,1].map(function(i){ return '<button aria-pressed="'+((i===1)===(d.limit!=null))+'" data-a="dlimit" data-x="'+i+'">'+w.dLimitOpts[i]+'</button>'; }).join('')+'</div>'+(d.limit!=null?'<div class="cnt"><button>−</button><input value="'+d.limit+'" readonly><button>+</button></div>':'')+'</div></div>';
-  h+='<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start"><div class="fld"><label>'+w.dStarts+'</label><div class="datef" style="width:200px">'+(S.lang==='en'?'Tue, Dec 1':'mar, 1 dic')+ICON.cal+'</div></div><div class="fld"><label>'+w.dEnds+'</label><div class="segk" style="width:240px;margin-bottom:8px">'+[0,1].map(function(i){ return '<button aria-pressed="'+((i===1)===!!d.ends)+'" data-a="dends" data-x="'+i+'">'+w.dEndsOpts[i]+'</button>'; }).join('')+'</div>'+(d.ends?'<div class="datef" style="width:200px">'+(S.lang==='en'?'Sun, Feb 28':'dom, 28 feb')+ICON.cal+'</div>':'')+'</div></div>';
-  if(d.length==='months'&&d.ends) h+='<p class="help" style="margin-top:-8px">'+w.dCodeLate+'</p>';
-  h+=kn('Code: TextField. Use limit: Segment No limit · Up to + Stepper. Starts: DateField. Ends: Segment + DateField (no clear in DateField).');
-  var p0=prod(d.products[0]||'unl'), pct=pctBad?d.pct:+pctVal||d.pct, low=Math.round(p0.cents*(100-pct)/100);
-  h+='<div class="preview">'+w.dPreview(nm(p0.name),m(p0.cents),m(low),d.length==='months'?d.months:0)+'</div>'+kn('A grey line saying what she pays (the Products net box\'s shape), for the first product picked.');
-  h+='</div><div class="pf"><button class="btn main" data-a="savedisc"'+(pctBad||d.off==='amt'?' disabled':'')+'>'+(isNew?w.create:w.save)+'</button></div>';
+  var w=L(), d=S.disc, isNew=!d.id, ps=d.products.map(prod);
+  var packs=ps.filter(function(p){ return !p.per; }), wk=ps.filter(function(p){ return p.per==='week'; }), mo=ps.filter(function(p){ return p.per==='month'; });
+  var u=unitOf(d.products), nBlock='';
+  if(d.length==='n'){ if(packs.length) nBlock=w.packOnce(nm(packs[0].name)); else if(wk.length&&mo.length) nBlock=w.mixed(nm(wk[0].name),nm(mo[0].name)); }
+  var p0=ps[0];
+  var h=head(isNew?w.discTitleNew:nm(d.name),S.back)+'<div class="pb tight">';
+  h+='<div class="frow top np"><div class="half">'+rowL(w.dName)+'<input class="tf" value="'+nm(d.name)+'"></div>';
+  // products: field that opens PickerPop
+  h+='<div class="half pp">'+rowL(w.dProducts)+'<button class="pickf" data-a="prodopen"><span>'+(ps.length?ps.map(function(p){ return nm(p.name); }).join(', '):w.pickProducts)+'</span>'+ICON.down+'</button>';
+  if(S.prodOpen) h+='<div class="pop" role="listbox" aria-multiselectable="true">'+PROD.map(function(p){ var on=d.products.indexOf(p.id)>=0; return '<button class="tickrow'+(on?' on':'')+'" data-a="dprod" data-x="'+p.id+'"><span class="bx">'+(on?ICON.done:'')+'</span>'+nm(p.name)+'<small>'+m(p.cents)+(p.per?' '+w.perShort[p.per]:'')+'</small></button>'; }).join('')+'</div>';
+  h+='</div></div>';
+  // off
+  var amt=d.off==='amt';
+  h+='<div>'+rowL(w.dOff)+'<div class="frow">'+seg([['pct',w.dOffOpts[0],0,!amt],['amt',w.dOffOpts[1],0,amt]],'doff','w2')+(amt?'<div class="moneyf"><span>$</span>10.00</div>':'<div class="frow nog">'+stepper(d.pct,'pdec','pinc')+'<b class="pcs">%</b></div>')+'</div>'+(amt?note(w.gap238,'warn'):note(w.pctHelp))+'</div>';
+  // how long
+  var isN=d.length==='n';
+  var unitOpts=[['week',w.units[0],0,false],['month',w.units[1],0,false]];
+  var shownU=u||'month';
+  unitOpts.forEach(function(o){ o[3]=isN&&o[0]===shownU; o[2]=!isN||(u&&o[0]!==u)||!u; });
+  var sumT;
+  if(amt||!ps.length) sumT='&nbsp;';
+  else if(nBlock) sumT='<span class="e">'+ICON.warning+nBlock+'</span>';
+  else { var lo=m(low(p0,d.pct)), full=m(p0.cents); sumT=(ps.length>1?nm(p0.name)+': ':'')+(isN?w.sum(full,lo,d.n,u):w.sum(full,lo,0,null,p0.per)); if(isN&&u) sumT+='<br><span class="why2">'+w.unitWhy(nm(p0.name),u)+'</span>'; }
+  h+='<div>'+rowL(w.dLong)+'<div class="frow">'+'<label class="sel"><select data-a="dlenSel" aria-label="'+w.dLong+'"><option value="first"'+(isN?'':' selected')+'>'+w.dLongOpts.first+'</option><option value="n"'+(isN?' selected':'')+'>'+w.dLongOpts.n+'</option></select>'+ICON.down+'</label>'+stepper(d.n,'ndec','ninc',!isN)+seg(unitOpts,'dunit','u')+'</div>'+note(sumT,(nBlock?'bad ':'')+'n2')+'</div>';
+  // who
+  var auto=d.who==='auto';
+  h+='<div>'+rowL(w.dWho)+seg([['code',w.dWhoOpts[0],0,!auto],['auto',w.dWhoOpts[1],0,auto]],'dwho')+'</div>';
+  // code + limit
+  h+='<div class="frow top"><div class="half">'+rowL(w.dCode)+'<input class="tf mono'+(auto?' dis':'')+'" value="'+(auto?w.dCodeAuto:d.code)+'"'+(auto?' disabled':'')+'></div><div class="half">'+rowL(w.dLimit)+'<input class="tf" inputmode="numeric" placeholder="'+w.noLimit+'" value="'+(d.limit!=null?d.limit:'')+'"></div></div>';
+  // dates
+  h+='<div class="frow top"><div class="half">'+rowL(w.dStarts)+dateF(d.starts,w.chooseDate)+'</div><div class="half">'+rowL(w.dEnds+' <span class="mut" style="font-weight:400">('+w.optional+')</span>')+dateF(d.ends,w.chooseDate)+'</div></div>';
+  h+=kn('One label per row; controls side by side. Off: <code>Segment</code> + <code>Stepper</code> (1–99, label hidden) or <code>MoneyField</code> in the same slot. For how long: <code>SelectField</code> + <code>Stepper</code> + <code>Segment</code> Weeks · Months, always drawn, greyed under First payment only; the unit the product does not bill in is disabled in place, and its line says why. Its note line, held at two lines, is the summary of what she pays. Who: <code>Segment</code>. Code + Use limit: two <code>TextField</code>s (an automatic discount greys the code in place). Starts + Ends: two <code>DateField</code>s. Products: a field opening <code>PickerPop</code> with a list with checks.');
+  var block=amt||!!nBlock||!ps.length;
+  h+='</div><div class="pf"><button class="btn main" data-a="savedisc"'+(block?' disabled':'')+'>'+(isNew?w.create:w.save)+'</button></div>';
   return h;
 }
 function norm(o){ return {offered:!!o.offered,credits:o.credits,days:o.days,how:o.how,name:o.name||'',ends:o.ends||''}; }
-function commitTyped(){ var d=S.d; if(S.typed===null) return; if(/^\d+$/.test(S.typed)&&+S.typed>=1&&+S.typed<=36500){ if(sizeKind(d)==='days') d.days=+S.typed; else d.credits=+S.typed; } }
+function commitTyped(){ var d=S.d; if(S.typed===null) return; if(/^\d+$/.test(S.typed)&&+S.typed>=1&&+S.typed<=36500){ if(d.days!=null) d.days=+S.typed; else d.credits=+S.typed; } }
 function openTrial(id,back){ S.pm='trial'; S.track=id; S.back=back||false; var o=S.data.trials[id]; S.d=o?clone(o):{offered:true,credits:1,days:null,how:'ask',name:'',ends:'',given:0}; S.typed=null; }
-function newDisc(){ return {id:null,name:{en:'Half off your first 3 months',es:'Mitad de precio tus primeros 3 meses'},products:['unl'],off:'pct',pct:50,amt:0,length:'months',months:3,who:'code',code:'BARRIO50',limit:30,used:0,starts:'2026-12-01',ends:'2027-02-28'}; }
-function openDisc(id,back){ S.pm='disc'; S.back=back||false; var d=S.data.discounts.filter(function(x){ return x.id===id; })[0]; S.disc=d?clone(d):newDisc(); }
+function newDisc(){ return {id:null,name:{en:'Half off your first 4 weeks',es:'Mitad de precio tus primeras 4 semanas'},products:['wk'],off:'pct',pct:50,length:'n',n:4,who:'code',code:'NEW50',limit:30,used:0,starts:'2026-12-01',ends:'2027-02-28'}; }
+function openDisc(id,back){ S.pm='disc'; S.back=back||false; S.prodOpen=false; var d=S.data.discounts.filter(function(x){ return x.id===id; })[0]; S.disc=d?clone(d):newDisc(); }
 
 /* ── products, business page, checkout, receipt, plan ── */
 function renderProducts(){
   var w=L(), h='<div class="lab">'+w.money+'</div><div class="titlerow"><h1>'+w.products+'</h1><button class="btn main">'+w.newProduct+'</button></div><div class="tabs">'+w.mtabs.map(function(t,i){ return '<span'+(i===3?' class="on"':'')+'>'+t+'</span>'; }).join('')+'</div>';
   var trials=TRACKS.filter(function(t){ var o=S.data.trials[t.id]; return o&&o.offered; });
-  h+='<div class="tools"><div class="chips">'+w.chips.map(function(c,i){ return '<button class="chip'+(i?'':' on')+'">'+c+' <span>'+[6+trials.length,3,2,1,trials.length][i]+'</span></button>'; }).join('')+'</div><input class="search" placeholder="'+w.search+'"></div>';
+  h+='<div class="tools"><div class="chips">'+w.chips.map(function(c,i){ return '<button class="chip'+(i?'':' on')+'">'+c+' <span>'+[7+trials.length,4,2,1,trials.length][i]+'</span></button>'; }).join('')+'</div><input class="search" placeholder="'+w.search+'"></div>';
   var rows=trials.map(function(t){ var o=S.data.trials[t.id]; return '<tr data-a="trial" data-x="'+t.id+'"><td><span class="pn"><span class="ki" style="width:auto;padding:0 6px;background:var(--greenbg);color:var(--green);font-size:11px;font-weight:700">'+(S.lang==='en'?'FREE':'GRATIS')+'</span>'+shownName(o,t)+'</span></td><td class="r"><span class="free">'+w.free+'</span></td><td class="num">'+(o.days!=null?o.days+' d':o.credits)+'</td><td>'+t.name+'</td><td class="c">–</td><td class="r num">'+(o.given||'—')+'</td></tr>'; });
-  rows=rows.concat(PROD.map(function(p){ return '<tr><td><span class="pn"><span class="ki">'+ICON[p.kind]+'</span>'+nm(p.name)+'</span></td><td class="r num">'+m(p.cents)+(p.per?'<span class="mut"> / mo</span>':'')+'</td><td class="num">'+p.visits+'</td><td>'+p.tracks+'</td><td class="c">'+p.member+'</td><td class="r num">'+(p.active||'<span class="mut">—</span>')+'</td></tr>'; }));
-  h+='<div class="card"><table class="pt"><thead><tr>'+w.cols.map(function(c,i){ return '<th class="'+(i===1||i===5?'r':i===4?'c':'')+'">'+c+'</th>'; }).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table><div class="mrows">'+trials.map(function(t){ var o=S.data.trials[t.id]; return '<div class="mrow" data-a="trial" data-x="'+t.id+'"><div class="tx"><div class="nm">'+shownName(o,t)+'</div><div class="ln">'+t.name+'</div></div><b class="free">'+w.free+'</b></div>'; }).join('')+PROD.map(function(p){ return '<div class="mrow"><div class="tx"><div class="nm">'+nm(p.name)+'</div><div class="ln">'+p.visits+' · '+p.tracks+'</div></div><b class="num">'+m(p.cents)+'</b></div>'; }).join('')+'</div></div>';
-  h+=kn('As on 2026-12-15: a Free row per Track whose trial is on, opening the same side panel.');
+  rows=rows.concat(PROD.map(function(p){ return '<tr><td><span class="pn"><span class="ki">'+ICON[p.kind]+'</span>'+nm(p.name)+'</span></td><td class="r num">'+m(p.cents)+(p.per?'<span class="mut"> '+w.perShort[p.per]+'</span>':'')+'</td><td class="num">'+p.visits+'</td><td>'+p.tracks+'</td><td class="c">'+p.member+'</td><td class="r num">'+(p.active||'<span class="mut">—</span>')+'</td></tr>'; }));
+  h+='<div class="card"><table class="pt"><thead><tr>'+w.cols.map(function(c,i){ return '<th class="'+(i===1||i===5?'r':i===4?'c':'')+'">'+c+'</th>'; }).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
   document.getElementById('main').innerHTML=h;
 }
 function claimWord(o){ var c=L().claim; if(o.days!=null) return c.days(o.days); return o.credits===1?c.oneclass:c.classes(o.credits); }
@@ -560,41 +560,44 @@ function renderPage(){
     else c='<button class="book">'+w.bpBook+'</button>';
     h+='<div class="cls"><b>'+t.name+'</b><span>'+w.bpDesc[id]+'</span>'+c+'</div>'; });
   h+='</div></div><div class="sec"><h3>'+w.bpPrices+'</h3><div class="prices">';
-  ['unl','yoga','p10'].forEach(function(pid){ var p=prod(pid), a=autoFor(pid), per=p.per?' <span class="per">'+w.aMonth+'</span>':'';
-    if(a){ var low=Math.round(p.cents*(100-a.pct)/100); h+='<div class="pc"><b>'+nm(p.name)+'</b><div class="amt">'+m(low)+'<s>'+m(p.cents)+'</s>'+per+'</div><span class="deal">'+nm(a.name)+'</span>'+(a.length==='months'?'<span class="then">'+w.thenFull(m(p.cents))+'</span>':'')+'<button class="book">'+w.bpBuy+'</button></div>'; }
-    else h+='<div class="pc"><b>'+nm(p.name)+'</b><div class="amt">'+m(p.cents)+per+'</div><button class="book">'+w.bpBuy+'</button></div>'; });
+  ['unl','wk','yoga'].forEach(function(pid){ var p=prod(pid), a=autoFor(pid), per=p.per?' <span class="per">'+w.per[p.per]+'</span>':'';
+    if(a){ var lo=low(p,a.pct); h+='<div class="pc"><b>'+nm(p.name)+'</b><div class="amt">'+m(lo)+'<s>'+m(p.cents)+'</s>'+per+'</div><span class="deal">'+nm(a.name)+'</span>'+(a.length==='n'?'<span class="then">'+m(lo)+' '+w.per[p.per]+' '+w.thenLine(a.n,p.per,m(p.cents))+'</span>':'')+'<button class="book">'+w.bpBuy+'</button></div>'; }
+    else h+='<div class="pc"><b>'+nm(p.name)+'</b><div class="amt">'+m(p.cents)+per+'</div><span class="deal">&nbsp;</span><span class="then">&nbsp;</span><button class="book">'+w.bpBuy+'</button></div>'; });
   h+='</div></div></div>';
-  h+=kn('The Business page, the business\'s own look (outside the kit). Trials as on 2026-12-15. Prices: an automatic discount strikes the price and names itself (Yoga unlimited, 15% off). A code-only discount changes nothing here: Unlimited monthly shows $89.00, and BARRIO50 is typed at checkout.');
+  h+=kn('An automatic discount strikes its product\'s price and says its path in the product\'s own unit: Yoga unlimited bills monthly, so "$63.75 a month for 3 months, then $75.00". A code-only discount (NEW50 on Weekly unlimited) changes nothing here.');
   document.getElementById('main').innerHTML=h;
   if(S.open==='ask'){ var o=S.data.trials.t1||{credits:1,days:null,name:''}, t=trk('t1');
     document.getElementById('joinwrap').innerHTML='<div class="join"><div class="jf"><h2>'+w.joinH('Barrio Fitness')+'</h2><p class="hint">'+w.joinAsk((S.lang==='en'?'“':'«')+shownName(o,t)+(S.lang==='en'?'”':'»'),'Barrio Fitness')+'</p><label class="l">'+w.jName+'</label><input class="tf" value="Gabriela Vega"><label class="l">'+w.jEmail+'</label><input class="tf" value="gabriela@example.com"><label class="l">'+w.jPhone+'</label><input class="tf"><label class="l">'+w.jHeard+'</label><select><option>Instagram</option></select><button class="tick" style="font-weight:500;font-size:15px"><span class="box"></span><span>'+w.jVisit+'</span></button><button class="btn main" style="height:44px;border-radius:12px">'+w.jJoin+'</button></div></div>'; }
 }
 function renderCheckout(){
-  var w=L(), c=S.code, full=8900, low=4450, ok=c==='applied', h='';
+  var w=L(), c=S.code, full=4400, lo=2200, ok=c==='applied', h='';
+  var dn=S.lang==='en'?'Half off your first 4 weeks':'Mitad de precio tus primeras 4 semanas';
   h+='<div class="mwrap"><div class="mco" role="dialog"><div class="mh"><h3>'+w.coTitle+'</h3><button class="ib">'+ICON.close+'</button></div><div class="mb">';
-  h+='<div class="sumt"><div><span>'+w.coTitle+'</span><span>'+m(full)+'</span></div>'+(ok?'<div class="disc"><span>'+(S.lang==='en'?'Half off your first 3 months':'Mitad de precio tus primeros 3 meses')+' · BARRIO50</span><span>−'+m(full-low)+'</span></div>':'')+'<div class="tot"><span>'+w.dueToday+'</span><span>'+m(ok?low:full)+'</span></div><div><small>'+w.ivuIncl(m(ivuIn(ok?low:full)))+'</small><small></small></div></div>';
+  h+='<div class="sumt"><div><span>'+w.coTitle+'</span><span>'+m(full)+'</span></div>'+(ok?'<div class="disc"><span>'+dn+' · NEW50</span><span>−'+m(full-lo)+'</span></div>':'')+'<div class="tot"><span>'+w.dueToday+'</span><span>'+m(ok?lo:full)+'</span></div><div><small>'+w.ivuIncl(m(ivuIn(ok?lo:full)))+'</small><small></small></div></div>';
   if(c==='none') h+='<button class="linkbtn" data-a="code">'+w.haveCode+'</button>';
-  else if(ok) h+='<div class="okline">'+ICON.done+(w.applied('BARRIO50'))+' <button class="linkbtn" style="margin-left:8px;font-weight:500;color:var(--t2)">'+w.remove+'</button></div>';
-  else { var err=w.codeErr[c]; h+='<div class="fld"><label>'+w.codeL+'</label><div class="coderow"><input class="tf'+(c==='open'?'':' bad')+'" value="'+(c==='open'?'':c==='wrong'?'BARIO50':c==='expired'?'FALL25':'BARRIO50')+'" style="text-transform:uppercase"><button class="btn" style="height:44px">'+w.apply+'</button></div>'+(err?'<div class="err">'+ICON.warning+'<span>'+err+'</span></div>':'')+'</div>'; }
-  h+='<p class="then" style="margin:0">'+(ok?w.thenLine(m(low),dshort('2027-01-16'),dshort('2027-02-16'),m(full),dshort('2027-03-16')):w.renewLine(dshort('2027-01-16'),m(full)))+'</p>';
-  h+='<div style="font-size:14px;color:var(--t2)">'+w.cardLine+'</div><button class="btn main" style="height:48px;border-radius:12px;font-size:16px">'+w.pay(m(ok?low:full))+'</button>';
+  else if(ok) h+='<div class="okline">'+ICON.done+w.applied('NEW50')+' <button class="linkbtn" style="margin-left:8px;font-weight:500;color:var(--t2)">'+w.remove+'</button></div>';
+  else { var err=w.codeErr[c]; h+='<div class="fld"><label>'+w.codeL+'</label><div class="coderow"><input class="tf'+(c==='open'?'':' bad')+'" value="'+(c==='open'?'':c==='wrong'?'NEW5O':c==='expired'?'FALL25':'NEW50')+'" style="text-transform:uppercase"><button class="btn" style="height:44px">'+w.apply+'</button></div>'+(err?'<div class="err">'+ICON.warning+'<span>'+err+'</span></div>':'')+'</div>'; }
+  var dates=[dshort('2026-12-23'),dshort('2026-12-30')].join(', ')+' '+w.and+' '+dshort('2027-01-06');
+  h+='<p class="then" style="margin:0">'+(ok?w.coThen(m(lo),dates,m(full),dshort('2027-01-13')):w.renewLine(dshort('2026-12-23'),m(full)))+'</p>';
+  h+='<div style="font-size:14px;color:var(--t2)">'+w.cardLine+'</div><button class="btn main" style="height:48px;border-radius:12px;font-size:16px">'+w.pay(m(ok?lo:full))+'</button>';
   h+='</div></div></div>';
-  h+=kn('Her own buying: the centered pop-up (Sheet centered, §16 rule 17), as Member buys has it. Have a code? is a quiet link that opens a TextField + tonal Apply; a refused code is the kit Field error under it (red and in words), never a toast. Applied: a green line with Remove. The discount is its own line in the summary (req 15: price and discount as separate entries), IVU taken out of what remains (a percent: same either way).');
+  h+=kn('Her checkout, the centered pop-up (§16 rule 17), as Member buys has it. A weekly plan, so the path is told in weeks.');
   document.getElementById('main').innerHTML=h;
 }
 function renderAfter(){
-  var w=L(), full=8900, low=4450, h='<div class="two"><div><p class="sh">'+w.rTitle+'</p><div class="rcpt"><h4>'+w.rTitle+'</h4><div class="mut">'+w.rFrom+'</div><div class="sumt" style="margin-top:12px"><div><span>'+w.coTitle+'</span><span>'+m(full)+'</span></div><div class="disc"><span>'+(S.lang==='en'?'Half off your first 3 months':'Mitad de precio tus primeros 3 meses')+' · BARRIO50</span><span>−'+m(full-low)+'</span></div><div class="tot"><span>'+w.total+'</span><span>'+m(low)+'</span></div><div><small>'+w.ivuIncl(m(ivuIn(low)))+'</small><small>'+w.paidCard+'</small></div></div><p class="then" style="margin:12px 0 0">'+w.rPlan(m(low),3,m(full))+'</p></div>'+kn('The receipt: the real price and the discount as two lines (req 15), the code beside its name, the IVU inside the total. Its last line says the plan\'s path.')+'</div>';
-  h+='<div><p class="sh">'+(S.lang==='en'?'Me › her plan':'Yo › su plan')+'</p><div class="plancard"><span class="k">'+w.meK+'</span><b>'+w.coTitle+'</b><span class="l">'+w.meLine(m(low))+'</span><span class="l">'+w.meRenews(dshort('2027-01-16'),m(low))+'</span><span class="full">'+w.meFull(m(full),dshort('2027-03-16'))+'</span><span class="l" style="font-size:13px;color:var(--t3)">'+w.meLeft(2)+'</span></div>'+kn('The member\'s plan piece on Me (PHO-570\'s): one added line, Full price from Mar 16, in ink so it is not missed, and a quiet count of months left. Staff see the same line on her Plan.')+'</div></div>';
+  var w=L(), full=4400, lo=2200, dn=S.lang==='en'?'Half off your first 4 weeks':'Mitad de precio tus primeras 4 semanas';
+  var h='<div class="two"><div><p class="sh">'+w.rTitle+'</p><div class="rcpt"><h4>'+w.rTitle+'</h4><div class="mut">'+w.rFrom+'</div><div class="sumt" style="margin-top:12px"><div><span>'+w.coTitle+'</span><span>'+m(full)+'</span></div><div class="disc"><span>'+dn+' · NEW50</span><span>−'+m(full-lo)+'</span></div><div class="tot"><span>'+w.total+'</span><span>'+m(lo)+'</span></div><div><small>'+w.ivuIncl(m(ivuIn(lo)))+'</small><small>'+w.paidCard+'</small></div></div><p class="then" style="margin:12px 0 0">'+w.rPlan(m(lo),4,m(full))+'</p></div></div>';
+  h+='<div><p class="sh">'+(S.lang==='en'?'Me › her plan':'Yo › su plan')+'</p><div class="plancard"><span class="k">'+w.meK+'</span><b>'+w.coTitle+'</b><span class="l">'+w.meLine(m(lo))+'</span><span class="l">'+w.meRenews(dshort('2026-12-23'),m(lo))+'</span><span class="full">'+w.meFull(m(full),dshort('2027-01-13'))+'</span><span class="l" style="font-size:13px;color:var(--t3)">'+w.meLeft(3)+'</span></div></div></div>';
+  h+=kn('Receipt: the real price and the discount as two lines (req 15); its last line says the plan\'s path in weeks. Her plan on Me (PHO-570\'s piece): Full price from Jan 13 in ink, and the weeks left. Were NEW50 to end tomorrow, she keeps her four weeks (approved 2026-12-16).');
   document.getElementById('main').innerHTML=h;
 }
 
 function render(){
-  var w=L(); document.documentElement.lang=S.lang;
+  document.documentElement.lang=S.lang;
   document.body.className=(S.wid==='phone'?'phone ':'')+(S.notes==='on'?'':'nonotes ')+(S.pm?'open':'');
-  document.getElementById('case').innerHTML=(CASE[S.open]||'');
   document.getElementById('joinwrap').innerHTML='';
   var band=document.getElementById('band');
-  if(S.open==='lead'){ band.innerHTML=bandHtml(3); document.getElementById('main').innerHTML='<iframe class="leadf" src="lead.html?v='+(S.wid==='phone'?'p4':'l')+'&lang='+S.lang+'&notes='+S.notes+'" title="Lead card"></iframe>'+kn('Unchanged from 2026-12-15: the locked lead card (PHO-710) with Wants a free trial and Give a free trial.'); }
+  if(S.open==='lead'){ band.innerHTML=bandHtml(3); document.getElementById('main').innerHTML='<iframe class="leadf" src="lead.html?v='+(S.wid==='phone'?'p4':'l')+'&lang='+S.lang+'&notes='+S.notes+'" title="Lead card"></iframe>'; }
   else if(S.open==='page'||S.open==='ask'){ band.innerHTML=''; renderPage(); }
   else if(S.open==='checkout'){ band.innerHTML=''; renderCheckout(); }
   else if(S.open==='after'){ band.innerHTML=''; renderAfter(); }
@@ -604,152 +607,135 @@ function render(){
   document.getElementById('gCodeW').hidden=S.open!=='checkout';
 }
 var CASE={
- list:'<b>Marketing › Offers.</b> Only offers that exist. Pick a layout above: <b>A</b>, a switch between Free trials and Discounts; <b>B</b>, one list of every offer. Trials per person is in ⋯.',
- newoffer:'<b>New offer</b> (layout B): which kind first, then its own panel. Layout A goes straight to the kind its switch shows.',
- addtrial:'<b>Add a free trial:</b> which Track first, then the same trial panel as before.',
- trial:'<b>A free trial\'s panel</b>, unchanged from 2026-12-15.',
- disc:'<b>A discount\'s panel</b> (money req 15): products, percent or amount, how long, code or automatic, a use limit and dates.',
- disc100:'<b>The refusal in the discount panel:</b> 100% off. A free one is a Comp (req 15).',
- discamt:'<b>The open edge, GAP_MAP 238:</b> an amount off a price that includes IVU. Shown in words; Create waits.',
- tpp:'<b>⋯ › Trials per person</b>: the set-once setting, out of the list.',
+ list:'<b>Marketing › Offers</b>, layout A (approved). Only offers that exist. Trials per person is in ⋯.',
+ addtrial:'<b>Add a free trial:</b> which Track first, then the trial panel.',
+ trial:'<b>A free trial\'s panel</b>, made shorter and still: one row per setting, no section appears or leaves.',
+ disc:'<b>A discount with a code, in weeks</b> (Weekly unlimited bills weekly).',
+ discauto:'<b>An automatic discount, in months</b> (Yoga unlimited bills monthly).',
+ discmixed:'<b>A weekly and a monthly product together, for the first N:</b> refused in words; Create waits.',
+ discamt:'<b>Amount off, GAP_MAP 238:</b> said in words, in the same line; Create waits.',
+ discprod:'<b>Products</b> open from their field, over the panel (PickerPop).',
+ tpp:'<b>⋯ › Trials per person</b>.',
  products:'<b>Money › Products</b> keeps a Free row per trial.',
- page:'<b>The Business page:</b> trials as before; an <b>automatic</b> discount strikes its product\'s price.',
+ page:'<b>The Business page:</b> an automatic discount strikes its price and tells its path in the product\'s unit.',
  ask:'<b>Ask for a free trial</b> opens the existing Join form.',
- checkout:'<b>Her checkout</b> for Unlimited monthly: <b>Have a code?</b>, BARRIO50 and its refusals (pick one under Code).',
+ checkout:'<b>Her checkout</b> for Weekly unlimited: <b>Have a code?</b> and its refusals (pick one under Code).',
  after:'<b>Afterward:</b> her receipt, and her plan on Me, saying when full price starts.',
  lead:'<b>The lead card</b>, as on 2026-12-15.'
 };
-function seg(id,list,key){ document.getElementById(id).innerHTML=list.map(function(o){ return '<button data-k="'+key+'" data-v="'+o[0]+'" aria-pressed="'+(S[key]===o[0])+'">'+o[1]+'</button>'; }).join(''); }
+function sbar(id,list,key){ document.getElementById(id).innerHTML=list.map(function(o){ return '<button data-k="'+key+'" data-v="'+o[0]+'" aria-pressed="'+(S[key]===o[0])+'">'+o[1]+'</button>'; }).join(''); }
 function bar(){
-  seg('gLay',[['A','A · Switch'],['B','B · One list']],'lay');
-  seg('gState',[['empty','New: no offers'],['filled','With offers']],'state');
-  seg('gOpen',[['list','Offers'],['newoffer','New offer'],['addtrial','Add a free trial'],['trial','A trial'],['disc','A discount'],['disc100','100% refused'],['discamt','Amount (gap 238)'],['tpp','⋯ Trials per person'],['products','Products'],['page','Business page'],['ask','Ask form'],['checkout','Checkout'],['after','Receipt and plan'],['lead','Lead card']],'open');
-  seg('gCode',[['none','Closed'],['open','Open'],['applied','Applied'],['expired','Expired'],['usedup','Used up'],['wrong','Wrong'],['notfor','Not for this']],'code');
-  seg('gWid',[['desk','Laptop'],['phone','Phone']],'wid'); seg('gLang',[['en','English'],['es','Español']],'lang'); seg('gNotes',[['on','On'],['off','Off']],'notes');
+  sbar('gState',[['empty','New: no offers'],['filled','With offers']],'state');
+  sbar('gOpen',[['list','Offers'],['addtrial','Add a free trial'],['trial','A trial'],['disc','Discount: code, weeks'],['discauto','Discount: automatic, months'],['discmixed','Weekly + monthly'],['discamt','Amount (gap 238)'],['discprod','Products picker'],['tpp','⋯ Trials per person'],['products','Products'],['page','Business page'],['ask','Ask form'],['checkout','Checkout'],['after','Receipt and plan'],['lead','Lead card']],'shown');
+  sbar('gCode',[['none','Closed'],['open','Open'],['applied','Applied'],['expired','Expired'],['usedup','Used up'],['wrong','Wrong'],['notfor','Not for this']],'code');
+  sbar('gWid',[['desk','Laptop'],['phone','Phone']],'wid'); sbar('gLang',[['en','English'],['es','Español']],'lang'); sbar('gNotes',[['on','On'],['off','Off']],'notes');
+  document.getElementById('case').innerHTML=CASE[S.shown]||'';
 }
 function go(open){
-  S.open=open; S.pm=null; S.menu=false; S.track=null; S.d=null; S.disc=null; S.pick=null; S.back=false;
-  if(open==='newoffer'){ if(S.lay==='B') S.pm='kind'; else { S.pm=S.kindTab==='trial'?'track':'disc'; if(S.pm==='disc') S.disc=newDisc(); } S.open='list'; S.cur='newoffer'; }
-  if(open==='addtrial'){ S.pm='track'; S.open='list'; }
-  if(open==='trial'){ openTrial(S.state==='empty'?'t1':'t1'); S.open='list'; }
-  if(open==='disc'){ if(S.state==='empty') S.disc=newDisc(), S.pm='disc'; else openDisc('d1'); S.open='list'; }
-  if(open==='disc100'){ openDisc('d1'); S.disc.pctText='100'; S.open='list'; }
-  if(open==='discamt'){ openDisc('d1'); S.disc.off='amt'; S.open='list'; }
-  if(open==='tpp'){ S.menu=false; S.pm='tpp'; S.tppPick=S.data.trials_per_person; S.open='list'; }
-  S.shown=open; bar2(); render(); notes();
+  S.shown=open; S.open=open; S.pm=null; S.menu=false; S.track=null; S.d=null; S.disc=null; S.pick=null; S.back=false; S.prodOpen=false;
+  if(open==='addtrial'){ S.pm='track'; S.open='list'; S.kindTab='trial'; }
+  if(open==='trial'){ openTrial('t1'); S.open='list'; S.kindTab='trial'; }
+  if(open==='disc'||open==='discprod'){ openDisc(S.state==='empty'?null:'d1'); S.prodOpen=open==='discprod'; S.open='list'; S.kindTab='discount'; }
+  if(open==='discauto'){ openDisc('d2'); if(!S.disc.id) { S.disc.products=['yoga']; S.disc.who='auto'; S.disc.n=3; } S.open='list'; S.kindTab='discount'; }
+  if(open==='discmixed'){ openDisc('d1'); S.disc.products=['wk','unl']; S.open='list'; S.kindTab='discount'; }
+  if(open==='discamt'){ openDisc('d1'); S.disc.off='amt'; S.open='list'; S.kindTab='discount'; }
+  if(open==='tpp'){ S.pm='tpp'; S.tppPick=S.data.trials_per_person; S.open='list'; }
+  bar(); render(); notes();
 }
-function bar2(){ bar(); var b=document.querySelectorAll('#gOpen button'); b.forEach(function(x){ x.setAttribute('aria-pressed',String(x.dataset.v===S.shown)); }); document.getElementById('case').innerHTML=CASE[S.shown]||''; }
 function toast(t){ var o=document.querySelector('.toast'); if(o) o.remove(); var e=document.createElement('div'); e.className='toast'; e.setAttribute('role','status'); e.textContent=t; document.body.appendChild(e); setTimeout(function(){ if(e.parentNode) e.remove(); },2800); }
+document.addEventListener('change',function(e){ if(e.target.matches('[data-a="dlenSel"]')){ S.disc.length=e.target.value; panel(); } });
 document.addEventListener('click',function(e){
   var k=e.target.closest('[data-k]');
-  if(k){ var key=k.dataset.k, v=k.dataset.v; if(key==='open'){ go(v); return; } S[key]=v; if(key==='state'){ reset(); } go(S.shown); return; }
-  if(e.target.closest('[data-stop]') && !e.target.closest('[data-a="dec"],[data-a="inc"],[data-a="mdec"],[data-a="minc"]')) return;
+  if(k){ var key=k.dataset.k, v=k.dataset.v; if(key==='shown'){ go(v); return; } S[key]=v; if(key==='state') reset(); if(key==='code'){ render(); bar(); return; } go(S.shown); return; }
   if(e.target.closest('.join') && !e.target.closest('.jf')){ go('page'); return; }
-  var b=e.target.closest('[data-a]'); if(!b){ if(S.menu){ S.menu=false; render(); } return; }
+  var b=e.target.closest('[data-a]');
+  if(S.prodOpen && !e.target.closest('.pp')){ S.prodOpen=false; panel(); if(!b) return; }
+  if(!b){ if(S.menu){ S.menu=false; render(); } return; }
+  if(b.disabled) return;
   var a=b.dataset.a, x=b.dataset.x, d=S.d, ds=S.disc, w=L();
-  if(a==='close'){ S.pm=null; S.shown=S.open==='products'?'products':'list'; bar2(); render(); }
+  if(a==='close'){ S.pm=null; render(); }
   else if(a==='menu'){ S.menu=!S.menu; render(); }
   else if(a==='tpp'){ S.menu=false; S.pm='tpp'; S.tppPick=S.data.trials_per_person; render(); }
   else if(a==='tpppick'){ S.tppPick=x; panel(); }
   else if(a==='tppsave'){ S.data.trials_per_person=S.tppPick; S.pm=null; render(); toast(w.tppSaved(tppWord(S.tppPick))); }
   else if(a==='kindtab'){ S.kindTab=x; render(); }
-  else if(a==='chip'){ S.chip=x; render(); }
-  else if(a==='newoffer'){ S.pm='kind'; S.pick=null; render(); }
-  else if(a==='pickkind'){ S.pick=x; panel(); }
-  else if(a==='kindnext'){ if(S.pick==='trial'){ S.pm='track'; S.pick=null; } else { S.disc=newDisc(); S.pm='disc'; S.back=w.backNew; } panel(); }
   else if(a==='addtrial'){ S.pm='track'; S.pick=null; render(); }
-  else if(a==='newdisc'){ S.disc=newDisc(); S.pm='disc'; S.back=false; render(); }
+  else if(a==='newdisc'){ S.disc=newDisc(); S.pm='disc'; S.back=false; S.prodOpen=false; render(); }
   else if(a==='picktrack'){ S.pick=x; panel(); }
   else if(a==='tracknext'){ openTrial(S.pick,w.backTrack); panel(); }
-  else if(a==='back'){ if(S.pm==='trial'){ S.pm='track'; S.pick=S.track; } else if(S.pm==='track'||S.pm==='disc'){ S.pm='kind'; S.pick=S.pm==='disc'?'discount':'trial'; } panel(); }
+  else if(a==='back'){ S.pm='track'; S.pick=S.track; panel(); }
   else if(a==='trial'){ openTrial(x,false); render(); }
   else if(a==='disc'){ openDisc(x,false); render(); }
   else if(a==='offer'){ d.offered=!d.offered; panel(); }
-  else if(a==='size'){ if(sizeKind(d)===x) return; S.typed=null; if(x==='one'){ d.credits=1; d.days=null; } else if(x==='count'){ d.credits=3; d.days=null; } else { d.days=7; d.credits=null; } panel(); }
+  else if(a==='size'){ if(x==='days'&&d.days==null){ d.days=d.credits||7; d.credits=null; } else if(x==='count'&&d.days!=null){ d.credits=d.days; d.days=null; } S.typed=null; panel(); }
   else if(a==='how'){ d.how=x; panel(); }
-  else if(a==='ends'){ d.ends=x==='1'?'2027-01-31':''; panel(); }
-  else if(a==='dec'||a==='inc'){ var key2=sizeKind(d)==='days'?'days':'credits'; d[key2]=Math.min(36500,Math.max(1,d[key2]+(a==='inc'?1:-1))); S.typed=null; panel(); }
+  else if(a==='dec'||a==='inc'){ var key2=d.days!=null?'days':'credits'; d[key2]=Math.min(36500,Math.max(1,d[key2]+(a==='inc'?1:-1))); S.typed=null; panel(); }
   else if(a==='savetrial'){ var t=trk(S.track), was=S.data.trials[t.id]; S.data.trials[t.id]=Object.assign(norm(d),{given:was?was.given:0}); S.pm=null; render(); toast(w.saved); }
-  else if(a==='dprod'){ var i=ds.products.indexOf(x); if(i>=0){ if(ds.products.length>1) ds.products.splice(i,1); } else ds.products.push(x); if(!ds.products.every(function(p){ return prod(p).kind==='plan'; })) ds.length='first'; panel(); }
+  else if(a==='prodopen'){ S.prodOpen=!S.prodOpen; panel(); }
+  else if(a==='dprod'){ var i=ds.products.indexOf(x); if(i>=0) ds.products.splice(i,1); else ds.products.push(x); panel(); }
   else if(a==='doff'){ ds.off=x; panel(); }
-  else if(a==='pdec'||a==='pinc'){ var cur=ds.pctText!=null&&/^\d+$/.test(ds.pctText)?+ds.pctText:ds.pct; ds.pct=Math.min(99,Math.max(1,cur+(a==='pinc'?1:-1))); ds.pctText=null; panel(); }
-  else if(a==='dlen'){ if(x==='months'&&!ds.products.every(function(p){ return prod(p).kind==='plan'; })) return; ds.length=x; panel(); }
-  else if(a==='mdec'||a==='minc'){ ds.months=Math.max(2,Math.min(24,ds.months+(a==='minc'?1:-1))); panel(); }
-  else if(a==='dwho'){ ds.who=x; panel(); }
-  else if(a==='dlimit'){ ds.limit=x==='1'?(ds.limit||30):null; panel(); }
-  else if(a==='dends'){ ds.ends=x==='1'?'2027-02-28':''; panel(); }
-  else if(a==='savedisc'){ if(ds.pctText!=null&&/^\d+$/.test(ds.pctText)) ds.pct=+ds.pctText; ds.pctText=null; if(!ds.id){ ds.id='d'+Date.now(); S.data.discounts.push(ds); } else { var ix=S.data.discounts.findIndex(function(z){ return z.id===ds.id; }); S.data.discounts[ix]=ds; } S.pm=null; if(S.lay==='A') S.kindTab='discount'; render(); toast(w.saved); }
+  else if(a==='pdec'||a==='pinc'){ ds.pct=Math.min(99,Math.max(1,ds.pct+(a==='pinc'?1:-1))); panel(); }
+  else if(a==='dlen'){ ds.length=x; panel(); }
+  else if(a==='ndec'||a==='ninc'){ ds.n=Math.max(1,Math.min(52,ds.n+(a==='ninc'?1:-1))); panel(); }
+  else if(a==='dwho'){ ds.who=x; if(x==='code'&&!ds.code) ds.code='YOGA15'; panel(); }
+  else if(a==='savedisc'){ if(!ds.id){ ds.id='d'+Date.now(); S.data.discounts.push(ds); } else { var ix=S.data.discounts.findIndex(function(z){ return z.id===ds.id; }); S.data.discounts[ix]=ds; } S.pm=null; S.kindTab='discount'; render(); toast(w.saved); }
   else if(a==='ask'){ go('ask'); }
   else if(a==='code'){ S.code='open'; render(); bar(); }
 });
-document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(S.menu){ S.menu=false; render(); } else if(S.pm){ S.pm=null; render(); } } if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role="radio"]')){ e.preventDefault(); e.target.click(); } });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(S.prodOpen){ S.prodOpen=false; panel(); } else if(S.menu){ S.menu=false; render(); } else if(S.pm){ S.pm=null; render(); } } });
 function notes(){
   var rows=[
-   ['Offers, a Marketing tab','Kit <code>Tabs</code>, fifth after Campaigns','Owner and admin only, as Join links and Campaigns are (People.tsx, <code>OWNER_AND_ADMIN</code>).'],
-   ['<span class="lay">A</span> Free trials · Discounts','<code>Segment</code>, two options, each with its count','Look README: the grey-track switch picks one of 2–3 options. The title row\'s black button follows the side.'],
-   ['<span class="lay">B</span> All · Free trials · Discounts','Chips over one list; kind told by <code>Pill</code> (green, blue) after the name','Look README: chips filter a list. One black button, New offer.'],
-   ['An offer row','Row + <code>ListAct</code> (Change ›); grey <code>Pill</code> Off','§16 rule 26. Name first, then one quiet line. Only offers that exist; no row for a Track without one.'],
-   ['Empty','Kit <code>Empty</code>: one line between hairlines, one button','The title row drops its button while empty, so the act appears once.'],
-   ['⋯ › Trials per person','<code>Menu</code> → side panel: <code>Segment</code> + <code>Field › Note</code> + Save','A set-once setting, out of the list. The menu item shows the current value under it.'],
-   ['New offer › which kind','<code>ChoiceCard</code> ×2 as a step in the side panel','The New product wizard\'s first step does the same. Layout A skips it: the switch already says the kind.'],
-   ['Add a free trial › which Track','List with a check; a Track with a trial greyed in place, saying Has one','§16 rule 18 (2): disabled in place, with why. Then the trial panel, with ‹ back.'],
-   ['A trial\'s panel','As on 2026-12-15','Checkbox · TextField · ChoiceCard + Stepper · ChoiceCard ×3 · Segment + DateField · StickyFoot.'],
-   ['Discount: Name, Products','<code>TextField</code>; list with a check, several allowed','Req 15 is per Product; one discount may cover several, each at its own price.'],
-   ['Discount: how much off','<code>Segment</code> Percent · Amount → <code>Stepper</code> (1–99) or <code>MoneyField</code>','100% is refused in the field, red and in words: that is a Comp (req 15). Amount on an IVU-included price: GAP_MAP 238 shown in words; Create waits.'],
-   ['Discount: how long','<code>ChoiceCard</code> ×2, the second holding a <code>Stepper</code>; amber <code>Pill</code> Awaiting ruling','Plans only; a Pack has one payment, so the card greys in place.'],
-   ['Discount: who gets it','<code>ChoiceCard</code> ×2; Automatic carries Awaiting ruling','Code only is req 15 (B): the desk picks a code from a list at Collect, never types an amount.'],
-   ['Code, limit, dates','<code>TextField</code>; <code>Segment</code> + <code>Stepper</code>; <code>DateField</code>; <code>Segment</code> + <code>DateField</code>','No new piece.'],
-   ['What she pays (in the panel)','Grey box, the Products net box\'s shape','One line for the first product picked.'],
-   ['The Business page price','The business\'s own look (outside the kit)','Automatic only: the low price, the full one struck, the discount\'s name, then the full price line. A code-only discount changes nothing on the page.'],
-   ['Her checkout','Centered <code>Sheet</code> (§16 rule 17), as Member buys has it','Have a code? is a quiet link → <code>TextField</code> + tonal Apply. A refused code: <code>Field › Note</code> error under it, never a toast. Applied: a green line with Remove.'],
-   ['The summary and receipt','Summary rows, the discount its own line','Req 15: the real price and the discount are separate entries. IVU shown inside the total.'],
-   ['Her plan on Me','PHO-570\'s plan piece, one line added','Full price, $89.00, from Mar 16, in ink; a quiet count of months left. Staff see the same line on her Plan.']
+   ['Offers, a Marketing tab','Kit <code>Tabs</code>, fifth after Campaigns','Owner and admin only, as Join links and Campaigns are.'],
+   ['Free trials · Discounts','<code>Segment</code>, each option with its count','Layout A, approved 2026-12-16.'],
+   ['An offer row','Row + <code>ListAct</code>; grey <code>Pill</code> Off','Name first, one quiet line. Only offers that exist.'],
+   ['Empty','Kit <code>Empty</code>','One line, one button.'],
+   ['⋯ › Trials per person','<code>Menu</code> → side panel: <code>Segment</code> + <code>Note</code>','A set-once setting, out of the list.'],
+   ['A panel row','Kit <code>Field</code> label above the row, once; the row\'s controls side by side','§16 rule 2 keeps a label above, always visible. Controls in a labeled row hide their own (<code>Stepper</code>\'s <code>hideLabel</code>, "where the screen already says it above"; <code>Segment</code>\'s label is for readers).'],
+   ['Every note line','<code>Field › Note</code>, its height held','A note line keeps its height when it has no words, so nothing below moves. The two that can run long (How, and the discount\'s summary) hold two lines.'],
+   ['Trial: Size','<code>Stepper</code> + <code>Segment</code> Classes · Days','Was three ChoiceCards with a Stepper appearing inside one.'],
+   ['Trial: How people get it','<code>Segment</code> ×3 + <code>Note</code>','Was three ChoiceCards. The Note carries each way\'s line.'],
+   ['Offer ends, Starts, Ends','<code>DateField</code>','Empty reads Choose a date; no Segment beside it any more.'],
+   ['Discount: Products','A field opening <code>PickerPop</code> with a list with checks','Was six check rows in the panel (312px).'],
+   ['Discount: Off','<code>Segment</code> + <code>Stepper</code> 1–99 or <code>MoneyField</code> in the same slot','100% cannot be reached: the Stepper stops at 99, and its note says a free one is a Comp.'],
+   ['Discount: For how long','<code>SelectField</code> + <code>Stepper</code> + <code>Segment</code> Weeks · Months','All three always drawn; under First payment only the number and unit grey in place.'],
+   ['Discount: Who gets it','<code>Segment</code>','With a code greys nothing; Everyone, automatically greys the code field in place.'],
+   ['Discount: Code + Use limit','Two <code>TextField</code>s','Blank use limit reads No limit.']
   ];
   var en=W.en, es=W.es, words=[];
   function add(a,b){ words.push([a,b]); }
-  add(en.kinds.trial+' · '+en.kinds.discount+' · '+en.all,es.kinds.trial+' · '+es.kinds.discount+' · '+es.all);
-  add(en.kindOne.trial+' · '+en.kindOne.discount+' (row Pills, B)',es.kindOne.trial+' · '+es.kindOne.discount);
-  add(en.newOffer+' · '+en.addTrial+' · '+en.newDiscount,es.newOffer+' · '+es.addTrial+' · '+es.newDiscount);
-  add(en.emptyAll,es.emptyAll); add(en.emptyTrial,es.emptyTrial); add(en.emptyDisc,es.emptyDisc);
-  add(en.change+' · '+en.off,es.change+' · '+es.off);
-  add('CrossFit · 1 class · Ask for it · 6 given','CrossFit · 1 clase · La piden · 6 dadas');
-  add('Unlimited monthly · 50% off for 3 months · code BARRIO50 · 12 of 30 used · until Feb 28','Ilimitado mensual · 50% menos por 3 meses · código BARRIO50 · 12 de 30 usados · hasta el 28 feb');
-  add(en.menuTpp+' (⋯) · '+en.perBiz+' · '+en.perTrack,es.menuTpp+' · '+es.perBiz+' · '+es.perTrack);
-  add(en.whichKind,es.whichKind); add(en.kindLines.trial.join(': '),es.kindLines.trial.join(': ')); add(en.kindLines.discount.join(': '),es.kindLines.discount.join(': '));
-  add(en.whichTrack+' · '+en.hasOne+' · '+en.pickTrack,es.whichTrack+' · '+es.hasOne+' · '+es.pickTrack);
-  add(en.dName+': '+en.dNameHelp,es.dName+': '+es.dNameHelp); add(en.dProducts+': '+en.dProductsHelp,es.dProducts+': '+es.dProductsHelp);
-  add(en.dOff+' · '+en.dOffOpts.join(' · ')+' · '+en.dPct+' · '+en.dAmt,es.dOff+' · '+es.dOffOpts.join(' · ')+' · '+es.dPct+' · '+es.dAmt);
-  add(en.pctErr,es.pctErr); add(en.gap238,es.gap238);
-  add(en.dLong,es.dLong); en.dLongOpts.forEach(function(o,i){ add(o.join(': '),es.dLongOpts[i].join(': ')); }); add(en.dMonths+' · '+en.dMonthsHelp,es.dMonths+' · '+es.dMonthsHelp); add(en.awaiting,es.awaiting);
-  add(en.dWho,es.dWho); en.dWhoOpts.forEach(function(o,i){ add(o.join(': '),es.dWhoOpts[i].join(': ')); });
-  add(en.dCode+': '+en.dCodeHelp,es.dCode+': '+es.dCodeHelp); add(en.dLimit+' · '+en.dLimitOpts.join(' · '),es.dLimit+' · '+es.dLimitOpts.join(' · ')); add(en.dStarts+' · '+en.dEnds,es.dStarts+' · '+es.dEnds); add(en.dCodeLate,es.dCodeLate);
-  add(en.dPreview('Unlimited monthly','$89.00','$44.50',3).replace(/<\/?b>/g,''),es.dPreview('Ilimitado mensual','$89.00','$44.50',3).replace(/<\/?b>/g,''));
-  add(en.create,es.create);
-  add('Half off your first 3 months · 15% off Yoga unlimited (sample names)','Mitad de precio tus primeros 3 meses · 15% menos en Yoga ilimitado');
-  add(en.thenFull('$75.00')+' (page, under a struck price)',es.thenFull('$75.00'));
-  add(en.haveCode+' · '+en.codeL+' · '+en.apply+' · '+en.remove+' · '+en.applied('BARRIO50'),es.haveCode+' · '+es.codeL+' · '+es.apply+' · '+es.remove+' · '+es.applied('BARRIO50'));
-  ['expired','usedup','wrong','notfor'].forEach(function(k){ add(en.codeErr[k],es.codeErr[k]); });
-  add(en.thenLine('$44.50','Jan 16','Feb 16','$89.00','Mar 16'),es.thenLine('$44.50','16 ene','16 feb','$89.00','16 mar'));
-  add(en.rPlan('$44.50',3,'$89.00'),es.rPlan('$44.50',3,'$89.00'));
-  add(en.meLine('$44.50'),es.meLine('$44.50')); add(en.meFull('$89.00','Mar 16'),es.meFull('$89.00','16 mar')); add(en.meLeft(2),es.meLeft(2));
-  var h='<div class="lab">Zana Labs · PHO-664 (free trials) and PHO-257 (discounts) · version 3, 2026-12-16 · for Daniel\'s review · <a href="v1/">previous version</a></div>';
-  h+='<h2>Which layout</h2><p><b>Proposed: A, the switch.</b> Each kind has its own button, its own empty line and its own row shape, so the page never mixes two vocabularies; B only pays off if a business runs many offers of both kinds at once, which a business with one trial and a code or two does not. B is drawn in full for the comparison.</p>';
+  add(en.dLong+' · '+en.dLongOpts.first+' · '+en.dLongOpts.n+' · '+en.units.join(' · '),es.dLong+' · '+es.dLongOpts.first+' · '+es.dLongOpts.n+' · '+es.units.join(' · '));
+  add(en.sum('$44.00','$22.00',4,'week')+' '+en.unitWhy('Weekly unlimited','week'),es.sum('$44.00','$22.00',4,'week')+' '+es.unitWhy('Ilimitado semanal','week'));
+  add(en.sum('$75.00','$63.75',3,'month'),es.sum('$75.00','$63.75',3,'month'));
+  add(en.sum('$150.00','$135.00',0,null,null),es.sum('$150.00','$135.00',0,null,null));
+  add(en.mixed('Weekly unlimited','Unlimited monthly'),es.mixed('Ilimitado semanal','Ilimitado mensual'));
+  add(en.packOnce('10-class pack'),es.packOnce('Paquete de 10 clases'));
+  add(en.dOff+' · '+en.pctHelp,es.dOff+' · '+es.pctHelp); add(en.gap238,es.gap238);
+  add(en.dWho+' · '+en.dWhoOpts.join(' · '),es.dWho+' · '+es.dWhoOpts.join(' · '));
+  add(en.dCode+' · '+en.dCodeAuto+' · '+en.dLimit+' · '+en.noLimit,es.dCode+' · '+es.dCodeAuto+' · '+es.dLimit+' · '+es.noLimit);
+  add(en.dStarts+' · '+en.dEnds+' ('+en.optional+') · '+en.chooseDate,es.dStarts+' · '+es.dEnds+' ('+es.optional+') · '+es.chooseDate);
+  add(en.dProducts+' · '+en.pickProducts,es.dProducts+' · '+es.pickProducts);
+  add(en.size+' · '+en.sizeUnits.class.join(' · ')+' · '+en.sizeHelp.class+' · '+en.sizeHelp.days,es.size+' · '+es.sizeUnits.class.join(' · ')+' · '+es.sizeHelp.class+' · '+es.sizeHelp.days);
+  add(en.how+' · '+['ask','staff_give','anyone_claims'].map(function(v){ return en.howShort[v]; }).join(' · '),es.how+' · '+['ask','staff_give','anyone_claims'].map(function(v){ return es.howShort[v]; }).join(' · '));
+  add(en.offerOn+' / '+en.offerOff,es.offerOn+' / '+es.offerOff); add(en.nameHelp('1 free class'),es.nameHelp('1 clase gratis')); add(en.endsHelpNone,es.endsHelpNone);
+  add('$63.75 a month '+en.thenLine(3,'month','$75.00')+' (Business page)','$63.75 al mes '+es.thenLine(3,'month','$75.00'));
+  add(en.coThen('$22.00','Dec 23, Dec 30 and Jan 6','$44.00','Jan 13'),es.coThen('$22.00','23 dic, 30 dic y 6 ene','$44.00','13 ene'));
+  add(en.rPlan('$22.00',4,'$44.00'),es.rPlan('$22.00',4,'$44.00'));
+  add(en.meLine('$22.00'),es.meLine('$22.00')); add(en.meFull('$44.00','Jan 13'),es.meFull('$44.00','13 ene')); add(en.meLeft(3),es.meLeft(3));
+  var h='<div class="lab">Zana Labs · PHO-664 (free trials) and PHO-257 (discounts) · version 4, 2026-12-16 · for Daniel\'s review · <a href="v3/">version 3</a></div>';
+  h+='<h2>Approved (Daniel, 2026-12-16)</h2><p>Layout A, the switch. The first N, then full price. Automatic discounts, with no code. When a code ends, someone partway through keeps her remaining discounted weeks or months.</p>';
+  h+='<h2>Weeks or months: the unit follows how the product bills</h2><p>A plan bills weekly or monthly, and a discount\'s "first N" counts its payments, so the unit is not a free choice: Weeks · Months is drawn, and the one the product does not bill in is <b>disabled in place</b>, with its line saying why (<i>Weekly unlimited bills weekly, so it counts weeks</i>). Products that bill differently, or a pack (paid once), with <i>The first</i> are <b>refused in words</b> and Create waits: no wording would be true for both. <i>First payment only</i> works for any mix.</p>';
+  h+='<h2>Panel heights, natural (header + body + footer, laptop)</h2><table><thead><tr><th>Panel</th><th>Version 3</th><th>Version 4</th></tr></thead><tbody><tr><td>Discount</td><td>1,857 (1,696 to 1,931 as choices change)</td><td><b>728</b>, the same after every choice</td></tr><tr><td>Free trial</td><td>1,118 (1,091 to 1,175)</td><td><b>692</b>, the same after every choice</td></tr><tr><td>Which Track?</td><td>–</td><td>471</td></tr><tr><td>Trials per person</td><td>–</td><td>317</td></tr></tbody></table><p>A laptop viewport is about 800 tall; v4 fits both without a scroll. Toggling every choice (listed in the report) leaves v4\'s height unchanged.</p>';
   h+='<h2>What contradicts a Decided doc</h2>';
-  h+='<div class="conflict"><b>1 · Ask for it, the default</b> (from 2026-12-15, still standing). GLOSSARY <i>Trial offer</i> and money req 6 name two ways, Staff give it the default; PR 495 refuses any third value. A Decide on PHO-664 rules it in.</div>';
-  h+='<div class="conflict"><b>2 · A trial\'s name and end date</b> are not in PR 495 or req 6 (unchanged from 2026-12-15).</div>';
-  h+='<div class="conflict"><b>3 · The first months, then full price.</b> Money req 15 says fixed or percent per Product, codes with limits and windows. A lower price for N renewals is Daniel\'s new piece (2026-12-16), drawn in full and marked <i>Awaiting ruling</i>. It needs the plan\'s renewal to carry the discount forward, and her plan to show when it ends.</div>';
-  h+='<div class="conflict"><b>4 · Automatic discounts (no code).</b> Req 15 speaks only of codes. A discount everyone gets, shown struck on the page, is new: also <i>Awaiting ruling</i>. Without it the Business page never shows a struck price, and Have a code? is the only way in.</div>';
-  h+='<div class="conflict"><b>5 · GAP_MAP 238, open.</b> A $10-off code on a $100 IVU-included Plan: she pays $90.00 (a, Fable\'s pick) or $88.85 (b). The panel refuses Amount on an IVU-included price in words, and every example here is a percent, where both forks agree ($89.00 at 50% = $44.50, IVU $4.59 inside).</div>';
-  h+='<div class="conflict"><b>6 · Offers / Ofertas, Discount / Descuento, Code / Código</b> need GLOSSARY display rows; a code is req 15\'s noun, and Discount\'s row should say a 100% one is a Comp.</div>';
+  h+='<div class="conflict"><b>1 · The picks above</b> are Daniel\'s in chat (2026-12-16); they land in money req 15 and req 6 at the Decide on PHO-257 and PHO-664, with Ask for it, the trial\'s name and end date carried from 2026-12-15.</div>';
+  h+='<div class="conflict"><b>2 · Inline labels.</b> Daniel asked for short inline labels; kit <code>Field</code> (§16 rule 2) keeps the label above, always visible, never a placeholder. Drawn: one short label above each row, the row\'s controls side by side with their own labels hidden as the kit allows. A label to the left of its field would change §16 rule 2.</div>';
+  h+='<div class="conflict"><b>3 · GAP_MAP 238</b> stays open: Amount off on an IVU-included price is refused in words.</div>';
   h+='<h2>Which kit piece draws what</h2><table><thead><tr><th>On screen</th><th>Kit piece</th><th>Why</th></tr></thead><tbody>'+rows.map(function(r){ return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>'; }).join('')+'</tbody></table>';
   h+='<h2>Kit gaps</h2>';
-  h+='<div class="gap"><b>1 · No icon for a trial or a discount.</b> No <i>trial</i> job; <code>price</code> (Tag) is the nearest for a discount, but it is Products\'. Layout B tells kinds by Pill words instead of icons, so it needs none.</div>';
-  h+='<div class="gap" style="margin-top:8px"><b>2 · DateField has no clear.</b> Optional dates are a Segment (No end date · On a date) beside the field, as before.</div>';
-  h+='<div class="gap" style="margin-top:8px"><b>3 · A count inside a Segment option.</b> Layout A shows each side\'s count in quiet type (Free trials 4 · Discounts 3). The kit Segment takes labels only; this is a small extension, or the counts drop.</div>';
-  h+='<div class="gap" style="margin-top:8px"><b>4 · The member checkout\'s summary rows</b> with a discount line come from Member buys\' own markup, not a kit piece; the discount line is one more row in it.</div>';
-  h+='<div class="gap" style="margin-top:8px"><b>5 · The lead card\'s second tag</b> (unchanged from 2026-12-15; see <a href="lead.html">lead.html</a>).</div>';
-  h+='<h2>Proposed words, English then Spanish</h2><p>New in this version, for Daniel\'s approval. The trial panel\'s words are as on the <a href="v1/">previous version</a>. Tracks stay <i>Tracks</i> in Spanish.</p><table><thead><tr><th>English</th><th>Spanish</th></tr></thead><tbody>'+words.map(function(r){ return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'; }).join('')+'</tbody></table>';
-  h+='<h2>Questions for Daniel</h2><p>1 · A or B (proposed A).<br>2 · The first months, then full price: in (it shapes the renewal), or out for now?<br>3 · Automatic discounts: in, or codes only as req 15 has it?<br>4 · When a code ends, does someone mid-way keep her remaining months? Drawn yes (<i>'+en.dCodeLate+'</i>).<br>5 · Who sees the discount on the Dashboard (req 15 says each application is stamped and reported): the owner only, as Money is?</p>';
+  h+='<div class="gap"><b>1 · DateField has no clear.</b> An optional end date, once picked, cannot go back to none. Needed: a clear in the field, or a "none" word. Drawn as the kit has it.</div>';
+  h+='<div class="gap" style="margin-top:8px"><b>2 · A multi-pick field.</b> The kit has <code>PickerPop</code> and a list with checks, but no field that shows several picked items and opens them. Drawn from those two pieces.</div>';
+  h+='<div class="gap" style="margin-top:8px"><b>3 · A count inside a Segment option</b> (Free trials 4), as in v3.</div>';
+  h+='<div class="gap" style="margin-top:8px"><b>4 · A Note that holds its height.</b> Kit <code>Note</code> draws nothing when it has no words; v4 holds one or two lines so the panel never moves. A small prop, or the screen holds it.</div>';
+  h+='<h2>Proposed words, English then Spanish</h2><p>New or changed in this version. Tracks stay <i>Tracks</i> in Spanish.</p><table><thead><tr><th>English</th><th>Spanish</th></tr></thead><tbody>'+words.map(function(r){ return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'; }).join('')+'</tbody></table>';
   document.getElementById('notes').innerHTML=h;
 }
 
