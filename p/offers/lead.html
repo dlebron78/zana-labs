@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lead card · Wants a free trial (PHO-664, extends PHO-710's locked card)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&display=swap">
+<!-- The locked lead card's CSS, verbatim from p/lead-card-demo-locked/ at 45ada40 (PHO-710). Additions follow it, marked. -->
+<style>
+:root{--ink:#111;--t2:#4a4a46;--t3:#77776f;--t4:#b9b7b0;--line:#e8e7e3;--fill:#efeee9;--page:#f5f4f1;--welcome:#2450bf;--welcome-soft:#e6edfb;--risky-text:#b3261e;--done:#1a7342;--done-soft:#e3f1e8}
+*{box-sizing:border-box}body{margin:0;font-family:Geist,Inter,system-ui,sans-serif;background:#e7e5e0;color:var(--ink);-webkit-font-smoothing:antialiased}button{font:inherit;cursor:pointer}
+.bar0{display:flex;align-items:center;gap:10px;padding:14px 24px;flex-wrap:wrap}.bar0 h1{margin:0;font-size:22px;margin-right:12px}.seg{display:inline-flex;background:#fff;border-radius:10px;padding:3px;box-shadow:0 0 0 1px #ddd}.seg button{border:0;background:none;padding:7px 14px;border-radius:8px;font-weight:600;font-size:14px;color:#666}.seg button.on{background:#111;color:#fff}.rs{border:0;background:#fff;box-shadow:0 0 0 1px #ddd;border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px}.hint{font-size:14px;color:#555;flex-basis:100%}
+.stage{display:flex;justify-content:center;padding:6px 24px 40px}
+/* phone */
+.phn{width:390px;height:780px;background:var(--page);border-radius:36px;box-shadow:0 2px 6px rgba(0,0,0,.15),0 0 0 9px #1b1b1b;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.phn .tb{height:54px;background:#111;color:#fff;display:flex;align-items:center;padding:0 16px;font-weight:700;gap:10px;flex:none}.phn .sc{flex:1;overflow:auto;padding:14px 16px 30px}
+/* laptop */
+.lap{width:1180px;max-width:100%;height:740px;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.15);overflow:hidden;position:relative;display:flex}
+.lap .band{width:84px;background:#111;flex:none}.lap .main{flex:1;padding:22px 28px;color:var(--t3)}.lap .main h2{margin:0 0 14px;color:var(--ink);font-size:22px}.lap .row{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px;color:var(--ink)}.lap .row.sel{background:#f7f6f3}
+.lap .shade{position:absolute;inset:0 520px 0 84px;background:rgba(0,0,0,.18)}.lap .panel{position:absolute;right:0;top:0;bottom:0;width:520px;background:var(--page);box-shadow:-8px 0 30px rgba(0,0,0,.12);display:flex;flex-direction:column}.lap .panel .ph0{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}.lap .panel .sc{flex:1;overflow:auto;padding:16px 20px 30px;position:relative}
+/* common */
+.ph{display:flex;align-items:center;gap:12px;margin-bottom:14px}.av{width:44px;height:44px;border-radius:50%;background:#e4ddd2;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--t2);flex:none}.ph b{font-size:20px;display:block}.ph span{font-size:13.5px;color:var(--t3)}
+.card{background:#fff;border-radius:16px;box-shadow:0 0 0 1px var(--line);overflow:hidden}.below{height:58px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--line);margin-top:12px;display:flex;align-items:center;padding:0 16px;font-size:14px;color:var(--t3)}
+.top{display:flex;align-items:center;gap:8px;padding:12px 16px;flex-wrap:wrap;row-gap:4px;cursor:pointer}.top b{font-size:15.5px}.top .ago{font-size:13.5px;color:var(--t3)}.phm .top .ago{width:100%}.lpm .top .ago{margin-left:auto}
+.tag{font-size:10.5px;font-weight:800;letter-spacing:.05em;border-radius:6px;padding:2px 6px}.tag.blue{background:var(--welcome-soft);color:var(--welcome)}.tag.green{background:var(--done-soft);color:var(--done)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}.dot.r{background:var(--risky-text)}.dot.g{background:var(--t4)}
+.btn{border:0;border-radius:10px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;padding:10px 14px}.btn2{border:0;border-radius:10px;background:var(--fill);color:var(--ink);font-weight:650;font-size:15px;padding:10px 14px}
+.act{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line)}.act .nx{font-size:13.5px;color:var(--t3);flex:1}.act .tog{border:0;background:var(--fill);width:36px;height:36px;border-radius:10px;font-weight:800}
+.st{display:flex;flex-direction:column}.st button{display:flex;align-items:center;gap:12px;border:0;border-top:1px solid var(--line);background:none;padding:12px 16px;text-align:left}.st i{font-style:normal;width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 1.5px var(--t4);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--t3);flex:none}.st b{font-size:15.5px;display:block}.st span{font-size:13px;color:var(--t3)}.st .on{background:#fafaf8}.st .on i{background:var(--ink);color:#fff;box-shadow:none}.st .dn i{background:var(--done-soft);color:var(--done);box-shadow:none}.st .dn b{color:var(--t3)}.st em{margin-left:auto;font-style:normal;font-weight:700}.cls{width:100%;border:0;border-top:1px solid var(--line);background:#fafaf8;padding:10px;font-weight:700;font-size:14px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}.three button{border:0;background:none;padding:12px 12px;text-align:left;border-left:1px solid var(--line)}.three button:first-child{border-left:0}.three b{display:block;font-size:15px}.three span{font-size:12.5px;color:var(--t3)}.three .on{background:#f5f4f0;box-shadow:inset 0 -3px 0 var(--ink)}.three .on b::before{content:"→ "}.three .dn b{color:var(--t3)}.three .dn b::before{content:"✓ ";color:var(--done)}
+.won{padding:14px 16px;display:flex;align-items:center;gap:10px;font-size:15px}.won b{font-size:16px}
+/* sheet / sub-page */
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.35);display:none;flex-direction:column;justify-content:flex-end;z-index:9}.ov.on{display:flex}.sh{background:var(--page);border-radius:22px 22px 0 0;padding:8px 16px 26px}.grab{width:40px;height:5px;border-radius:3px;background:#d0cec8;margin:4px auto 10px}.shh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.shh b{font-size:19px}.x{border:0;background:var(--fill);width:34px;height:34px;border-radius:50%;font-size:17px}
+.lap .ov{position:absolute;inset:0;background:var(--page);justify-content:flex-start}.lap .sh{border-radius:0;padding:16px 20px}.lap .grab{display:none}
+.opt{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:12px;box-shadow:0 0 0 1px var(--line);padding:12px 14px;margin-bottom:8px;font-size:15px}.opt span{color:var(--t3);font-size:13.5px;display:block}.opt.pk{box-shadow:0 0 0 2px var(--ink)}
+textarea{width:100%;height:96px;border:0;border-radius:12px;box-shadow:0 0 0 1px var(--line);padding:12px;font:inherit;font-size:15px;resize:none}
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:#111;color:#fff;border-radius:12px;padding:11px 16px;font-size:14.5px;display:none;z-index:10;white-space:nowrap}.toast.on{display:flex;gap:14px}.toast u{cursor:pointer}
+.lap .shh .x{display:none}.back{border:0;background:none;padding:0 0 8px;font-weight:600;font-size:14px;color:var(--t2)}
+.prg{display:flex;gap:4px;padding:0 16px 4px}.prg i{flex:1;height:6px;border-radius:3px;background:var(--fill)}.prg i.dn{background:var(--done)}.prg i.on{background:var(--ink)}.prl{display:flex;justify-content:space-between;padding:0 16px 10px;font-size:12px;color:var(--t3)}.prl b{color:var(--ink)}
+.full{margin:0 16px 14px;width:calc(100% - 32px)}.alt{display:flex;justify-content:center;gap:16px;padding:0 16px 14px}.alt button{border:0;background:none;font-weight:650;font-size:14.5px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--t4);padding:4px}
+.dock{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px 22px;display:flex;gap:8px;align-items:center;z-index:5}.dock .btn{flex:1;font-size:16px;padding:13px}.dock .lbl{font-size:12px;color:var(--t3);position:absolute;top:-22px;left:16px}.dock .more{border:0;background:var(--fill);width:48px;height:48px;border-radius:12px;font-weight:800;font-size:18px}
+.mini{display:flex;gap:6px;align-items:center;padding:0 16px 12px;font-size:13px;color:var(--t3)}.mini span{display:flex;align-items:center;gap:4px}.mini span.on{color:var(--ink);font-weight:700}.mini span.dn{color:var(--done)}.mini em{font-style:normal;color:var(--t4)}
+.p4 .three button{padding:11px 8px}.p4 .three b{font-size:14px}.p4 .three span{font-size:11.5px}
+.lead-c{background:#f6f8fd;box-shadow:0 0 0 1px #dde5f6}.lead-c .three{border-top-color:#e3e9f6}.lead-c .three button{border-left-color:#e3e9f6}.lead-c .three .on{background:#eaf0fb}
+.p4 .three span{display:none}.p4 .three .dn span{display:none}.p4 .three button{padding:13px 8px}
+</style></head><body>
+<style>
+/* ── PHO-664 additions (not in the locked card) ── */
+.tag.ask{background:#fff;color:var(--welcome);box-shadow:0 0 0 1px #c9d6f3}
+.vis{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:10px;font-size:11.5px;font-weight:700;background:#fff;color:var(--ink);box-shadow:0 0 0 1.25px var(--ink);margin-left:8px;vertical-align:3px}
+.chk{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);margin-top:12px;overflow:hidden}
+.chk .hd{padding:10px 16px 6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.chk .r{display:flex;gap:10px;align-items:flex-start;padding:10px 16px;border-top:1px solid var(--line);font-size:14.5px}
+.chk .r i{font-style:normal;width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.chk .r i.ok{background:var(--done-soft);color:var(--done)}.chk .r i.look{background:#FDF3D7;color:#8A5A00}.chk .r i.no{background:#FDE8E6;color:var(--risky-text)}
+.chk .r b{display:block;font-size:14.5px}.chk .r span{color:var(--t3);font-size:13.5px}
+.refuse{background:#FDF1EF;border:1px solid #F6D3CE;border-radius:12px;padding:12px 14px;margin:10px 0}.refuse b{display:block;color:var(--risky-text);font-size:15px}.refuse span{display:block;font-size:14px;color:var(--t2);margin-top:3px}.refuse .w{display:flex;gap:8px;margin-top:10px}
+.cf{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:12}.cf .dlg{background:#fff;border-radius:16px;width:min(420px,92%);padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.3)}.cf h4{margin:0 0 8px;font-size:19px}.cf p{margin:0 0 14px;color:var(--t2);font-size:14.5px}.cf .w{display:flex;gap:8px;justify-content:flex-end}
+.knote{display:block;font:500 11px/1.3 ui-monospace,Menlo,monospace;color:#1F4FB8;background:#E5EEFF;border-radius:6px;padding:4px 6px;margin-top:8px}
+.nonotes .knote{display:none}
+.bar0 .seg button{padding:6px 10px;font-size:13px}
+</style></head><body>
+<div class="bar0"><h1 id="h">Lead card · Wants a free trial</h1>
+<div class="seg" id="sV"></div><div class="seg" id="sC"></div><div class="seg" id="sL"></div><button class="rs" onclick="reset()">Start over</button><span class="hint" id="hint"></span></div>
+<div class="stage" id="stage"></div>
+<script>
+/* The locked card (p/lead-card-demo-locked/, 45ada40, PHO-710) drawn as it is; its laptop panel and "Phone · same as laptop".
+   Extended for PHO-664: a WANTS A FREE TRIAL tag beside her stage's, the middle step reads "Give a free trial" where a Trial offer covers
+   what she asked for (else "Book a class", as built in PR 497), the three checks staff read first, and the step's own page. */
+var q=new URLSearchParams(location.search);
+var V=q.get('v')||'l',CASEK=q.get('case')||'clear',LANG=q.get('lang')||'en',NOTES=q.get('notes')||'on',ST=+(q.get('st')||0),OPEN=false,LOG=[],PICK=0,TOAST=null,CONF=false,SHEETAT=q.get('sheet');
+var W={en:{
+ tag:['NEW LEAD','CONTACTED','TRIAL','WON'], wants:'WANTS A FREE TRIAL', goal:'Goal: any sale',
+ status:['Not contacted · 1 day','Contacted today · by text','Trial · 1 free class · CrossFit'],
+ steps:[['Message','New → Contacted'],['Give a free trial','→ Trial'],['Sell','Any sale wins it']], done:'Done',
+ lead:'Lead · signed up Dec 14 · asked for CrossFit\'s free trial', client:'Client · 10-class pack',
+ won:'Bought a 10-class pack', closed:'Lead closed Dec 18 · now a client',
+ details:'Her details · gabriela@example.com · 787-555-0137', notes:'Notes · Asked from your page: Ask for a free trial',
+ checksHd:'Before a free trial', visitor:'Visitor',
+ cVis:[['Not a visitor','She didn\'t tick I\'m just visiting.'],['Visitor','She ticked I\'m just visiting: in town for a few days.']],
+ cFormer:[['New to Barrio Fitness','She has never bought here.'],['Former client','Bought a 10-class pack in March 2025. Nothing live now.']],
+ cHad:[['No free trial yet','She can take one.'],['Had a free trial','CrossFit\'s 1 free class, March 2025. One per business.']],
+ msgTitle:'Message Gabriela', msgText:'Hi Gabriela! Thanks for asking about a free trial at Barrio Fitness. Want to come to a CrossFit class this week?', send:'Send text', called:'I called Gabriela',
+ giveTitle:'Give Gabriela a free trial', which:'Which free trial', offers:[['CrossFit · 1 free class','She asked for this one · Ask for it'],['Yoga · 3 free classes','Staff give it'],['Open Gym · 7 free days','Anyone can claim it on your page']],
+ give:'Give free trial', starts:'It starts today. A class trial lapses 30 days from now if she doesn\'t use it.',
+ refT:'Gabriela already had a free trial', refR:'She had CrossFit\'s 1 free class in March 2025, and your business gives one per person. Book her a class or sell her something instead.', bookInstead:'Book a class', sellInstead:'Sell',
+ cfT:'Gabriela bought here before', cfP:'She is a former client: a 10-class pack in March 2025, nothing live now. Give her a free trial anyway?', cfKeep:'Don\'t give it', cfGive:'Give free trial',
+ sellTitle:'Sell to Gabriela', pay:'Take payment', products:[['10-class pack','$150 · 90 days'],['Unlimited','$129 a month'],['Drop-in','$20']],
+ tMsg:'Sent. Gabriela is Contacted.', tCall:'Logged: you called her.', tGive:'Gave Gabriela 1 free class (CrossFit). She is on Trial.', tSell:'Paid. The lead is Won.', undo:'Undo',
+ back:'‹ Gabriela Vega', people:'‹ People', leadsH:'Marketing › Leads', rows:['Gabriela Vega · New · 1 day','Ricardo Soto · Contacted · 3 days','Luis Ortiz · Trial · day 4'],
+ hint:'Gabriela pressed Ask for a free trial on the Business page and signed up. Her lead card carries WANTS A FREE TRIAL; the middle step gives it. Pick a case to see what staff check first.',
+ cases:[['clear','Clear'],['visitor','Visitor'],['former','Former client'],['had','Had one']], views:[['l','Laptop panel'],['p4','Phone']]
+},es:{
+ tag:['INTERÉS NUEVO','CONTACTADO','PRUEBA','GANADO'], wants:'QUIERE UNA PRUEBA GRATIS', goal:'Meta: cualquier venta',
+ status:['Sin contactar · 1 día','Contactada hoy · por texto','Prueba · 1 clase gratis · CrossFit'],
+ steps:[['Mensaje','Nuevo → Contactado'],['Dar una prueba gratis','→ Prueba'],['Vender','Cualquier venta lo gana']], done:'Hecho',
+ lead:'Interesada · se registró el 14 dic · pidió la prueba gratis de CrossFit', client:'Cliente · paquete de 10 clases',
+ won:'Compró un paquete de 10 clases', closed:'Interés cerrado el 18 dic · ahora es cliente',
+ details:'Sus datos · gabriela@example.com · 787-555-0137', notes:'Notas · Pidió desde tu página: Pide una prueba gratis',
+ checksHd:'Antes de una prueba gratis', visitor:'Visitante',
+ cVis:[['No es visitante','No marcó Solo estoy de visita.'],['Visitante','Marcó Solo estoy de visita: está unos días en la isla.']],
+ cFormer:[['Nueva en Barrio Fitness','Nunca ha comprado aquí.'],['Excliente','Compró un paquete de 10 clases en marzo de 2025. Nada activo ahora.']],
+ cHad:[['Sin prueba gratis todavía','Puede tomar una.'],['Ya tuvo una prueba gratis','1 clase gratis de CrossFit, marzo de 2025. Una por negocio.']],
+ msgTitle:'Mensaje a Gabriela', msgText:'¡Hola, Gabriela! Gracias por preguntar por una prueba gratis en Barrio Fitness. ¿Quieres venir a una clase de CrossFit esta semana?', send:'Enviar texto', called:'Llamé a Gabriela',
+ giveTitle:'Dar a Gabriela una prueba gratis', which:'Qué prueba gratis', offers:[['CrossFit · 1 clase gratis','Pidió esta · La piden'],['Yoga · 3 clases gratis','La da el personal'],['Open Gym · 7 días gratis','Cualquiera la toma en tu página']],
+ give:'Dar prueba gratis', starts:'Empieza hoy. Una prueba de clases vence en 30 días si no la usa.',
+ refT:'Gabriela ya tuvo una prueba gratis', refR:'Tuvo 1 clase gratis de CrossFit en marzo de 2025, y tu negocio da una por persona. Resérvale una clase o véndele algo.', bookInstead:'Reservar una clase', sellInstead:'Vender',
+ cfT:'Gabriela ya compró aquí', cfP:'Es excliente: un paquete de 10 clases en marzo de 2025, nada activo ahora. ¿Darle una prueba gratis de todos modos?', cfKeep:'No dársela', cfGive:'Dar prueba gratis',
+ sellTitle:'Vender a Gabriela', pay:'Cobrar', products:[['Paquete de 10 clases','$150 · 90 días'],['Ilimitado','$129 al mes'],['Visita suelta','$20']],
+ tMsg:'Enviado. Gabriela está Contactada.', tCall:'Anotado: la llamaste.', tGive:'Le diste a Gabriela 1 clase gratis (CrossFit). Está en Prueba.', tSell:'Pagado. El interés está Ganado.', undo:'Deshacer',
+ back:'‹ Gabriela Vega', people:'‹ Personas', leadsH:'Marketing › Interesados', rows:['Gabriela Vega · Nuevo · 1 día','Ricardo Soto · Contactado · 3 días','Luis Ortiz · Prueba · día 4'],
+ hint:'Gabriela tocó Pide una prueba gratis en la página del negocio y se registró.',
+ cases:[['clear','Clear'],['visitor','Visitor'],['former','Former client'],['had','Had one']], views:[['l','Laptop panel'],['p4','Phone']]
+}};
+function T(){return W[LANG];}
+function kn(s){return NOTES==='on'?'<span class="knote">'+s+'</span>':'';}
+var isVis=function(){return CASEK==='visitor';},isFormer=function(){return CASEK==='former'||CASEK==='had';},hadOne=function(){return CASEK==='had';};
+function status(){return ST<3?'<span class="dot '+(ST===0?'r':'g')+'"></span>'+T().status[ST]:'';}
+function tag(){return '<span class="tag '+(ST===3?'green':'blue')+'">'+T().tag[ST]+'</span>'+(ST<2?'<span class="tag ask">'+T().wants+'</span>':'');}
+/* the locked laptop card, its words from T() */
+function cardL(){var w=T();if(ST===3)return '<div class="card"><div class="won"><span class="tag green">'+w.tag[3]+'</span><div><b>'+w.won+'</b><div style="font-size:13.5px;color:var(--t3)">'+w.closed+'</div></div></div></div>';
+return '<div class="card lead-c"><div class="top">'+tag()+'<b>'+w.goal+'</b><span class="ago">'+status()+'</span></div><div class="three">'+w.steps.map(function(s,i){return '<button class="'+(i<ST?'dn':i===ST?'on':'')+'" onclick="go('+i+')"><b>'+s[0]+'</b><span>'+(i<ST?w.done:s[1])+'</span></button>';}).join('')+'</div></div>'+kn('The locked card (PHO-710). Added: the WANTS A FREE TRIAL tag (the stage tag\'s shape, outlined), and the middle step\'s words: Give a free trial where a Trial offer covers what she asked for; else Book a class, as built.');}
+function checks(){var w=T();var r=[[isVis()?'look':'ok',w.cVis[isVis()?1:0]],[isFormer()?'look':'ok',w.cFormer[isFormer()?1:0]],[hadOne()?'no':'ok',w.cHad[hadOne()?1:0]]];
+return '<div class="chk"><div class="hd">'+w.checksHd+'</div>'+r.map(function(x){return '<div class="r"><i class="'+x[0]+'">'+(x[0]==='ok'?'✓':x[0]==='no'?'✕':'!')+'</i><div><b>'+x[1][0]+'</b><span>'+x[1][1]+'</span></div></div>';}).join('')+'</div>';}
+function person(){var w=T();return '<div class="ph"><span class="av">GV</span><div><b>Gabriela Vega'+(isVis()&&ST<3?'<span class="vis">'+w.visitor+'</span>':'')+'</b><span>'+(ST===3?w.client:w.lead)+'</span></div></div>';}
+function body(){var w=T();return person()+cardL()+(ST<2?checks()+kn('Next to the card, while she is New or Contacted: the three things staff read before giving a trial. Visitor (her tick on the sign-up form), Former client (GLOSSARY), and a trial already taken. Rows drawn as the card\'s own rows; amber = look, red = refused.'):'')+'<div class="below">'+w.details+'</div><div class="below">'+w.notes+'</div>';}
+var SHEETS={0:function(){var w=T();return '<div class="shh"><b>'+w.msgTitle+'</b><button class="x" onclick="cls()">×</button></div><textarea>'+w.msgText+'</textarea><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1" onclick="done(1,T().tMsg)">'+w.send+'</button><button class="btn2" onclick="done(1,T().tCall)">'+w.called+'</button></div>';},
+1:function(){var w=T(),h='<div class="shh"><b>'+w.giveTitle+'</b><button class="x" onclick="cls()">×</button></div>'+checks().replace('margin-top:12px','')+'<div style="height:12px"></div>';
+ if(hadOne()) return h+'<div class="refuse" role="alert"><b>'+w.refT+'</b><span>'+w.refR+'</span><div class="w"><button class="btn2">'+w.bookInstead+'</button><button class="btn2" onclick="go(2)">'+w.sellInstead+'</button></div></div>'+kn('Kit Refusal: what was refused, why, the ways forward as buttons. No Give button at all.');
+ h+='<div style="font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin:0 0 8px">'+w.which+'</div>'+w.offers.map(function(x,i){return '<div class="opt'+(PICK===i?' pk':'')+'" onclick="PICK='+i+';sheet(1)"><div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'+(PICK===i?'✓':'')+'</div>';}).join('')+kn('List with a check (one of many), as the locked card\'s own sheets pick; the Track she asked for is picked first. Every Track whose offer is on is listed, whatever its How people get it.');
+ return h+'<div style="font-size:13.5px;color:var(--t3);margin:6px 0 10px">'+w.starts+'</div><button class="btn" style="width:100%" onclick="giveIt()">'+w.give+'</button>'+(CONF?'<div class="cf" onclick="if(event.target===this){CONF=false;sheet(1)}"><div class="dlg" role="alertdialog"><h4>'+w.cfT+'</h4><p>'+w.cfP+'</p><div class="w"><button class="btn2" onclick="CONF=false;sheet(1)">'+w.cfKeep+'</button><button class="btn" onclick="CONF=false;done(2,T().tGive)">'+w.cfGive+'</button></div></div></div>'+'':'');},
+2:function(){var w=T();return '<div class="shh"><b>'+w.sellTitle+'</b><button class="x" onclick="cls()">×</button></div>'+w.products.map(function(x,i){return '<div class="opt'+(PICK===i?' pk':'')+'" onclick="PICK='+i+';sheet(2)"><div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'+(PICK===i?'✓':'')+'</div>';}).join('')+'<button class="btn" style="width:100%;margin-top:6px" onclick="done(3,T().tSell)">'+w.pay+'</button>';}};
+function giveIt(){if(isFormer()){CONF=true;sheet(1);}else done(2,T().tGive);}
+function go(i){if(i<ST)return;PICK=0;CONF=false;sheet(i);}
+function sheet(i){var o=document.getElementById('ov');o.innerHTML='<div class="sh"><div class="grab"></div>'+(V==='l'?'<button class="back" onclick="cls()">'+T().back+'</button>':'')+SHEETS[i]()+'</div>';o.classList.add('on');if(i===1&&isFormer()&&!hadOne()&&CONF){} }
+function cls(){var o=document.getElementById('ov');if(o)o.classList.remove('on');}
+function done(n,msg){LOG.push(ST);ST=n;OPEN=false;TOAST=msg;draw();setTimeout(function(){TOAST=null;var t=document.getElementById('toast');if(t)t.classList.remove('on');},4000);}
+function undo(){if(LOG.length){ST=LOG.pop();TOAST=null;draw();}}
+function reset(){ST=0;LOG=[];TOAST=null;CONF=false;draw();}
+function segs(){function s(id,list,cur,fn){document.getElementById(id).innerHTML=list.map(function(o){return '<button class="'+(cur===o[0]?'on':'')+'" onclick="'+fn+'(\''+o[0]+'\')">'+o[1]+'</button>';}).join('');}
+ s('sV',T().views,V,'setV');s('sC',T().cases,CASEK,'setC');s('sL',[['en','English'],['es','Español']],LANG,'setL');document.getElementById('hint').textContent=W.en.hint;}
+function setV(v){V=v;draw();}function setC(c){CASEK=c;ST=0;LOG=[];draw();}function setL(l){LANG=l;draw();}
+function draw(){segs();document.body.className=NOTES==='on'?'':'nonotes';var w=T();
+var t='<div class="toast'+(TOAST?' on':'')+'" id="toast">'+(TOAST||'')+'<u onclick="undo()">'+w.undo+'</u></div><div class="ov" id="ov" onclick="if(event.target===this)cls()"></div>';
+document.getElementById('stage').innerHTML=V!=='l'?'<div class="phn phm p4"><div class="tb">'+w.people+'</div><div class="sc" style="padding-bottom:30px">'+body()+'</div>'+t+'</div>':'<div class="lap lpm"><div class="band"></div><div class="main"><h2>'+w.leadsH+'</h2>'+w.rows.map(function(r,i){return '<div class="row'+(i===0?' sel':'')+'">'+r+'</div>';}).join('')+'</div><div class="shade"></div><div class="panel"><div class="ph0"><b>Gabriela Vega</b><button class="x">×</button></div><div class="sc">'+body()+t+'</div></div></div>';
+if(SHEETAT!==null){var s=+SHEETAT;SHEETAT=null;if(q.get('confirm')==='1')CONF=true;sheet(s);}}
+draw();
+</script></body></html>
