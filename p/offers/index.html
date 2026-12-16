@@ -232,18 +232,19 @@ iframe.leadf{width:100%;height:900px;border:0;border-radius:12px;background:#e7e
 .frow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.frow.top{align-items:flex-start;flex-wrap:nowrap}.frow .half{flex:1;min-width:0}.frow.nog{gap:6px;flex-wrap:nowrap}
 .n1{font-size:13px;color:var(--t3);margin:6px 0 0;min-height:18px;line-height:18px}.n1.n2{min-height:36px}.n1.bad{color:var(--red);font-weight:500}.n1.warn{color:#8A5A00}.n1 .e{display:inline-flex;gap:6px;align-items:flex-start}.n1 .e svg{width:14px;height:14px;flex:none;margin-top:2px}.n1 .mut{color:var(--t3)}
 .n1:not(.bad):not(.warn){color:var(--t2)}
-.cnt.sm button{width:40px;height:44px}.cnt.sm input{width:48px}.cnt.dis{opacity:.45}.cnt.sm button:disabled{cursor:not-allowed}
+.cnt.sm button{width:40px;height:44px}.cnt.sm input{width:40px}.cnt.dis{opacity:.45}.cnt.sm button:disabled{cursor:not-allowed}
 .segk button[disabled]{opacity:.4;cursor:not-allowed}
-.segk.grow{flex:1}.segk.w2{flex:none;width:220px}.segk.u{flex:none}.segk.u button{padding:0 12px}
-.sel{position:relative;flex:1;min-width:150px;display:block}.sel select{appearance:none;-webkit-appearance:none;width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 34px 0 14px;font-size:16px;background:#fff;font-family:inherit;color:var(--ink)}.sel svg{position:absolute;right:12px;top:14px;width:16px;height:16px;pointer-events:none;color:var(--t3)}
+.segk.grow{flex:1}.segk.w2{flex:none;width:220px}.segk.u{flex:none}.segk.u button{padding:0 10px}
+.sel{position:relative;flex:1;min-width:176px;display:block}.sel select{appearance:none;-webkit-appearance:none;width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 30px 0 12px;font-size:16px;background:#fff;font-family:inherit;color:var(--ink)}.sel svg{position:absolute;right:12px;top:14px;width:16px;height:16px;pointer-events:none;color:var(--t3)}
 .pickf{display:flex;align-items:center;gap:8px;width:100%;height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 12px 0 14px;font-size:16px;text-align:left}.pickf span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pickf small{color:var(--t3);font-size:14px;flex:none}.pickf svg{width:16px;height:16px;color:var(--t3);flex:none}
-.pp{position:relative}.pop{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(17,17,17,.16);z-index:5;overflow:hidden}
+.frow.np{position:relative}.pp{position:static}.pop{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(17,17,17,.16);z-index:5;overflow:hidden}
 .datef.wide{width:100%}.datef.emp{color:var(--t3)}
 .tf.mono{font-family:ui-monospace,Menlo,monospace;text-transform:uppercase}.tf:disabled{background:var(--grey);color:var(--t3);-webkit-text-fill-color:var(--t3);text-transform:none;font-family:inherit}
 .frow .moneyf{width:150px}.pcs{font-size:16px;font-weight:600}
 .pf .why{min-height:17px}
 .bp .pc .deal,.bp .pc .then{min-height:17px}
 .phone .frow.np{flex-wrap:wrap}.phone .frow.np .half{flex:1 1 100%}
+.pop .tickrow small{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -334,7 +335,7 @@ var W={en:{
  defName:{class:function(n){ return n===1?'1 free class':n+' free classes'; },session:function(n){ return n===1?'1 free session':n+' free sessions'; },days:function(n){ return n===1?'1 free day':n+' free days'; }},
  noChange:'Nothing changed yet',
  // discount panel
- discTitleNew:'New discount', dName:'Name', dProducts:'Products', pickProducts:'Pick products',
+ discTitleNew:'New discount', dName:'Name', dProducts:'Products', pickProducts:'Pick products', nProducts:function(n){ return n+' products'; },
  dOff:'Off', dOffOpts:['Percent','Amount'], pctHelp:'Up to 99%. A free one is a Comp: give it from her page.',
  gap238:'Amount off waits on a ruling (GAP_MAP 238). Use a percent.',
  dLong:'For how long', dLongOpts:{first:'First payment only',n:'The first'}, units:['Weeks','Months'],
@@ -390,7 +391,7 @@ var W={en:{
  n:{class:function(n){ return n===1?'1 clase':n+' clases'; },session:function(n){ return n===1?'1 sesión':n+' sesiones'; },days:function(n){ return n===1?'1 día':n+' días'; }},
  defName:{class:function(n){ return n===1?'1 clase gratis':n+' clases gratis'; },session:function(n){ return n===1?'1 sesión gratis':n+' sesiones gratis'; },days:function(n){ return n===1?'1 día gratis':n+' días gratis'; }},
  noChange:'Todavía no hay cambios',
- discTitleNew:'Nuevo descuento', dName:'Nombre', dProducts:'Productos', pickProducts:'Escoge productos',
+ discTitleNew:'Nuevo descuento', dName:'Nombre', dProducts:'Productos', pickProducts:'Escoge productos', nProducts:function(n){ return n+' productos'; },
  dOff:'Menos', dOffOpts:['Porcentaje','Cantidad'], pctHelp:'Hasta 99%. Uno gratis es una cortesía: dala desde su página.',
  gap238:'Una cantidad menos espera una decisión (GAP_MAP 238). Usa un porcentaje.',
  dLong:'Por cuánto tiempo', dLongOpts:{first:'Solo el primer pago',n:'Los primeros'}, units:['Semanas','Meses'],
@@ -469,7 +470,7 @@ function renderList(){
 /* ── panels ── */
 function panel(){
   var el=document.getElementById('panel'), w=L(), h='';
-  if(!S.pm){ el.innerHTML=''; return; }
+  if(!S.pm){ el.innerHTML=''; el.dataset.key=''; return; }
   if(S.pm==='track'){
     h=head(w.whichTrack,false)+'<div class="pb"><div class="rows">'+TRACKS.map(function(t){ var has=!!S.data.trials[t.id], on=S.pick===t.id; return '<button class="tickrow single'+(on?' on':'')+(has?' dis':'')+'" data-a="picktrack" data-x="'+t.id+'"'+(has?' disabled':'')+'><span class="bx">'+(on?ICON.done:'')+'</span>'+t.name+(has?'<small>'+w.hasOne+'</small>':'')+'</button>'; }).join('')+'</div>'+kn('List with a check (one of many). A Track with a trial is greyed in place, saying why (§16 rule 18 (2)).')+'</div><div class="pf"><button class="btn main" data-a="tracknext"'+(S.pick?'':' disabled')+'>'+w.next+'</button><div class="why">'+(S.pick?'&nbsp;':w.pickTrack)+'</div></div>';
   } else if(S.pm==='trial') h=trialPanel();
@@ -477,7 +478,15 @@ function panel(){
   else if(S.pm==='tpp'){
     h=head(w.tpp,false)+'<div class="pb">'+seg([['one_per_business',w.perBiz,0,S.tppPick==='one_per_business'],['one_per_track',w.perTrack,0,S.tppPick==='one_per_track']],'tpppick')+note(w.tppHelp[S.tppPick],'n2')+'</div><div class="pf"><button class="btn main" data-a="tppsave"'+(S.tppPick===S.data.trials_per_person?' disabled':'')+'>'+w.save+'</button><div class="why">'+(S.tppPick===S.data.trials_per_person?w.noChange:'&nbsp;')+'</div></div>';
   }
-  el.innerHTML=h;
+  // Keep the panel's own boxes and swap only what is inside them. Replacing the
+  // scroll box itself (el.innerHTML) put every choice back at the top of the panel.
+  var key=S.pm+'|'+(S.track||'')+'|'+(S.disc&&S.disc.id||'');
+  var pb=el.querySelector('.pb');
+  if(pb && el.dataset.key===key){
+    var t=document.createElement('div'); t.innerHTML=h;
+    ['.ph','.pf'].forEach(function(c){ var o=el.querySelector(c), n=t.querySelector(c); if(o&&n) o.replaceWith(n); });
+    var nb=t.querySelector('.pb'); pb.className=nb.className; pb.innerHTML=nb.innerHTML;
+  } else { el.innerHTML=h; el.dataset.key=key; }
   var inp=document.getElementById('howmany');
   if(inp) inp.oninput=function(){ S.typed=inp.value; var pos=inp.selectionStart; commitTyped(); panel(); var i2=document.getElementById('howmany'); i2.focus(); i2.setSelectionRange(pos,pos); };
 }
@@ -506,8 +515,8 @@ function discPanel(){
   var h=head(isNew?w.discTitleNew:nm(d.name),S.back)+'<div class="pb tight">';
   h+='<div class="frow top np"><div class="half">'+rowL(w.dName)+'<input class="tf" value="'+nm(d.name)+'"></div>';
   // products: field that opens PickerPop
-  h+='<div class="half pp">'+rowL(w.dProducts)+'<button class="pickf" data-a="prodopen"><span>'+(ps.length?ps.map(function(p){ return nm(p.name); }).join(', '):w.pickProducts)+'</span>'+ICON.down+'</button>';
-  if(S.prodOpen) h+='<div class="pop" role="listbox" aria-multiselectable="true">'+PROD.map(function(p){ var on=d.products.indexOf(p.id)>=0; return '<button class="tickrow'+(on?' on':'')+'" data-a="dprod" data-x="'+p.id+'"><span class="bx">'+(on?ICON.done:'')+'</span>'+nm(p.name)+'<small>'+m(p.cents)+(p.per?' '+w.perShort[p.per]:'')+'</small></button>'; }).join('')+'</div>';
+  h+='<div class="half pp">'+rowL(w.dProducts)+'<button class="pickf" data-a="prodopen" aria-expanded="'+S.prodOpen+'"><span'+(ps.length?'':' class="mut"')+'>'+(ps.length===1?nm(p0.name):ps.length?w.nProducts(ps.length):w.pickProducts)+'</span>'+ICON.down+'</button>';
+  if(S.prodOpen) h+='<div class="pop" role="listbox" aria-multiselectable="true">'+S.prodOrder.map(prod).map(function(p){ var on=d.products.indexOf(p.id)>=0; return '<button class="tickrow'+(on?' on':'')+'" data-a="dprod" data-x="'+p.id+'"><span class="bx">'+(on?ICON.done:'')+'</span>'+nm(p.name)+'<small>'+m(p.cents)+(p.per?' '+w.perShort[p.per]:'')+'</small></button>'; }).join('')+'</div>';
   h+='</div></div>';
   // off
   var amt=d.off==='amt';
@@ -534,11 +543,14 @@ function discPanel(){
   h+='</div><div class="pf"><button class="btn main" data-a="savedisc"'+(block?' disabled':'')+'>'+(isNew?w.create:w.save)+'</button></div>';
   return h;
 }
+// Picked products first, then the rest, each in the Products order. Sorted when the
+// picker opens, never while ticking, so the row under the pointer never moves.
+function sortProducts(){ var on=S.disc.products; S.prodOrder=PROD.filter(function(p){ return on.indexOf(p.id)>=0; }).concat(PROD.filter(function(p){ return on.indexOf(p.id)<0; })).map(function(p){ return p.id; }); }
 function norm(o){ return {offered:!!o.offered,credits:o.credits,days:o.days,how:o.how,name:o.name||'',ends:o.ends||''}; }
 function commitTyped(){ var d=S.d; if(S.typed===null) return; if(/^\d+$/.test(S.typed)&&+S.typed>=1&&+S.typed<=36500){ if(d.days!=null) d.days=+S.typed; else d.credits=+S.typed; } }
 function openTrial(id,back){ S.pm='trial'; S.track=id; S.back=back||false; var o=S.data.trials[id]; S.d=o?clone(o):{offered:true,credits:1,days:null,how:'ask',name:'',ends:'',given:0}; S.typed=null; }
 function newDisc(){ return {id:null,name:{en:'Half off your first 4 weeks',es:'Mitad de precio tus primeras 4 semanas'},products:['wk'],off:'pct',pct:50,length:'n',n:4,who:'code',code:'NEW50',limit:30,used:0,starts:'2026-12-01',ends:'2027-02-28'}; }
-function openDisc(id,back){ S.pm='disc'; S.back=back||false; S.prodOpen=false; var d=S.data.discounts.filter(function(x){ return x.id===id; })[0]; S.disc=d?clone(d):newDisc(); }
+function openDisc(id,back){ S.pm='disc'; S.back=back||false; S.prodOpen=false; var d=S.data.discounts.filter(function(x){ return x.id===id; })[0]; S.disc=d?clone(d):newDisc(); sortProducts(); }
 
 /* ── products, business page, checkout, receipt, plan ── */
 function renderProducts(){
@@ -614,7 +626,8 @@ var CASE={
  discauto:'<b>An automatic discount, in months</b> (Yoga unlimited bills monthly).',
  discmixed:'<b>A weekly and a monthly product together, for the first N:</b> refused in words; Create waits.',
  discamt:'<b>Amount off, GAP_MAP 238:</b> said in words, in the same line; Create waits.',
- discprod:'<b>Products</b> open from their field, over the panel (PickerPop).',
+ disc3:'<b>Several products:</b> the field shows how many; a click shows which.',
+ discprod:'<b>Products</b> open from their field, over the panel (PickerPop). Picked ones are sorted to the top when it opens, and stay put while you tick.',
  tpp:'<b>⋯ › Trials per person</b>.',
  products:'<b>Money › Products</b> keeps a Free row per trial.',
  page:'<b>The Business page:</b> an automatic discount strikes its price and tells its path in the product\'s unit.',
@@ -626,7 +639,7 @@ var CASE={
 function sbar(id,list,key){ document.getElementById(id).innerHTML=list.map(function(o){ return '<button data-k="'+key+'" data-v="'+o[0]+'" aria-pressed="'+(S[key]===o[0])+'">'+o[1]+'</button>'; }).join(''); }
 function bar(){
   sbar('gState',[['empty','New: no offers'],['filled','With offers']],'state');
-  sbar('gOpen',[['list','Offers'],['addtrial','Add a free trial'],['trial','A trial'],['disc','Discount: code, weeks'],['discauto','Discount: automatic, months'],['discmixed','Weekly + monthly'],['discamt','Amount (gap 238)'],['discprod','Products picker'],['tpp','⋯ Trials per person'],['products','Products'],['page','Business page'],['ask','Ask form'],['checkout','Checkout'],['after','Receipt and plan'],['lead','Lead card']],'shown');
+  sbar('gOpen',[['list','Offers'],['addtrial','Add a free trial'],['trial','A trial'],['disc','Discount: code, weeks'],['discauto','Discount: automatic, months'],['discmixed','Weekly + monthly'],['discamt','Amount (gap 238)'],['disc3','3 products'],['discprod','Products picker'],['tpp','⋯ Trials per person'],['products','Products'],['page','Business page'],['ask','Ask form'],['checkout','Checkout'],['after','Receipt and plan'],['lead','Lead card']],'shown');
   sbar('gCode',[['none','Closed'],['open','Open'],['applied','Applied'],['expired','Expired'],['usedup','Used up'],['wrong','Wrong'],['notfor','Not for this']],'code');
   sbar('gWid',[['desk','Laptop'],['phone','Phone']],'wid'); sbar('gLang',[['en','English'],['es','Español']],'lang'); sbar('gNotes',[['on','On'],['off','Off']],'notes');
   document.getElementById('case').innerHTML=CASE[S.shown]||'';
@@ -635,7 +648,7 @@ function go(open){
   S.shown=open; S.open=open; S.pm=null; S.menu=false; S.track=null; S.d=null; S.disc=null; S.pick=null; S.back=false; S.prodOpen=false;
   if(open==='addtrial'){ S.pm='track'; S.open='list'; S.kindTab='trial'; }
   if(open==='trial'){ openTrial('t1'); S.open='list'; S.kindTab='trial'; }
-  if(open==='disc'||open==='discprod'){ openDisc(S.state==='empty'?null:'d1'); S.prodOpen=open==='discprod'; S.open='list'; S.kindTab='discount'; }
+  if(open==='disc'||open==='discprod'||open==='disc3'){ openDisc(S.state==='empty'?null:'d1'); if(open!=='disc'){ S.disc.products=['wk','unl','yoga']; S.disc.length='first'; sortProducts(); } S.prodOpen=open==='discprod'; S.open='list'; S.kindTab='discount'; }
   if(open==='discauto'){ openDisc('d2'); if(!S.disc.id) { S.disc.products=['yoga']; S.disc.who='auto'; S.disc.n=3; } S.open='list'; S.kindTab='discount'; }
   if(open==='discmixed'){ openDisc('d1'); S.disc.products=['wk','unl']; S.open='list'; S.kindTab='discount'; }
   if(open==='discamt'){ openDisc('d1'); S.disc.off='amt'; S.open='list'; S.kindTab='discount'; }
@@ -671,7 +684,7 @@ document.addEventListener('click',function(e){
   else if(a==='how'){ d.how=x; panel(); }
   else if(a==='dec'||a==='inc'){ var key2=d.days!=null?'days':'credits'; d[key2]=Math.min(36500,Math.max(1,d[key2]+(a==='inc'?1:-1))); S.typed=null; panel(); }
   else if(a==='savetrial'){ var t=trk(S.track), was=S.data.trials[t.id]; S.data.trials[t.id]=Object.assign(norm(d),{given:was?was.given:0}); S.pm=null; render(); toast(w.saved); }
-  else if(a==='prodopen'){ S.prodOpen=!S.prodOpen; panel(); }
+  else if(a==='prodopen'){ S.prodOpen=!S.prodOpen; if(S.prodOpen) sortProducts(); panel(); }
   else if(a==='dprod'){ var i=ds.products.indexOf(x); if(i>=0) ds.products.splice(i,1); else ds.products.push(x); panel(); }
   else if(a==='doff'){ ds.off=x; panel(); }
   else if(a==='pdec'||a==='pinc'){ ds.pct=Math.min(99,Math.max(1,ds.pct+(a==='pinc'?1:-1))); panel(); }
@@ -695,7 +708,7 @@ function notes(){
    ['Trial: Size','<code>Stepper</code> + <code>Segment</code> Classes · Days','Was three ChoiceCards with a Stepper appearing inside one.'],
    ['Trial: How people get it','<code>Segment</code> ×3 + <code>Note</code>','Was three ChoiceCards. The Note carries each way\'s line.'],
    ['Offer ends, Starts, Ends','<code>DateField</code>','Empty reads Choose a date; no Segment beside it any more.'],
-   ['Discount: Products','A field opening <code>PickerPop</code> with a list with checks','Was six check rows in the panel (312px).'],
+   ['Discount: Products','A field opening <code>PickerPop</code> with a list with checks','One picked: its name. More: a count (3 products). Picked ones sort to the top when the picker opens, not while ticking, so the row under the pointer never moves (Daniel, 2026-12-16).'],
    ['Discount: Off','<code>Segment</code> + <code>Stepper</code> 1–99 or <code>MoneyField</code> in the same slot','100% cannot be reached: the Stepper stops at 99, and its note says a free one is a Comp.'],
    ['Discount: For how long','<code>SelectField</code> + <code>Stepper</code> + <code>Segment</code> Weeks · Months','All three always drawn; under First payment only the number and unit grey in place.'],
    ['Discount: Who gets it','<code>Segment</code>','With a code greys nothing; Everyone, automatically greys the code field in place.'],
@@ -713,7 +726,7 @@ function notes(){
   add(en.dWho+' · '+en.dWhoOpts.join(' · '),es.dWho+' · '+es.dWhoOpts.join(' · '));
   add(en.dCode+' · '+en.dCodeAuto+' · '+en.dLimit+' · '+en.noLimit,es.dCode+' · '+es.dCodeAuto+' · '+es.dLimit+' · '+es.noLimit);
   add(en.dStarts+' · '+en.dEnds+' ('+en.optional+') · '+en.chooseDate,es.dStarts+' · '+es.dEnds+' ('+es.optional+') · '+es.chooseDate);
-  add(en.dProducts+' · '+en.pickProducts,es.dProducts+' · '+es.pickProducts);
+  add(en.dProducts+' · '+en.pickProducts+' · '+en.nProducts(3),es.dProducts+' · '+es.pickProducts+' · '+es.nProducts(3));
   add(en.size+' · '+en.sizeUnits.class.join(' · ')+' · '+en.sizeHelp.class+' · '+en.sizeHelp.days,es.size+' · '+es.sizeUnits.class.join(' · ')+' · '+es.sizeHelp.class+' · '+es.sizeHelp.days);
   add(en.how+' · '+['ask','staff_give','anyone_claims'].map(function(v){ return en.howShort[v]; }).join(' · '),es.how+' · '+['ask','staff_give','anyone_claims'].map(function(v){ return es.howShort[v]; }).join(' · '));
   add(en.offerOn+' / '+en.offerOff,es.offerOn+' / '+es.offerOff); add(en.nameHelp('1 free class'),es.nameHelp('1 clase gratis')); add(en.endsHelpNone,es.endsHelpNone);
@@ -725,6 +738,7 @@ function notes(){
   h+='<h2>Approved (Daniel, 2026-12-16)</h2><p>Layout A, the switch. The first N, then full price. Automatic discounts, with no code. When a code ends, someone partway through keeps her remaining discounted weeks or months.</p>';
   h+='<h2>Weeks or months: the unit follows how the product bills</h2><p>A plan bills weekly or monthly, and a discount\'s "first N" counts its payments, so the unit is not a free choice: Weeks · Months is drawn, and the one the product does not bill in is <b>disabled in place</b>, with its line saying why (<i>Weekly unlimited bills weekly, so it counts weeks</i>). Products that bill differently, or a pack (paid once), with <i>The first</i> are <b>refused in words</b> and Create waits: no wording would be true for both. <i>First payment only</i> works for any mix.</p>';
   h+='<h2>Panel heights, natural (header + body + footer, laptop)</h2><table><thead><tr><th>Panel</th><th>Version 3</th><th>Version 4</th></tr></thead><tbody><tr><td>Discount</td><td>1,857 (1,696 to 1,931 as choices change)</td><td><b>728</b>, the same after every choice</td></tr><tr><td>Free trial</td><td>1,118 (1,091 to 1,175)</td><td><b>692</b>, the same after every choice</td></tr><tr><td>Which Track?</td><td>–</td><td>471</td></tr><tr><td>Trials per person</td><td>–</td><td>317</td></tr></tbody></table><p>A laptop viewport is about 800 tall; v4 fits both without a scroll. Toggling every choice (listed in the report) leaves v4\'s height unchanged.</p>';
+  h+='<h2>Must not ship: a choice never moves the scroll</h2><p>Daniel, 2026-12-16: <i>"When selecting some options the screen jumps back to the top. Make sure that doesn\'t go live."</i> <b>Cause:</b> every choice in a panel rebuilt the whole panel, its scrolling body included; a new scrolling body starts at the top, so the panel jumped up. The page behind never moved. <b>Rule for the Build:</b> a choice inside a panel re-draws the controls inside it and never replaces or remounts the panel or its scrolling body (in React: no changing <code>key</code> on the Sheet or its body, no conditional that swaps the body element, no unmount on a state change). <b>Proof here:</b> with the page scrolled to 300 and the panel body scrolled down, every choice in both panels leaves both numbers as they were.</p>';
   h+='<h2>What contradicts a Decided doc</h2>';
   h+='<div class="conflict"><b>1 · The picks above</b> are Daniel\'s in chat (2026-12-16); they land in money req 15 and req 6 at the Decide on PHO-257 and PHO-664, with Ask for it, the trial\'s name and end date carried from 2026-12-15.</div>';
   h+='<div class="conflict"><b>2 · Inline labels.</b> Daniel asked for short inline labels; kit <code>Field</code> (§16 rule 2) keeps the label above, always visible, never a placeholder. Drawn: one short label above each row, the row\'s controls side by side with their own labels hidden as the kit allows. A label to the left of its field would change §16 rule 2.</div>';
@@ -732,7 +746,7 @@ function notes(){
   h+='<h2>Which kit piece draws what</h2><table><thead><tr><th>On screen</th><th>Kit piece</th><th>Why</th></tr></thead><tbody>'+rows.map(function(r){ return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>'; }).join('')+'</tbody></table>';
   h+='<h2>Kit gaps</h2>';
   h+='<div class="gap"><b>1 · DateField has no clear.</b> An optional end date, once picked, cannot go back to none. Needed: a clear in the field, or a "none" word. Drawn as the kit has it.</div>';
-  h+='<div class="gap" style="margin-top:8px"><b>2 · A multi-pick field.</b> The kit has <code>PickerPop</code> and a list with checks, but no field that shows several picked items and opens them. Drawn from those two pieces.</div>';
+  h+='<div class="gap" style="margin-top:8px"><b>2 · A multi-pick field.</b> The kit has <code>PickerPop</code> and a list with checks, but no field that shows a picked count (3 products) and opens the list with the picked ones on top. Drawn from those two pieces.</div>';
   h+='<div class="gap" style="margin-top:8px"><b>3 · A count inside a Segment option</b> (Free trials 4), as in v3.</div>';
   h+='<div class="gap" style="margin-top:8px"><b>4 · A Note that holds its height.</b> Kit <code>Note</code> draws nothing when it has no words; v4 holds one or two lines so the panel never moves. A small prop, or the screen holds it.</div>';
   h+='<h2>Proposed words, English then Spanish</h2><p>New or changed in this version. Tracks stay <i>Tracks</i> in Spanish.</p><table><thead><tr><th>English</th><th>Spanish</th></tr></thead><tbody>'+words.map(function(r){ return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'; }).join('')+'</tbody></table>';
