@@ -179,6 +179,20 @@ table.pt{width:100%;border-collapse:collapse;font-size:15px}
 .mailb .foot{font-size:13px;color:var(--t3);border-top:1px solid var(--line);padding-top:12px}
 .phone .mailc{width:100%}.phone .mailb{padding:18px 16px}
 .test,.case{position:relative;z-index:45}
+/* Option A: the status bar's new face [StatusBar.tsx, PHO-522: min-h-11, px-4 py-2, border-b, text-14] */
+.cell{min-width:0;display:flex;flex-direction:column}
+.phone .cell{max-width:390px;width:100%;margin:0 auto;background:var(--page);min-height:820px}
+.phone .cell .appmain{max-width:none;margin:0;min-height:0}
+.phead{display:none}.phone .phead:empty{display:none}.phone .phead{display:flex;height:56px;flex:none;align-items:center;gap:10px;padding:0 16px;background:#0E0E0E;color:#fff;font-weight:700;font-size:15px}
+.phead .tile{width:32px;height:32px;border-radius:8px;background:#fff;color:#0E0E0E;font-size:12px;display:grid;place-items:center}
+.sbar{box-sizing:border-box;display:flex;min-height:44px;align-items:center;gap:10px;border:0;border-bottom:1px solid;padding:8px 16px;font-size:14px;line-height:1.4}
+.sbar.welcome{background:#e5eeff;border-color:#c9d8f6;color:#2a3f73}
+.sbar.risky{background:#fdf1ef;border-color:#f6d3ce;color:#a8261b}
+.sbar.back{background:#e2f3e7;border-color:#f0f0ed;color:#111}
+.sbar .w{flex:1;min-width:0}.sbar strong{font-weight:600}
+.sbar .turn{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;flex:none;opacity:.7;box-sizing:border-box}
+.sbtn{height:32px;border-radius:8px;padding:0 12px;font-size:14px;font-weight:600;border:0;background:#fff;color:#111;-webkit-text-fill-color:#111;white-space:nowrap;flex:none;cursor:pointer}
+.sbtn.main{background:#111;color:#fff;-webkit-text-fill-color:#fff}
 .mlab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin:0 0 8px}
 </style>
 </head>
@@ -188,11 +202,12 @@ table.pt{width:100%;border-collapse:collapse;font-size:15px}
   <b id="whoL">Who</b><span class="seg" id="gWho"></span>
   <b>Day</b><span class="seg" id="gDay"></span>
   <b>Width</b><span class="seg" id="gWid"></span>
+  <span id="gOtherW" style="display:contents"><b>Also</b><span class="seg" id="gOther"></span></span>
   <b>Words</b><span class="seg" id="gLang"></span>
   <b>Kit notes</b><span class="seg" id="gNotes"></span>
 </div>
 <div class="case" id="case"></div>
-<div class="wrap"><div class="frame"><div class="band" id="band"></div><div class="appmain" id="main"></div></div></div>
+<div class="wrap"><div class="frame"><div class="band" id="band"></div><div class="cell"><div class="phead" id="phead"></div><div id="sbar"></div><div class="appmain" id="main"></div></div></div></div>
 <div id="layer"></div>
 <div class="notes" id="notes"></div>
 <script>
@@ -202,7 +217,7 @@ var ICON={
 };
 // Dates: the email goes the day the v3 words merge (drawn: Thu, Dec 17, 2026); they apply 30 days later.
 var SENT='2026-12-17', EFFECT='2027-01-16';
-var DAYS={d1:{iso:'2026-12-18',n:1},d13:{iso:'2026-12-30',n:13},d29:{iso:'2027-01-15',n:29},d30:{iso:'2027-01-16',n:30},d41:{iso:'2027-01-27',n:41}};
+var DAYS={d1:{iso:'2026-12-18',n:1},d13:{iso:'2026-12-30',n:13},d23:{iso:'2027-01-09',n:23},d29:{iso:'2027-01-15',n:29},d30:{iso:'2027-01-16',n:30},d41:{iso:'2027-01-27',n:41}};
 var MON={en:['January','February','March','April','May','June','July','August','September','October','November','December'],es:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']};
 var MONS={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']};
 function dlong(iso){ var p=iso.split('-'); return S.lang==='en'?MON.en[+p[1]-1]+' '+(+p[2])+', '+p[0]:(+p[2])+' de '+MON.es[+p[1]-1]+' de '+p[0]; }
@@ -221,6 +236,8 @@ var W={en:{
  mailWhen:function(d){ return 'They apply from '+d+'. The next time you sign in, Zana asks you to agree. You can say Later until then; from '+d+', Zana asks before you go on.'; },
  mailRenew:'Your Zana plan renews as usual while you decide.',
  mailQ:'Questions? Reply to this email.', mailBye:'The Zana team', mailFoot:'You get this email because you own a business on Zana. Zana LLC, San Juan, Puerto Rico.',
+ lineT:'Zana’s Terms and Privacy Policy changed.', lineLeft:function(n){ return n===1?'1 day left to agree.':n+' days left to agree.'; }, review:'Review', w7Title:'One week left to agree',
+ st:{cantReach:'Can’t reach Zana.',retrying:'Retrying…',wontSave:'Changes won’t save until you’re back.',backOnline:'You’re back online.',updated:'Zana has been updated.',reload:'Reload'},
  dTitle:'Zana’s Terms and Privacy Policy changed', dSub:function(d){ return 'They apply from '+d+'.'; },
  lTitle:'Agree to Zana’s new Terms to go on', lSub:function(d){ return 'In force since '+d+'.'; },
  box:'I agree to Zana’s Terms and Privacy Policy.', agree:'Agree', agreeGo:'Agree and continue', later:'Later', tickFirst:'Tick the box to agree',
@@ -242,6 +259,8 @@ var W={en:{
  mailWhen:function(d){ return 'Aplican desde el '+d+'. La próxima vez que entres, Zana te pide que los aceptes. Hasta entonces puedes decir Más tarde; desde el '+d+', Zana te lo pide antes de seguir.'; },
  mailRenew:'Tu plan Zana se renueva como siempre mientras decides.',
  mailQ:'¿Preguntas? Responde a este email.', mailBye:'El equipo de Zana', mailFoot:'Recibes este email porque tienes un negocio en Zana. Zana LLC, San Juan, Puerto Rico.',
+ lineT:'Cambiaron los Términos y la Política de Privacidad de Zana.', lineLeft:function(n){ return n===1?'Queda 1 día para aceptar.':'Quedan '+n+' días para aceptar.'; }, review:'Revisar', w7Title:'Queda una semana para aceptar',
+ st:{cantReach:'No se puede conectar con Zana.',retrying:'Reintentando…',wontSave:'Los cambios no se guardarán hasta que vuelvas.',backOnline:'Volviste a estar en línea.',updated:'Zana se actualizó.',reload:'Recargar'},
  dTitle:'Cambiaron los Términos y la Política de Privacidad de Zana', dSub:function(d){ return 'Aplican desde el '+d+'.'; },
  lTitle:'Acepta los nuevos Términos de Zana para seguir', lSub:function(d){ return 'Vigentes desde el '+d+'.'; },
  box:'Acepto los Términos y la Política de Privacidad de Zana.', agree:'Aceptar', agreeGo:'Aceptar y seguir', later:'Más tarde', tickFirst:'Marca la casilla para aceptar',
@@ -268,7 +287,7 @@ var R={en:{
 }};
 function RR(){ return R[S.lang][S.who]; }
 var q=new URLSearchParams(location.search);
-var S={view:q.get('view')||'early',who:q.get('who')||'owner',day:q.get('day')||'d13',wid:q.get('w')||'desk',lang:q.get('lang')||'en',notes:q.get('notes')||'on',ticked:q.get('ticked')==='1',toast:false};
+var S={view:q.get('view')||'early',who:q.get('who')||'owner',day:q.get('day')||'d13',wid:q.get('w')||'desk',lang:q.get('lang')||'en',notes:q.get('notes')||'on',ticked:q.get('ticked')==='1',toast:false,other:q.get('also')||'none',pop:q.get('pop')};
 function L(){ return W[S.lang]; }
 function kn(k){ return S.notes==='on'?'<div class="knote">'+k+'</div>':''; }
 function changes(){ var w=L(), r=RR(); return '<div class="chg"><b>'+w.changesT+'</b><ul>'+r.t.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul><b>'+w.changesP+'</b><ul>'+r.p.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul></div>'; }
@@ -282,7 +301,7 @@ function app(){
 }
 function early(){
   var w=L(), eff=dshort(EFFECT);
-  return '<div class="dim" data-a="later"></div><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><span class="grab"></span><div class="dh"><div class="t"><h3 id="dt">'+w.dTitle+'</h3><span class="s">'+w.dSub(eff)+'</span></div><button class="ib" data-a="later" aria-label="'+w.close+'">'+ICON.close+'</button></div>'
+  return '<div class="dim" data-a="later"></div><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><span class="grab"></span><div class="dh"><div class="t"><h3 id="dt">'+(S.view==='line'&&S.day==='d23'?w.w7Title:w.dTitle)+'</h3><span class="s">'+w.dSub(eff)+'</span></div><button class="ib" data-a="later" aria-label="'+w.close+'">'+ICON.close+'</button></div>'
    +changes()+links()+box()+'<p class="left" style="margin:0">'+w.daysLeft(left(),eff)+'</p>'
    +'<div class="brow"><button class="btn" data-a="later">'+w.later+'</button><button class="btn main" data-a="agree"'+(S.ticked?'':' disabled')+'>'+w.agree+'</button></div><div class="why">'+(S.ticked?'&nbsp;':w.tickFirst)+'</div>'
    +kn('The shared <code>CenterDialog</code>, 460 (pop-up option A: "a question that must be answered before going on"). Closes by ×, Escape, the dim or Later; each is Later. Phone: the bottom sheet that fits its content. <code>Field › Checkbox</code> (saved with its form) + a main button that waits for it, with why.')+'</div>';
@@ -295,6 +314,15 @@ function locked(){
    +'<div class="outs"><span style="flex-basis:100%">'+(staff?w.outsStaff:w.outsOwner)+'</span><button class="btn" data-a="signout">'+w.signOut+'</button><span>'+w.orWrite+' <a href="mailto:support@zana.fit">support@zana.fit</a>.</span></div>'
    +kn('<code>CenterDialog</code> <code>locked</code>: 640, the page dimmed and blurred, the whole screen on a phone; neither Escape nor a press on the page closes it, only what it holds does. Its title is said to a reader; the heading drawn is its own. No ×, no Later. The ways out: Sign out (tonal button) and the support address.')+'</div>';
 }
+// THE STATUS BAR: one face at a time, the connection first [StatusBar.tsx]; the Terms face last, since it lasts for weeks.
+function sbar(){
+  var w=L(), t=w.st;
+  if(S.other==='down') return '<div class="sbar risky" role="alert"><span class="turn"></span><span class="w"><strong>'+t.cantReach+'</strong> '+t.retrying+' '+t.wontSave+'</span></div>';
+  if(S.other==='back') return '<div class="sbar back" role="status"><strong>'+t.backOnline+'</strong></div>';
+  if(S.other==='updated') return '<div class="sbar welcome" role="status"><strong class="w">'+t.updated+'</strong><button class="sbtn main">'+t.reload+'</button></div>';
+  return '<div class="sbar welcome" role="status" data-status="terms"><span class="w"><strong>'+w.lineT+'</strong> '+w.lineLeft(left())+'</span><button class="sbtn" data-a="review">'+w.review+'</button></div>';
+}
+function popOpen(){ return S.pop===null?(S.day==='d1'||S.day==='d23'):S.pop==='1'; }
 function email(){
   var w=L(), r=RR(), eff=dlong(EFFECT), en=S.lang==='en';
   return '<p class="mlab">'+r.lab+'</p><div class="mailc"><div class="mailh"><span>'+(en?'From':'De')+': <b>'+r.from+'</b></span><span>'+(en?'To':'Para')+': <b>'+r.to+'</b></span><span>'+(en?'Subject':'Asunto')+': <b>'+w.subject(dshort(EFFECT))+'</b></span></div><div class="mailb"><span class="logo">'+(S.who==='member'?'Barrio Fitness':'zana')+'</span><span>'+w.hi(r.name)+'</span><span>'+r.mail1+'</span>'+changes()+'<div class="cta"><a href="#">'+w.readT+'</a><a class="s" href="#">'+w.readP+'</a></div><div class="when">'+w.mailWhen(eff)+'</div><span>'+r.renew+'</span><span>'+r.q+'<br>'+r.bye+'</span><div class="foot">'+r.foot+'</div></div></div>'
@@ -305,7 +333,14 @@ function render(){
   document.body.className=(S.wid==='phone'?'phone ':'')+(S.notes==='on'?'':'nonotes');
   var band=document.getElementById('band'), main=document.getElementById('main'), layer=document.getElementById('layer');
   layer.innerHTML='';
+  var sb=document.getElementById('sbar'), ph=document.getElementById('phead'); sb.innerHTML=''; ph.innerHTML='';
+  document.getElementById('gOtherW').style.display=S.view==='line'?'contents':'none';
   if(S.view==='email'){ band.innerHTML=''; main.innerHTML=email(); }
+  else if(S.view==='line'){
+    band.innerHTML=bandHtml(); main.innerHTML=app(); ph.innerHTML='<span class="tile">BF</span>Barrio Fitness';
+    if(DAYS[S.day].n>=30) layer.innerHTML=locked();
+    else { var pop=popOpen(); if(!pop||S.other!=='none') sb.innerHTML=sbar(); if(pop) layer.innerHTML=early(); }
+  }
   else {
     band.innerHTML=bandHtml(); main.innerHTML=app();
     var blocking=DAYS[S.day].n>=30;
@@ -318,26 +353,34 @@ function render(){
 }
 function caseLine(){
   var n=DAYS[S.day].n, who={owner:'Marta, the owner',staff:'Carmen, front desk',member:'Gabriela, a member'}[S.who];
+  if(S.view==='line'){ var n2=DAYS[S.day].n, pop2=popOpen();
+    if(n2>=30) return '<b>'+who+', day '+n2+':</b> the line is gone; the pop-up blocks, as drawn before.';
+    if(S.day==='d1'&&pop2) return '<b>Option A: '+who+'\'s first visit after the email</b> (day 1). The pop-up, once; Later puts the line under the header.';
+    if(S.day==='d23'&&pop2) return '<b>Option A: day 23, 7 days left.</b> The pop-up comes back once, at her first visit from day 23; Later puts the line back.';
+    return '<b>Option A: '+who+' on day '+n2+'</b> ('+dshort(DAYS[S.day].iso)+'). The slim line stays under the header until she agrees; Review opens the pop-up.'+(S.other!=='none'?' A connection or update face takes the bar while it lasts; the line comes back after.':'');
+  }
   if(S.view==='email') return '<b>The email to '+{owner:'every owner',staff:'every member of staff',member:'every member, under her business\'s name'}[S.who]+'</b>, the day the version 3 words merge (drawn: Dec 17). They apply 30 days later, Jan 16. Switch <b>Email to</b> for the owner\'s, staff\'s and member\'s.';
   if(S.view==='agreed') return '<b>After agreeing:</b> the pop-up closes, and the kit\'s <code>Toast</code> says it was kept.';
   return '<b>'+who+' signs in on day '+n+'</b> ('+dshort(DAYS[S.day].iso)+'). '+(n>=30?'From day 30 the pop-up has no close: the app waits behind it.':'She can say Later; it comes back at her next sign-in. '+(30-n)+' days left.');
 }
 function seg(id,list,key){ document.getElementById(id).innerHTML=list.map(function(o){ return '<button data-k="'+key+'" data-v="'+o[0]+'" aria-pressed="'+(S[key]===o[0])+'">'+o[1]+'</button>'; }).join(''); }
 function bar(){
-  seg('gView',[['email','The email'],['early','The pop-up'],['agreed','After agreeing']],'view');
+  seg('gView',[['email','The email'],['early','The pop-up'],['line','Option A: the line'],['agreed','After agreeing']],'view');
+  seg('gOther',[['none','Nothing else'],['down','Can’t reach'],['back','Back online'],['updated','Updated']],'other');
   seg('gWho',[['owner','Owner'],['staff','Staff'],['member','Member']],'who');
-  seg('gDay',[['d1','Day 1'],['d13','Day 13'],['d29','Day 29'],['d30','Day 30'],['d41','Day 41']],'day');
+  seg('gDay',[['d1','Day 1'],['d13','Day 13'],['d23','Day 23'],['d29','Day 29'],['d30','Day 30'],['d41','Day 41']],'day');
   seg('gWid',[['desk','Laptop'],['phone','Phone']],'wid'); seg('gLang',[['en','English'],['es','Español']],'lang'); seg('gNotes',[['on','On'],['off','Off']],'notes');
 }
 document.addEventListener('click',function(e){
-  var k=e.target.closest('[data-k]'); if(k){ S[k.dataset.k]=k.dataset.v; S.ticked=false; bar(); render(); notes(); return; }
+  var k=e.target.closest('[data-k]'); if(k){ S[k.dataset.k]=k.dataset.v; S.ticked=false; if(k.dataset.k!=='other') S.pop=null; bar(); render(); notes(); return; }
   var b=e.target.closest('[data-a]'); if(!b||b.disabled) return; var a=b.dataset.a;
   if(a==='tick'){ S.ticked=!S.ticked; render(); }
-  else if(a==='later'){ S.view='closed'; document.getElementById('layer').innerHTML=''; }
+  else if(a==='later'){ if(S.view==='line'){ S.pop='0'; render(); } else { S.view='closed'; document.getElementById('layer').innerHTML=''; } }
+  else if(a==='review'){ S.pop='1'; render(); }
   else if(a==='agree'){ S.view='agreed'; bar(); render(); setTimeout(function(){ var t=document.querySelector('.toast'); if(t) t.remove(); },4000); }
   else if(a==='signout'){ e.preventDefault(); }
 });
-document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.querySelector('.dlg:not(.locked)')){ document.getElementById('layer').innerHTML=''; } });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.querySelector('.dlg:not(.locked)')){ if(S.view==='line'){ S.pop='0'; render(); } else document.getElementById('layer').innerHTML=''; } });
 function notes(){
   var en=W.en, es=W.es, rows=[];
   function add(a,b){ rows.push([a,b]); }
@@ -347,6 +390,7 @@ function notes(){
   en.tList.forEach(function(x,i){ add(x,es.tList[i]); }); en.pList.forEach(function(x,i){ add(x,es.pList[i]); });
   ['staff','member'].forEach(function(k){ var e=R.en[k], x=R.es[k]; add('<i>'+k+':</i> '+e.mail1,x.mail1); e.t.forEach(function(v,i){ add('<i>'+k+':</i> '+v,x.t[i]); }); e.p.forEach(function(v,i){ add('<i>'+k+':</i> '+v,x.p[i]); }); add('<i>'+k+':</i> '+e.renew,x.renew); add('<i>'+k+':</i> '+e.q+' '+e.bye,x.q+' '+x.bye); add('<i>'+k+':</i> '+e.foot,x.foot); });
   add('From: Barrio Fitness &lt;support@zana.fit&gt; (member)','De: Barrio Fitness &lt;support@zana.fit&gt;');
+  add('<i>line:</i> '+en.lineT+' '+en.lineLeft(17)+' · '+en.review,es.lineT+' '+es.lineLeft(17)+' · '+es.review); add('<i>line:</i> '+en.lineLeft(1),es.lineLeft(1)); add('<i>day 23 pop-up title:</i> '+en.w7Title,es.w7Title);
   add(en.readT+' · '+en.readP,es.readT+' · '+es.readP);
   add(en.mailWhen('January 16, 2027'),es.mailWhen('16 de enero de 2027')); add(en.mailRenew,es.mailRenew); add(en.mailQ+' '+en.mailBye,es.mailQ+' '+es.mailBye); add(en.mailFoot,es.mailFoot);
   add(en.dTitle+' · '+en.dSub('Jan 16'),es.dTitle+' · '+es.dSub('16 ene'));
@@ -358,6 +402,14 @@ function notes(){
   add(en.toast,es.toast);
   var h='<div class="lab">Zana Labs · PHO-585 (the box, again at a new version) · for Daniel\'s review · drafts for his yes</div>';
   h+='<h2>What this draws</h2><p>Daniel, 2026-12-16: <i>"Draw it, option 1"</i>. She can close the pop-up without agreeing, and it comes back at every sign-in until day 30; from day 30 it blocks the app until she agrees. Day 30 counts from the email\'s send. Drawn with the email going Thu, Dec 17, 2026 (the day the version 3 words merge) and the words applying Sat, Jan 16, 2027.</p>';
+  h+='<h2>Option A: the line (drawn to compare, not ruled)</h2><p>Switch <b>Show</b> to <b>Option A: the line</b>. The pop-up shows once, at her first visit after the email (Day 1). Her Later puts a slim line under the header, on every screen, until she agrees (Day 13, Day 29). The pop-up comes back <b>once</b>, at her first visit from day 23, 7 days left (Day 23), and its title says so. From day 30 the line goes and the pop-up blocks, as already drawn (Day 30). <b>Review</b> on the line opens the same pop-up. Option 1, as drawn before, brings the pop-up back at every sign-in instead.</p>'
+   +'<p><b>The line is a fourth face of the status bar</b> (<code>StatusBar.tsx</code>, PHO-522), drawn to its shape: <code>min-h-11</code>, <code>px-4 py-2</code>, a bottom edge, 14px words, the words taking the room and the button at the end. Staff get it at the top of the page cell; members get it under the header on a phone and under the tabs on a laptop, where <code>MemberHome</code> already draws the bar.</p>'
+   +'<p><b>Its color: the blue of Updated</b> (<code>welcome-soft</code> / <code>welcome-edge</code> / <code>welcome-text</code>). Blue informs, and red means act or something is wrong (§16 rule 2). Nothing is wrong yet, and the day-30 block is where she must act. Red belongs to Can\'t reach, so a red Terms line would read as an outage. Green is Back online, a success that leaves after three seconds; the Terms line stays for weeks.</p>'
+   +'<p><b>Its button: white, small</b> (<code>variant="white" size="small"</code>), as on the View-as banner and the owner\'s visit note in the same file, and not black like Updated\'s Reload. The line sits over every page for up to 29 days, so it must not take the page\'s one black button (§16 rule 6). <b>Gap:</b> the two blue faces of <code>StatusBar</code> would then carry different buttons. Updated\'s black Reload is the odd one out, by that file\'s own note on the View-as bars. Pick: leave Reload as it is; it is a few seconds\' face.</p>'
+   +'<p><b>Closed for the day? Pick: no.</b> A close for the day is option 1\'s Later again, one screen lower. The point of the line is that it costs nothing to leave up. A correction: the bar <i>does</i> have a close today, on the owner\'s Zana HQ visit note (<code>ZanaHqVisitNotes</code>, closed for good). So a close would not be new to the bar; it is just not wanted here.</p>'
+   +'<p><b>How it stacks.</b> The bar draws one face at a time, the connection first. Order: Can\'t reach, then Back online, then Updated, then Terms, last because it lasts for weeks. While another face holds the bar, the line waits and comes back after (switch <b>Also</b>). The View-as bars are their own bars under it. An owner can see the Terms line and a visit note at once: two blue bars, each with its white button. <b>Inside a View-as visit</b> the line is not drawn, since Zana HQ cannot agree for her (pick).</p>'
+   +'<div class="gap"><b>Kit gap: the bar reads only the connection.</b> <code>StatusBar</code> takes its faces from <code>useZanaStatus()</code> alone. The Terms face needs one more fact, that this person owes the new versions, and the Review action that opens the pop-up. That is a prop or a second hook, built with the pop-up\'s card.</div>'
+   +'<div class="gap"><b>Words, the line\'s days left.</b> Counted to Jan 16 in the business\'s time zone, as the pop-up\'s are; "1 day left to agree." on day 29.</div>';
   h+='<h2>What money req 18 settles (PR 494, at bccda9e)</h2><p>Every person agrees: owners, staff and members alike, the same box, at the next sign-in after a version changes. Every <b>owner</b> is emailed the day version 3 merges, and it takes effect 30 days later. A renewal that comes due before an owner agrees is charged as usual, under the version she last agreed to. Each agreement is kept: who, when, which version of each, and where. The box\'s own words are Daniel\'s, at the Build that ships it. Zana\'s Terms and Privacy pages are in English only (Daniel, 2026-11-24), so the Spanish links say <i>(en inglés)</i>.</p><p>So there is no owner-only case: staff and members see the same pop-up (switch <b>Who</b>).</p><p><b>Everyone is emailed</b> [Daniel, 2026-12-16: <i>"Ok fine so we email everyone and it\'s one blanketing terms and conditions. Right?"</i>]: one set of Terms and Privacy for everyone, emailed to owners, staff and members the same day; a member\'s comes under her business\'s name. Only the summary differs by who reads it, and each person\'s pop-up shows the same summary as her email. Req 18 says <i>every owner is emailed</i>: widening it to everyone is an amendment for the Build\'s Decide.</p>';
   h+='<h2>Which pop-up kind</h2><table><thead><tr><th>Days</th><th>Kind</th><th>Why</th></tr></thead><tbody>'
    +'<tr><td>1–29</td><td>The shared <code>CenterDialog</code>, 460; a bottom sheet that fits its content on a phone</td><td>Pop-up option A (PHO-665): the dialog is "for a question that must be answered before going on"; it closes by ×, Escape or the dim, which here all mean Later.</td></tr>'
