@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Offers v4: free trials and discounts (PHO-664, PHO-257) · Zana Labs</title>
+<title>Offers v4: free trials and promos (PHO-664, PHO-257) · Zana Labs</title>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
@@ -310,9 +310,9 @@ function low(p,pct){ return Math.round(p.cents*(100-pct)/100); }
 
 var W={en:{
  nav:['Today','Schedule','People','Marketing','Training','Money','Settings'], marketing:'Marketing', tabs:['Leads','Your public page','Join links','Campaigns','Offers'],
- addTrial:'Add a free trial', newDiscount:'New discount', more:'More',
- kinds:{trial:'Free trials',discount:'Discounts'},
- emptyTrial:'No free trials yet. Add one for a Track you want people to try.', emptyDisc:'No discounts yet. Take money off a product, for everyone or with a code.',
+ addTrial:'Add a free trial', newDiscount:'New promo', more:'More',
+ kinds:{trial:'Free trials',discount:'Promos'},
+ emptyTrial:'No free trials yet. Add one for a Track you want people to try.', emptyDisc:'No promos yet. Take money off a product, for everyone or with a code.',
  change:'Change', off:'Off', until:function(d){ return 'until '+d; }, given:function(n){ return n+' given'; },
  used:function(n,l){ return l?n+' of '+l+' used':n+' used'; }, codeW:function(c){ return 'code '+c; }, autoW:'automatic',
  unit:{week:function(n){ return n===1?'week':'weeks'; },month:function(n){ return n===1?'month':'months'; }},
@@ -335,7 +335,7 @@ var W={en:{
  defName:{class:function(n){ return n===1?'1 free class':n+' free classes'; },session:function(n){ return n===1?'1 free session':n+' free sessions'; },days:function(n){ return n===1?'1 free day':n+' free days'; }},
  noChange:'Nothing changed yet',
  // discount panel
- discTitleNew:'New discount', dName:'Name', dProducts:'Products', pickProducts:'Pick products', nProducts:function(n){ return n+' products'; },
+ discTitleNew:'New promo', dName:'Name', dProducts:'Products', pickProducts:'Pick products', nProducts:function(n){ return n+' products'; },
  dOff:'Off', dOffOpts:['Percent','Amount'], pctHelp:'Up to 99%. A free one is a Comp: give it from her page.',
  gap238:'Amount off waits on a ruling (GAP_MAP 238). Use a percent.',
  dLong:'For how long', dLongOpts:{first:'First payment only',n:'The first'}, units:['Weeks','Months'],
@@ -345,7 +345,7 @@ var W={en:{
  unitWhy:function(p,u){ return p+' bills '+(u==='week'?'weekly, so it counts weeks':'monthly, so it counts months')+'.'; },
  dWho:'Who gets it', dWhoOpts:['With a code','Everyone, automatically'],
  dCode:'Code', dCodeAuto:'No code needed', dLimit:'Use limit', noLimit:'No limit', dStarts:'Starts', dEnds:'Ends', optional:'optional',
- create:'Create discount', saved:'Saved.',
+ create:'Create promo', saved:'Saved.',
  // business page
  bpMenu:['Schedule','Prices','Location'], bpHead:'Strong starts here.', bpSub:'CrossFit, yoga and open gym in Santurce.', bpClasses:'Classes', bpPrices:'Prices', bpBook:'Book a class', bpBuy:'Buy',
  claim:{oneclass:'Try a free class',classes:function(n){ return 'Try '+n+' classes free'; },days:function(n){ return 'Try '+n+' days free'; }},
@@ -368,11 +368,11 @@ var W={en:{
  money:'Money', products:'Products', newProduct:'New product', mtabs:['Ledger','Payments','Owed to you','Products'], chips:['All','Plans','Packs','Single visits','Free trials'], search:'Search products', cols:['Product','Price','Visits','Tracks','Member','Active'], free:'Free'
 },es:{
  nav:['Hoy','Horario','Personas','Marketing','Entreno','Dinero','Ajustes'], marketing:'Marketing', tabs:['Interesados','Tu página pública','Enlaces para unirse','Campañas','Ofertas'],
- addTrial:'Añadir una prueba gratis', newDiscount:'Nuevo descuento', more:'Más',
- kinds:{trial:'Pruebas gratis',discount:'Descuentos'},
- emptyTrial:'Todavía no hay pruebas gratis. Añade una para un Track que quieras que prueben.', emptyDisc:'Todavía no hay descuentos. Rebaja un producto, para todos o con un código.',
+ addTrial:'Añadir una prueba gratis', newDiscount:'Nueva promoción', more:'Más',
+ kinds:{trial:'Pruebas gratis',discount:'Promociones'},
+ emptyTrial:'Todavía no hay pruebas gratis. Añade una para un Track que quieras que prueben.', emptyDisc:'Todavía no hay promociones. Rebaja un producto, para todos o con un código.',
  change:'Cambiar', off:'Apagada', until:function(d){ return 'hasta el '+d; }, given:function(n){ return n===1?'1 dada':n+' dadas'; },
- used:function(n,l){ return l?n+' de '+l+' usados':n+' usados'; }, codeW:function(c){ return 'código '+c; }, autoW:'automático',
+ used:function(n,l){ return l?n+' de '+l+' usados':n+' usados'; }, codeW:function(c){ return 'código '+c; }, autoW:'automática',
  unit:{week:function(n){ return n===1?'semana':'semanas'; },month:function(n){ return n===1?'mes':'meses'; }},
  forN:function(n,u){ return 'por '+n+' '+W.es.unit[u](n); },
  pctOff:function(p){ return p+'% menos'; },
@@ -391,17 +391,17 @@ var W={en:{
  n:{class:function(n){ return n===1?'1 clase':n+' clases'; },session:function(n){ return n===1?'1 sesión':n+' sesiones'; },days:function(n){ return n===1?'1 día':n+' días'; }},
  defName:{class:function(n){ return n===1?'1 clase gratis':n+' clases gratis'; },session:function(n){ return n===1?'1 sesión gratis':n+' sesiones gratis'; },days:function(n){ return n===1?'1 día gratis':n+' días gratis'; }},
  noChange:'Todavía no hay cambios',
- discTitleNew:'Nuevo descuento', dName:'Nombre', dProducts:'Productos', pickProducts:'Escoge productos', nProducts:function(n){ return n+' productos'; },
- dOff:'Menos', dOffOpts:['Porcentaje','Cantidad'], pctHelp:'Hasta 99%. Uno gratis es una cortesía: dala desde su página.',
+ discTitleNew:'Nueva promoción', dName:'Nombre', dProducts:'Productos', pickProducts:'Escoge productos', nProducts:function(n){ return n+' productos'; },
+ dOff:'Menos', dOffOpts:['Porcentaje','Cantidad'], pctHelp:'Hasta 99%. Una gratis es una cortesía: dala desde su página.',
  gap238:'Una cantidad menos espera una decisión (GAP_MAP 238). Usa un porcentaje.',
  dLong:'Por cuánto tiempo', dLongOpts:{first:'Solo el primer pago',n:'Los primeros'}, units:['Semanas','Meses'],
  sum:function(full,lo,n,u,pu){ return n? lo+' '+W.es.per[u]+' por '+n+' '+W.es.unit[u](n)+', luego '+full+'.' : lo+' la primera vez, luego '+full+(pu?' '+W.es.per[pu]:'')+'.'; },
  mixed:function(a,b){ return a+' se cobra semanal y '+b+' mensual. Escoge productos que se cobren igual, o Solo el primer pago.'; },
  packOnce:function(a){ return a+' se paga una vez: Solo el primer pago.'; },
  unitWhy:function(p,u){ return p+' se cobra '+(u==='week'?'semanal, así que cuenta semanas':'mensual, así que cuenta meses')+'.'; },
- dWho:'Quién lo recibe', dWhoOpts:['Con un código','Todos, automáticamente'],
+ dWho:'Quién la recibe', dWhoOpts:['Con un código','Todos, automáticamente'],
  dCode:'Código', dCodeAuto:'No hace falta código', dLimit:'Límite de usos', noLimit:'Sin límite', dStarts:'Empieza', dEnds:'Termina', optional:'opcional',
- create:'Crear descuento', saved:'Guardado.',
+ create:'Crear promoción', saved:'Guardado.',
  bpMenu:['Horario','Precios','Ubicación'], bpHead:'Aquí se empieza fuerte.', bpSub:'CrossFit, yoga y open gym en Santurce.', bpClasses:'Clases', bpPrices:'Precios', bpBook:'Reserva una clase', bpBuy:'Comprar',
  claim:{oneclass:'Prueba una clase gratis',classes:function(n){ return 'Prueba '+n+' clases gratis'; },days:function(n){ return 'Prueba '+n+' días gratis'; }},
  askBtn:'Pide una prueba gratis', claimLine:'Gratis, una por persona.', askLine:function(n){ return n+'. Te contactamos.'; },
@@ -538,7 +538,7 @@ function discPanel(){
   h+='<div class="frow top"><div class="half">'+rowL(w.dCode)+'<input class="tf mono'+(auto?' dis':'')+'" value="'+(auto?w.dCodeAuto:d.code)+'"'+(auto?' disabled':'')+'></div><div class="half">'+rowL(w.dLimit)+'<input class="tf" inputmode="numeric" placeholder="'+w.noLimit+'" value="'+(d.limit!=null?d.limit:'')+'"></div></div>';
   // dates
   h+='<div class="frow top"><div class="half">'+rowL(w.dStarts)+dateF(d.starts,w.chooseDate)+'</div><div class="half">'+rowL(w.dEnds+' <span class="mut" style="font-weight:400">('+w.optional+')</span>')+dateF(d.ends,w.chooseDate)+'</div></div>';
-  h+=kn('One label per row; controls side by side. Off: <code>Segment</code> + <code>Stepper</code> (1–99, label hidden) or <code>MoneyField</code> in the same slot. For how long: <code>SelectField</code> + <code>Stepper</code> + <code>Segment</code> Weeks · Months, always drawn, greyed under First payment only; the unit the product does not bill in is disabled in place, and its line says why. Its note line, held at two lines, is the summary of what she pays. Who: <code>Segment</code>. Code + Use limit: two <code>TextField</code>s (an automatic discount greys the code in place). Starts + Ends: two <code>DateField</code>s. Products: a field opening <code>PickerPop</code> with a list with checks.');
+  h+=kn('One label per row; controls side by side. Off: <code>Segment</code> + <code>Stepper</code> (1–99, label hidden) or <code>MoneyField</code> in the same slot. For how long: <code>SelectField</code> + <code>Stepper</code> + <code>Segment</code> Weeks · Months, always drawn, greyed under First payment only; the unit the product does not bill in is disabled in place, and its line says why. Its note line, held at two lines, is the summary of what she pays. Who: <code>Segment</code>. Code + Use limit: two <code>TextField</code>s (an automatic promo greys the code in place). Starts + Ends: two <code>DateField</code>s. Products: a field opening <code>PickerPop</code> with a list with checks.');
   var block=amt||!!nBlock||!ps.length;
   h+='</div><div class="pf"><button class="btn main" data-a="savedisc"'+(block?' disabled':'')+'>'+(isNew?w.create:w.save)+'</button></div>';
   return h;
@@ -576,7 +576,7 @@ function renderPage(){
     if(a){ var lo=low(p,a.pct); h+='<div class="pc"><b>'+nm(p.name)+'</b><div class="amt">'+m(lo)+'<s>'+m(p.cents)+'</s>'+per+'</div><span class="deal">'+nm(a.name)+'</span>'+(a.length==='n'?'<span class="then">'+m(lo)+' '+w.per[p.per]+' '+w.thenLine(a.n,p.per,m(p.cents))+'</span>':'')+'<button class="book">'+w.bpBuy+'</button></div>'; }
     else h+='<div class="pc"><b>'+nm(p.name)+'</b><div class="amt">'+m(p.cents)+per+'</div><span class="deal">&nbsp;</span><span class="then">&nbsp;</span><button class="book">'+w.bpBuy+'</button></div>'; });
   h+='</div></div></div>';
-  h+=kn('An automatic discount strikes its product\'s price and says its path in the product\'s own unit: Yoga unlimited bills monthly, so "$63.75 a month for 3 months, then $75.00". A code-only discount (NEW50 on Weekly unlimited) changes nothing here.');
+  h+=kn('An automatic promo strikes its product\'s price and says its path in the product\'s own unit: Yoga unlimited bills monthly, so "$63.75 a month for 3 months, then $75.00". A code-only promo (NEW50 on Weekly unlimited) changes nothing here.');
   document.getElementById('main').innerHTML=h;
   if(S.open==='ask'){ var o=S.data.trials.t1||{credits:1,days:null,name:''}, t=trk('t1');
     document.getElementById('joinwrap').innerHTML='<div class="join"><div class="jf"><h2>'+w.joinH('Barrio Fitness')+'</h2><p class="hint">'+w.joinAsk((S.lang==='en'?'“':'«')+shownName(o,t)+(S.lang==='en'?'”':'»'),'Barrio Fitness')+'</p><label class="l">'+w.jName+'</label><input class="tf" value="Gabriela Vega"><label class="l">'+w.jEmail+'</label><input class="tf" value="gabriela@example.com"><label class="l">'+w.jPhone+'</label><input class="tf"><label class="l">'+w.jHeard+'</label><select><option>Instagram</option></select><button class="tick" style="font-weight:500;font-size:15px"><span class="box"></span><span>'+w.jVisit+'</span></button><button class="btn main" style="height:44px;border-radius:12px">'+w.jJoin+'</button></div></div>'; }
@@ -600,7 +600,7 @@ function renderAfter(){
   var w=L(), full=4400, lo=2200, dn=S.lang==='en'?'Half off your first 4 weeks':'Mitad de precio tus primeras 4 semanas';
   var h='<div class="two"><div><p class="sh">'+w.rTitle+'</p><div class="rcpt"><h4>'+w.rTitle+'</h4><div class="mut">'+w.rFrom+'</div><div class="sumt" style="margin-top:12px"><div><span>'+w.coTitle+'</span><span>'+m(full)+'</span></div><div class="disc"><span>'+dn+' · NEW50</span><span>−'+m(full-lo)+'</span></div><div class="tot"><span>'+w.total+'</span><span>'+m(lo)+'</span></div><div><small>'+w.ivuIncl(m(ivuIn(lo)))+'</small><small>'+w.paidCard+'</small></div></div><p class="then" style="margin:12px 0 0">'+w.rPlan(m(lo),4,m(full))+'</p></div></div>';
   h+='<div><p class="sh">'+(S.lang==='en'?'Me › her plan':'Yo › su plan')+'</p><div class="plancard"><span class="k">'+w.meK+'</span><b>'+w.coTitle+'</b><span class="l">'+w.meLine(m(lo))+'</span><span class="l">'+w.meRenews(dshort('2026-12-23'),m(lo))+'</span><span class="full">'+w.meFull(m(full),dshort('2027-01-13'))+'</span><span class="l" style="font-size:13px;color:var(--t3)">'+w.meLeft(3)+'</span></div></div></div>';
-  h+=kn('Receipt: the real price and the discount as two lines (req 15); its last line says the plan\'s path in weeks. Her plan on Me (PHO-570\'s piece): Full price from Jan 13 in ink, and the weeks left. Were NEW50 to end tomorrow, she keeps her four weeks (approved 2026-12-16).');
+  h+=kn('Receipt: the real price and the promo as two lines (req 15); its last line says the plan\'s path in weeks. Her plan on Me (PHO-570\'s piece): Full price from Jan 13 in ink, and the weeks left. Were NEW50 to end tomorrow, she keeps her four weeks (approved 2026-12-16).');
   document.getElementById('main').innerHTML=h;
 }
 
@@ -622,15 +622,15 @@ var CASE={
  list:'<b>Marketing › Offers</b>, layout A (approved). Only offers that exist. Trials per person is in ⋯.',
  addtrial:'<b>Add a free trial:</b> which Track first, then the trial panel.',
  trial:'<b>A free trial\'s panel</b>, made shorter and still: one row per setting, no section appears or leaves.',
- disc:'<b>A discount with a code, in weeks</b> (Weekly unlimited bills weekly).',
- discauto:'<b>An automatic discount, in months</b> (Yoga unlimited bills monthly).',
+ disc:'<b>A promo with a promo code, in weeks</b> (Weekly unlimited bills weekly).',
+ discauto:'<b>An automatic promo, in months</b> (Yoga unlimited bills monthly).',
  discmixed:'<b>A weekly and a monthly product together, for the first N:</b> refused in words; Create waits.',
  discamt:'<b>Amount off, GAP_MAP 238:</b> said in words, in the same line; Create waits.',
  disc3:'<b>Several products:</b> the field shows how many; a click shows which.',
  discprod:'<b>Products</b> open from their field, over the panel (PickerPop). Picked ones are sorted to the top when it opens, and stay put while you tick.',
  tpp:'<b>⋯ › Trials per person</b>.',
  products:'<b>Money › Products</b> keeps a Free row per trial.',
- page:'<b>The Business page:</b> an automatic discount strikes its price and tells its path in the product\'s unit.',
+ page:'<b>The Business page:</b> an automatic promo strikes its price and tells its path in the product\'s unit.',
  ask:'<b>Ask for a free trial</b> opens the existing Join form.',
  checkout:'<b>Her checkout</b> for Weekly unlimited: <b>Have a code?</b> and its refusals (pick one under Code).',
  after:'<b>Afterward:</b> her receipt, and her plan on Me, saying when full price starts.',
@@ -639,7 +639,7 @@ var CASE={
 function sbar(id,list,key){ document.getElementById(id).innerHTML=list.map(function(o){ return '<button data-k="'+key+'" data-v="'+o[0]+'" aria-pressed="'+(S[key]===o[0])+'">'+o[1]+'</button>'; }).join(''); }
 function bar(){
   sbar('gState',[['empty','New: no offers'],['filled','With offers']],'state');
-  sbar('gOpen',[['list','Offers'],['addtrial','Add a free trial'],['trial','A trial'],['disc','Discount: code, weeks'],['discauto','Discount: automatic, months'],['discmixed','Weekly + monthly'],['discamt','Amount (gap 238)'],['disc3','3 products'],['discprod','Products picker'],['tpp','⋯ Trials per person'],['products','Products'],['page','Business page'],['ask','Ask form'],['checkout','Checkout'],['after','Receipt and plan'],['lead','Lead card']],'shown');
+  sbar('gOpen',[['list','Offers'],['addtrial','Add a free trial'],['trial','A trial'],['disc','Promo: code, weeks'],['discauto','Promo: automatic, months'],['discmixed','Weekly + monthly'],['discamt','Amount (gap 238)'],['disc3','3 products'],['discprod','Products picker'],['tpp','⋯ Trials per person'],['products','Products'],['page','Business page'],['ask','Ask form'],['checkout','Checkout'],['after','Receipt and plan'],['lead','Lead card']],'shown');
   sbar('gCode',[['none','Closed'],['open','Open'],['applied','Applied'],['expired','Expired'],['usedup','Used up'],['wrong','Wrong'],['notfor','Not for this']],'code');
   sbar('gWid',[['desk','Laptop'],['phone','Phone']],'wid'); sbar('gLang',[['en','English'],['es','Español']],'lang'); sbar('gNotes',[['on','On'],['off','Off']],'notes');
   document.getElementById('case').innerHTML=CASE[S.shown]||'';
@@ -699,20 +699,20 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(S.prod
 function notes(){
   var rows=[
    ['Offers, a Marketing tab','Kit <code>Tabs</code>, fifth after Campaigns','Owner and admin only, as Join links and Campaigns are.'],
-   ['Free trials · Discounts','<code>Segment</code>, each option with its count','Layout A, approved 2026-12-16.'],
+   ['Free trials · Promos','<code>Segment</code>, each option with its count','Layout A, approved 2026-12-16.'],
    ['An offer row','Row + <code>ListAct</code>; grey <code>Pill</code> Off','Name first, one quiet line. Only offers that exist.'],
    ['Empty','Kit <code>Empty</code>','One line, one button.'],
    ['⋯ › Trials per person','<code>Menu</code> → side panel: <code>Segment</code> + <code>Note</code>','A set-once setting, out of the list.'],
    ['A panel row','Kit <code>Field</code> label above the row, once; the row\'s controls side by side','§16 rule 2 keeps a label above, always visible. Controls in a labeled row hide their own (<code>Stepper</code>\'s <code>hideLabel</code>, "where the screen already says it above"; <code>Segment</code>\'s label is for readers).'],
-   ['Every note line','<code>Field › Note</code>, its height held','A note line keeps its height when it has no words, so nothing below moves. The two that can run long (How, and the discount\'s summary) hold two lines.'],
+   ['Every note line','<code>Field › Note</code>, its height held','A note line keeps its height when it has no words, so nothing below moves. The two that can run long (How, and the promo\'s summary) hold two lines.'],
    ['Trial: Size','<code>Stepper</code> + <code>Segment</code> Classes · Days','Was three ChoiceCards with a Stepper appearing inside one.'],
    ['Trial: How people get it','<code>Segment</code> ×3 + <code>Note</code>','Was three ChoiceCards. The Note carries each way\'s line.'],
    ['Offer ends, Starts, Ends','<code>DateField</code>','Empty reads Choose a date; no Segment beside it any more.'],
-   ['Discount: Products','A field opening <code>PickerPop</code> with a list with checks','One picked: its name. More: a count (3 products). Picked ones sort to the top when the picker opens, not while ticking, so the row under the pointer never moves (Daniel, 2026-12-16).'],
-   ['Discount: Off','<code>Segment</code> + <code>Stepper</code> 1–99 or <code>MoneyField</code> in the same slot','100% cannot be reached: the Stepper stops at 99, and its note says a free one is a Comp.'],
-   ['Discount: For how long','<code>SelectField</code> + <code>Stepper</code> + <code>Segment</code> Weeks · Months','All three always drawn; under First payment only the number and unit grey in place.'],
-   ['Discount: Who gets it','<code>Segment</code>','With a code greys nothing; Everyone, automatically greys the code field in place.'],
-   ['Discount: Code + Use limit','Two <code>TextField</code>s','Blank use limit reads No limit.']
+   ['Promo: Products','A field opening <code>PickerPop</code> with a list with checks','One picked: its name. More: a count (3 products). Picked ones sort to the top when the picker opens, not while ticking, so the row under the pointer never moves (Daniel, 2026-12-16).'],
+   ['Promo: Off','<code>Segment</code> + <code>Stepper</code> 1–99 or <code>MoneyField</code> in the same slot','100% cannot be reached: the Stepper stops at 99, and its note says a free one is a Comp.'],
+   ['Promo: For how long','<code>SelectField</code> + <code>Stepper</code> + <code>Segment</code> Weeks · Months','All three always drawn; under First payment only the number and unit grey in place.'],
+   ['Promo: Who gets it','<code>Segment</code>','With a code greys nothing; Everyone, automatically greys the code field in place.'],
+   ['Promo: Code + Use limit','Two <code>TextField</code>s','Blank use limit reads No limit.']
   ];
   var en=W.en, es=W.es, words=[];
   function add(a,b){ words.push([a,b]); }
@@ -734,10 +734,10 @@ function notes(){
   add(en.coThen('$22.00','Dec 23, Dec 30 and Jan 6','$44.00','Jan 13'),es.coThen('$22.00','23 dic, 30 dic y 6 ene','$44.00','13 ene'));
   add(en.rPlan('$22.00',4,'$44.00'),es.rPlan('$22.00',4,'$44.00'));
   add(en.meLine('$22.00'),es.meLine('$22.00')); add(en.meFull('$44.00','Jan 13'),es.meFull('$44.00','13 ene')); add(en.meLeft(3),es.meLeft(3));
-  var h='<div class="lab">Zana Labs · PHO-664 (free trials) and PHO-257 (discounts) · version 4, 2026-12-16 · for Daniel\'s review · <a href="v3/">version 3</a></div>';
-  h+='<h2>Approved (Daniel, 2026-12-16)</h2><p>Layout A, the switch. The first N, then full price. Automatic discounts, with no code. When a code ends, someone partway through keeps her remaining discounted weeks or months.</p>';
-  h+='<h2>Weeks or months: the unit follows how the product bills</h2><p>A plan bills weekly or monthly, and a discount\'s "first N" counts its payments, so the unit is not a free choice: Weeks · Months is drawn, and the one the product does not bill in is <b>disabled in place</b>, with its line saying why (<i>Weekly unlimited bills weekly, so it counts weeks</i>). Products that bill differently, or a pack (paid once), with <i>The first</i> are <b>refused in words</b> and Create waits: no wording would be true for both. <i>First payment only</i> works for any mix.</p>';
-  h+='<h2>Panel heights, natural (header + body + footer, laptop)</h2><table><thead><tr><th>Panel</th><th>Version 3</th><th>Version 4</th></tr></thead><tbody><tr><td>Discount</td><td>1,857 (1,696 to 1,931 as choices change)</td><td><b>728</b>, the same after every choice</td></tr><tr><td>Free trial</td><td>1,118 (1,091 to 1,175)</td><td><b>692</b>, the same after every choice</td></tr><tr><td>Which Track?</td><td>–</td><td>471</td></tr><tr><td>Trials per person</td><td>–</td><td>317</td></tr></tbody></table><p>A laptop viewport is about 800 tall; v4 fits both without a scroll. Toggling every choice (listed in the report) leaves v4\'s height unchanged.</p>';
+  var h='<div class="lab">Zana Labs · PHO-664 (free trials) and PHO-257 (promos) · version 4, 2026-12-16 · for Daniel\'s review · <a href="v3/">version 3</a></div>';
+  h+='<h2>Approved (Daniel, 2026-12-16)</h2><p>Layout A, the switch. The first N, then full price. Automatic promos, with no code. When a code ends, someone partway through keeps her remaining promo weeks or months.</p>';
+  h+='<h2>Weeks or months: the unit follows how the product bills</h2><p>A plan bills weekly or monthly, and a promo\'s "first N" counts its payments, so the unit is not a free choice: Weeks · Months is drawn, and the one the product does not bill in is <b>disabled in place</b>, with its line saying why (<i>Weekly unlimited bills weekly, so it counts weeks</i>). Products that bill differently, or a pack (paid once), with <i>The first</i> are <b>refused in words</b> and Create waits: no wording would be true for both. <i>First payment only</i> works for any mix.</p>';
+  h+='<h2>Panel heights, natural (header + body + footer, laptop)</h2><table><thead><tr><th>Panel</th><th>Version 3</th><th>Version 4</th></tr></thead><tbody><tr><td>Promo</td><td>1,857 (1,696 to 1,931 as choices change)</td><td><b>728</b>, the same after every choice</td></tr><tr><td>Free trial</td><td>1,118 (1,091 to 1,175)</td><td><b>692</b>, the same after every choice</td></tr><tr><td>Which Track?</td><td>–</td><td>471</td></tr><tr><td>Trials per person</td><td>–</td><td>317</td></tr></tbody></table><p>A laptop viewport is about 800 tall; v4 fits both without a scroll. Toggling every choice (listed in the report) leaves v4\'s height unchanged.</p>';
   h+='<h2>Must not ship: a choice never moves the scroll</h2><p>Daniel, 2026-12-16: <i>"When selecting some options the screen jumps back to the top. Make sure that doesn\'t go live."</i> <b>Cause:</b> every choice in a panel rebuilt the whole panel, its scrolling body included; a new scrolling body starts at the top, so the panel jumped up. The page behind never moved. <b>Rule for the Build:</b> a choice inside a panel re-draws the controls inside it and never replaces or remounts the panel or its scrolling body (in React: no changing <code>key</code> on the Sheet or its body, no conditional that swaps the body element, no unmount on a state change). <b>Proof here:</b> with the page scrolled to 300 and the panel body scrolled down, every choice in both panels leaves both numbers as they were.</p>';
   h+='<h2>What contradicts a Decided doc</h2>';
   h+='<div class="conflict"><b>1 · The picks above</b> are Daniel\'s in chat (2026-12-16); they land in money req 15 and req 6 at the Decide on PHO-257 and PHO-664, with Ask for it, the trial\'s name and end date carried from 2026-12-15.</div>';
