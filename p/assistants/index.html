@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Assistants read reports: connect, allow, what it read (PHO-720)</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{--ink:#111;--t2:#4A4A48;--t3:#5C5C59;--line:#E8E8E5;--rowline:#F0F0ED;--page:#F5F5F3;--card:#fff;--fill:#F0F0ED;--fillh:#E4E4E0;--press:#D8D8D3;--grey:#F3F3F0;--red:#A8261B;--redbg:#FDE8E6;--prob:#FDF1EF;--probline:#F6D3CE;--green:#17663A;--greenbg:#E4F5E8;--blue:#1F4FB8;--bluebg:#E5EEFF}
+*{box-sizing:border-box}
+html,body{margin:0;max-width:100%;overflow-x:hidden}
+body{background:var(--page);color:var(--ink);font:15px/1.45 'Geist',system-ui,sans-serif}
+button,input{font-family:inherit;color:var(--ink);-webkit-text-fill-color:currentColor}
+button{cursor:pointer;-webkit-appearance:none;appearance:none}
+/* test strip (Labs only, not the app) */
+.test{background:#111;color:#ddd;font-size:12px;display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap;padding:8px 16px;position:sticky;top:0;z-index:50}
+.test b{color:#fff;font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:11px}
+.seg{display:inline-flex;gap:2px;background:#2a2a2a;padding:2px;border-radius:8px;flex-wrap:wrap}
+.seg button{border:0;background:none;color:#ccc;-webkit-text-fill-color:#ccc;height:28px;padding:0 10px;border-radius:6px;font-size:12px}
+.seg button[aria-pressed="true"]{background:#fff;color:#111;-webkit-text-fill-color:#111}
+.case{background:#1d1d1c;color:#e9e9e6;font-size:13px;padding:8px 16px;line-height:1.45}.case b{color:#fff}
+/* app frame */
+.frame{display:grid;grid-template-columns:96px 1fr;min-height:calc(100vh - 80px)}
+.band{background:#0E0E0E;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:16px}
+.band .tile{width:40px;height:40px;border-radius:10px;background:#fff;color:#0E0E0E;font-weight:700;font-size:14px;display:grid;place-items:center;margin-bottom:14px}
+.band .bi{width:76px;height:52px;border-radius:14px;display:grid;place-items:center;color:#A3A3A0;font-size:12px;font-weight:500}
+.band .bi.on{background:rgba(255,255,255,.13);color:#fff;font-weight:600}
+.appmain{padding:32px 40px 80px;max-width:1080px;min-width:0}
+.phone .frame{grid-template-columns:1fr}.phone .band{display:none}
+.phone .wrap{background:#ddd;padding:16px 0}.phone .appmain{max-width:390px;margin:0 auto;padding:20px 16px 80px;background:var(--page);min-height:820px}
+.lab{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.titlerow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px}
+h1{margin:0;font-size:40px;font-weight:700;letter-spacing:-.03em}.phone h1{font-size:28px}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
+.tabs span{padding:10px 0;font-size:15px;color:var(--t3);white-space:nowrap}.tabs span.on{color:var(--ink);font-weight:600;border-bottom:2px solid var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.btn{height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--fill);font-size:15px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{background:var(--fillh)}.btn.main{background:var(--ink);color:#fff;-webkit-text-fill-color:#fff}.btn:disabled{opacity:.4;cursor:not-allowed}
+/* the Free trial row (kit Card + one row + ListAct) */
+.ftrow{display:flex;align-items:center;gap:12px;padding:14px 12px 14px 20px;min-height:72px;cursor:pointer;width:100%;border:0;background:#fff;text-align:left}
+.ftrow:hover{background:#FAFAF8}
+.ftrow .tx{flex:1;min-width:0}.ftrow .nm{font-size:16px;font-weight:600}.ftrow .ln{font-size:14px;color:var(--t2);margin-top:2px}
+.listact{display:inline-flex;align-items:center;gap:2px;height:44px;padding:0 8px;border-radius:10px;font-size:15px;font-weight:600;white-space:nowrap;flex:none}
+.ftrow:hover .listact{background:var(--fill)}
+.listact svg,.chev svg{width:16px;height:16px}
+.mt{margin-top:16px}
+/* products table (as p/products) */
+.tools{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:500}
+.chip span{color:var(--t3);-webkit-text-fill-color:var(--t3);margin-left:2px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff;-webkit-text-fill-color:#fff}.chip.on span{color:#ccc;-webkit-text-fill-color:#ccc}
+.search{width:220px;height:36px;border-radius:10px;font-size:14px;border:1px solid var(--line);padding:0 12px;background:#fff}
+table.pt{width:100%;border-collapse:collapse;font-size:15px}
+.pt th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);padding:12px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.pt th:first-child,.pt td:first-child{padding-left:20px}.pt .r{text-align:right}.pt .c{text-align:center}
+.pt td{padding:12px 10px;border-top:1px solid var(--rowline);height:56px;white-space:nowrap}.pt tbody tr:first-child td{border-top:0}
+.mut{color:var(--t3)}.num{font-variant-numeric:tabular-nums}
+.mrows{display:none}
+.mrow{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--rowline);min-height:64px}.mrow:first-child{border-top:0}
+.mrow .tx{flex:1;min-width:0}.mrow .nm{font-weight:500}.mrow .ln{font-size:14px;color:var(--t2)}
+.phone table.pt{display:none}.phone .mrows{display:block}.phone .search{width:100%}
+.phone .chips{flex-wrap:nowrap;overflow-x:auto;width:100%}.phone .chip{flex:none}
+/* side panel over the page (kit Sheet, 520, dimmed; phone sheet 94%) */
+.scrim{position:fixed;inset:0;background:rgba(17,17,17,.25);z-index:60;display:none}
+.panel{position:fixed;top:0;right:0;bottom:0;width:520px;max-width:100vw;background:var(--card);z-index:61;box-shadow:-8px 0 32px rgba(0,0,0,.12);display:none;flex-direction:column}
+.open .scrim{display:block}.open .panel{display:flex}
+.phone .panel{width:100vw;top:auto;height:94vh;border-radius:20px 20px 0 0}
+.ph{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);min-height:64px}
+.ph h3{margin:0;font-size:20px;font-weight:700;flex:1;min-width:0}
+.ph .back svg{width:18px;height:18px}.ph .back{flex:none;white-space:nowrap;border:0;background:none;display:inline-flex;align-items:center;gap:2px;font-size:15px;font-weight:600;height:36px;padding:0 6px 0 0;color:var(--t2);-webkit-text-fill-color:var(--t2)}
+.ib{width:36px;height:36px;border-radius:10px;border:0;background:var(--fill);display:grid;place-items:center;flex:none}.ib svg{width:18px;height:18px}
+.pb{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:20px}
+.pb>*{flex-shrink:0}
+.intro{margin:0;color:var(--t2);font-size:15px}
+.sh{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin:0 0 8px}
+.rows{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.trow{display:flex;align-items:center;gap:12px;padding:10px 8px 10px 16px;border-top:1px solid var(--rowline);background:#fff;width:100%;border-left:0;border-right:0;border-bottom:0;text-align:left;min-height:64px}
+.trow:first-child{border-top:0}.trow:hover{background:#FAFAF8}
+.trow .tx{flex:1;min-width:0}.trow .nm{font-size:16px;font-weight:500;display:flex;gap:8px;align-items:center}.trow .ln{font-size:14px;color:var(--t2);margin-top:2px}
+.trow .ln.on{color:var(--green);font-weight:600}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:600;background:var(--fill);color:var(--t2)}
+.help{font-size:13px;color:var(--t3);margin:6px 0 0}
+/* Segment (kit grey-track switch) */
+.segk{display:flex;background:var(--fill);border-radius:12px;padding:3px;gap:2px}
+.segk button{flex:1;border:0;background:none;min-height:40px;padding:0 10px;border-radius:9px;font-size:15px;font-weight:500;color:var(--t2);-webkit-text-fill-color:var(--t2)}
+.segk button[aria-pressed="true"]{background:#fff;color:var(--ink);-webkit-text-fill-color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+/* Checkbox (kit Field › Checkbox, saved with its form) */
+.tick{display:flex;align-items:flex-start;gap:12px;border:0;background:none;padding:0;text-align:left;width:100%;font-size:16px;font-weight:600;min-height:44px}
+.box{width:22px;height:22px;border-radius:6px;border:2px solid #BDBDB8;display:grid;place-items:center;flex:none;margin-top:1px;background:#fff}
+.box svg{width:14px;height:14px;stroke:#fff}
+.tick.on .box{background:var(--ink);border-color:var(--ink)}
+.tick small{display:block;font-size:14px;font-weight:400;color:var(--t2);margin-top:2px}
+/* ChoiceCard (kit, 72 tall, radio) */
+.cc{display:flex;flex-direction:column;gap:10px}
+.choice{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;text-align:left;width:100%;min-height:72px}
+.choice:hover{background:#FAFAF8}
+.choice.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid #BDBDB8;flex:none;margin-top:2px;position:relative}
+.choice.on .radio{border-color:var(--ink)}.choice.on .radio::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--ink)}
+.choice .ct{flex:1;min-width:0}.choice b{display:block;font-size:16px;font-weight:600}.choice .cl{display:block;font-size:14px;color:var(--t2);margin-top:3px}
+.choice .more{margin-top:12px}
+/* Stepper (kit Numbers › Stepper, takes typing) */
+.fld label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.cnt{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;width:max-content;overflow:hidden;background:#fff}
+.cnt button{width:44px;height:44px;border:0;background:var(--fill);font-size:20px}
+.cnt input{width:72px;height:44px;border:0;text-align:center;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;background:#fff}
+.cnt input:focus{outline:none}
+.cnt:focus-within{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.cnt.bad{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.err{display:flex;gap:6px;align-items:flex-start;font-size:14px;color:var(--red);margin-top:6px;font-weight:500}.err svg{width:16px;height:16px;flex:none;margin-top:2px}
+/* StickyFoot */
+.pf{padding:16px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-direction:column}
+.pf .btn{height:44px;border-radius:12px;font-size:16px;width:100%}
+.pf .why{font-size:13px;color:var(--t3);text-align:center}
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;z-index:80;max-width:92vw}
+/* kit notes (Labs only) */
+.knote{display:inline-block;font:500 11px/1.2 ui-monospace,Menlo,monospace;color:var(--blue);background:var(--bluebg);border-radius:6px;padding:3px 6px;margin-top:6px}
+.nonotes .knote{display:none}
+/* Business page (the business's own look, not the kit) */
+.bp{background:#FBF8F3;color:#1D1B16;font-family:Georgia,'Times New Roman',serif;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.bp .bar{display:flex;align-items:center;gap:12px;padding:14px 24px;background:#1D1B16;color:#FBF8F3;font-family:'Geist',sans-serif}
+.bp .bar b{flex:1;font-size:16px}.bp .bar span{font-size:14px;opacity:.8}
+.bp .hero{padding:40px 24px 24px}.bp .hero h2{font-size:40px;margin:0 0 8px;letter-spacing:-.02em;font-weight:700}.bp .hero p{margin:0;font-size:17px;color:#55504A}
+.bp .sec{padding:8px 24px 32px}.bp .sec h3{font:600 13px/1 'Geist',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7A746B;margin:0 0 12px}
+.bp .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.phone .bp .cards{grid-template-columns:1fr}
+.bp .cls{background:#fff;border:1px solid #E7E1D6;border-radius:var(--pbr,10px);padding:18px;display:flex;flex-direction:column;gap:6px}
+.bp .cls b{font-size:22px}.bp .cls span{font:14px/1.4 'Geist',sans-serif;color:#55504A}
+.bp .claim{margin-top:10px;height:44px;border:0;background:#C2462B;color:#fff;-webkit-text-fill-color:#fff;border-radius:var(--pbr,10px);font:600 15px 'Geist',sans-serif;padding:0 16px;align-self:flex-start}
+.bp .claimln{font:13px 'Geist',sans-serif;color:#7A746B}
+.bp .book{margin-top:10px;height:44px;border:1px solid #1D1B16;background:none;color:#1D1B16;-webkit-text-fill-color:#1D1B16;border-radius:var(--pbr,10px);font:600 15px 'Geist',sans-serif;padding:0 16px;align-self:flex-start}
+/* the review notes below the frame */
+.notes{max-width:1080px;margin:0 auto;padding:32px 40px 80px}
+.phone .notes{padding:24px 16px 64px}
+.notes h2{font-size:24px;margin:28px 0 8px;letter-spacing:-.01em}.notes p{max-width:80ch;color:var(--t2)}
+.notes table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+.notes th,.notes td{text-align:left;padding:8px 12px;border-top:1px solid var(--rowline);vertical-align:top}
+.notes th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);border-top:0;background:#FAFAF8}
+.notes code{font:12px ui-monospace,Menlo,monospace;background:var(--fill);padding:1px 5px;border-radius:5px}
+.gap{background:var(--prob);border:1px solid var(--probline);border-radius:12px;padding:12px 14px;max-width:80ch;font-size:14px}
+@media (max-width:720px){.frame{grid-template-columns:1fr}.band{display:none}.appmain{padding:20px 16px 80px}h1{font-size:28px}.test{position:static}.panel{width:100vw;top:auto;height:94vh;border-radius:20px 20px 0 0}table.pt{display:none}.mrows{display:block}.search{width:100%}.bp .cards{grid-template-columns:1fr}.notes{padding:24px 16px 64px}}
+</style>
+<style>
+.pend{display:inline-block;font:600 11px/1.2 ui-monospace,Menlo,monospace;color:#7a4a00;background:#fff1d6;border:1px solid #f1d39a;border-radius:6px;padding:3px 6px;margin:4px 6px 0 0;vertical-align:middle}
+.nonotes .pend{display:none}
+.pend.ruled{color:#1f5a33;background:#e2f3e7;border-color:#b9dfc5}
+.slab{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.slab h3{margin:0;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+.sec{display:flex;flex-direction:column;gap:14px;max-width:720px}
+.intro2{margin:0;color:var(--t2);font-size:15px;max-width:62ch}
+.addr{display:flex;gap:8px;align-items:flex-end}.addr .f{flex:1;min-width:0}
+.fl{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.ro{height:44px;border:1px solid var(--line);border-radius:12px;background:var(--grey);display:flex;align-items:center;padding:0 14px;font:500 15px ui-monospace,Menlo,monospace;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.addr .btn{height:44px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px}.phone .steps{grid-template-columns:1fr}
+.steps .card{padding:16px 18px}.steps h4{margin:0 0 8px;font-size:16px}
+.steps ol{margin:0;padding-left:20px;color:var(--t2);font-size:14.5px;line-height:1.55}.steps li+li{margin-top:4px}
+.empty2{margin:0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--t3)}
+.crow{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;border-top:1px solid var(--rowline);background:#fff}
+.crow:first-child{border-top:0}
+.crow .hit{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;text-align:left;font:inherit}
+.av{width:40px;height:40px;border-radius:10px;background:var(--fill);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;color:var(--t2)}
+.crow .tx{flex:1;min-width:0}.crow b{display:block;font-size:16px;font-weight:600}
+.crow .m{display:block;font-size:14px;color:var(--t3);margin-top:2px}
+.crow .chev{flex:none;color:var(--t3)}.crow .chev svg{width:16px;height:16px;display:block}
+.crow.ended b{color:var(--t2)}
+.list2{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.bline{display:flex;gap:10px;align-items:flex-start;background:#e5eeff;border:1px solid #c9d8f6;color:#2a3f73;border-radius:12px;padding:10px 14px;font-size:14px}
+.bline strong{font-weight:600}
+.showm{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:4px;min-height:36px;align-self:flex-start}
+.showm svg{width:14px;height:14px}
+/* full page outside the shell: Zana's own door, sign-in's frame */
+.door{min-height:calc(100vh - 120px);display:flex;justify-content:center;align-items:flex-start;padding:48px 16px 80px;background:var(--page)}
+.phone .door{padding:24px 16px 64px;max-width:390px;margin:0 auto;min-height:820px}
+.dcol{width:100%;max-width:520px;display:flex;flex-direction:column;gap:18px}
+.zmark{font-weight:800;font-size:22px;letter-spacing:-.03em}
+.dcol h1{font-size:28px;line-height:1.2;margin:0;letter-spacing:-.02em}.phone .dcol h1{font-size:24px}
+.dcol .sub{margin:-8px 0 0;color:var(--t3);font-size:14px}
+.cancan{display:grid;grid-template-columns:1fr;gap:12px}
+.cancan .card{padding:6px 16px 14px}
+.cancan ul{list-style:none;margin:0;padding:0;font-size:15px}
+.cancan li{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.cancan li svg{width:16px;height:16px;flex:none;margin-top:3px}
+.cancan .yes svg{stroke:var(--green)}.cancan .no svg{stroke:var(--red)}
+.who{font-size:14px;color:var(--t3)}.who a{color:var(--ink);font-weight:600}
+.dbtns{display:flex;gap:8px;justify-content:flex-end}.dbtns .btn{height:44px;min-width:120px;border-radius:12px}.phone .dbtns .btn{flex:1}
+.refusal{background:var(--prob);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:4px}
+.refusal .t{margin:0;color:var(--red);font-weight:700}.refusal .r{margin:0;font-size:14px;color:var(--t2)}
+.refusal .ways{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.added{background:var(--grey);border-radius:12px;padding:10px 14px;font-weight:600;font-size:15px}
+.tf2{height:48px;border:1px solid var(--line);border-radius:12px;background:#fff;display:flex;align-items:center;padding:0 14px;color:var(--t3)}
+.dcol .wide{width:100%;height:48px;border-radius:12px;font-size:16px}
+/* side panel and dialog */
+.scrim2{position:fixed;inset:0;background:rgba(17,17,17,.25);z-index:60}
+.sp{position:fixed;top:0;right:0;bottom:0;width:520px;max-width:100vw;background:#fff;z-index:61;box-shadow:-8px 0 32px rgba(0,0,0,.12);display:flex;flex-direction:column}
+.phone .sp{width:100vw;top:auto;height:94vh;border-radius:20px 20px 0 0}
+.sp .ph{gap:8px}.sp .ph .t{flex:1;min-width:0}.sp .ph h3{font-size:20px}.sp .ph small{display:block;font-size:13px;color:var(--t3);margin-top:2px}
+.facts{background:var(--grey);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--t2);display:flex;flex-direction:column;gap:4px}
+.facts b{color:var(--ink);font-weight:600}
+.rrow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--rowline);font-size:15px}
+.rrow:first-child{border-top:0}.rrow .w{color:var(--t3);font-size:14px;white-space:nowrap}
+.rrow .rn{font-weight:600}.rrow .rp{display:block;color:var(--t3);font-size:14px;font-weight:400}
+.menu2{position:fixed;z-index:70;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.14);padding:6px;min-width:220px}
+.menu2 button{display:block;width:100%;text-align:left;border:0;background:none;height:40px;padding:0 12px;border-radius:8px;font-size:15px;font-weight:500}
+.menu2 button:hover{background:var(--fill)}.menu2 .risky{color:var(--red);-webkit-text-fill-color:var(--red)}
+.dim2{position:fixed;inset:0;background:rgba(17,17,17,.38);z-index:72}
+.dlg2{position:fixed;z-index:73;left:50%;top:50%;transform:translate(-50%,-50%);width:460px;max-width:calc(100vw - 32px);background:#fff;border-radius:16px;box-shadow:0 24px 64px rgba(17,17,17,.24);padding:20px;display:flex;flex-direction:column;gap:14px}
+.phone .dlg2{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-width:none;border-radius:20px 20px 0 0;padding:18px 18px 26px}
+.dlg2 h3{margin:0;font-size:20px}
+.cfacts{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px}
+.cfacts div{display:flex;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--rowline);font-size:15px}.cfacts div:first-child{border-top:0}.cfacts b{font-weight:600}
+.cnote{margin:0;font-size:14px;color:var(--t2)}
+.btn.final{background:var(--red);color:#fff;-webkit-text-fill-color:#fff}
+.dlg2 .dbtns .btn{min-width:0}
+/* the email */
+.mailc{background:#fff;border:1px solid var(--line);border-radius:14px;width:600px;max-width:100%;overflow:hidden;font-size:15px;line-height:1.55}
+.mailh{padding:14px 20px;border-bottom:1px solid var(--line);font-size:13px;color:var(--t3);display:flex;flex-direction:column;gap:2px}.mailh b{color:var(--ink)}
+.mailb{padding:24px 28px;display:flex;flex-direction:column;gap:12px}.mailb .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+.mailb .cta a{display:inline-block;background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px;font-weight:600;text-decoration:none}
+.mailb .box2{background:var(--grey);border-radius:12px;padding:12px 14px}
+.mailb .foot{font-size:13px;color:var(--t3);border-top:1px solid var(--line);padding-top:12px}
+.phone .mailb{padding:18px 16px}
+/* HQ */
+.swrow{display:flex;align-items:center;gap:14px;padding:14px 16px;border-top:1px solid var(--rowline);background:#fff}.swrow:first-child{border-top:0}
+.swrow .tx{flex:1;min-width:0}.swrow b{display:block;font-weight:600}.swrow .m{font-size:14px;color:var(--t3)}
+.sw{width:44px;height:26px;border-radius:13px;background:#cfcfca;position:relative;flex:none;border:0;padding:0}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
+.sw.on{background:var(--ink)}.sw.on::after{left:21px}
+.mails{display:flex;gap:24px;align-items:flex-start;padding:32px 40px 80px;flex-wrap:wrap}.phone .mails{padding:20px 16px 64px;flex-direction:column}.mails>div{flex:1;min-width:300px;max-width:600px}
+.mlab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin:0 0 8px}
+.noshell .band{display:none}.noshell{grid-template-columns:1fr!important}.noshell .appmain{max-width:none;padding:0}
+.phone .noshell .appmain{max-width:390px;padding:0;background:var(--page)}
+.test,.case{position:relative;z-index:45}
+</style>
+</head>
+<body>
+<div class="test" id="strip">
+  <b>Screen</b><span class="seg" id="gScr"></span>
+  <span id="gVW" style="display:contents"><b>State</b><span class="seg" id="gV"></span></span>
+  <b>Width</b><span class="seg" id="gWid"></span>
+  <b>Words</b><span class="seg" id="gLang"></span>
+  <b>Notes</b><span class="seg" id="gNotes"></span>
+</div>
+<div class="case" id="case"></div>
+<div class="wrap"><div class="frame" id="frame"><div class="band" id="band"></div><div class="appmain" id="main"></div></div></div>
+<div id="layer"></div>
+<div class="notes" id="notes"></div>
+<script>
+var I={
+ chev:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg>',
+ down:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>',
+ dots:'<svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg>',
+ x:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>',
+ yes:'<svg viewBox="0 0 16 16" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>',
+ no:'<svg viewBox="0 0 16 16" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+ info:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="width:16px;height:16px;flex:none;margin-top:2px"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4M8 4.9v.1"/></svg>'
+};
+var MON={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']};
+var DOW={en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],es:['dom','lun','mar','mié','jue','vie','sáb']};
+var TODAY=new Date(2026,11,18);
+function dd(off){ var d=new Date(TODAY); d.setDate(d.getDate()-off); return d; }
+function ds(d){ return S.lang==='en'?MON.en[d.getMonth()]+' '+d.getDate():d.getDate()+' '+MON.es[d.getMonth()]; }
+function dw(d){ return S.lang==='en'?DOW.en[d.getDay()]+', '+ds(d):DOW.es[d.getDay()]+', '+ds(d); }
+function span(a,b){ var x=dd(a), y=dd(b); if(x.getMonth()===y.getMonth()) return S.lang==='en'?MON.en[x.getMonth()]+' '+x.getDate()+'–'+y.getDate():x.getDate()+'–'+y.getDate()+' '+MON.es[x.getMonth()]; return ds(x)+' – '+ds(y); }
+function lr(x){ var d=dd(x[0]); return (x[0]===0?(S.lang==='en'?'today':'hoy'):(S.lang==='en'?DOW.en:DOW.es)[d.getDay()])+' '+tm(x[1]); }
+function tm(t){ var p=t.split(':'), h=+p[0]; return S.lang==='en'?((h%12)||12)+':'+p[1]+' '+(h<12?'am':'pm'):h+':'+p[1]; }
+
+var W={en:{
+ nav:['Today','Schedule','People','Marketing','Training','Money','Settings'],
+ settings:'Settings', parts:['Business','Look','Payments and billing','Documents','Tracks','Zana plan','Additional settings'],
+ otherParts:'Who runs a class · Sign-up email · Zana HQ visits',
+ ca:'Connected assistants',
+ caIntro:'Ask your own AI assistant about your business: money taken, bookings, members and classes. It reads reports only. It can’t change anything, and it never sees anyone’s name.',
+ addrL:'Address to paste in your assistant', copy:'Copy', copied:'Address copied.',
+ inClaude:'In Claude', inGpt:'In ChatGPT',
+ claudeSteps:['Open Settings › Connectors, and choose Add custom connector.','Name it Zana and paste the address.','Sign in to Zana and choose Allow.'],
+ gptSteps:['Open Settings › Apps and connectors, and choose Create.','Name it Zana and paste the address.','Sign in to Zana and choose Allow.'],
+ noneYet:'No assistant is connected yet.',
+ howAnother:'How to connect another assistant',
+ connectedOn:function(d,n){ return 'Connected by '+n+' · '+d; }, lastUsed:function(x){ return 'Last read '+x; }, neverUsed:'Not read yet',
+ more:'More', disconnect:'Disconnect', disconnectAll:'Disconnect all',
+ paused:'Paused',
+ pausedLine:'<strong>Zana has paused assistant connections.</strong> Your connections are kept and will work again when it’s back on.',
+ ended:'Ended', endedN:function(n){ return 'Ended ('+n+')'; },
+ endedW:'Ended', why:{manual:'Disconnected',unused:'Unused for 90 days',password:'Password changed',signout:'Signed out everywhere',safety:'Ended for safety',zana:'Ended by Zana',role:function(n){ return n+' is no longer owner'; }},
+ // the panel
+ close:'Close', whatRead:'What it read', ranges:['7 days','30 days','90 days'],
+ forBiz:function(b){ return 'Reads '+b+' · Read reports'; },
+ nothingIn:function(n){ return 'Nothing read in the last '+n+' days.'; }, showMore:'Show more',
+ readWhen:function(d,t){ return d+' · '+t; },
+ reports:{money:'Money taken',bookings:'Bookings',single:'Single visits sold',plans:'Live Plans and Packs',members:'Members',upcoming:'Upcoming classes'},
+ askedFor:function(p){ return 'For '+p; }, next7:'the next 7 days', today:'today',
+ // confirm
+ cQ:function(a){ return 'Disconnect '+a+'?'; }, cAllQ:function(n){ return 'Disconnect all '+n+' assistants?'; },
+ fBiz:'Business', fLast:'Last read', fCount:'Assistants',
+ cNote:function(a){ return 'It stops reading reports right away. To use '+a+' again, connect it again from '+a+'.'; },
+ cAllNote:function(b){ return 'They stop reading '+b+'’s reports right away. To use one again, connect it again from that assistant.'; },
+ keep:function(a){ return 'Keep '+a; }, keepAll:'Keep them', act:function(a){ return 'Disconnect '+a; }, actAll:function(n){ return 'Disconnect all '+n; },
+ gone:function(a){ return a+' disconnected.'; }, goneAll:'All assistants disconnected.',
+ // sign-in (Zana's door, one line added)
+ zanaLine:'Every place you train. One sign-in.', signTitle:'Sign in to Zana', signSub:'Get a code, or use your password.', idL:'Email or phone', sendCode:'Send me a code', usePw:'Use my password',
+ toConnect:function(a){ return 'Sign in to connect '+a+' to Zana.'; },
+ // pick
+ pickT:function(a){ return 'Which business should '+a+' read?'; }, pickSub:'One connection reads one business. To connect another, start again from your assistant.', ownerOf:'Owner', allowT2:function(a){ return a+' wants to read reports for one of your businesses'; }, bothBiz:'Barrio 13 and Isla Verde Fitness',
+ // allow
+ allowT:function(a,b){ return a+' wants to read reports for '+b; }, askedBy:function(a,h){ return a+' · returns to '+h; },
+ perm:'Read reports', canRead:'Can read', cant:'Can never read or do',
+ canList:['Money taken, by day or week','Bookings, with cancellations and no-shows','Single visits sold','Live Plans and Packs, a count for each','Members: how many, and how many are new','Upcoming classes for the next 7 days: time and spots taken'],
+ freeLine:'On Zana Free, money reports aren’t included.',
+ cantList:['Anyone’s name or contact details','Notes, messages, or anything people wrote','Health information','Payment details, not even a card’s last 4 digits','Children’s or family members’ details','Anything from another business','Change, book, sell or send anything'],
+ anyTime:'You can disconnect it any time in Settings › Additional settings.',
+ signedAs:function(n,b){ return 'Signed in as '+n+', owner of '+b+'. '; }, notYou:'Not you? Sign out',
+ cancel:'Cancel', allow:'Allow', allowed:function(a){ return 'Connected. You can go back to '+a+'.'; },
+ roleT:'Only the owner can connect an assistant', roleR:function(b,n){ return 'You’re signed in as an admin at '+b+'. Only '+n+', its owner, can connect or disconnect an assistant.'; },
+ expT:'This link has expired', expR:function(a){ return 'Start again from '+a+'.'; }, backTo:function(a){ return 'Back to '+a; },
+ pauseT:'Assistant connections are paused', pauseR:'Zana has paused assistant connections for now. Try again later.',
+ // email
+ subj:function(a,b){ return a+' was connected to '+b; }, hi:function(n){ return 'Hi '+n+','; },
+ m1:function(a,b,d,t){ return a+' was connected to '+b+' on '+d+' at '+t+'.'; },
+ m2:'It can read reports: money taken, bookings, members and classes. It can’t see anyone’s name or change anything.',
+ notYouMail:'Not you? Disconnect it in Settings.', openCa:'Open Connected assistants', bye:'The Zana team',
+ mfoot:function(b){ return 'You get this email because you own '+b+' on Zana. Zana LLC, San Juan, Puerto Rico.'; },
+ // HQ
+ hqT:'Zana HQ', hqSec:'Assistant connections', hqAll:'For every business', hqAllOn:'On: owners’ assistants can read reports.', hqAllOff:'Paused for every business. Connections are kept.',
+ hqOne:'Paused for one business', hqOneNone:'No business is paused on its own.', hqPick:'Pause one business', hqBizRow:function(n){ return n+' connections'; },
+ hqCQ:'Pause assistant connections for every business?', hqF1:'Businesses with a connection', hqF2:'Connections',
+ hqCNote:'Connections are kept. Owners see a line in Settings, and assistants are told to try again later.',
+ promiseLink:'What an assistant can and can’t read',
+ slowed:function(n){ return 'Slowed down '+n+' times today'; },
+ pausedOne:function(b){ return '<strong>Zana has paused assistant connections for '+b+'.</strong> Write to Zana if you didn’t expect this.'; },
+ export:'Export', exported:'What it read was exported.',
+ refused:{paused:'Refused — paused by Zana',limit:'Refused — too many requests'},
+ again:function(a){ return 'Sign in again to connect '+a+'. It’s been a while since you last signed in.'; },
+ unlT:'Zana doesn’t work with this assistant yet', unlR:function(a,b){ return a+' asked to read '+b+'’s reports. For now Zana works with Claude and ChatGPT.'; },
+ sSubj:function(a,b){ return 'We ended '+a+'’s connection to '+b; },
+ s1:function(a,b){ return 'We ended '+a+'’s connection to '+b+' because its key was used from two places.'; }, s2:'If you still want it, connect it again.',
+ acct:'Account', acctRows:[['Name','Paola Ríos'],['Email','paola@barrio13.fit'],['Password','Changed Nov 2']], soe:'Sign out everywhere',
+ soeQ:'Sign out everywhere?', soeF1:'Other devices signed in', soeF2:'Assistants connected', soeNote:'This also disconnects your assistants. You stay signed in on this device.', soeKeep:'Stay signed in', soeAct:'Sign out everywhere',
+ hqKeep:'Keep them on', hqAct:'Pause for every business', hqPausedOne:'Paused'
+},es:{
+ nav:['Hoy','Horario','Personas','Marketing','Entreno','Dinero','Ajustes'],
+ settings:'Ajustes', parts:['Negocio','Apariencia','Pagos y facturación','Documentos','Tracks','Plan de Zana','Ajustes adicionales'],
+ otherParts:'Quién da la clase · Email de registro · Visitas de Zana HQ',
+ ca:'Asistentes conectados',
+ caIntro:'Pregúntale a tu propio asistente de IA sobre tu negocio: dinero cobrado, reservas, miembros y clases. Solo lee informes. No puede cambiar nada y nunca ve el nombre de nadie.',
+ addrL:'Dirección para pegar en tu asistente', copy:'Copiar', copied:'Dirección copiada.',
+ inClaude:'En Claude', inGpt:'En ChatGPT',
+ claudeSteps:['Abre Settings › Connectors y elige Add custom connector.','Ponle Zana de nombre y pega la dirección.','Entra a Zana y elige Permitir.'],
+ gptSteps:['Abre Settings › Apps and connectors y elige Create.','Ponle Zana de nombre y pega la dirección.','Entra a Zana y elige Permitir.'],
+ noneYet:'Todavía no hay ningún asistente conectado.',
+ howAnother:'Cómo conectar otro asistente',
+ connectedOn:function(d,n){ return 'Conectado por '+n+' · '+d; }, lastUsed:function(x){ return 'Última consulta: '+x; }, neverUsed:'Sin consultas todavía',
+ more:'Más', disconnect:'Desconectar', disconnectAll:'Desconectar todos',
+ paused:'En pausa',
+ pausedLine:'<strong>Zana pausó las conexiones de asistentes.</strong> Tus conexiones se mantienen y volverán a funcionar cuando se reactiven.',
+ ended:'Terminadas', endedN:function(n){ return 'Terminadas ('+n+')'; },
+ endedW:'Terminada', why:{manual:'Desconectada',unused:'Sin usar por 90 días',password:'Contraseña cambiada',signout:'Salió en todas partes',safety:'Terminada por seguridad',zana:'Terminada por Zana',role:function(n){ return n+' ya no es la dueña'; }},
+ close:'Cerrar', whatRead:'Lo que consultó', ranges:['7 días','30 días','90 días'],
+ forBiz:function(b){ return 'Lee '+b+' · Leer informes'; },
+ nothingIn:function(n){ return 'No consultó nada en los últimos '+n+' días.'; }, showMore:'Ver más',
+ readWhen:function(d,t){ return d+' · '+t; },
+ reports:{money:'Dinero cobrado',bookings:'Reservas',single:'Visitas sueltas vendidas',plans:'Planes y Paquetes activos',members:'Miembros',upcoming:'Próximas clases'},
+ askedFor:function(p){ return 'Periodo: '+p; }, next7:'próximos 7 días', today:'hoy',
+ cQ:function(a){ return '¿Desconectar '+a+'?'; }, cAllQ:function(n){ return '¿Desconectar los '+n+' asistentes?'; },
+ fBiz:'Negocio', fLast:'Última consulta', fCount:'Asistentes',
+ cNote:function(a){ return 'Deja de leer informes al instante. Para volver a usar '+a+', conéctalo otra vez desde '+a+'.'; },
+ cAllNote:function(b){ return 'Dejan de leer los informes de '+b+' al instante. Para volver a usar uno, conéctalo otra vez desde ese asistente.'; },
+ keep:function(a){ return 'Mantener '+a; }, keepAll:'Mantenerlos', act:function(a){ return 'Desconectar '+a; }, actAll:function(n){ return 'Desconectar los '+n; },
+ gone:function(a){ return a+' desconectado.'; }, goneAll:'Todos los asistentes desconectados.',
+ zanaLine:'Todos los lugares donde entrenas. Un solo acceso.', signTitle:'Entra a Zana', signSub:'Recibe un código o usa tu contraseña.', idL:'Email o teléfono', sendCode:'Envíame un código', usePw:'Usar mi contraseña',
+ toConnect:function(a){ return 'Entra para conectar '+a+' a Zana.'; },
+ pickT:function(a){ return '¿Qué negocio debe leer '+a+'?'; }, pickSub:'Una conexión lee un negocio. Para conectar otro, empieza otra vez desde tu asistente.', ownerOf:'Dueña', allowT2:function(a){ return a+' quiere leer informes de uno de tus negocios'; }, bothBiz:'Barrio 13 e Isla Verde Fitness',
+ allowT:function(a,b){ return a+' quiere leer informes de '+b; }, askedBy:function(a,h){ return a+' · vuelve a '+h; },
+ perm:'Leer informes', canRead:'Puede leer', cant:'Nunca puede leer ni hacer',
+ canList:['Dinero cobrado, por día o por semana','Reservas, con cancelaciones y ausencias','Visitas sueltas vendidas','Planes y Paquetes activos, cuántos de cada uno','Miembros: cuántos hay y cuántos son nuevos','Próximas clases en los próximos 7 días: hora y cupos ocupados'],
+ freeLine:'En Zana Free no se incluyen los informes de dinero.',
+ cantList:['El nombre o los datos de contacto de nadie','Notas, mensajes o cualquier cosa que alguien escribió','Información de salud','Datos de pago, ni los últimos 4 dígitos de una tarjeta','Datos de niños o familiares','Nada de otro negocio','Cambiar, reservar, vender o enviar nada'],
+ anyTime:'Puedes desconectarlo cuando quieras en Ajustes › Ajustes adicionales.',
+ signedAs:function(n,b){ return 'Entraste como '+n+', dueña de '+b+'. '; }, notYou:'¿No eres tú? Salir',
+ cancel:'Cancelar', allow:'Permitir', allowed:function(a){ return 'Conectado. Ya puedes volver a '+a+'.'; },
+ roleT:'Solo la dueña puede conectar un asistente', roleR:function(b,n){ return 'Entraste como administradora en '+b+'. Solo '+n+', su dueña, puede conectar o desconectar un asistente.'; },
+ expT:'Este enlace venció', expR:function(a){ return 'Empieza otra vez desde '+a+'.'; }, backTo:function(a){ return 'Volver a '+a; },
+ pauseT:'Las conexiones de asistentes están en pausa', pauseR:'Zana pausó las conexiones de asistentes por ahora. Inténtalo más tarde.',
+ subj:function(a,b){ return 'Se conectó '+a+' a '+b; }, hi:function(n){ return 'Hola, '+n+':'; },
+ m1:function(a,b,d,t){ return 'Se conectó '+a+' a '+b+' el '+d+' a las '+t+'.'; },
+ m2:'Puede leer informes: dinero cobrado, reservas, miembros y clases. No puede ver el nombre de nadie ni cambiar nada.',
+ notYouMail:'¿No fuiste tú? Desconéctalo en Ajustes.', openCa:'Abrir Asistentes conectados', bye:'El equipo de Zana',
+ mfoot:function(b){ return 'Recibes este email porque eres dueña de '+b+' en Zana. Zana LLC, San Juan, Puerto Rico.'; },
+ hqT:'Zana HQ', hqSec:'Conexiones de asistentes', hqAll:'Para todos los negocios', hqAllOn:'Encendidas: los asistentes de las dueñas pueden leer informes.', hqAllOff:'En pausa para todos los negocios. Las conexiones se mantienen.',
+ hqOne:'En pausa para un negocio', hqOneNone:'Ningún negocio está en pausa por separado.', hqPick:'Pausar un negocio', hqBizRow:function(n){ return n+' conexiones'; },
+ hqCQ:'¿Pausar las conexiones de asistentes para todos los negocios?', hqF1:'Negocios con una conexión', hqF2:'Conexiones',
+ hqCNote:'Las conexiones se mantienen. Las dueñas ven una línea en Ajustes, y a los asistentes se les dice que lo intenten más tarde.',
+ promiseLink:'Lo que un asistente puede y no puede leer',
+ slowed:function(n){ return 'Frenado '+n+' veces hoy'; },
+ pausedOne:function(b){ return '<strong>Zana pausó las conexiones de asistentes de '+b+'.</strong> Escríbele a Zana si no lo esperabas.'; },
+ export:'Exportar', exported:'Se exportó lo que consultó.',
+ refused:{paused:'Rechazada — Zana la pausó',limit:'Rechazada — demasiadas consultas'},
+ again:function(a){ return 'Entra otra vez para conectar '+a+'. Hace un rato que entraste por última vez.'; },
+ unlT:'Zana todavía no trabaja con este asistente', unlR:function(a,b){ return a+' pidió leer los informes de '+b+'. Por ahora Zana trabaja con Claude y ChatGPT.'; },
+ sSubj:function(a,b){ return 'Terminamos la conexión de '+a+' a '+b; },
+ s1:function(a,b){ return 'Terminamos la conexión de '+a+' a '+b+' porque su clave se usó desde dos lugares.'; }, s2:'Si todavía la quieres, conéctalo otra vez.',
+ acct:'Cuenta', acctRows:[['Nombre','Paola Ríos'],['Email','paola@barrio13.fit'],['Contraseña','Cambiada el 2 nov']], soe:'Salir en todas partes',
+ soeQ:'¿Salir en todas partes?', soeF1:'Otros dispositivos con sesión', soeF2:'Asistentes conectados', soeNote:'Esto también desconecta tus asistentes. Sigues dentro en este dispositivo.', soeKeep:'Seguir dentro', soeAct:'Salir en todas partes',
+ hqKeep:'Mantenerlas encendidas', hqAct:'Pausar para todos', hqPausedOne:'En pausa'
+}};
+
+var BIZ='Barrio 13', OWNER='Paola', OWNERFULL='Paola Ríos';
+var CONN3={id:'c3',name:'Claude',av:'CL',host:'claude.ai',on:3,last:[1,'20:15'],biz:'Isla Verde Fitness'};
+var CONNS=[{id:'c1',name:'Claude',av:'CL',host:'claude.ai',on:17,last:[2,'09:02'],biz:'Barrio 13'},{id:'c2',name:'ChatGPT',av:'CG',host:'chatgpt.com',on:6,last:[0,'07:58'],slowed:12,biz:'Barrio 13'}];
+var ENDED=[{id:'e7',name:'ChatGPT',av:'CG',by:'Paola',on:50,end:[25,'signout']},{id:'e0',name:'Claude',av:'CL',by:'Paola',on:60,end:[1,'manual']},{id:'e5',name:'ChatGPT',av:'CG',by:'Paola',on:20,end:[11,'safety']},{id:'e6',name:'Claude',av:'CL',by:'Paola',on:90,end:[35,'zana']},{id:'e1',name:'Claude',av:'CL',by:'Paola',on:120,end:[17,'unused']},{id:'e2',name:'ChatGPT',av:'CG',by:'Paola',on:30,end:[8,'password']},{id:'e4',name:'ChatGPT',av:'CG',by:'Marta',on:70,end:[28,'role']}];
+// What Claude read: [days ago, time, report, asked for]
+ENDED.sort(function(x,y){ return x.end[0]-y.end[0]; });
+var READS=[[1,'23:10','money',[8,2],'paused'],[2,'09:02','money',[9,3]],[2,'09:01','bookings',[9,3]],[3,'18:15','upcoming','next'],[5,'07:30','members',[35,5]],[6,'21:10','money',[16,10]],[9,'08:44','single',[16,10]],[12,'12:05','plans','today'],[16,'09:20','money',[23,17]],[22,'10:00','bookings',[29,23]],[40,'08:12','money',[47,41]],[55,'19:02','members',[85,55]],[71,'07:45','upcoming','next'],[84,'09:30','money',[91,85]]];
+
+var VARS={list:[['one','One business'],['two','Owner of two']],signin:[['first','First sign-in'],['again','Sign in again (stale)']],allow:[['ok','Normal'],['two','Owner of two'],['role','Wrong role'],['expired','Expired'],['paused','Paused'],['free','Zana Free'],['unlisted','Unlisted assistant']],paused:[['all','Every business'],['one','This business']],hq:[['on','On'],['confirm','Confirm'],['one','One paused']],setup:[['closed','Promise closed'],['open','Promise open']]};
+var q=new URLSearchParams(location.search);
+var S={scr:q.get('s')||'setup',v:q.get('v')||'',wid:q.get('w')||'desk',lang:q.get('lang')||'en',notes:q.get('notes')||'on',range:+(q.get('r')||30),pick:null,open:q.get('open'),menu:q.get('menu')};
+function L(){ return W[S.lang]; }
+function ruled(){ return '<span class="pend ruled">Ruled: Q1, owner only (Dec 18)</span>'; }
+function ruled2(){ return '<span class="pend ruled">Ruled: Q2, one business per connection (Dec 18)</span>'; }
+function pend(n){ return '<span class="pend">Pending Daniel’s ruling: '+n+'</span>'; }
+function kn(t){ return S.notes==='on'?'<div class="knote">'+t+'</div>':''; }
+function conn(id){ return CONNS.concat(ENDED,[CONN3]).filter(function(c){ return c.id===id; })[0]; }
+function navBand(){ return '<span class="tile">B13</span>'+L().nav.map(function(x,i){ return '<span class="bi'+(i===6?' on':'')+'">'+x+'</span>'; }).join(''); }
+
+function settingsHead(){ var w=L(); return '<div class="titlerow"><h1 style="margin:0">'+w.settings+'</h1></div><div class="tabs">'+w.parts.map(function(p,i){ return '<span'+(i===6?' class="on"':'')+'>'+p+'</span>'; }).join('')+'</div>'
+  +'<p class="intro2" style="color:var(--t3);font-size:14px;margin:0 0 18px">'+w.otherParts+(S.notes==='on'?' <i>(unchanged; drawn closed)</i>':'')+'</p>'; }
+function howTo(){
+  var w=L();
+  return '<div><label class="fl">'+w.addrL+'</label><div class="addr"><div class="f"><div class="ro">https://mcp.zana.fit</div></div><button class="btn" data-a="copy">'+w.copy+'</button></div></div>'
+   +'<div class="steps"><div class="card"><h4>'+w.inClaude+'</h4><ol>'+w.claudeSteps.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ol></div><div class="card"><h4>'+w.inGpt+'</h4><ol>'+w.gptSteps.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ol></div></div>'
+   +kn('Read-only <code>TextField</code> + tonal <code>Button</code> Copy (no black: the page keeps its one black button, rule 6); <code>Toast</code> on copy. Two <code>Card</code>s. The vendor menu paths are copy to check at Build; they stay in English, as the vendors\' menus are.');
+}
+function whyLine(c){ var w=L(), e=c.end, y=e[1]==='role'?w.why.role(c.by):w.why[e[1]]; return (e[1]==='safety'||e[1]==='zana'?y:w.endedW+' · '+y)+' · '+ds(dd(e[0])); }
+function shown(){ return S.scr==='list'&&S.v==='two'?CONNS.concat([CONN3]):CONNS; }
+function crow(c,ended){
+  var w=L(), m;
+  if(ended){ m=w.connectedOn(ds(dd(c.on)),c.by)+'<br>'+whyLine(c); }
+  else m=(S.v==='two'&&S.scr==='list'?'<span style="display:block;color:var(--ink);font-weight:500">'+c.biz+'</span>':'')+w.connectedOn(ds(dd(c.on)),OWNER)+' · '+(c.last?w.lastUsed(lr(c.last)):w.neverUsed);
+  if(!ended&&c.slowed) m+='<span style="display:block;color:var(--t3)">'+w.slowed(c.slowed)+'</span>'+(S.notes==='on'?pend('Q15'):'');
+  return '<div class="crow'+(ended?' ended':'')+'" data-row="'+c.id+'"><button class="hit" data-a="openread" data-id="'+c.id+'"><span class="av">'+c.av+'</span><span class="tx"><b>'+c.name+(S.scr==='paused'&&!ended?' <span class="pill" style="vertical-align:2px;margin-left:6px">'+w.paused+'</span>':'')+'</b><span class="m">'+m+'</span></span><span class="chev">'+I.chev+'</span></button>'
+   +(ended?'':'<button class="ib" data-a="rowmenu" data-id="'+c.id+'" aria-label="'+w.more+'">'+I.dots+'</button>')+'</div>';
+}
+function caSection(){
+  var w=L(), s=S.scr, h='<div class="sec" id="ca">';
+  h+='<div class="slab"><h3>'+w.ca+'</h3>'+(s==='setup'?'':'<button class="ib" data-a="secmenu" aria-label="'+w.more+'">'+I.dots+'</button>')+'</div>';
+  if(s==='paused') h+='<div class="bline" role="status">'+I.info+'<span>'+(S.v==='one'?w.pausedOne(BIZ):w.pausedLine)+'</span></div>'+pend('Q7');
+  h+='<p class="intro2">'+w.caIntro+'</p>';
+  if(s==='setup'){ h+=howTo()+promise()+'<p class="empty2">'+w.noneYet+'</p>'; }
+  else {
+    h+='<div class="list2" id="rows">'+shown().map(function(c){ return crow(c,false); }).join('')+'</div>'+(S.v==='two'&&s==='list'?ruled2()+kn('Owner of two: Claude appears twice, one connection per business, each row naming its business; Disconnect on one leaves the other. <b>Open for Daniel:</b> Settings belongs to one business, so showing Isla Verde&rsquo;s connection inside Barrio 13&rsquo;s Settings crosses that line. The other way: each business lists only its own, and the row names it anyway.'):'');
+    h+=kn('A list row, not the Table. The row is the button and opens <i>What it read</i> (rule 23); <code>Menu</code> ⋯ holds Disconnect, the risky act (rule 6). The section\'s own ⋯ holds Disconnect all.');
+    if(s==='ended'){
+      h+='<div class="slab" style="margin-top:6px"><h3>'+w.endedN(ENDED.length)+'</h3></div><div class="list2">'+ENDED.map(function(c){ return crow(c,true); }).join('')+'</div>'+pend('Q6')+pend('Q9');
+      h+=kn('Ended connections keep their <i>What it read</i>; no ⋯, nothing left to disconnect. Drawn open; <code>ShowMore</code> closes it when there are many.');
+    } else h+='<button class="showm" data-a="noop">'+I.down+w.endedN(ENDED.length)+'</button>';
+    h+='<button class="showm" data-a="noop">'+I.down+w.howAnother+'</button>';
+  }
+  h+=ruled()+'</div>';
+  return h;
+}
+function lists(free){ var w=L(), list=w.canList.slice(); if(free){ list.splice(2,1); list.splice(0,1); }
+  return '<div class="cancan"><div class="card"><div class="slab"><h3>'+w.cant+'</h3></div><ul class="no">'+w.cantList.map(function(x){ return '<li>'+I.no+'<span>'+x+'</span></li>'; }).join('')+'</ul></div>'
+   +'<div class="card"><div class="slab"><h3>'+w.canRead+' · '+w.perm+'</h3></div><ul class="yes">'+list.map(function(x){ return '<li>'+I.yes+'<span>'+x+'</span></li>'; }).join('')+'</ul>'+(free?'<p class="cnote" style="margin:6px 0 0">'+w.freeLine+'</p>':'')+'</div></div>'; }
+function promise(){ var w=L(), open=S.v==='open'; return '<div id="prom"><button class="showm" data-a="prom" aria-expanded="'+open+'">'+(open?I.down.replace('M3.5 6l4.5 4.5L12.5 6','M3.5 10l4.5-4.5L12.5 10'):I.down)+w.promiseLink+'</button><div id="promb"'+(open?'':' hidden')+'>'+lists(false)+'</div></div>'+pend('Q0'); }
+function signin(){
+  var w=L();
+  return '<div class="door"><div class="dcol"><span class="zmark">zana</span><p class="sub" style="margin:0">'+w.zanaLine+'</p>'
+   +'<div class="added">'+(S.v==='again'?w.again('Claude'):w.toConnect('Claude'))+'</div>'+(S.v==='again'?pend('Q18'):'')
+   +'<h1>'+w.signTitle+'</h1><p class="sub">'+w.signSub+'</p>'
+   +'<div><label class="fl">'+w.idL+'</label><div class="tf2">paola@barrio13.fit</div></div>'
+   +'<button class="btn main wide">'+w.sendCode+'</button><button class="btn wide">'+w.usePw+'</button>'
+   +kn('<code>SignInScreen</code> at Zana\'s door, as it is; one line added above the title. It returns to the Allow page.')+'</div></div>';
+}
+var BIZES=[['B13','Barrio 13','Santurce'],['IV','Isla Verde Fitness','Carolina']];
+function pickBlock(){ var w=L();
+  return '<div><div class="slab"><h3>'+w.pickT('Claude')+'</h3></div><div style="display:flex;flex-direction:column;gap:10px" id="picks">'+BIZES.map(function(z,i){ return '<button class="choice'+(S.pick===i?' on':'')+'" data-a="pick" data-i="'+i+'" aria-pressed="'+(S.pick===i)+'"><span class="av" style="width:36px;height:36px">'+z[0]+'</span><span class="ct"><b>'+z[1]+'</b><span class="cl">'+w.ownerOf+' · '+z[2]+'</span></span><span class="radio"></span></button>'; }).join('')+'</div><p class="cnote" style="margin:8px 0 0">'+w.pickSub+'</p></div>'
+   +ruled2()+kn('Owner of two: the pick sits on the Allow page itself, <code>ChoiceCard</code>s with initials (<code>Avatar</code>). Only businesses she owns are listed. The one she last opened comes picked, so Allow is never drawn off.'); }
+function allowPage(){
+  var w=L(), a=S.v||'ok', h='<div class="door"><div class="dcol"><span class="zmark">zana</span>';
+  if(a==='role'){ h+='<div class="refusal" role="alert"><p class="t">'+w.roleT+'</p><p class="r">'+w.roleR(BIZ,OWNER)+'</p><div class="ways"><button class="btn">'+w.backTo('Claude')+'</button></div></div>'+ruled()+kn('<code>Refusal</code> (rule 12): says who can. No Allow button is drawn (rule 6: nothing drawn, never disabled).'); return h+'</div></div>'; }
+  if(a==='expired'){ h+='<div class="refusal" role="alert"><p class="t">'+w.expT+'</p><p class="r">'+w.expR('Claude')+'</p><div class="ways"><button class="btn">'+w.backTo('Claude')+'</button></div></div>'+kn('<code>Refusal</code>. The request was too old or not valid; nothing was connected.'); return h+'</div></div>'; }
+  if(a==='unlisted'){ h+='<div class="refusal" role="alert"><p class="t">'+w.unlT+'</p><p class="r">'+w.unlR('Gym Helper',BIZ)+'</p><div class="ways"><button class="btn">'+w.backTo('Gym Helper')+'</button></div></div>'+pend('Q17')+kn('<code>Refusal</code>. An assistant not on Zana\'s list never reaches Allow, so a lookalike app can\'t phish an owner\'s numbers.'); return h+'</div></div>'; }
+  if(a==='paused'){ h+='<div class="refusal" role="alert"><p class="t">'+w.pauseT+'</p><p class="r">'+w.pauseR+'</p><div class="ways"><button class="btn">'+w.backTo('Claude')+'</button></div></div>'+pend('Q7'); return h+'</div></div>'; }
+  var two=a==='two'; if(two&&S.pick===null) S.pick=0;
+  h+='<h1>'+(two?w.allowT2('Claude'):w.allowT('Claude',BIZ))+'</h1><p class="sub">'+w.askedBy('Claude','claude.ai')+'</p>'+(two?pickBlock():'')+lists(a==='free')
+   +pend('Q0')+pend('Q4')+(a==='free'?pend('Q5'):'')
+   +'<p class="cnote" style="margin:0">'+w.anyTime+'</p>'
+   +'<p class="who" style="margin:0">'+w.signedAs(OWNERFULL,two?w.bothBiz:BIZ)+'<a href="#">'+w.notYou+'</a></p>'
+   +'<div class="dbtns"><button class="btn">'+w.cancel+'</button><button class="btn main" data-a="allow">'+w.allow+'</button></div>'
+   +kn('A full page outside the shell, sign-in\'s frame (a kit gap: no page kind for it). Two <code>Card</code>s with <code>SectionLabel</code>; what it can never read or do comes first: it is the promise. Black Allow, tonal Cancel.');
+  return h+'</div></div>';
+}
+function email(){
+  var w=L(), d=dw(dd(17)), en=S.lang==='en';
+  return '<div class="mails">'+mailNew(w,d,en)+mailSafe(w,en)+'</div>';
+}
+function mailSafe(w,en){ return '<div><p class="mlab">'+(en?'The email when Zana ends a connection for safety':'El email cuando Zana termina una conexión por seguridad')+'</p><div class="mailc"><div class="mailh"><span>'+(en?'From':'De')+': <b>Zana &lt;support@zana.fit&gt;</b></span><span>'+(en?'To':'Para')+': <b>'+OWNERFULL+'</b></span><span>'+(en?'Subject':'Asunto')+': <b>'+w.sSubj('Claude',BIZ)+'</b></span></div><div class="mailb"><span class="logo">zana</span><span>'+w.hi(OWNER)+'</span><span>'+w.s1('Claude',BIZ)+'</span><span>'+w.s2+'</span><div class="cta"><a href="#">'+w.openCa+'</a></div><span>'+w.bye+'</span><div class="foot">'+w.mfoot(BIZ)+'</div></div></div>'+pend('Q19')+'</div>'; }
+function mailNew(w,d,en){ return '<div><p class="mlab">'+(en?'The email to the owner, each time an assistant is connected':'El email a la dueña, cada vez que se conecta un asistente')+'</p><div class="mailc"><div class="mailh"><span>'+(en?'From':'De')+': <b>Zana &lt;support@zana.fit&gt;</b></span><span>'+(en?'To':'Para')+': <b>'+OWNERFULL+'</b></span><span>'+(en?'Subject':'Asunto')+': <b>'+w.subj('Claude',BIZ)+'</b></span></div>'
+   +'<div class="mailb"><span class="logo">zana</span><span>'+w.hi(OWNER)+'</span><span>'+w.m1('Claude',BIZ,d,tm('09:02'))+'</span><span>'+w.m2+'</span><div class="box2"><b>'+w.notYouMail+'</b></div><div class="cta"><a href="#">'+w.openCa+'</a></div><span>'+w.bye+'</span><div class="foot">'+w.mfoot(BIZ)+'</div></div></div>'+pend('Q10')+'</div>'; }
+function hq(){
+  var w=L(), off=S.v==='confirm'?false:false, one=S.v==='one';
+  var h='<div class="titlerow"><h1 style="margin:0">'+w.hqT+'</h1></div><div class="sec"><div class="slab"><h3>'+w.hqSec+'</h3></div>'
+   +'<div class="list2"><div class="swrow"><span class="tx"><b>'+w.hqAll+'</b><span class="m">'+w.hqAllOn+'</span></span><button class="sw on" data-a="hqoff" aria-label="'+w.hqAll+'" role="switch" aria-checked="true"></button></div></div>'
+   +'<div class="slab"><h3>'+w.hqOne+'</h3><button class="btn" style="height:36px">'+w.hqPick+'</button></div>';
+  h+=one?'<div class="list2"><div class="swrow"><span class="tx"><b>Barrio 13</b><span class="m">'+w.hqBizRow(2)+' · '+w.hqPausedOne+'</span></span><button class="sw" role="switch" aria-checked="false" aria-label="Barrio 13"></button></div></div>':'<p class="empty2">'+w.hqOneNone+'</p>';
+  h+=pend('Q7')+kn('<code>SwitchMark</code> rows; turning one off asks a <code>Confirm</code> (it reaches every owner, rule 24). HQ Admin only.')+'</div>';
+  return h;
+}
+function account(){ var w=L();
+  return '<div class="titlerow"><h1 style="margin:0">'+w.acct+'</h1><button class="ib" data-a="acctmenu" aria-label="'+w.more+'">'+I.dots+'</button></div><div class="list2" style="max-width:720px">'+w.acctRows.map(function(r){ return '<div class="swrow"><span class="tx"><span class="m">'+r[0]+'</span><b>'+r[1]+'</b></span></div>'; }).join('')+'</div>'+pend('Q14')
+   +kn('<code>Account.tsx</code>, extended: <i>Sign out everywhere</i> is rare and risky, so it lives in the page\'s ⋯ (rule 6), confirmed with <code>Confirm</code>.'); }
+function soeConfirm(){ var w=L(); return '<div class="dim2" data-a="keep"></div><div class="dlg2" role="dialog" aria-modal="true"><h3>'+w.soeQ+'</h3><div class="cfacts"><div><span>'+w.soeF1+'</span><b>2</b></div><div><span>'+w.soeF2+'</span><b>2</b></div></div><p class="cnote">'+w.soeNote+'</p><div class="dbtns"><button class="btn" data-a="keep">'+w.soeKeep+'</button><button class="btn final" data-a="keep">'+w.soeAct+'</button></div></div>'; }
+function confirmHtml(kind,id){
+  var w=L(), c=conn(id), all=kind==='all';
+  var two=shown().length>2, n=shown().length, bz=all?(two?w.bothBiz:BIZ):(c.biz||BIZ);
+  var q=all?w.cAllQ(n):w.cQ(c.name);
+  var facts=all?[[w.fCount,n],[w.fBiz,bz]]:[[w.fBiz,bz],[w.fLast,c.last?lr(c.last):w.neverUsed]];
+  return '<div class="dim2" data-a="keep"></div><div class="dlg2" role="dialog" aria-modal="true"><h3>'+q+'</h3><div class="cfacts">'+facts.map(function(f){ return '<div><span>'+f[0]+'</span><b>'+f[1]+'</b></div>'; }).join('')+'</div><p class="cnote">'+(all?w.cAllNote(bz):w.cNote(c.name))+'</p>'
+   +'<div class="dbtns"><button class="btn" data-a="keep">'+(all?w.keepAll:w.keep(c.name))+'</button><button class="btn final" data-a="'+(all?'goall':'go')+'" data-id="'+(id||'')+'">'+(all?w.actAll(n):w.act(c.name))+'</button></div>'
+   +kn('<code>Confirm</code> (rule 24: it cannot be undone), in the shared <code>CenterDialog</code> 460; over the side panel when opened from it, the panel\'s own question (rule 17). Its buttons name both outcomes; the act is the solid red.')+'</div>';
+}
+function hqConfirm(){
+  var w=L();
+  return '<div class="dim2"></div><div class="dlg2" role="dialog" aria-modal="true"><h3>'+w.hqCQ+'</h3><div class="cfacts"><div><span>'+w.hqF1+'</span><b>3</b></div><div><span>'+w.hqF2+'</span><b>4</b></div></div><p class="cnote">'+w.hqCNote+'</p><div class="dbtns"><button class="btn">'+w.hqKeep+'</button><button class="btn final">'+w.hqAct+'</button></div></div>';
+}
+// WHAT IT READ: a side panel built once; the 7/30/90 switch swaps only the list inside it, so nothing above moves.
+function readList(c){
+  var w=L(), r=S.range, rows=(c.id==='c1'?READS:c.id==='c2'?READS.slice(3,6):READS.slice(5,9)).filter(function(x){ return x[0]<=r; });
+  if(!rows.length) return '<p class="empty2">'+w.nothingIn(r)+'</p>';
+  var shown=rows.slice(0,8);
+  return '<div>'+shown.map(function(x){ var p=x[3]==='next'?w.next7:x[3]==='today'?w.today:span(x[3][0],x[3][1]); return '<div class="rrow"'+(x[4]?' style="color:var(--t3)"':'')+'><span><span class="rn"'+(x[4]?' style="font-weight:500"':'')+'>'+w.reports[x[2]]+'</span><span class="rp">'+w.askedFor(p)+(x[4]?' · '+w.refused[x[4]]:'')+'</span></span><span class="w">'+w.readWhen(dw(dd(x[0])),tm(x[1]))+'</span></div>'; }).join('')+'</div>'+(rows.length>8?'<button class="showm" data-a="noop">'+I.down+w.showMore+'</button>':'');
+}
+function panelHtml(id){
+  var w=L(), c=conn(id), ended=!!c.end;
+  var sub=ended?whyLine(c):w.connectedOn(ds(dd(c.on)),OWNER);
+  return '<div class="scrim2" data-a="closepanel"></div><div class="sp" role="dialog" aria-label="'+c.name+'"><div class="ph"><span class="av" style="width:36px;height:36px">'+c.av+'</span><span class="t"><h3>'+c.name+'</h3><small>'+sub+'</small></span>'+'<button class="ib" data-a="panelmenu" data-id="'+id+'" aria-label="'+w.more+'">'+I.dots+'</button>'+'<button class="ib" data-a="closepanel" aria-label="'+w.close+'">'+I.x+'</button></div>'
+   +'<div class="pb" id="pbody"><div class="facts"><span>'+w.forBiz(c.biz||BIZ)+'</span>'+(ended?'':'<span>'+(c.last?w.lastUsed(lr(c.last)):w.neverUsed)+'</span>')+'</div>'
+   +'<div><div class="slab"><h3>'+w.whatRead+'</h3></div><div class="segk" id="rangeSeg" style="max-width:360px">'+[7,30,90].map(function(n,i){ return '<button data-a="range" data-n="'+n+'" aria-pressed="'+(S.range===n)+'">'+w.ranges[i]+'</button>'; }).join('')+'</div></div>'
+   +'<div id="rl">'+readList(c)+'</div>'+pend('Q8: 90 days')
+   +kn('Side panel (rule 17: looking at one thing; a bottom sheet on a phone). <code>SectionLabel</code>, <code>Segment</code> 7 / 30 / 90, list rows, <code>ShowMore</code>, <code>Empty</code>. Report names and the dates asked only: the event holds no figures.')+'</div></div>';
+}
+function render(){
+  document.documentElement.lang=S.lang;
+  document.body.className=(S.wid==='phone'?'phone ':'')+(S.notes==='on'?'':'nonotes');
+  var fr=document.getElementById('frame'), band=document.getElementById('band'), main=document.getElementById('main'), s=S.scr;
+  var full=(s==='signin'||s==='allow'||s==='email');
+  fr.className='frame'+(full?' noshell':''); band.innerHTML=full?'':(s==='hq'?'<span class="tile">HQ</span>':navBand());
+  if(s==='signin') main.innerHTML=signin();
+  else if(s==='allow') main.innerHTML=allowPage();
+  else if(s==='email') main.innerHTML=email();
+  else if(s==='hq') main.innerHTML=hq();
+  else if(s==='account') main.innerHTML=account();
+  else if(s==='admin') main.innerHTML=settingsHead()+'<div class="sec">'+ruled()+kn('Signed in as Luis, an admin. Additional settings shows its other parts as today, and no Connected assistants section at all: not hidden behind a refusal, simply not there (rule 6). The connect steps, the list, Disconnect and Disconnect all are the owner&rsquo;s alone.')+'</div>';
+  else main.innerHTML=settingsHead()+caSection();
+  var layer=document.getElementById('layer'); layer.innerHTML='';
+  if(s==='read') openPanel(S.open||'c1');
+  if(s==='confirm'){ if(S.open) openPanel(S.open); layer.insertAdjacentHTML('beforeend',confirmHtml(S.menu==='all'?'all':'one',S.open||'c1')); }
+  if(s==='ended'&&S.open) openPanel(S.open);
+  if(s==='hq'&&S.v==='confirm') layer.innerHTML=hqConfirm();
+  if(s==='list'&&S.menu) openMenu(S.menu==='all'?document.querySelector('[data-a="secmenu"]'):document.querySelector('[data-a="rowmenu"][data-id="'+S.menu+'"]'),S.menu==='all'?'all':S.menu);
+  document.getElementById('case').innerHTML=caseLine();
+  document.getElementById('gVW').style.display=VARS[s]?'contents':'none';
+}
+function openPanel(id){ S.cur=id; var l=document.getElementById('layer'); var old=l.querySelector('.sp'); if(old){ old.previousElementSibling.remove(); old.remove(); } l.insertAdjacentHTML('afterbegin',panelHtml(id)); }
+function closeLayer(sel){ var l=document.getElementById('layer'); l.querySelectorAll(sel).forEach(function(e){ e.remove(); }); }
+function openMenu(btn,id){
+  closeLayer('.menu2'); if(!btn) return;
+  var r=btn.getBoundingClientRect(), w=L();
+  var m=document.createElement('div'); m.className='menu2'; m.setAttribute('role','menu');
+  var pm=btn.dataset.a==='panelmenu', en2=id&&conn(id)&&conn(id).end;
+  m.innerHTML=pm?'<button role="menuitem" data-a="export">'+w.export+'</button>'+(en2?'':'<button class="risky" role="menuitem" data-a="ask" data-id="'+id+'">'+w.disconnect+'</button>'):id==='all'?'<button class="risky" role="menuitem" data-a="askall">'+w.disconnectAll+'</button>':'<button class="risky" role="menuitem" data-a="ask" data-id="'+id+'">'+w.disconnect+'</button>';
+  m.style.top=(r.bottom+6)+'px'; m.style.left=Math.max(8,r.right-220)+'px';
+  document.getElementById('layer').appendChild(m);
+}
+function toast(t){ var o=document.querySelector('.toast'); if(o) o.remove(); var e=document.createElement('div'); e.className='toast'; e.setAttribute('role','status'); e.textContent=t; document.body.appendChild(e); setTimeout(function(){ e.remove(); },4000); }
+var CASE={
+ setup:'<b>1 · Connected assistants, empty.</b> Settings › Additional settings, the owner\'s alone: the address to paste, and the steps for Claude and ChatGPT.',
+ signin:'<b>2 · Sign in to connect.</b> Claude sends her to Zana\'s own door; one line says why.',
+ allow:'<b>4 · The Allow page: Read reports.</b> Switch <b>State</b>: an owner of two picks the business here (ruled Q2); wrong role, expired, paused, Zana Free, an unlisted assistant.',
+ list:'<b>5 · Connected assistants.</b> State <b>Owner of two</b>: one connection per business (ruled Q2). Each row: who connected it and when, and when it was last used. The row opens <i>What it read</i>; ⋯ holds Disconnect; the section\'s ⋯ holds Disconnect all.',
+ read:'<b>6 · What it read.</b> A side panel; the 7 / 30 / 90-day switch changes only the list.',
+ confirm:'<b>7 · Disconnect, confirmed.</b> It cannot be undone, so it asks, with both outcomes named.',
+ paused:'<b>8 · Zana HQ paused assistant connections.</b> A blue line on the section; connections are kept, and Disconnect still works.',
+ ended:'<b>9 · Ended connections, the seven reasons:</b> Disconnected, Unused for 90 days, Password changed, Signed out everywhere, Ended for safety, Ended by Zana, or the person is no longer owner. <i>What it read</i> is kept, and Export stays.',
+ email:'<b>10 · The two emails to the owner:</b> each time an assistant is connected, and when Zana ends one for safety.',
+ admin:'<b>5b · An admin opens Settings.</b> Owner only (ruled Q1): no Connected assistants section is drawn for her.',
+ account:'<b>12 · Sign out everywhere</b>, on her Account page: it ends her other sign-ins and every assistant she connected.',
+ hq:'<b>11 · Zana HQ: the off switch.</b> For every business, or for one. Switch <b>State</b> for the confirm and one business paused.'
+};
+function caseLine(){ return CASE[S.scr]||''; }
+function seg(id,list,key){ document.getElementById(id).innerHTML=list.map(function(o){ return '<button data-k="'+key+'" data-v="'+o[0]+'" aria-pressed="'+(String(S[key])===o[0])+'">'+o[1]+'</button>'; }).join(''); }
+function bar(){
+  seg('gScr',[['setup','1 How to connect'],['signin','2 Sign in'],['allow','4 Allow'],['list','5 Connected'],['read','6 What it read'],['confirm','7 Disconnect'],['paused','8 Paused'],['ended','9 Ended'],['email','10 Email'],['admin','5b Admin sees none'],['hq','11 Zana HQ'],['account','12 Sign out everywhere']],'scr');
+  if(VARS[S.scr]){ if(!S.v) S.v=VARS[S.scr][0][0]; seg('gV',VARS[S.scr],'v'); }
+  seg('gWid',[['desk','Laptop'],['phone','Phone']],'wid'); seg('gLang',[['en','English'],['es','Español']],'lang'); seg('gNotes',[['on','On'],['off','Off']],'notes');
+}
+document.addEventListener('click',function(e){
+  var k=e.target.closest('[data-k]'); if(k){ S[k.dataset.k]=k.dataset.v; if(k.dataset.k==='scr'){ S.open=null; S.menu=null; S.pick=null; S.v=''; } bar(); render(); notes(); return; }
+  var b=e.target.closest('[data-a]');
+  if(!b){ if(!e.target.closest('.menu2')) closeLayer('.menu2'); return; }
+  if(b.disabled) return; var a=b.dataset.a, w=L();
+  if(a!=='rowmenu'&&a!=='secmenu'&&a!=='panelmenu'&&a!=='acctmenu') closeLayer('.menu2');
+  if(a==='copy') toast(w.copied);
+  else if(a==='openread') openPanel(b.dataset.id);
+  else if(a==='closepanel') closeLayer('.sp,.scrim2');
+  else if(a==='rowmenu'||a==='panelmenu') openMenu(b,b.dataset.id);
+  else if(a==='secmenu') openMenu(b,'all');
+  else if(a==='ask'){ closeLayer('.menu2'); document.getElementById('layer').insertAdjacentHTML('beforeend',confirmHtml('one',b.dataset.id)); }
+  else if(a==='askall'){ closeLayer('.menu2'); document.getElementById('layer').insertAdjacentHTML('beforeend',confirmHtml('all')); }
+  else if(a==='keep') closeLayer('.dim2,.dlg2');
+  else if(a==='go'){ var id=b.dataset.id, c=conn(id); closeLayer('.dim2,.dlg2,.sp,.scrim2'); var r=document.querySelector('[data-row="'+id+'"]'); if(r) r.remove(); toast(w.gone(c.name)); }
+  else if(a==='goall'){ closeLayer('.dim2,.dlg2,.sp,.scrim2'); var rs=document.getElementById('rows'); if(rs) rs.outerHTML='<p class="empty2">'+w.noneYet+'</p>'; toast(w.goneAll); }
+  else if(a==='range'){ S.range=+b.dataset.n; document.querySelectorAll('#rangeSeg button').forEach(function(x){ x.setAttribute('aria-pressed',String(+x.dataset.n===S.range)); }); document.getElementById('rl').innerHTML=readList(conn(S.cur)); }
+  else if(a==='pick'){ S.pick=+b.dataset.i; document.querySelectorAll('#picks .choice').forEach(function(x){ var on=+x.dataset.i===S.pick; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); });  }
+  else if(a==='allow') toast(w.allowed('Claude'));
+  else if(a==='acctmenu'){ var r=b.getBoundingClientRect(), m=document.createElement('div'); m.className='menu2'; m.innerHTML='<button class="risky" data-a="soe">'+w.soe+'</button>'; m.style.top=(r.bottom+6)+'px'; m.style.left=Math.max(8,r.right-220)+'px'; document.getElementById('layer').appendChild(m); }
+  else if(a==='soe'){ closeLayer('.menu2'); document.getElementById('layer').insertAdjacentHTML('beforeend',soeConfirm()); }
+  else if(a==='prom'){ var pb=document.getElementById('promb'), op=pb.hidden; pb.hidden=!op; b.setAttribute('aria-expanded',String(op)); }
+  else if(a==='export') toast(w.exported);
+  else if(a==='hqoff'){ document.getElementById('layer').innerHTML=hqConfirm(); }
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(document.querySelector('.menu2')) closeLayer('.menu2'); else if(document.querySelector('.dlg2')) closeLayer('.dim2,.dlg2'); else closeLayer('.sp,.scrim2'); } });
+// THE NOTES: what this draws, the pending rulings, the kit gaps, and every screen word (built from W, so none is missed).
+var SAMPLE={a:'Claude',b:'Barrio 13',n:'Paola',d:'Dec 1',t:'9:02 am',x:'Tue 9:02 am',p:'Dec 1–7',h:'claude.ai'};
+function sampleCall(f,lang){
+  var src=String(f), m=src.match(/^function\s*\(([^)]*)\)/), args=m?m[1].split(',').map(function(z){ return z.trim(); }).filter(Boolean):[], es=lang==='es';
+  var num=/times|veces|all |todos|los '\+n|connections|conexiones|\(\'\+n|days|días|Ended \(|Terminadas \(/.test(src);
+  var vals={a:'Claude',b:'Barrio 13',n:num?(/times|veces/.test(src)?12:/days|días/.test(src)?7:2):(/no longer|ya no/.test(src)?'Marta':'Paola'),d:es?'1 dic':'Dec 1',t:es?'9:02':'9:02 am',x:es?'mar 9:02':'Tue 9:02 am',p:es?'1–7 dic':'Dec 1–7',h:'claude.ai'};
+  return f.apply(null,args.map(function(k){ return vals[k]; }));
+}
+function flat(o,lang,pre,out){
+  Object.keys(o).forEach(function(k){
+    var v=o[k], key=pre?pre+'.'+k:k;
+    if(typeof v==='string') out.push([key,v]);
+    else if(typeof v==='function'){ var r; try{ r=sampleCall(v,lang); }catch(e){ r='?'; } out.push([key,String(r)]); }
+    else if(Array.isArray(v)) v.forEach(function(x,i){ if(Array.isArray(x)) out.push([key+'.'+i,x.join(': ')]); else out.push([key+'.'+i,String(x)]); });
+    else if(v&&typeof v==='object') flat(v,lang,key,out);
+  });
+  return out;
+}
+var SIDE={en:[
+ ['Disconnected or ended','Barrio 13’s owner disconnected this assistant, or its connection ended. Connect it again from your assistant to keep reading reports.'],
+ ['Paused (Q7)','Zana has paused assistant connections for now. Try again later.'],
+ ['Slow down (S3)','Zana is getting a lot of requests from your assistants. Wait a minute and ask again.'],
+ ['Not on Zana Free (Q5)','Money reports aren’t included on Zana Free.'],
+ ['Asked for a person or a payment','Zana’s reports hold totals and counts only. Names, notes, health and payment details stay in Zana.']
+],es:[
+ ['Desconectado o terminado','La dueña de Barrio 13 desconectó este asistente, o su conexión terminó. Conéctalo otra vez desde tu asistente para seguir leyendo informes.'],
+ ['En pausa (Q7)','Zana pausó las conexiones de asistentes por ahora. Inténtalo más tarde.'],
+ ['Más despacio (S3)','Zana está recibiendo muchas consultas de tus asistentes. Espera un minuto y pregunta otra vez.'],
+ ['No en Zana Free (Q5)','Los informes de dinero no se incluyen en Zana Free.'],
+ ['Pidió una persona o un pago','Los informes de Zana solo tienen totales y conteos. Los nombres, notas, salud y datos de pago se quedan en Zana.']
+]};
+function notes(){
+  var h='<div class="lab">Zana Labs · PHO-720 · assistants read reports · drawn 2026-12-18 for Daniel’s review · every pick below is pending his ruling</div>';
+  h+='<h2>What this draws</h2><p>Daniel, 2026-12-18: <i>"Decide we need to map out how it will work on the front-end"</i>, and <i>"Also security is a top item"</i>. The screens of the prep file’s § 7 inventory and § S8’s security mapping, drawn against its picks, which are <b>not ruled</b>: each screen that leans on one carries an amber <span class="pend" style="margin:0">Pending Daniel’s ruling: Qn</span>. Switch <b>Screen</b>, and <b>State</b> where a screen has more than one.</p>';
+  h+='<table><thead><tr><th>#</th><th>Screen or state</th><th>Leans on</th></tr></thead><tbody>'+[
+   ['1','Connected assistants, empty: the address, Copy, the steps for Claude and ChatGPT, and <i>What an assistant can and can’t read</i> (State: promise open)','Q0 · Q1 ruled'],
+   ['2','Sign in at Zana’s door, one line added; S-9 <i>Sign in again to connect</i> (State)','Q18'],
+   ['4','Allow: <i>Claude · returns to claude.ai</i>; what it can never read, first; States: owner of two picks the business here, wrong role, expired, paused, Zana Free, S-8 unlisted assistant','Q1, Q2 ruled; Q0, Q4, Q5, Q7, Q17'],
+   ['5','Connected: <i>Connected by Paola · date · Last read …</i>; S-2 <i>Slowed down 12 times today</i>; ⋯ Disconnect; the section’s ⋯ S-6 <i>Disconnect all</i>; State owner of two: Claude twice, one row per business','Q1, Q2 ruled; Q13, Q15'],
+   ['5b','An admin opens Settings › Additional settings: no Connected assistants section','Q1 ruled'],
+   ['6','What it read: side panel, 7 / 30 / 90; S-5 grey refused reads; S-4 Export in its ⋯','Q8, Q16'],
+   ['7','Disconnect, confirmed (from the list, from the panel, and Disconnect all)','Q13'],
+   ['8','The blue line: every business paused, or S-3 this business','Q7'],
+   ['9','S-1 the Ended group, its seven reasons','Q6, Q9, Q14, Q19'],
+   ['10','The two emails: a new connection, and S6a <i>Ended for safety</i>','Q10, Q19'],
+   ['11','Zana HQ: the switch for every business, its confirm, one business paused','Q7'],
+   ['12','S-7 <i>Sign out everywhere</i> on Account, with its confirm','Q14']
+  ].map(function(r){ return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>'; }).join('')+'</tbody></table>';
+  h+='<h2>Ruled</h2><p><b>Q1 (a), owner only</b> [Daniel, 2026-12-18, 7:28 AM CT]: only the owner connects and disconnects an assistant; admins can’t. Drawn: the section and its list for the owner alone; the admin’s Settings with no section (5b); the Allow page’s wrong-role state for an admin. </p><p><b>Q2 (a), one business per connection</b> [Daniel, 2026-12-18, 7:30 AM CT]: one connection reads one business, picked on the Allow page; an owner of two connects twice. Drawn: the pick on the Allow page (State: Owner of two), and Connected assistants with Claude twice, each row naming its business (State: Owner of two). The separate Pick screen is gone. <b>Open for Daniel:</b> Settings belongs to one business; listing the other business’s connection there crosses that line. The other way is each business listing only its own. Q0 and Q3–Q19 stay pending.</p><h2>Choices drawn here (Opus’s calls, for Daniel at merge)</h2><p><b>Allow lists what it can never read first.</b> Daniel asked for the can’t-read list as the visible promise, so it leads and its marks are red ✕; <i>Can read · Read reports</i> follows with green ✓. <b>No assistant logos:</b> each assistant shows its name and two-letter initials in Zana’s own avatar square, never a vendor’s mark. <b>Every Disconnect is a <code>Confirm</code> in the shared 460 dialog</b>, over the panel when opened from it, so the panel is never swapped out from under her. <b>The 7 / 30 / 90 switch swaps only the list</b> inside the panel, and the menus, panel and dialogs open on a layer above the page, so nothing on the page rebuilds or scrolls.</p>';
+  h+='<h2>Kit gaps</h2>'
+   +'<div class="gap"><b>1 · The Allow page is a new screen kind.</b> A full page outside the shell, an OAuth redirect target, not a pop-up, so rule 17’s kinds do not cover it. Drawn in sign-in’s frame (Zana mark, one column of 520) with <code>Card</code>s, <code>Refusal</code> and <code>Button</code>s. Its path needs a reserved word in <code>page_handles.RESERVED</code>.</div>'
+   +'<div class="gap"><b>2 · No kit piece for a section’s blue line.</b> <code>StatusBar</code> is app-wide and must stay out. Drawn with the Updated face’s colors (<code>welcome-soft</code> / <code>-edge</code> / <code>-text</code>) as a line inside the section. A <i>section notice</i> piece would serve this and the next such line.</div>'
+   +'<div class="gap"><b>3 · <code>SectionLabel</code> lives in <code>documents/pieces.tsx</code>.</b> Used here five times; promote it to the kit (the prep file says the same).</div>'
+   +'<div class="gap"><b>4 · <code>CenterDialog</code> is not in the kit</b> (<code>people/pieces.tsx</code>). Every <code>Confirm</code> here opens in it.</div>'
+   +'<div class="gap"><b>5 · No copyable read-only value.</b> The address is drawn as a read-only <code>TextField</code> with a tonal Copy and a <code>Toast</code>. If the kit gets a <i>copy field</i>, this is its first user.</div>'
+   +'<div class="gap"><b>6 · A list row with its own ⋯ beside the row’s button.</b> The rows here and Account’s page ⋯ use <code>Menu</code>; a shared <i>row with actions</i> piece does not exist yet (each screen draws its own).</div>'
+   +'<div class="gap"><b>7 · Zana HQ’s switch rows</b> are drawn as <code>SwitchMark</code> rows; the HQ page’s own layout is outside this design.</div>';
+  h+='<h2>Words, English then Spanish (drafts for Daniel’s yes)</h2><p>Every screen word on this page, built from the page’s own word list, with sample names and dates filled in. The vendor menu paths (Settings › Connectors …) stay in English in both, as the vendors’ own menus are.</p>';
+  var en=flat(W.en,'en','',[]), es=flat(W.es,'es','',[]), em={}; es.forEach(function(r){ em[r[0]]=r[1]; });
+  h+='<table><thead><tr><th>Key</th><th>English</th><th>Spanish</th></tr></thead><tbody>'+en.map(function(r){ return '<tr><td><code>'+r[0]+'</code></td><td>'+r[1]+'</td><td>'+(em[r[0]]||'—')+'</td></tr>'; }).join('')+'</tbody></table>';
+  h+='<h2>What the assistant is told (#12, words, not screens)</h2><p>In the connecting person’s language.</p><table><thead><tr><th>When</th><th>English</th><th>Spanish</th></tr></thead><tbody>'+SIDE.en.map(function(r,i){ return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+SIDE.es[i][1]+'</td></tr>'; }).join('')+'</tbody></table>';
+  h+='<h2>Glossary words kept out</h2><p>Never <i>activity log</i> (Activity is the class type): <i>What it read</i>. Never <i>grant</i>: <i>Read reports</i> is a permission’s screen words. Never <i>pass</i> or <i>drop-in</i>: <i>Plans and Packs</i>, <i>Single visits</i>. Never <i>revenue</i>: <i>Money taken</i>.</p>';
+  document.getElementById('notes').innerHTML=h;
+}
+
+bar(); render(); notes();
+</script>
+</body>
+</html>
