@@ -328,7 +328,7 @@ var W={en:{
  allowT:function(a,b){ return a+' wants to read reports for '+b; }, askedBy:function(a,h){ return a+' · returns to '+h; },
  perm:'Read reports', canRead:'Can read', cant:'Can never read or do',
  canList:['Money taken, given back and net, by day or week, tax included','Bookings, with cancellations and no-shows','Single visits sold','Live Plans and Packs, a count for each','Members: how many, and how many are new','Upcoming classes for the next 7 days: time and spots taken'],
- freeLine:'On Zana Free, money reports aren’t included.',
+ freeLine:'Money reports come with Pro and Business.',
  cantList:['Anyone’s name or contact details','Notes, messages, or anything people wrote','Health information','Payment details, not even a card’s last 4 digits','Children’s or family members’ details','Anything from another business','Change, book, sell or send anything'],
  anyTime:'You can disconnect it any time in Settings › Additional settings.',
  signedAs:function(n,b){ return 'Signed in as '+n+', owner of '+b+'. '; }, notYou:'Not you? Sign out',
@@ -359,6 +359,7 @@ var W={en:{
  acct:'Account', acctRows:[['Name','Paola Ríos'],['Email','paola@barrio13.fit'],['Password','Changed Nov 2']], soe:'Sign out everywhere',
  soeQ:'Sign out everywhere?', soeF1:'Other devices signed in', soeF2:'Assistants connected', soeNote:'This also disconnects your assistants. You stay signed in on this device.', soeKeep:'Stay signed in', soeAct:'Sign out everywhere',
  chatT:'In her assistant (any assistant; drawn plain, not as its app)', you:'You', asst:'Assistant',
+ qF:'How much money did we take last week?', aF:'Money reports come with Zana Pro and Business. Barrio 13 is on Free — upgrade in Zana under Settings › Zana plan.', freeT:'A Free owner asks about money',
  q1:'How many no-shows this week?', a1:'7 people didn’t show up this week, across 22 classes. Tuesday’s 6:00 PM class had the most: 3.',
  q2:'Who no-showed Tuesday at 6?', a2:'3 people didn’t show up to Tuesday’s 6:00 PM class. See who in Zana:', askAny:'Ask anything',
  zT:'Tapping the link opens Zana', zSigned:'Signed in already: the class opens', zOut:'Signed out: Zana’s own sign-in first, then the class',
@@ -400,7 +401,7 @@ var W={en:{
  allowT:function(a,b){ return a+' quiere leer informes de '+b; }, askedBy:function(a,h){ return a+' · vuelve a '+h; },
  perm:'Leer informes', canRead:'Puede leer', cant:'Nunca puede leer ni hacer',
  canList:['Dinero cobrado, devuelto y neto, por día o por semana, con impuestos','Reservas, con cancelaciones y ausencias','Visitas sueltas vendidas','Planes y Paquetes activos, cuántos de cada uno','Miembros: cuántos hay y cuántos son nuevos','Próximas clases en los próximos 7 días: hora y cupos ocupados'],
- freeLine:'En Zana Free no se incluyen los informes de dinero.',
+ freeLine:'Los informes de dinero vienen con Pro y Business.',
  cantList:['El nombre o los datos de contacto de nadie','Notas, mensajes o cualquier cosa que alguien escribió','Información de salud','Datos de pago, ni los últimos 4 dígitos de una tarjeta','Datos de niños o familiares','Nada de otro negocio','Cambiar, reservar, vender o enviar nada'],
  anyTime:'Puedes desconectarlo cuando quieras en Ajustes › Ajustes adicionales.',
  signedAs:function(n,b){ return 'Entraste como '+n+', dueña de '+b+'. '; }, notYou:'¿No eres tú? Salir',
@@ -429,6 +430,7 @@ var W={en:{
  acct:'Cuenta', acctRows:[['Nombre','Paola Ríos'],['Email','paola@barrio13.fit'],['Contraseña','Cambiada el 2 nov']], soe:'Salir en todas partes',
  soeQ:'¿Salir en todas partes?', soeF1:'Otros dispositivos con sesión', soeF2:'Asistentes conectados', soeNote:'Esto también desconecta tus asistentes. Sigues dentro en este dispositivo.', soeKeep:'Seguir dentro', soeAct:'Salir en todas partes',
  chatT:'En su asistente (cualquiera; dibujado sencillo, no como su app)', you:'Tú', asst:'Asistente',
+ qF:'¿Cuánto dinero cobramos la semana pasada?', aF:'Los informes de dinero vienen con Zana Pro y Business. Barrio 13 está en Free: mejora tu plan en Zana en Ajustes › Plan de Zana.', freeT:'Una dueña en Free pregunta por dinero',
  q1:'¿Cuántas ausencias hubo esta semana?', a1:'7 personas no vinieron esta semana, en 22 clases. La clase del martes a las 6:00 PM tuvo más: 3.',
  q2:'¿Quiénes faltaron el martes a las 6?', a2:'3 personas no vinieron a la clase del martes a las 6:00 PM. Mira quiénes en Zana:', askAny:'Pregunta lo que quieras',
  zT:'Al tocar el enlace se abre Zana', zSigned:'Ya dentro: se abre la clase', zOut:'Sin sesión: primero la entrada de Zana, luego la clase',
@@ -444,7 +446,7 @@ var ENDED=[{id:'e7',name:'ChatGPT',av:'CG',by:'Paola',on:50,end:[25,'signout']},
 ENDED.sort(function(x,y){ return x.end[0]-y.end[0]; });
 var READS=[[1,'23:10','money',[8,2],'paused'],[2,'09:02','money',[9,3]],[2,'09:01','bookings',[9,3]],[3,'18:15','upcoming','next'],[5,'07:30','members',[35,5]],[6,'21:10','money',[16,10]],[9,'08:44','single',[16,10]],[12,'12:05','plans','today'],[16,'09:20','money',[23,17]],[22,'10:00','bookings',[29,23]],[40,'08:12','money',[47,41]],[55,'19:02','members',[85,55]],[71,'07:45','upcoming','next'],[84,'09:30','money',[91,85]]];
 
-var VARS={chat:[['in','Signed in'],['out','Signed out']],list:[['one','One business'],['two','Owner of two']],signin:[['first','First sign-in'],['again','Sign in again (stale)']],allow:[['ok','Normal'],['two','Owner of two'],['role','Wrong role'],['expired','Expired'],['paused','Paused'],['free','Zana Free'],['unlisted','Unlisted assistant']],paused:[['all','Every business'],['one','This business']],hq:[['on','On'],['confirm','Confirm'],['one','One paused']],setup:[['closed','Promise closed'],['open','Promise open']]};
+var VARS={chat:[['in','Signed in'],['out','Signed out'],['free','Free owner asks about money']],list:[['one','One business'],['two','Owner of two']],signin:[['first','First sign-in'],['again','Sign in again (stale)']],allow:[['ok','Normal'],['two','Owner of two'],['role','Wrong role'],['expired','Expired'],['paused','Paused'],['free','Zana Free'],['unlisted','Unlisted assistant']],paused:[['all','Every business'],['one','This business']],hq:[['on','On'],['confirm','Confirm'],['one','One paused']],setup:[['closed','Promise closed'],['open','Promise open']]};
 var q=new URLSearchParams(location.search);
 var S={scr:q.get('s')||'setup',v:q.get('v')||'',wid:q.get('w')||'desk',lang:q.get('lang')||'en',notes:q.get('notes')||'on',range:+(q.get('r')||30),pick:null,open:q.get('open'),menu:q.get('menu')};
 function L(){ return W[S.lang]; }
@@ -465,11 +467,11 @@ function howTo(){
    +kn('Read-only <code>TextField</code> + tonal <code>Button</code> Copy (no black: the page keeps its one black button, rule 6); <code>Toast</code> on copy. Two <code>Card</code>s. The vendor menu paths are copy to check at Build; they stay in English, as the vendors\' menus are.');
 }
 function whyLine(c){ var w=L(), e=c.end, y=e[1]==='role'?w.why.role(c.by):w.why[e[1]]; return (e[1]==='safety'||e[1]==='zana'?y:w.endedW+' · '+y)+' · '+ds(dd(e[0])); }
-function shown(){ return S.scr==='list'&&S.v==='two'?CONNS.concat([CONN3]):CONNS; }
+function shown(){ return CONNS; }
 function crow(c,ended){
   var w=L(), m;
   if(ended){ m=w.connectedOn(ds(dd(c.on)),c.by)+'<br>'+whyLine(c); }
-  else m=(S.v==='two'&&S.scr==='list'?'<span style="display:block;color:var(--ink);font-weight:500">'+c.biz+'</span>':'')+w.connectedOn(ds(dd(c.on)),OWNER)+' · '+(c.last?w.lastUsed(lr(c.last)):w.neverUsed);
+  else m=w.connectedOn(ds(dd(c.on)),OWNER)+' · '+(c.last?w.lastUsed(lr(c.last)):w.neverUsed);
   if(!ended&&c.slowed) m+='<span style="display:block;color:var(--t3)">'+w.slowed(c.slowed)+'</span>'+(S.notes==='on'?pend('Q15'):'');
   return '<div class="crow'+(ended?' ended':'')+'" data-row="'+c.id+'"><button class="hit" data-a="openread" data-id="'+c.id+'"><span class="av">'+c.av+'</span><span class="tx"><b>'+c.name+(S.scr==='paused'&&!ended?' <span class="pill" style="vertical-align:2px;margin-left:6px">'+w.paused+'</span>':'')+'</b><span class="m">'+m+'</span></span><span class="chev">'+I.chev+'</span></button>'
    +(ended?'':'<button class="ib" data-a="rowmenu" data-id="'+c.id+'" aria-label="'+w.more+'">'+I.dots+'</button>')+'</div>';
@@ -477,14 +479,14 @@ function crow(c,ended){
 function caSection(){
   var w=L(), s=S.scr, h='<div class="sec" id="ca">';
   h+='<div class="slab"><h3>'+w.ca+'</h3>'+(s==='setup'?'':'<button class="ib" data-a="secmenu" aria-label="'+w.more+'">'+I.dots+'</button>')+'</div>';
-  if(s==='paused') h+='<div class="bline" role="status">'+I.info+'<span>'+(S.v==='one'?w.pausedOne(BIZ):w.pausedLine)+'</span></div>'+pend('Q7');
+  if(s==='paused') h+='<div class="bline" role="status">'+I.info+'<span>'+(S.v==='one'?w.pausedOne(BIZ):w.pausedLine)+'</span></div>'+rtag('Q7, Zana HQ pauses all or one; connections kept');
   h+='<p class="intro2">'+w.caIntro+'</p>';
   if(s==='setup'){ h+=howTo()+promise()+'<p class="empty2">'+w.noneYet+'</p>'; }
   else {
-    h+='<div class="list2" id="rows">'+shown().map(function(c){ return crow(c,false); }).join('')+'</div>'+(S.v==='two'&&s==='list'?ruled2()+kn('Owner of two: Claude appears twice, one connection per business, each row naming its business; Disconnect on one leaves the other. <b>Open for Daniel:</b> Settings belongs to one business, so showing Isla Verde&rsquo;s connection inside Barrio 13&rsquo;s Settings crosses that line. The other way: each business lists only its own, and the row names it anyway.'):'');
+    h+='<div class="list2" id="rows">'+shown().map(function(c){ return crow(c,false); }).join('')+'</div>'+(S.v==='two'&&s==='list'?ruled2()+'<span class="pend">Opus’s call, for Daniel at merge: each business lists only its own</span>'+kn('Paola owns Barrio 13 and Isla Verde Fitness, and connected Claude to each. Barrio 13&rsquo;s Settings lists only Barrio 13&rsquo;s connections; Isla Verde&rsquo;s Claude lives in Isla Verde&rsquo;s Settings. Nothing crosses businesses. Disconnecting one never touches the other.'):'');
     h+=kn('A list row, not the Table. The row is the button and opens <i>What it read</i> (rule 23); <code>Menu</code> ⋯ holds Disconnect, the risky act (rule 6). The section\'s own ⋯ holds Disconnect all.');
     if(s==='ended'){
-      h+='<div class="slab" style="margin-top:6px"><h3>'+w.endedN(ENDED.length)+'</h3></div><div class="list2">'+ENDED.map(function(c){ return crow(c,true); }).join('')+'</div>'+pend('Q6')+pend('Q9');
+      h+='<div class="slab" style="margin-top:6px"><h3>'+w.endedN(ENDED.length)+'</h3></div><div class="list2">'+ENDED.map(function(c){ return crow(c,true); }).join('')+'</div>'+rtag('Q6, connections end when the owner leaves')+rtag('Q9, unused 90 days ends it');
       h+=kn('Ended connections keep their <i>What it read</i>; no ⋯, nothing left to disconnect. Drawn open; <code>ShowMore</code> closes it when there are many.');
     } else h+='<button class="showm" data-a="noop">'+I.down+w.endedN(ENDED.length)+'</button>';
     h+='<button class="showm" data-a="noop">'+I.down+w.howAnother+'</button>';
@@ -514,10 +516,10 @@ function allowPage(){
   if(a==='role'){ h+='<div class="refusal" role="alert"><p class="t">'+w.roleT+'</p><p class="r">'+w.roleR(BIZ,OWNER)+'</p><div class="ways"><button class="btn">'+w.backTo('Claude')+'</button></div></div>'+ruled()+kn('<code>Refusal</code> (rule 12): says who can. No Allow button is drawn (rule 6: nothing drawn, never disabled).'); return h+'</div></div>'; }
   if(a==='expired'){ h+='<div class="refusal" role="alert"><p class="t">'+w.expT+'</p><p class="r">'+w.expR('Claude')+'</p><div class="ways"><button class="btn">'+w.backTo('Claude')+'</button></div></div>'+kn('<code>Refusal</code>. The request was too old or not valid; nothing was connected.'); return h+'</div></div>'; }
   if(a==='unlisted'){ h+='<div class="refusal" role="alert"><p class="t">'+w.unlT+'</p><p class="r">'+w.unlR('Gym Helper',BIZ)+'</p><div class="ways"><button class="btn">'+w.backTo('Gym Helper')+'</button></div></div>'+pend('Q17')+kn('<code>Refusal</code>. An assistant not on Zana\'s list never reaches Allow, so a lookalike app can\'t phish an owner\'s numbers.'); return h+'</div></div>'; }
-  if(a==='paused'){ h+='<div class="refusal" role="alert"><p class="t">'+w.pauseT+'</p><p class="r">'+w.pauseR+'</p><div class="ways"><button class="btn">'+w.backTo('Claude')+'</button></div></div>'+pend('Q7'); return h+'</div></div>'; }
+  if(a==='paused'){ h+='<div class="refusal" role="alert"><p class="t">'+w.pauseT+'</p><p class="r">'+w.pauseR+'</p><div class="ways"><button class="btn">'+w.backTo('Claude')+'</button></div></div>'+rtag('Q7, Zana HQ pauses all or one; connections kept'); return h+'</div></div>'; }
   var two=a==='two'; if(two&&S.pick===null) S.pick=0;
   h+='<h1>'+(two?w.allowT2('Claude'):w.allowT('Claude',BIZ))+'</h1><p class="sub">'+w.askedBy('Claude','claude.ai')+'</p>'+(two?pickBlock():'')+lists(a==='free')
-   +rtag('Q3, money as Today shows it')+pend('Q0')+pend('Q4')+(a==='free'?pend('Q5'):'')
+   +rtag('Q3, money as Today shows it')+pend('Q0')+pend('Q4')+(a==='free'?rtag('Q5, every plan connects; money reports with paid plans')+'<span class="pend">Pending Daniel’s ruling: Live Plans and Packs on Free (Opus’s reading of Q5)</span>':'')
    +'<p class="cnote" style="margin:0">'+w.anyTime+'</p>'
    +'<p class="who" style="margin:0">'+w.signedAs(OWNERFULL,two?w.bothBiz:BIZ)+'<a href="#">'+w.notYou+'</a></p>'
    +'<div class="dbtns"><button class="btn">'+w.cancel+'</button><button class="btn main" data-a="allow">'+w.allow+'</button></div>'
@@ -530,18 +532,21 @@ function email(){
 }
 function mailSafe(w,en){ return '<div><p class="mlab">'+(en?'The email when Zana ends a connection for safety':'El email cuando Zana termina una conexión por seguridad')+'</p><div class="mailc"><div class="mailh"><span>'+(en?'From':'De')+': <b>Zana &lt;support@zana.fit&gt;</b></span><span>'+(en?'To':'Para')+': <b>'+OWNERFULL+'</b></span><span>'+(en?'Subject':'Asunto')+': <b>'+w.sSubj('Claude',BIZ)+'</b></span></div><div class="mailb"><span class="logo">zana</span><span>'+w.hi(OWNER)+'</span><span>'+w.s1('Claude',BIZ)+'</span><span>'+w.s2+'</span><div class="cta"><a href="#">'+w.openCa+'</a></div><span>'+w.bye+'</span><div class="foot">'+w.mfoot(BIZ)+'</div></div></div>'+pend('Q19')+'</div>'; }
 function mailNew(w,d,en){ return '<div><p class="mlab">'+(en?'The email to the owner, each time an assistant is connected':'El email a la dueña, cada vez que se conecta un asistente')+'</p><div class="mailc"><div class="mailh"><span>'+(en?'From':'De')+': <b>Zana &lt;support@zana.fit&gt;</b></span><span>'+(en?'To':'Para')+': <b>'+OWNERFULL+'</b></span><span>'+(en?'Subject':'Asunto')+': <b>'+w.subj('Claude',BIZ)+'</b></span></div>'
-   +'<div class="mailb"><span class="logo">zana</span><span>'+w.hi(OWNER)+'</span><span>'+w.m1('Claude',BIZ,d,tm('09:02'))+'</span><span>'+w.m2+'</span><div class="box2"><b>'+w.notYouMail+'</b></div><div class="cta"><a href="#">'+w.openCa+'</a></div><span>'+w.bye+'</span><div class="foot">'+w.mfoot(BIZ)+'</div></div></div>'+pend('Q10')+'</div>'; }
+   +'<div class="mailb"><span class="logo">zana</span><span>'+w.hi(OWNER)+'</span><span>'+w.m1('Claude',BIZ,d,tm('09:02'))+'</span><span>'+w.m2+'</span><div class="box2"><b>'+w.notYouMail+'</b></div><div class="cta"><a href="#">'+w.openCa+'</a></div><span>'+w.bye+'</span><div class="foot">'+w.mfoot(BIZ)+'</div></div></div>'+rtag('Q10, an email for each new connection')+'</div>'; }
 function hq(){
   var w=L(), off=S.v==='confirm'?false:false, one=S.v==='one';
   var h='<div class="titlerow"><h1 style="margin:0">'+w.hqT+'</h1></div><div class="sec"><div class="slab"><h3>'+w.hqSec+'</h3></div>'
    +'<div class="list2"><div class="swrow"><span class="tx"><b>'+w.hqAll+'</b><span class="m">'+w.hqAllOn+'</span></span><button class="sw on" data-a="hqoff" aria-label="'+w.hqAll+'" role="switch" aria-checked="true"></button></div></div>'
    +'<div class="slab"><h3>'+w.hqOne+'</h3><button class="btn" style="height:36px">'+w.hqPick+'</button></div>';
   h+=one?'<div class="list2"><div class="swrow"><span class="tx"><b>Barrio 13</b><span class="m">'+w.hqBizRow(2)+' · '+w.hqPausedOne+'</span></span><button class="sw" role="switch" aria-checked="false" aria-label="Barrio 13"></button></div></div>':'<p class="empty2">'+w.hqOneNone+'</p>';
-  h+=pend('Q7')+kn('<code>SwitchMark</code> rows; turning one off asks a <code>Confirm</code> (it reaches every owner, rule 24). HQ Admin only.')+'</div>';
+  h+=rtag('Q7, Zana HQ pauses all or one; connections kept')+kn('<code>SwitchMark</code> rows; turning one off asks a <code>Confirm</code> (it reaches every owner, rule 24). HQ Admin only.')+'</div>';
   return h;
 }
 function chatScreen(){
   var w=L(), url='zana.fit/class/8421', out=S.v==='out';
+  if(S.v==='free') return '<div class="chatwrap"><div><p class="mlab">'+w.chatT+' · '+w.freeT+'</p><div class="chat"><div class="msg me"><div class="who2">'+w.you+'</div><span class="bub">'+w.qF+'</span></div><div class="msg ai"><div class="who2">'+w.asst+'</div><span class="bub">'+w.aF+'</span></div><div class="chatin">'+w.askAny+'</div></div>'
+   +rtag('Q5, money reports with paid plans')+'<span class="pend">Pending Daniel’s yes: these words</span>'
+   +kn('Zana answers the money report on Free with this line instead of figures, and no link: there is nothing behind it to see. Settings › Zana plan is the tab as Phoenix names it (ES <i>Ajustes › Plan de Zana</i>).')+'</div><div></div></div>';
   var people=[['AM','Ana Morales',1],['JR','José Rivera',0],['LC','Luz Cintrón',1],['MP','Marisol Pagán',0],['RT','Rafael Torres',1],['KS','Keila Santos',1],['DV','Diego Vélez',0],['NR','Nilda Rosario',1]];
   var h='<div class="chatwrap"><div><p class="mlab">'+w.chatT+'</p><div class="chat">'
    +'<div class="msg me"><div class="who2">'+w.you+'</div><span class="bub">'+w.q1+'</span></div>'
@@ -588,7 +593,7 @@ function panelHtml(id){
   return '<div class="scrim2" data-a="closepanel"></div><div class="sp" role="dialog" aria-label="'+c.name+'"><div class="ph"><span class="av" style="width:36px;height:36px">'+c.av+'</span><span class="t"><h3>'+c.name+'</h3><small>'+sub+'</small></span>'+'<button class="ib" data-a="panelmenu" data-id="'+id+'" aria-label="'+w.more+'">'+I.dots+'</button>'+'<button class="ib" data-a="closepanel" aria-label="'+w.close+'">'+I.x+'</button></div>'
    +'<div class="pb" id="pbody"><div class="facts"><span>'+w.forBiz(c.biz||BIZ)+'</span>'+(ended?'':'<span>'+(c.last?w.lastUsed(lr(c.last)):w.neverUsed)+'</span>')+'</div>'
    +'<div><div class="slab"><h3>'+w.whatRead+'</h3></div><div class="segk" id="rangeSeg" style="max-width:360px">'+[7,30,90].map(function(n,i){ return '<button data-a="range" data-n="'+n+'" aria-pressed="'+(S.range===n)+'">'+w.ranges[i]+'</button>'; }).join('')+'</div></div>'
-   +'<div id="rl">'+readList(c)+'</div>'+pend('Q8: 90 days')
+   +'<div id="rl">'+readList(c)+'</div>'+rtag('Q8, 90 days on screen, the full record exported')
    +kn('Side panel (rule 17: looking at one thing; a bottom sheet on a phone). <code>SectionLabel</code>, <code>Segment</code> 7 / 30 / 90, list rows, <code>ShowMore</code>, <code>Empty</code>. Report names and the dates asked only: the event holds no figures.')+'</div></div>';
 }
 function render(){
@@ -630,7 +635,7 @@ var CASE={
  setup:'<b>1 · Connected assistants, empty.</b> Settings › Additional settings, the owner\'s alone: the address to paste, and the steps for Claude and ChatGPT.',
  signin:'<b>2 · Sign in to connect.</b> Claude sends her to Zana\'s own door; one line says why.',
  allow:'<b>4 · The Allow page: Read reports.</b> Switch <b>State</b>: an owner of two picks the business here (ruled Q2); wrong role, expired, paused, Zana Free, an unlisted assistant.',
- list:'<b>5 · Connected assistants.</b> State <b>Owner of two</b>: one connection per business (ruled Q2). Each row: who connected it and when, and when it was last used. The row opens <i>What it read</i>; ⋯ holds Disconnect; the section\'s ⋯ holds Disconnect all.',
+ list:'<b>5 · Connected assistants.</b> State <b>Owner of two</b>: Barrio 13’s Settings lists only Barrio 13’s connections; Isla Verde’s are in its own Settings (ruled Q2). Each row: who connected it and when, and when it was last used. The row opens <i>What it read</i>; ⋯ holds Disconnect; the section\'s ⋯ holds Disconnect all.',
  read:'<b>6 · What it read.</b> A side panel; the 7 / 30 / 90-day switch changes only the list.',
  confirm:'<b>7 · Disconnect, confirmed.</b> It cannot be undone, so it asks, with both outcomes named.',
  paused:'<b>8 · Zana HQ paused assistant connections.</b> A blue line on the section; connections are kept, and Disconnect still works.',
@@ -694,15 +699,15 @@ function flat(o,lang,pre,out){
 }
 var SIDE={en:[
  ['Disconnected or ended','Barrio 13’s owner disconnected this assistant, or its connection ended. Connect it again from your assistant to keep reading reports.'],
- ['Paused (Q7)','Zana has paused assistant connections for now. Try again later.'],
+ ['Paused (Q7 ruled)','Zana has paused assistant connections for now. Try again later.'],
  ['Slow down (S3)','Zana is getting a lot of requests from your assistants. Wait a minute and ask again.'],
- ['Not on Zana Free (Q5)','Money reports aren’t included on Zana Free.'],
+ ['Money report on Zana Free (Q5 ruled; words pending)','Money reports come with Zana Pro and Business. Barrio 13 is on Free — upgrade in Zana under Settings › Zana plan.'],
  ['Asked for a person or a payment','Zana’s reports hold totals and counts only. Names, notes, health and payment details stay in Zana.']
 ],es:[
  ['Desconectado o terminado','La dueña de Barrio 13 desconectó este asistente, o su conexión terminó. Conéctalo otra vez desde tu asistente para seguir leyendo informes.'],
  ['En pausa (Q7)','Zana pausó las conexiones de asistentes por ahora. Inténtalo más tarde.'],
  ['Más despacio (S3)','Zana está recibiendo muchas consultas de tus asistentes. Espera un minuto y pregunta otra vez.'],
- ['No en Zana Free (Q5)','Los informes de dinero no se incluyen en Zana Free.'],
+ ['','Los informes de dinero vienen con Zana Pro y Business. Barrio 13 está en Free: mejora tu plan en Zana en Ajustes › Plan de Zana.'],
  ['Pidió una persona o un pago','Los informes de Zana solo tienen totales y conteos. Los nombres, notas, salud y datos de pago se quedan en Zana.']
 ]};
 function notes(){
@@ -711,19 +716,19 @@ function notes(){
   h+='<table><thead><tr><th>#</th><th>Screen or state</th><th>Leans on</th></tr></thead><tbody>'+[
    ['1','Connected assistants, empty: the address, Copy, the steps for Claude and ChatGPT, and <i>What an assistant can and can’t read</i> (State: promise open)','Q0 · Q1 ruled'],
    ['2','Sign in at Zana’s door, one line added; S-9 <i>Sign in again to connect</i> (State)','Q18'],
-   ['4','Allow: <i>Claude · returns to claude.ai</i>; what it can never read, first; States: owner of two picks the business here, wrong role, expired, paused, Zana Free, S-8 unlisted assistant','Q1, Q2, Q3 ruled; Q0, Q4, Q5, Q7, Q17'],
-   ['5','Connected: <i>Connected by Paola · date · Last read …</i>; S-2 <i>Slowed down 12 times today</i>; ⋯ Disconnect; the section’s ⋯ S-6 <i>Disconnect all</i>; State owner of two: Claude twice, one row per business','Q1, Q2 ruled; Q13, Q15'],
+   ['4','Allow: <i>Claude · returns to claude.ai</i>; what it can never read, first; States: owner of two picks the business here, wrong role, expired, paused, Zana Free, S-8 unlisted assistant','Q1, Q2, Q3, Q5, Q7 ruled; Q0, Q4, Q17'],
+   ['5','Connected: <i>Connected by Paola · date · Last read …</i>; S-2 <i>Slowed down 12 times today</i>; ⋯ Disconnect; the section’s ⋯ S-6 <i>Disconnect all</i>; State owner of two: Barrio 13 lists only its own; Isla Verde’s Claude is in Isla Verde’s Settings','Q1, Q2 ruled; Q13, Q15'],
    ['5b','An admin opens Settings › Additional settings: no Connected assistants section','Q1 ruled'],
-   ['6','What it read: side panel, 7 / 30 / 90; S-5 grey refused reads; S-4 Export in its ⋯','Q8, Q16'],
+   ['6','What it read: side panel, 7 / 30 / 90; S-5 grey refused reads; S-4 Export in its ⋯','Q8 ruled; Q16'],
    ['7','Disconnect, confirmed (from the list, from the panel, and Disconnect all)','Q13'],
-   ['8','The blue line: every business paused, or S-3 this business','Q7'],
-   ['9','S-1 the Ended group, its seven reasons','Q6, Q9, Q14, Q19'],
-   ['10','The two emails: a new connection, and S6a <i>Ended for safety</i>','Q10, Q19'],
-   ['11','Zana HQ: the switch for every business, its confirm, one business paused','Q7'],
+   ['8','The blue line: every business paused, or S-3 this business','Q7 ruled'],
+   ['9','S-1 the Ended group, its seven reasons','Q6, Q9 ruled; Q14, Q19'],
+   ['10','The two emails: a new connection, and S6a <i>Ended for safety</i>','Q10 ruled; Q19'],
+   ['11','Zana HQ: the switch for every business, its confirm, one business paused','Q7 ruled'],
    ['12','S-7 <i>Sign out everywhere</i> on Account, with its confirm','Q14'],
-   ['13','Who, in Zana: a count with no link; the follow-up with one link; the link opens the class roster in Zana, signed in or after sign-in','Q20 ruled']
+   ['13','Who, in Zana: a count with no link; the follow-up with one link; the link opens the class roster in Zana, signed in or after sign-in; State: a Free owner asks about money','Q20, Q5 ruled; the Free words pending']
   ].map(function(r){ return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>'; }).join('')+'</tbody></table>';
-  h+='<h2>Ruled</h2><p><b>Q1 (a), owner only</b> [Daniel, 2026-12-18, 7:28 AM CT]: only the owner connects and disconnects an assistant; admins can’t. Drawn: the section and its list for the owner alone; the admin’s Settings with no section (5b); the Allow page’s wrong-role state for an admin. </p><p><b>Q2 (a), one business per connection</b> [Daniel, 2026-12-18, 7:30 AM CT]: one connection reads one business, picked on the Allow page; an owner of two connects twice. Drawn: the pick on the Allow page (State: Owner of two), and Connected assistants with Claude twice, each row naming its business (State: Owner of two). The separate Pick screen is gone. <b>Open for Daniel:</b> Settings belongs to one business; listing the other business’s connection there crosses that line. The other way is each business listing only its own. </p><p><b>Q3 (a), money as Today shows it</b> [Daniel, 2026-12-18, 7:31 AM CT]: the money report matches Today ($1,000 taken, $50 back, $950 net), tax included. Drawn in the Allow page’s Can read list.</p><p><b>Q20, the link for names</b> [Daniel, 2026-12-18, 7:31 AM CT]: the assistant never sees names; asked who, it answers with the count and one link to that class in Zana, which carries no names and opens behind her ordinary sign-in. The link comes only when she asks for more, never with every answer: <i>"it’s gonna get crowded"</i>. Drawn as screen 13. Q0 and Q4–Q19 stay pending.</p><h2>Choices drawn here (Opus’s calls, for Daniel at merge)</h2><p><b>Allow lists what it can never read first.</b> Daniel asked for the can’t-read list as the visible promise, so it leads and its marks are red ✕; <i>Can read · Read reports</i> follows with green ✓. <b>No assistant logos:</b> each assistant shows its name and two-letter initials in Zana’s own avatar square, never a vendor’s mark. <b>Every Disconnect is a <code>Confirm</code> in the shared 460 dialog</b>, over the panel when opened from it, so the panel is never swapped out from under her. <b>The 7 / 30 / 90 switch swaps only the list</b> inside the panel, and the menus, panel and dialogs open on a layer above the page, so nothing on the page rebuilds or scrolls.</p>';
+  h+='<h2>Ruled</h2><p><b>Q1 (a), owner only</b> [Daniel, 2026-12-18, 7:28 AM CT]: only the owner connects and disconnects an assistant; admins can’t. Drawn: the section and its list for the owner alone; the admin’s Settings with no section (5b); the Allow page’s wrong-role state for an admin. </p><p><b>Q2 (a), one business per connection</b> [Daniel, 2026-12-18, 7:30 AM CT]: one connection reads one business, picked on the Allow page; an owner of two connects twice. Drawn: the pick on the Allow page (State: Owner of two), and Connected assistants (State: Owner of two) where Barrio 13’s Settings lists only Barrio 13’s connections and Isla Verde’s Claude lives in Isla Verde’s Settings: nothing crosses businesses (Opus’s call from the no-cross-business rule, for Daniel at merge). The separate Pick screen is gone. </p><p><b>Q3 (a), money as Today shows it</b> [Daniel, 2026-12-18, 7:31 AM CT]: the money report matches Today ($1,000 taken, $50 back, $950 net), tax included. Drawn in the Allow page’s Can read list.</p><p><b>Q20, the link for names</b> [Daniel, 2026-12-18, 7:31 AM CT]: the assistant never sees names; asked who, it answers with the count and one link to that class in Zana, which carries no names and opens behind her ordinary sign-in. The link comes only when she asks for more, never with every answer: <i>"it’s gonna get crowded"</i>. Drawn as screen 13.</p><p><b>Q5</b> [Daniel, 2026-12-18, ~7:34 AM CT]: every plan gets the connection; Free gets the basic reports (bookings, classes, members, and, Opus’s reading still pending, live Plans and Packs); money taken and single visits sold come with paid plans. Drawn: the Allow page’s Zana Free state, and a Free owner asking about money in screen 13 (its words pending Daniel’s yes). <b>For Daniel:</b> Zana also has a Flex plan; the line names Pro and Business only, as relayed. <b>Q6 (a)</b>: connections end when the owner leaves. <b>Q7 (a)</b>: Zana HQ pauses every business or one; connections are kept. <b>Q8 (a)</b>: What it read shows 90 days, the full record exportable. <b>Q9 (a)</b>: a connection unused for 90 days ends. <b>Q10 (a)</b> [~7:35 AM CT]: the owner gets an email each time a new assistant connects. Q0, Q4 and Q11–Q19 stay pending.</p><h2>Choices drawn here (Opus’s calls, for Daniel at merge)</h2><p><b>Allow lists what it can never read first.</b> Daniel asked for the can’t-read list as the visible promise, so it leads and its marks are red ✕; <i>Can read · Read reports</i> follows with green ✓. <b>No assistant logos:</b> each assistant shows its name and two-letter initials in Zana’s own avatar square, never a vendor’s mark. <b>Every Disconnect is a <code>Confirm</code> in the shared 460 dialog</b>, over the panel when opened from it, so the panel is never swapped out from under her. <b>The 7 / 30 / 90 switch swaps only the list</b> inside the panel, and the menus, panel and dialogs open on a layer above the page, so nothing on the page rebuilds or scrolls.</p>';
   h+='<h2>Kit gaps</h2>'
    +'<div class="gap"><b>1 · The Allow page is a new screen kind.</b> A full page outside the shell, an OAuth redirect target, not a pop-up, so rule 17’s kinds do not cover it. Drawn in sign-in’s frame (Zana mark, one column of 520) with <code>Card</code>s, <code>Refusal</code> and <code>Button</code>s. Its path needs a reserved word in <code>page_handles.RESERVED</code>.</div>'
    +'<div class="gap"><b>2 · No kit piece for a section’s blue line.</b> <code>StatusBar</code> is app-wide and must stay out. Drawn with the Updated face’s colors (<code>welcome-soft</code> / <code>-edge</code> / <code>-text</code>) as a line inside the section. A <i>section notice</i> piece would serve this and the next such line.</div>'
